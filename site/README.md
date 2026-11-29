@@ -14,7 +14,7 @@ Development commands:
     node tools/run-headless-qa.mjs --construction
     node tools/run-headless-qa.mjs --print --construction
 
-Browser commands require Chrome/ChromeDriver (`MATHQUIZ_CHROME`, `MATHQUIZ_CHROMEDRIVER`); CI supplies both and Chinese fonts. `--construction` writes new report names and checks the four bilingual student/key worksheet pages. Older `--surds` and default foundation sample checks remain available. Rebuild default/portable/QA copies together after source edits. All 121 Node tests and both syntax checks pass locally. See planning/release-construction-v1.md for current CI execution status.
+Browser commands require Chrome/ChromeDriver (`MATHQUIZ_CHROME`, `MATHQUIZ_CHROMEDRIVER`); CI supplies both and Chinese fonts. `--construction` writes new report names and checks the four bilingual student/key worksheet pages. Older `--surds` and default foundation sample checks remain available. Rebuild default/portable/QA copies together after source edits. All 121 Node tests, both syntax checks, all 45 current-source browser workflows and all four worksheet HTML pages pass. See planning/release-construction-v1.md, planning/construction-checks.json and the linked raw reports/CI provenance.
 
 RI09 uses the existing manual contract: even a decimal-only submission stays manual and never becomes automatically correct. The lesson gives the unit/tool assumptions and actual midpoint/perpendicular construction recaps before Pythagoras and compass transfer. A starter figure does not reveal the completed construction. Worked diagrams appear in the lesson disclosure, revealed session solution and paper key. Student worksheets include drawing space. Online sessions save text summaries and steps; drawings are retained separately.
 

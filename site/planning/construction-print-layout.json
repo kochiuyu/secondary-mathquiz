@@ -1,0 +1,167 @@
+{
+  "kind": "secondary-mathquiz-construction-print-layout",
+  "mode": "headless Chrome HTML geometry; no physical-print claim",
+  "sourceHash": "f076c7680db88d50260d1e679dddcf09468f20c75cf7d9d0a9ad93eece5e4fb8",
+  "results": [
+    {
+      "file": "en_Student.html",
+      "fingerprint": "45d13b9e595c3cbbbf2f9afeec8c1314c8a017705169f7a09fab876549048c7e",
+      "pages": 1,
+      "questions": 1,
+      "solutionBlocks": 0,
+      "workingLines": 6,
+      "numbering": [
+        1
+      ],
+      "identity": [
+        "45d13b9e595c · PAPER · EN1 / 1"
+      ],
+      "math": [
+        {
+          "tag": "msqrt",
+          "width": 672.75,
+          "height": 21.109375
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 820.90625,
+              "footerClearance": 254.875
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "en_Solutions.html",
+      "fingerprint": "45d13b9e595c3cbbbf2f9afeec8c1314c8a017705169f7a09fab876549048c7e",
+      "pages": 1,
+      "questions": 1,
+      "solutionBlocks": 1,
+      "workingLines": 0,
+      "numbering": [
+        1
+      ],
+      "identity": [
+        "45d13b9e595c · KEY · EN1 / 1"
+      ],
+      "math": [
+        {
+          "tag": "msqrt",
+          "width": 672.75,
+          "height": 21.109375
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 781.796875,
+              "footerClearance": 293.984375
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "zh_Student.html",
+      "fingerprint": "657919ea54ad530a0ea14466960a975a3a25aa4e9b7cc379dfa0755079b6a20b",
+      "pages": 1,
+      "questions": 1,
+      "solutionBlocks": 0,
+      "workingLines": 6,
+      "numbering": [
+        1
+      ],
+      "identity": [
+        "657919ea54ad · PAPER · ZH1 / 1"
+      ],
+      "math": [
+        {
+          "tag": "msqrt",
+          "width": 672.75,
+          "height": 24.140625
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 801.4375,
+              "footerClearance": 274.34375
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "zh_Solutions.html",
+      "fingerprint": "657919ea54ad530a0ea14466960a975a3a25aa4e9b7cc379dfa0755079b6a20b",
+      "pages": 1,
+      "questions": 1,
+      "solutionBlocks": 1,
+      "workingLines": 0,
+      "numbering": [
+        1
+      ],
+      "identity": [
+        "657919ea54ad · KEY · ZH1 / 1"
+      ],
+      "math": [
+        {
+          "tag": "msqrt",
+          "width": 672.75,
+          "height": 24.140625
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 720.328125,
+              "footerClearance": 355.453125
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "failure": null,
+  "pass": true,
+  "actualPDF": false,
+  "physicalPrint": false,
+  "execution": {
+    "date": "2026-11-29",
+    "timezone": "Asia/Hong_Kong",
+    "mode": "isolated headless Chrome",
+    "transport": "WebDriver with real compositor clock",
+    "processExit": 0,
+    "source_sha256": "f076c7680db88d50260d1e679dddcf09468f20c75cf7d9d0a9ad93eece5e4fb8"
+  }
+}
