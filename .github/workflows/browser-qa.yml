@@ -22,6 +22,7 @@ jobs:
         working-directory: site
     env:
       MATHQUIZ_CHROME: /usr/bin/google-chrome
+      MATHQUIZ_CHROMEDRIVER: /usr/local/share/chromedriver-linux64/chromedriver
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
