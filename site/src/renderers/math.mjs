@@ -1,3 +1,4 @@
+import {constructionDiagram} from './construction.mjs';
 import {surdMath} from './surds.mjs';
 import {rationalMath,rationalDiagram} from './rational-diagrams.mjs';
 import {estimationDiagram} from './estimation-diagrams.mjs';
@@ -26,6 +27,7 @@ export function math(text){
 export function diagram(q,lang='en'){
  if(!q.diagram)return '';
  const d=q.diagram;
+ if(d.type==='construction-model')return constructionDiagram(d,lang);
  if(d.type==='rational-model')return rationalDiagram(d,lang);
  if(d.type==='estimation-model')return estimationDiagram(d,lang);
  if(d.type==='ratio-model')return ratioDiagram(d,lang);

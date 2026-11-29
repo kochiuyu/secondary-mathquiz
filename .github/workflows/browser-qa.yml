@@ -39,23 +39,23 @@ jobs:
       - name: Run browser workflows
         id: workflows
         continue-on-error: true
-        run: node tools/run-headless-qa.mjs --surds
+        run: node tools/run-headless-qa.mjs --construction
       - name: Measure bilingual booklet pages
         id: print
         continue-on-error: true
-        run: node tools/run-headless-qa.mjs --print --surds
+        run: node tools/run-headless-qa.mjs --print --construction
       - name: Record evidence in job log
         if: always()
         run: |
-          node -e 'const fs=require("fs");const reports={};for(const name of ["browser-surds-run.json","surds-print-layout.json"]){const p="planning/"+name;if(fs.existsSync(p))reports[name]=JSON.parse(fs.readFileSync(p,"utf8"));}console.log("MATHQUIZ_EVIDENCE_START");console.log(JSON.stringify(reports));console.log("MATHQUIZ_EVIDENCE_END");'
+          node -e 'const fs=require("fs");const reports={};for(const name of ["browser-construction-run.json","construction-print-layout.json"]){const p="planning/"+name;if(fs.existsSync(p))reports[name]=JSON.parse(fs.readFileSync(p,"utf8"));}console.log("MATHQUIZ_EVIDENCE_START");console.log(JSON.stringify(reports));console.log("MATHQUIZ_EVIDENCE_END");'
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: browser-evidence-${{ github.sha }}
           path: |
-            site/planning/browser-surds-run.json
-            site/planning/surds-print-layout.json
+            site/planning/browser-construction-run.json
+            site/planning/construction-print-layout.json
           if-no-files-found: warn
           retention-days: 30
       - name: Require both browser checks

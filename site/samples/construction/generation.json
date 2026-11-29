@@ -1,0 +1,37 @@
+{
+  "state": "generated HTML; browser/PDF review separate",
+  "results": [
+    {
+      "lang": "en",
+      "document": "Student",
+      "pages": 1,
+      "specification_sha256": "45d13b9e595c3cbbbf2f9afeec8c1314c8a017705169f7a09fab876549048c7e",
+      "actual_browser_layout": "pending",
+      "actual_pdf": "pending"
+    },
+    {
+      "lang": "en",
+      "document": "Solutions",
+      "pages": 1,
+      "specification_sha256": "45d13b9e595c3cbbbf2f9afeec8c1314c8a017705169f7a09fab876549048c7e",
+      "actual_browser_layout": "pending",
+      "actual_pdf": "pending"
+    },
+    {
+      "lang": "zh",
+      "document": "Student",
+      "pages": 1,
+      "specification_sha256": "657919ea54ad530a0ea14466960a975a3a25aa4e9b7cc379dfa0755079b6a20b",
+      "actual_browser_layout": "pending",
+      "actual_pdf": "pending"
+    },
+    {
+      "lang": "zh",
+      "document": "Solutions",
+      "pages": 1,
+      "specification_sha256": "657919ea54ad530a0ea14466960a975a3a25aa4e9b7cc379dfa0755079b6a20b",
+      "actual_browser_layout": "pending",
+      "actual_pdf": "pending"
+    }
+  ]
+}

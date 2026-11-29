@@ -26,7 +26,7 @@ export const surdLessons=[
    {title:suLessonPair('Carry the coefficient and sign','保留係數和正負號'),text:suLessonPair('3/(2*sqrt(3)) = 3*sqrt(3)/6 = sqrt(3)/2. For a negative divisor, retain the minus sign. The checker supports division by one nonzero canonical term; denominators such as 1+sqrt(2) require a different method and are outside this route.','3/(2*sqrt(3)) = 3*sqrt(3)/6 = sqrt(3)/2。若除數為負，須保留負號。批改器只支援以一個非零標準項作除數；1+sqrt(2) 這類分母須用其他方法，不屬本路線範圍。')},
    {title:suLessonPair('Finish the whole expression','完成整個算式'),text:suLessonPair('(sqrt(6)/sqrt(3))+sqrt(2) = sqrt(2)+sqrt(2) = 2*sqrt(2). Respect brackets, perform multiplication/division, then combine like terms. Explain each equality; an automatically correct final value does not verify your written method.','(sqrt(6)/sqrt(3))+sqrt(2) = sqrt(2)+sqrt(2) = 2*sqrt(2)。按括號及運算次序處理乘除，再合併同類項。須說明每一步等式；答案通過自動批改不代表書寫步驟已獲核實。')}
   ],takeaway:suLessonPair('Use product and quotient rules within their real-number domains. Rationalise only nonzero single-term denominators here, simplify and retain exact values.','在實數適用範圍內使用乘除法則。本課只處理非零單項分母有理化，並化簡及保留準確值。'),
-  next:suLessonPair('Try the additional surd practice or a separate check. Exact construction is a later optional, manually reviewed investigation.','可做額外根式練習或獨立檢測。準確構作將另列為須人手評閱的選修探究。')}
+  next:suLessonPair('Try the additional surd practice or a separate check. You may also open the optional, manually reviewed construction investigation.','可做額外根式練習或獨立檢測。亦可開啟須人手評閱的選修構作探究。')}
 ];
 export function recordedSurdExamples(studied){
  const fixed={

@@ -139,6 +139,21 @@ test('skip navigation preserves the current route, content and answer draft',asy
  location.hash='home';
 });
 
+test('optional construction opens one manual activity, preserves drafts and keeps foundation defaults intact',async()=>{
+ const current=()=>{const r=JSON.parse(memory.get(PREFIX+'profiles'));return JSON.parse(memory.get(PREFIX+r.active));};
+ if(document.documentElement.lang!=='en')await click('language');
+ location.hash='rational';assert.match(root.innerHTML,/construction-route/);
+ location.hash='lesson/RI-L5';assert.match(root.innerHTML,/OPTIONAL INVESTIGATION/);assert.ok(current().studied.includes('lesson:RI-L5:v1'));
+ await click('rational-lesson-check',{lesson:'RI-L5'});assert.equal(current().sessions.at(-1).items.length,1);assert.equal(current().sessions.at(-1).items[0].id,'RI09');
+ input('answer-input','answer','I use labelled compass constructions.');input('reason-input','reason','I explain the perpendicular, unit legs and diagonal transfer.');await click('language');assert.ok(root.innerHTML.includes('I use labelled compass constructions.'));await click('language');
+ submit('answer-form',{answer:'1.414',reason:'I retain a drawing and justify the exact construction.'});assert.equal(current().sessions.at(-1).responses[0].attempts.at(-1).status,'manual');
+ await click('solution');assert.match(root.innerHTML,/data-phase="worked"/);await click('self-review');assert.equal(current().sessions.at(-1).responses[0].manualReview,'self');input('answer-input','answer','Revised drawing labels');assert.equal(current().sessions.at(-1).responses[0].manualReview,null);
+ submit('answer-form',{answer:'Revised labels',reason:'I justify the right angle and transfer.'});await click('self-review');input('reason-input','reason','A revised justification');assert.equal(current().sessions.at(-1).responses[0].manualReview,null);await click('next');assert.match(root.innerHTML,/excluded from the automatic-score denominator/);
+ location.hash='rational';await click('construction-paper');await waitForPaper();assert.equal(current().paper.items.length,1);assert.equal(current().paper.items[0].question.id,'RI09');
+ location.hash='setup/practice';assert.match(root.innerHTML,/value="RI09" (?!checked)/);
+ location.hash='topic/js-4';await click('start-topic',{topic:'js-4'});assert.deepEqual(current().sessions.at(-1).items.map(q=>q.id),['RI01','RI02','RI03','RI04']);
+});
+
 test('basic learning routes, eight-family checks, bilingual draft resume and matching paper integrate',async()=>{
  const current=()=>JSON.parse(memory.get(PREFIX+JSON.parse(memory.get(PREFIX+'profiles')).active));
  if(document.documentElement.lang!=='en')await click('language');

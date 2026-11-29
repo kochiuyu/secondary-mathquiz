@@ -1,6 +1,6 @@
 # Rational and irrational numbers — implementation brief
 
-Status: original source-checked plan of 22 November 2026, with implementation continuation on 29 November. Foundation RI01–RI04 were merged in PR #2; the v0.15.0 candidate implements non-foundation RI05–RI08. RI09 remains planned. See the implementation continuation below and the linked release record. All 237 objective records remain planned.
+Status: original source-checked plan of 22 November 2026, with implementation continuation on 29 November. Foundation RI01–RI04 were merged in PR #2; the v0.15.0 candidate implements non-foundation RI05–RI08. RI09 is implemented in the v0.16.0 candidate as an optional manual investigation. See the implementation continuation below and the linked release record. All 237 objective records remain planned.
 
 ## Source and scope
 
@@ -112,3 +112,7 @@ No browser or print acceptance is claimed for this planning change. Actual PDF/p
 ## Implementation continuation — 29 November 2026
 
 The foundation slice was merged in PR #2. The v0.15.0 continuation implements RI05–RI08 and RI-L3/RI-L4, connecting the versioned exact-surd contract through shared marking, input previews, saved work, papers and all builds. Non-foundation selections remain separate from foundation defaults. See ../../site/planning/release-surds-v1.md for current verification. RI09/RI-L5 remain the next optional, wholly manual slice. All source classifications and planned coverage states are unchanged. The earlier status paragraphs above describe the original planning checkpoint.
+
+## Optional construction continuation — 29 November 2026
+
+PR #3 merged the exact-surd route. RI09/RI-L5 now implement the final proposed Unit 4 activity, with unit/tool assumptions, supplied midpoint/perpendicular recaps, Pythagoras, compass transfer and manual review. The optional path stays outside defaults and automatic-score denominators. See ../../site/planning/release-construction-v1.md for source-matched verification and remaining review limits. Earlier status paragraphs describe their historical checkpoints; official wording/classifications and all planned coverage states are unchanged.

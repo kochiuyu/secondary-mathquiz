@@ -1,6 +1,6 @@
-# Secondary MathQuiz — exact-surd candidate v0.15.0
+# Secondary MathQuiz — optional construction candidate v0.16.0
 
-64 curriculum families and 31 bilingual author-draft lessons across nine topics. RI01–RI04 remain the foundation route. RI05–RI08 and RI-L3/RI-L4 form an additional non-foundation route. Six development fixtures remain separate; all 237 curriculum records remain planned. RI09 optional construction is not yet implemented.
+65 curriculum families and 32 bilingual author-draft lessons across nine topics. Unit 4 has four foundation families, four additional non-foundation surd families and the optional manual RI09 investigation, with five bilingual lessons. Six development fixtures remain separate; all 237 curriculum records remain planned.
 
 Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#rational. The portable HTML also opens directly.
 
@@ -10,14 +10,14 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
-    node tools/make-surd-samples.mjs
-    node tools/run-headless-qa.mjs --surds
-    node tools/run-headless-qa.mjs --print --surds
+    node tools/make-construction-samples.mjs
+    node tools/run-headless-qa.mjs --construction
+    node tools/run-headless-qa.mjs --print --construction
 
-The browser commands need an installed Chrome/ChromeDriver pair (`MATHQUIZ_CHROME`, `MATHQUIZ_CHROMEDRIVER`). CI supplies both and Chinese fonts. `--surds` writes new evidence names so historical foundation reports are preserved. Rebuild default/portable/QA copies together after source edits. All 115 Node tests, both syntax checks, all 42 current-source browser workflows and all 16 booklet HTML pages pass. See planning/release-surds-v1.md, planning/surds-checks.json and the linked raw reports/CI provenance.
+Browser commands require Chrome/ChromeDriver (`MATHQUIZ_CHROME`, `MATHQUIZ_CHROMEDRIVER`); CI supplies both and Chinese fonts. `--construction` writes new report names and checks the four bilingual student/key worksheet pages. Older `--surds` and default foundation sample checks remain available. Rebuild default/portable/QA copies together after source edits. All 121 Node tests and both syntax checks pass locally. See planning/release-construction-v1.md for current CI execution status.
 
-The opt-in `quadratic-surd` contract has version 1 and a canonical coefficient map. `src/math/marking.mjs` dispatches new contracts to the bounded surd marker; legacy exact parsers remain unchanged. Simplest-form checking is structural. Decimal approximations do not equal irrational answers. Answers can include unlike-term sums, rational results and cancellation to zero. Unsupported input is retained for editing and is excluded from attempts. The root button inserts `sqrt()` at the caret; previews show the entered expression without simplifying it.
+RI09 uses the existing manual contract: even a decimal-only submission stays manual and never becomes automatically correct. The lesson gives the unit/tool assumptions and actual midpoint/perpendicular construction recaps before Pythagoras and compass transfer. A starter figure does not reveal the completed construction. Worked diagrams appear in the lesson disclosure, revealed session solution and paper key. Student worksheets include drawing space. Online sessions save text summaries and steps; drawings are retained separately.
 
-Generic practice/paper defaults and the foundation actions exclude RI05–RI08. Additional route and lesson actions opt in explicitly. Reading or reusing conceptual models records exposure; changing numbers does not make a fresh check. Edited answers/reasons invalidate self-review. Automatic final-answer scores do not certify written reasoning.
+Foundation, generic practice/paper and generic topic defaults exclude the optional activity. Lesson actions create one manual investigation. Number/seed changes do not create fresh conceptual evidence. Editing the summary or method invalidates self-review. Existing generator versions, exact-surd contracts, backups and paper schema 1 remain supported. No coverage state or official classification changes.
 
-Actual PDFs/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. Learner work stays in the browser; export backups before moving devices.
+Actual PDFs/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. Geometry checks cannot certify a learner construction. Export browser-local learner work before moving devices.
