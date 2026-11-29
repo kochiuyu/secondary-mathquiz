@@ -136,6 +136,6 @@ Release only the bounded implementation actually checked. The proposed complete 
 
 ## Step 1 implementation - exact core
 
-The standalone version-1 core is implemented in site/src/math/inequalities.mjs. Its 14 focused tests independently check 2,400 comparisons and 1,200 equivalent transformations, exact direction/strictness/boundaries, zero outcomes, solved-form policy, Unicode, malformed contracts and resource limits. All 135 Node tests pass locally. See ../../site/planning/inequality-core-v1.md for the API, limits and current CI status.
+The standalone version-1 core is implemented in site/src/math/inequalities.mjs. Its 14 focused tests independently check 2,400 comparisons and 1,200 equivalent transformations, exact direction/strictness/boundaries, zero outcomes, solved-form policy, Unicode, malformed contracts and resource limits. All 135 Node tests pass in CI. The existing application's 45 browser workflows and four worksheet HTML pages also pass with its application identity unchanged. See ../../site/planning/inequality-core-v1.md for API, limits and source/CI provenance.
 
 The module is not connected to shared marking or learner tasks/bundles. The current application remains v0.16.0 with 65 families and 32 lessons; all 237 coverage records remain planned. The readiness correction remains proposed. Next: implement the coordinated readiness change and concept/number-line families LI01-LI04 with LI-L1/LI-L2. Full contract/session/paper/build integration precedes LI05/LI06.
