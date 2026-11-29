@@ -70,3 +70,12 @@ AP01–AP08 and four bilingual lessons (three core plus one optional enrichment)
 A fresh bilingual Unit 4 source/prerequisite brief is now in [topics/rational.md](topics/rational.md), checked 22 November 2026 (Hong Kong). It proposes RI01–RI09 and five lessons: foundation roots/classification/number-line work, a separate non-foundation surd route, and optional manual constructibility. The four Unit 4 records' blanket JS-10-3 prerequisite needs a site-authored readiness correction during implementation; construction also needs its actual geometry preparation. All classifications and coverage states remain unchanged.
 
 Implement the bounded exact quadratic-surd representation/checker before exposing nonrational automatic answers. Then complete foundation and non-foundation lessons, optional activity, snapshot/paper integration, current-source tests and browser evidence. This is a plan, not a new application release; v0.13.0 remains current.
+
+
+## Unit 4 complete as author drafts; next Unit 14 plan ready
+
+PR #4 merged the optional construction investigation on 29 November 2026. The current v0.16.0 application has 65 curriculum families and 32 bilingual lessons across nine topics, with all 237 coverage records still planned.
+
+A fresh [linear-inequality brief](topics/inequalities.md) checks both original learning-content documents and explanatory notes. It reserves LI01-LI08 and four bilingual lessons; it specifies exact boundary/direction/inclusion marking, number-line representations, manual reasoning and contextual count domains. Compound and/or inequalities remain outside this junior slice. The readiness correction is proposed, not applied.
+
+Next execution step: implement and independently verify the bounded versioned inequality module before exposing learner tasks, then integrate concept/number-line families and lessons. Preserve all historical contracts and snapshots. No application version, family total or coverage state changes for this planning checkpoint.

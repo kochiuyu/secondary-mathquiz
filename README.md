@@ -6,6 +6,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Development instructions](site/README.md)
 - [Optional construction release and verification limits](site/planning/release-construction-v1.md)
 - [Unit 4 plan](planning/topics/rational.md)
+- [Next topic: linear inequalities plan](planning/topics/inequalities.md)
 - [Next actions](planning/next-action.md)
 
 The v0.16.0 candidate contains 65 curriculum families and 32 bilingual author-draft lessons across nine topics. Unit 4 now implements all nine planned families and five lessons: four foundation families, four additional non-foundation surd families and one optional, wholly manual construction investigation. Six development fixtures remain separate; all 237 mapped objective records remain planned.
@@ -15,3 +16,5 @@ RI09 starts from a unit segment and uses an unmarked straightedge and compass to
 All 121 Node tests, both bundle syntax checks, all 45 current-source headless browser workflows and all four bilingual worksheet HTML pages pass. Raw reports and CI provenance are saved in site/planning/. Historical surd/foundation reports retain their source identity. See the release record for links and limits.
 
 Learner records stay in the browser; export a backup before moving devices. Historical contracts and snapshots remain supported. Correct values do not verify written reasoning, and recording/self-reviewing a construction does not verify the drawing. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending.
+
+The source-checked Unit 14 implementation brief now reserves eight inequality families and four bilingual lessons. Implementation starts with a bounded exact relation/boundary contract. The plan is separate from the current 65-family/32-lesson application; no new inequality tasks are available yet.

@@ -1,0 +1,138 @@
+{
+  "kind": "secondary-mathquiz-topic-source-check",
+  "topic": "js-14",
+  "title": {
+    "en": "Linear inequalities in one unknown",
+    "zh-Hant": "一元一次不等式"
+  },
+  "checked_on": "2026-11-29",
+  "timezone": "Asia/Hong_Kong",
+  "status": "source-checked plan; implementation not started",
+  "sources": [
+    {
+      "file": "jsmc2017_e.pdf",
+      "sha256": "a8b473b4e49362268ba79880d1fc008c2c853d71a451cc2a2867f5c9ec5e4627",
+      "pages_one_based": [
+        20,
+        21
+      ],
+      "page_count": 52,
+      "retained_retrieval": "2026-11-21",
+      "url": "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/jsmc2017_e.pdf",
+      "original_official_url_reopened": "2026-11-29",
+      "relevant_pages_visually_checked": true,
+      "visual_renderer": "Poppler pdftoppm",
+      "remote_byte_identity_verified": false
+    },
+    {
+      "file": "jsmc2017_tc.pdf",
+      "sha256": "6b0e67afa0c05eefbde49ba157a8aaaae169d670684d32d416299fc71b1e29fd",
+      "pages_one_based": [
+        17,
+        18,
+        19
+      ],
+      "page_count": 44,
+      "retained_retrieval": "2026-11-21",
+      "url": "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/jsmc2017_tc.pdf",
+      "original_official_url_reopened": "2026-11-29",
+      "relevant_pages_visually_checked": true,
+      "visual_renderer": "Poppler pdftoppm",
+      "remote_byte_identity_verified": false
+    },
+    {
+      "file": "EN_KS3_e.pdf",
+      "sha256": "538fd24df0ea7d5d9bfc60cd616b1173f19b7ce9dbbff795ed23d8d7e54b6438",
+      "pages_one_based": [
+        37,
+        38
+      ],
+      "page_count": 85,
+      "retained_retrieval": "2026-11-21",
+      "url": "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/EN_KS3_e.pdf",
+      "original_official_url_reopened": "2026-11-29",
+      "relevant_pages_visually_checked": true,
+      "visual_renderer": "Poppler pdftoppm",
+      "remote_byte_identity_verified": false
+    },
+    {
+      "file": "EN_KS3_tc.pdf",
+      "sha256": "1d2b0a884fb889cd50041602a82c7159cecfa1b071b3ad85039e79a39b735b74",
+      "pages_one_based": [
+        30,
+        31
+      ],
+      "page_count": 71,
+      "retained_retrieval": "2026-11-21",
+      "url": "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/EN_KS3_tc.pdf",
+      "original_official_url_reopened": "2026-11-29",
+      "relevant_pages_visually_checked": true,
+      "visual_renderer": "Poppler pdftoppm",
+      "remote_byte_identity_verified": false
+    }
+  ],
+  "source_copy_note": "Official web sections were reopened on the check date. Rendered files are the retained 2026-11-21 copies, whose hashes match their retained manifest. Current remote PDF bytes were not downloaded/hash-compared.",
+  "objective_classifications": {
+    "JS-14-1": "foundation",
+    "JS-14-2": "foundation",
+    "JS-14-3": "foundation",
+    "JS-14-4": "foundation"
+  },
+  "visual_classification_result": "All four objective rows are Foundation; no non-foundation underline or enrichment marker observed.",
+  "verified_scope": [
+    "Single linear inequalities in one unknown",
+    "Four strict/inclusive order relations",
+    "Word-phrase and number-line representations",
+    "Sign-dependent multiplication/division and other stated order properties",
+    "Contextual formulation and interpretation"
+  ],
+  "source_exclusions": [
+    "Compound inequalities using logical and/or"
+  ],
+  "pedagogical_terms_not_required": [
+    "Formal solution-set terminology/definition",
+    "Formal terminology for transitivity/symmetry"
+  ],
+  "proposed_families": [
+    "LI01",
+    "LI02",
+    "LI03",
+    "LI04",
+    "LI05",
+    "LI06",
+    "LI07",
+    "LI08"
+  ],
+  "proposed_lessons": [
+    "LI-L1",
+    "LI-L2",
+    "LI-L3",
+    "LI-L4"
+  ],
+  "readiness_changes": "Proposed in the brief only; coordinate ledger/edge/catalogue updates during implementation.",
+  "retained_broad_page_locators": "Existing ledger locators remain unchanged; the brief supplies the exact visually inspected section pages.",
+  "current_application": {
+    "version": "0.16.0",
+    "curriculum_families": 65,
+    "bilingual_lessons": 32,
+    "source_sha256": "f076c7680db88d50260d1e679dddcf09468f20c75cf7d9d0a9ad93eece5e4fb8"
+  },
+  "coverage": {
+    "records": 237,
+    "state": "planned",
+    "changed": false
+  },
+  "new_runtime_code": false,
+  "new_learner_tasks": false,
+  "sample_arithmetic_checks": {
+    "LI03_boundary_included": true,
+    "LI04_negative_multiplier_counterexample": true,
+    "LI05_boundary": true,
+    "LI05_relation_reverses": true,
+    "LI06_boundary": true,
+    "LI07_LI08_feasible": true,
+    "LI08_next_count_infeasible": true
+  },
+  "independent_review": false,
+  "classroom_review": false
+}
