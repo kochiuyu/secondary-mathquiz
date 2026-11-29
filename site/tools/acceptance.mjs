@@ -1,11 +1,15 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {acceptanceApp,acceptanceVersion,acceptanceFaultApp} from '../qa/core.mjs';
+import {acceptanceApp,acceptanceVersion,acceptanceFaultApp,automaticChecks} from '../qa/core.mjs';
 const root=new URL('../',import.meta.url),source=fs.readFileSync(new URL('Secondary_MathQuiz_Prototype.html',root),'utf8');
 const app=acceptanceApp(source);
 // Version the runner URL so GitHub Pages/browser caching cannot retain an older test script.
 const coreHash=createHash('sha256').update(fs.readFileSync(new URL('qa/core.mjs',root))).digest('hex').slice(0,12);
 const runnerFile=new URL('qa/runner.mjs',root),runnerSource=fs.readFileSync(runnerFile,'utf8').replace(/from '\.\/core\.mjs(?:\?v=[^']*)?'/,`from './core.mjs?v=${coreHash}'`);
+// Definitions and actual runner steps must agree before claiming a workflow count.
+const implemented=[...runnerSource.matchAll(/await step\('([^']+)'/g)].map(m=>m[1]);
+const declared=automaticChecks.map(([id])=>id);
+if(new Set(implemented).size!==implemented.length||new Set(declared).size!==declared.length||JSON.stringify([...implemented].sort())!==JSON.stringify([...declared].sort()))throw Error('Browser workflow definitions and runner steps do not match.');
 fs.writeFileSync(runnerFile,runnerSource);
 const runnerHash=createHash('sha256').update(runnerSource).digest('hex').slice(0,12);
 const runnerIndex=new URL('qa/index.html',root),indexHTML=fs.readFileSync(runnerIndex,'utf8');

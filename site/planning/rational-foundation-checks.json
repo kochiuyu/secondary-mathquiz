@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-29",
+  "timezone": "Asia/Hong_Kong",
+  "version": "0.14.0",
+  "state": "foundation candidate; automated browser and HTML geometry passed; not yet published",
+  "tests": {
+    "tests": 110,
+    "pass": 110,
+    "fail": 0,
+    "log": "rational-foundation-tests.txt"
+  },
+  "source_sha256": "1735172367a8cf439789ff2f52674849d8aebbb37fa49cdc436af0275dc769fc",
+  "syntax": {
+    "bundle": "passed",
+    "acceptance": "passed"
+  },
+  "browser": {
+    "defined_workflows": 39,
+    "observed_current_source": 39,
+    "pass": 39,
+    "fail": 0,
+    "state": "headless browser workflows passed; manual observations pending",
+    "transport": "WebDriver with real compositor clock",
+    "evidence": "browser-rational-foundation-run.json",
+    "provenance": {
+      "repository": "kochiuyu/secondary-mathquiz",
+      "headCommit": "1d3f5ec66c1bd1a6d4d3dffb4239b234b1a29217",
+      "runId": 46267354708,
+      "jobId": 141360209176,
+      "url": "https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46267354708"
+    }
+  },
+  "print_layout": {
+    "documents": 4,
+    "generated_pages": 24,
+    "measured_pages": 24,
+    "state": "headless HTML geometry and fingerprints passed",
+    "evidence": "rational-print-layout.json"
+  },
+  "scope": {
+    "curriculum_families": 60,
+    "bilingual_lessons": 29,
+    "new_foundation_families": [
+      "RI01",
+      "RI02",
+      "RI03",
+      "RI04"
+    ],
+    "new_lessons": [
+      "RI-L1",
+      "RI-L2"
+    ],
+    "new_nonfoundation_families": 0,
+    "new_optional_families": 0,
+    "coverage_records": 237,
+    "coverage_state": "planned"
+  },
+  "independent_review": false,
+  "actual_pdf": false,
+  "physical_print": false
+}

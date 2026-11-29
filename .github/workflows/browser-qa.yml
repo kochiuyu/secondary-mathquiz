@@ -1,0 +1,65 @@
+name: Browser and booklet checks
+
+on:
+  pull_request:
+    paths:
+      - 'site/**'
+      - '.github/workflows/browser-qa.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-qa-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    env:
+      MATHQUIZ_CHROME: /usr/bin/google-chrome
+      MATHQUIZ_CHROMEDRIVER: /usr/local/share/chromedriver-linux64/chromedriver
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Prepare Chinese fonts
+        run: sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk
+      - name: Build and check JavaScript
+        run: |
+          node tools/build.mjs
+          node --check tests/bundle-syntax.mjs
+          node --check tests/acceptance-syntax.mjs
+      - name: Run Node tests
+        run: node --test tests/*.test.mjs
+      - name: Run browser workflows
+        id: workflows
+        continue-on-error: true
+        run: node tools/run-headless-qa.mjs
+      - name: Measure bilingual booklet pages
+        id: print
+        continue-on-error: true
+        run: node tools/run-headless-qa.mjs --print
+      - name: Record evidence in job log
+        if: always()
+        run: |
+          node -e 'const fs=require("fs");const reports={};for(const name of ["browser-rational-foundation-run.json","rational-print-layout.json"]){const p="planning/"+name;if(fs.existsSync(p))reports[name]=JSON.parse(fs.readFileSync(p,"utf8"));}console.log("MATHQUIZ_EVIDENCE_START");console.log(JSON.stringify(reports));console.log("MATHQUIZ_EVIDENCE_END");'
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-evidence-${{ github.sha }}
+          path: |
+            site/planning/browser-rational-foundation-run.json
+            site/planning/rational-print-layout.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Require both browser checks
+        if: always()
+        run: |
+          test '${{ steps.workflows.outcome }}' = success
+          test '${{ steps.print.outcome }}' = success
