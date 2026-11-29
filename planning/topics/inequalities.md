@@ -1,6 +1,6 @@
 # Linear inequalities in one unknown / 一元一次不等式
 
-Status: source-checked implementation plan, 29 November 2026 (Hong Kong). This document reserves LI01-LI08 and LI-L1-LI-L4; it adds no learner tasks or answer contracts. The current v0.16.0 application has 65 curriculum families and 32 bilingual author-draft lessons. All 237 objective records remain planned.
+Status: source-checked plan with the step-1 standalone core implemented, 29 November 2026 (Hong Kong). LI01-LI08 and LI-L1-LI-L4 remain reserved for learner authoring; the new contract is not yet connected to learner questions. The current v0.16.0 application has 65 curriculum families and 32 bilingual author-draft lessons. All 237 objective records remain planned.
 
 ## Purpose and source boundary
 
@@ -132,3 +132,10 @@ Independent verification must not call the production solver as its own oracle. 
 Conceptual exposure must distinguish direction, inclusion and operation sign/type without calling new coefficients or renamed contexts a new concept. Reused/exhausted models remain practice/prior exposure. A correct first relation does not certify a written argument; assisted work and manual self-review remain separate.
 
 Release only the bounded implementation actually checked. The proposed complete topic would add eight families and four bilingual lessons, but the current application totals remain 65/32 until that implementation exists. Coverage records remain planned until the declared independent evidence is reviewed. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review cannot be inferred from this source-checking plan.
+
+
+## Step 1 implementation - exact core
+
+The standalone version-1 core is implemented in site/src/math/inequalities.mjs. Its 14 focused tests independently check 2,400 comparisons and 1,200 equivalent transformations, exact direction/strictness/boundaries, zero outcomes, solved-form policy, Unicode, malformed contracts and resource limits. All 135 Node tests pass in CI. The existing application's 45 browser workflows and four worksheet HTML pages also pass with its application identity unchanged. See ../../site/planning/inequality-core-v1.md for API, limits and source/CI provenance.
+
+The module is not connected to shared marking or learner tasks/bundles. The current application remains v0.16.0 with 65 families and 32 lessons; all 237 coverage records remain planned. The readiness correction remains proposed. Next: implement the coordinated readiness change and concept/number-line families LI01-LI04 with LI-L1/LI-L2. Full contract/session/paper/build integration precedes LI05/LI06.

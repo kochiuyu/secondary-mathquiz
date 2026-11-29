@@ -1,0 +1,60 @@
+{
+  "kind": "secondary-mathquiz-inequality-core-checks",
+  "date": "2026-11-29",
+  "timezone": "Asia/Hong_Kong",
+  "status": "standalone implemented; current-commit CI verified",
+  "contract_version": 1,
+  "module": "src/math/inequalities.mjs",
+  "module_sha256": "1becac338f69b53ea807b1180e78a599a5f4d4ed4d6bcbe852d1042c1de29ed7",
+  "test_file": "tests/inequalities.test.mjs",
+  "test_sha256": "9d018efbeffe3b09b8f68f93423f500488466ec78181d5966a442e9953325ae0",
+  "focused_tests": 14,
+  "full_node_tests": {
+    "pass": 135,
+    "fail": 0,
+    "report": "inequality-core-tests.txt"
+  },
+  "independent_cases": {
+    "cross_product_comparisons": 2400,
+    "constructed_transformations": 1200
+  },
+  "new_module_syntax": "pass",
+  "bundle_syntax": "pass",
+  "acceptance_syntax": "pass",
+  "application": {
+    "version": "0.16.0",
+    "curriculum_families": 65,
+    "bilingual_lessons": 32,
+    "source_sha256": "f076c7680db88d50260d1e679dddcf09468f20c75cf7d9d0a9ad93eece5e4fb8",
+    "unchanged": true
+  },
+  "coverage": {
+    "records": 237,
+    "state": "planned",
+    "changed": false
+  },
+  "integrations": {
+    "learner_questions": false,
+    "shared_marker": false,
+    "entry_and_drafts": false,
+    "sessions_and_backups": false,
+    "papers": false,
+    "portable_and_qa_bundles": false
+  },
+  "independent_review": false,
+  "ci": {
+    "run_id": 46281123063,
+    "job_id": 141403292514,
+    "commit": "585e000318915f02b048ded6384e215c57715b3c",
+    "conclusion": "success",
+    "url": "https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46281123063",
+    "provenance": "inequality-core-ci-provenance.json"
+  },
+  "application_regression": {
+    "browser_pass": 45,
+    "worksheet_html_pages": 4,
+    "source_matched": true,
+    "new_module_ui_integration": false,
+    "historical_reports_preserved": true
+  }
+}

@@ -17,4 +17,7 @@ All 121 Node tests, both bundle syntax checks, all 45 current-source headless br
 
 Learner records stay in the browser; export a backup before moving devices. Historical contracts and snapshots remain supported. Correct values do not verify written reasoning, and recording/self-reviewing a construction does not verify the drawing. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending.
 
-The source-checked Unit 14 implementation brief now reserves eight inequality families and four bilingual lessons. Implementation starts with a bounded exact relation/boundary contract. The plan is separate from the current 65-family/32-lesson application; no new inequality tasks are available yet.
+The source-checked Unit 14 implementation brief now reserves eight inequality families and four bilingual lessons. A bounded standalone exact relation/boundary module is implemented; learner integration and content authoring follow the staged brief. The plan is separate from the current 65-family/32-lesson application; no new inequality tasks are available yet.
+
+
+The bounded [exact inequality core](site/planning/inequality-core-v1.md) is implemented as a standalone foundation, with exact boundary/direction/inclusion comparison and a separate solved-form policy. All 135 Node tests pass in CI, along with the unchanged application's 45 browser workflows and four worksheet HTML pages; see the linked core verification record. It is not yet connected to learner questions or the current application bundles; the family/lesson totals remain 65/32.

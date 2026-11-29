@@ -1,0 +1,39 @@
+{
+  "kind": "secondary-mathquiz-inequality-core-ci-provenance",
+  "date": "2026-11-29",
+  "timezone": "Asia/Hong_Kong",
+  "repository": "kochiuyu/secondary-mathquiz",
+  "candidate_commit": "585e000318915f02b048ded6384e215c57715b3c",
+  "run_id": 46281123063,
+  "job_id": 141403292514,
+  "run_url": "https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46281123063",
+  "conclusion": "success",
+  "module": {
+    "path": "src/math/inequalities.mjs",
+    "sha256": "1becac338f69b53ea807b1180e78a599a5f4d4ed4d6bcbe852d1042c1de29ed7",
+    "hash_origin": "local source bytes verified against uploaded Git blob and CI commit"
+  },
+  "test_file": {
+    "path": "tests/inequalities.test.mjs",
+    "sha256": "9d018efbeffe3b09b8f68f93423f500488466ec78181d5966a442e9953325ae0"
+  },
+  "node_tests": {
+    "pass": 135,
+    "fail": 0,
+    "focused": 14,
+    "oracle_comparisons": 2400,
+    "constructed_transformations": 1200
+  },
+  "syntax": {
+    "module": "pass",
+    "bundle": "pass",
+    "acceptance": "pass"
+  },
+  "existing_application": {
+    "source_sha256": "f076c7680db88d50260d1e679dddcf09468f20c75cf7d9d0a9ad93eece5e4fb8",
+    "browser_pass": 45,
+    "worksheet_pages": 4,
+    "unchanged": true
+  },
+  "standalone_module_browser_ui_integration": false
+}
