@@ -68,7 +68,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url='http://127.0.0.1:'+server.address().port+'/qa/'+(kind==='print'?'headless-print.html':'headless.html');
 // Chromium's test-only switch skips the crash-dump helper, which cannot launch in
 // some managed Windows runners. It does not disable the browser sandbox.
-const args=['--headless=new','--disable-crashpad-for-testing','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--user-data-dir='+profile,'--window-size=1400,1100','--virtual-time-budget=180000','--dump-dom',url];
+const args=['--headless=new',...(process.platform==='win32'?['--disable-crashpad-for-testing']:[]),'--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--user-data-dir='+profile,'--window-size=1400,1100','--virtual-time-budget=180000','--dump-dom',url];
 let output='',errors='',timedOut=false;
 const child=spawn(chrome,args,{windowsHide:true,stdio:['ignore','pipe','pipe']});
 child.stdout.on('data',b=>output+=b);child.stderr.on('data',b=>errors+=b);
@@ -77,7 +77,7 @@ try{
  const code=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('close',resolve);});
  const match=output.match(/<pre id="headless-evidence">([\s\S]*?)<\/pre>/);
  const decode=s=>s.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
- if(!match?.[1]){fs.writeFileSync(path.join(profile,'failure-dom.html'),output);throw Error('No completed browser evidence; exit '+code+(timedOut?' (timeout)':'')+'. '+errors.slice(-1000));}
+ if(!match?.[1]){fs.writeFileSync(path.join(profile,'failure-dom.html'),output);throw Error('No completed browser evidence; exit '+code+(timedOut?' (timeout)':'')+'. '+errors.slice(0,2500)+'\n'+errors.slice(-1000));}
  const report=JSON.parse(decode(match[1]));
  report.execution={date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),timezone:'Asia/Hong_Kong',mode:'isolated headless Chrome',processExit:code,source_sha256:sourceHash};
  const destination=path.join(site,'planning',kind==='print'?'rational-print-layout.json':'browser-rational-foundation-run.json');fs.writeFileSync(destination,JSON.stringify(report,null,2)+'\n');
