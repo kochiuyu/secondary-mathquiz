@@ -55,7 +55,10 @@ const server=http.createServer((req,res)=>{
   if(decoded==='/qa/headless-runner.mjs'){
    let code=fs.readFileSync(path.join(site,'qa/runner.mjs'),'utf8'),anchor='finally{setBusy(false);drawResults();summary();}';
    if(!code.includes(anchor))throw Error('Workflow completion hook changed.');
-   code=code.replace(anchor,anchor.slice(0,-1)+reportNode+'.textContent=JSON.stringify(report());}');
+   // Keep a partial snapshot too: dump-dom may exhaust virtual time before the
+   // whole interactive suite finishes. Pending rows must not disappear silently.
+   code=code.replace('function summary(){','function summary(){if(run)'+reportNode+'.textContent=JSON.stringify({...report(),headlessComplete:false});');
+   code=code.replace(anchor,anchor.slice(0,-1)+reportNode+'.textContent=JSON.stringify({...report(),headlessComplete:true});}');
    code+='\ndocument.querySelector("#run").click();\n';res.writeHead(200,{'Content-Type':mime['.mjs']});res.end(code);return;
   }
   const target=path.resolve(site,'.'+decoded+(decoded.endsWith('/')?'index.html':''));
@@ -82,5 +85,5 @@ try{
  report.execution={date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),timezone:'Asia/Hong_Kong',mode:'isolated headless Chrome',processExit:code,source_sha256:sourceHash};
  const destination=path.join(site,'planning',kind==='print'?'rational-print-layout.json':'browser-rational-foundation-run.json');fs.writeFileSync(destination,JSON.stringify(report,null,2)+'\n');
  if(kind==='print'){console.log(JSON.stringify({evidence:path.basename(destination),pass:report.pass,pages:report.results.reduce((n,r)=>n+r.pages,0),failure:report.failure,failedDocuments:report.results.filter(r=>!r.pass).map(r=>r.file)}));process.exitCode=report.pass?0:1;}
- else{const counts={};for(const row of report.automatic)counts[row.status]=(counts[row.status]||0)+1;console.log(JSON.stringify({evidence:path.basename(destination),sourceHash:report.sourceHash,counts,failures:report.automatic.filter(r=>r.status!=='pass').map(({id,status,notes})=>({id,status,notes}))}));process.exitCode=report.automatic.length===39&&report.automatic.every(r=>r.status==='pass')?0:1;}
+ else{const counts={};for(const row of report.automatic)counts[row.status]=(counts[row.status]||0)+1;console.log(JSON.stringify({evidence:path.basename(destination),sourceHash:report.sourceHash,complete:report.headlessComplete,counts,failures:report.automatic.filter(r=>r.status!=='pass').map(({id,status,notes})=>({id,status,notes}))}));process.exitCode=report.headlessComplete&&report.automatic.length===39&&report.automatic.every(r=>r.status==='pass')?0:1;}
 }finally{clearTimeout(timer);server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
