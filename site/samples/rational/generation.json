@@ -1,12 +1,12 @@
 {
-  "state": "generated HTML; browser/PDF review separate",
+  "state": "headless HTML geometry passed; actual PDFs and physical printing separate",
   "results": [
     {
       "lang": "en",
       "document": "Student",
       "pages": 6,
       "specification_sha256": "76aff145d137b2b1d723fe349a15e9d427dc986ffd9a4aaeb49bd38790e09721",
-      "actual_browser_layout": "pending",
+      "actual_browser_layout": "headless Chrome geometry passed",
       "actual_pdf": "pending"
     },
     {
@@ -14,7 +14,7 @@
       "document": "Solutions",
       "pages": 6,
       "specification_sha256": "76aff145d137b2b1d723fe349a15e9d427dc986ffd9a4aaeb49bd38790e09721",
-      "actual_browser_layout": "pending",
+      "actual_browser_layout": "headless Chrome geometry passed",
       "actual_pdf": "pending"
     },
     {
@@ -22,7 +22,7 @@
       "document": "Student",
       "pages": 6,
       "specification_sha256": "22b2f4cb268b3f1ead409acdd2f1800ac2cbc45d7bba3f5bc0f9492ecee198cb",
-      "actual_browser_layout": "pending",
+      "actual_browser_layout": "headless Chrome geometry passed",
       "actual_pdf": "pending"
     },
     {
@@ -30,8 +30,9 @@
       "document": "Solutions",
       "pages": 6,
       "specification_sha256": "22b2f4cb268b3f1ead409acdd2f1800ac2cbc45d7bba3f5bc0f9492ecee198cb",
-      "actual_browser_layout": "pending",
+      "actual_browser_layout": "headless Chrome geometry passed",
       "actual_pdf": "pending"
     }
-  ]
+  ],
+  "source_sha256": "1735172367a8cf439789ff2f52674849d8aebbb37fa49cdc436af0275dc769fc"
 }

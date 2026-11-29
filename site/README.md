@@ -12,7 +12,7 @@ Development commands:
     node --test tests/*.test.mjs
     node tools/make-rational-samples.mjs
 
-Build default/portable/QA copies together after editing modules or shell.html. All 110 Node tests and both syntax checks pass. qa/index.html defines 39 browser workflows. Current-source execution and booklet geometry remain pending because browser connection attempts timed out; no new visual or print acceptance is claimed. See planning/release-rational-foundation-v1.md and planning/rational-foundation-checks.json.
+Build default/portable/QA copies together after editing modules or shell.html. All 110 Node tests, all 39 current-source headless browser workflows and all 24 booklet HTML pages pass. Both syntax checks pass. Run node tools/run-headless-qa.mjs and node tools/run-headless-qa.mjs --print with an installed Chrome/ChromeDriver pair (MATHQUIZ_CHROME and MATHQUIZ_CHROMEDRIVER). The read-only GitHub Actions job provides these and Chinese fonts. Run node tools/record-rational-evidence.mjs only after obtaining complete, source-matched reports. Manual/PDF review remains separate. See planning/release-rational-foundation-v1.md and planning/rational-foundation-checks.json.
 
 Legacy numeric, expression, choice, manual and set contracts are unchanged. Foundation irrational examples use exact stable choices and bound comparisons; they do not use decimal tolerances. The standalone quadratic-surd checker remains unconnected pending the non-foundation route. Existing generator versions, historical fee snapshots and paper schema 1 remain supported.
 

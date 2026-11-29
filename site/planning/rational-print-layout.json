@@ -5,6 +5,7 @@
   "results": [
     {
       "file": "en_Student.html",
+      "fingerprint": "76aff145d137b2b1d723fe349a15e9d427dc986ffd9a4aaeb49bd38790e09721",
       "pages": 6,
       "questions": 8,
       "solutionBlocks": 0,
@@ -146,6 +147,7 @@
     },
     {
       "file": "en_Solutions.html",
+      "fingerprint": "76aff145d137b2b1d723fe349a15e9d427dc986ffd9a4aaeb49bd38790e09721",
       "pages": 6,
       "questions": 8,
       "solutionBlocks": 8,
@@ -287,6 +289,7 @@
     },
     {
       "file": "zh_Student.html",
+      "fingerprint": "22b2f4cb268b3f1ead409acdd2f1800ac2cbc45d7bba3f5bc0f9492ecee198cb",
       "pages": 6,
       "questions": 8,
       "solutionBlocks": 0,
@@ -428,6 +431,7 @@
     },
     {
       "file": "zh_Solutions.html",
+      "fingerprint": "22b2f4cb268b3f1ead409acdd2f1800ac2cbc45d7bba3f5bc0f9492ecee198cb",
       "pages": 6,
       "questions": 8,
       "solutionBlocks": 8,
@@ -576,14 +580,15 @@
     "date": "2026-11-29",
     "timezone": "Asia/Hong_Kong",
     "mode": "isolated headless Chrome",
+    "transport": "WebDriver with real compositor clock",
     "processExit": 0,
     "source_sha256": "1735172367a8cf439789ff2f52674849d8aebbb37fa49cdc436af0275dc769fc"
   },
   "provenance": {
     "repository": "kochiuyu/secondary-mathquiz",
-    "headCommit": "ff44160cbe3d5046eefd32e38362714e5fc5ceff",
-    "runId": 46266565695,
-    "jobId": 141357738269,
-    "url": "https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46266565695"
+    "headCommit": "1d3f5ec66c1bd1a6d4d3dffb4239b234b1a29217",
+    "runId": 46267354708,
+    "jobId": 141360209176,
+    "url": "https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46267354708"
   }
 }
