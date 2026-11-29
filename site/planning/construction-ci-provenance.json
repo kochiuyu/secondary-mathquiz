@@ -1,0 +1,20 @@
+{
+  "kind": "secondary-mathquiz-construction-ci-provenance",
+  "date": "2026-11-29",
+  "timezone": "Asia/Hong_Kong",
+  "repository": "kochiuyu/secondary-mathquiz",
+  "candidate_commit": "2a59aaae7103fdb00588a58cc7980f4c516178a5",
+  "run_id": 46274987137,
+  "job_id": 141384107132,
+  "run_url": "https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46274987137",
+  "conclusion": "success",
+  "source_sha256": "f076c7680db88d50260d1e679dddcf09468f20c75cf7d9d0a9ad93eece5e4fb8",
+  "node_tests": {
+    "pass": 121,
+    "fail": 0
+  },
+  "bundle_syntax": "pass",
+  "acceptance_syntax": "pass",
+  "browser_evidence": "browser-construction-run.json",
+  "worksheet_evidence": "construction-print-layout.json"
+}

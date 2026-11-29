@@ -1,0 +1,43 @@
+{
+  "kind": "secondary-mathquiz-construction-release-checks",
+  "version": "0.16.0",
+  "date": "2026-11-29",
+  "timezone": "Asia/Hong_Kong",
+  "source_sha256": "f076c7680db88d50260d1e679dddcf09468f20c75cf7d9d0a9ad93eece5e4fb8",
+  "curriculum_families": 65,
+  "bilingual_author_draft_lessons": 32,
+  "coverage": {
+    "records": 237,
+    "state": "planned"
+  },
+  "node_tests": {
+    "pass": 121,
+    "fail": 0,
+    "report": "construction-tests.txt"
+  },
+  "browser": {
+    "pass": 45,
+    "fail": 0,
+    "source_matched": true,
+    "report": "browser-construction-run.json",
+    "execution": "isolated CI headless Chrome/ChromeDriver; real compositor clock"
+  },
+  "worksheets": {
+    "documents": 4,
+    "html_pages": 4,
+    "pass": true,
+    "specification_fingerprints_matched": true,
+    "report": "construction-print-layout.json"
+  },
+  "ci_provenance": "construction-ci-provenance.json",
+  "automatic_construction_correctness": false,
+  "online_drawing_storage": false,
+  "pending": [
+    "Actual PDF/physical printing",
+    "Native keyboard and 200% zoom",
+    "Spoken output",
+    "Independent mathematics and Traditional Chinese review",
+    "Classroom review"
+  ],
+  "next": "Source-checked Unit 14 linear-inequality brief; exact boundary/number-line contracts before authoring."
+}

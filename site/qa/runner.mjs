@@ -1,4 +1,4 @@
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=f8bea0b964de';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=3fd0e7bb5514';
 import {identity} from '../src/papers/paper.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
@@ -436,7 +436,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
     if(appDocument().documentElement.lang!==(language==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
     await go('rational','[data-action="rational-check"]');assert(el('.lesson-grid').children.length===2,'Missing foundation lessons.');
     frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'roots mobile viewport');
-    for(const id of ['RI-L1','RI-L2']){await go('lesson/'+id,'[data-action="rational-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('.lesson-roadmap [aria-current="step"]')?.getAttribute('href')==='#lesson/'+id,'current root lesson');assert(el('.lesson-roadmap').querySelectorAll('a').length===4,'Root roadmap incomplete.');assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Root lesson overflow.');assert(currentProfile().studied.includes('lesson:'+id+':v1'),'Root exposure lost.');}
+    for(const id of ['RI-L1','RI-L2']){await go('lesson/'+id,'[data-action="rational-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('.lesson-roadmap [aria-current="step"]')?.getAttribute('href')==='#lesson/'+id,'current root lesson');assert(el('.lesson-roadmap').querySelectorAll('a').length===5,'Root roadmap incomplete.');assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Root lesson overflow.');assert(currentProfile().studied.includes('lesson:'+id+':v1'),'Root exposure lost.');}
    }
    frame.width='1120';return 'Both foundation lessons in both languages retained exposure and reflowed at 390px.';
   });
@@ -463,7 +463,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
     frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'surd mobile viewport');
     for(const id of ['RI-L3','RI-L4']){
      await go('lesson/'+id,'[data-action="rational-lesson-check"]');await waitFor(()=>el('.lesson-roadmap [aria-current="step"]').getAttribute('href')==='#lesson/'+id,'current surd lesson');
-     assert(el('.lesson-roadmap').querySelectorAll('a').length===4,'Four-lesson roadmap missing.');
+     assert(el('.lesson-roadmap').querySelectorAll('a').length===5,'Five-lesson roadmap missing.');
      assert(el('.page-heading').textContent.includes(language==='en'?'NON-FOUNDATION':'非基礎'),'Lesson scope missing.');
      assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Surd lesson overflows at 390px.');
      assert(currentProfile().studied.includes('lesson:'+id+':v1'),'Surd exposure lost.');
@@ -500,6 +500,46 @@ document.querySelector('#run').addEventListener('click',async()=>{
    for(const language of ['en','zh']){change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>el('#paper-id').textContent===hash.slice(0,12),'surd paper identity');assert(el('#paper-pages').querySelectorAll('.solution').length===8,'Surd review key incomplete.');assert(el('#paper-pages').querySelector('msqrt'),'Native surd notation absent.');}
    await go('rational','[data-action="rational-check"]');click('[data-action="rational-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'foundation default check');assert(latestSession().items.map(q=>q.id).join(',')==='RI01,RI02,RI03,RI04','Surds leaked into foundation check.');
    return 'Generic defaults exclude the additional families; eight paper snapshots, bilingual identities and keys survived reload; foundation defaults still select four foundation families.';
+  });
+
+  await step('A43',async()=>{
+   for(const language of ['en','zh']){
+    if(appDocument().documentElement.lang!==(language==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
+    await go('rational','[data-action="construction-paper"]');assert(el('.construction-route').textContent.includes(language==='en'?'ALL MANUAL':'全部人手評閱'),'Optional manual route missing.');
+    frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'construction mobile viewport');
+    await go('lesson/RI-L5','[data-action="rational-lesson-check"]');assert(el('.page-heading').textContent.includes(language==='en'?'OPTIONAL':'選修'),'Optional lesson label missing.');
+    assert(el('.lesson-roadmap').querySelectorAll('a').length===5,'Five-lesson Unit 4 roadmap missing.');
+    assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Construction lesson overflows at 390px.');
+    const model=el('.lesson-model');model.querySelector('details').open=true;assert(model.querySelector('[data-phase="worked"]'),'Worked construction missing.');
+    const figure=model.querySelector('[data-phase="worked"] svg').getBoundingClientRect();assert(figure.width>0&&figure.height>0,'Worked diagram has no geometry.');
+    assert(currentProfile().studied.includes('lesson:RI-L5:v1'),'Construction study exposure lost.');
+   }
+   frame.width='1120';return 'Optional lesson, actual tool/perpendicular/midpoint recaps, revealed figure, retained exposure and 390px reflow passed in both languages.';
+  });
+  await step('A44',async()=>{
+   if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
+   await go('lesson/RI-L5','[data-action="rational-lesson-check"]');click('[data-action="rational-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'one manual construction activity');
+   const s=latestSession();assert(s.items.length===1&&s.items[0].id==='RI09'&&s.items[0].contract.type==='manual','Construction activity is not one manual task.');assert(s.responses[0].priorExposure,'Studied construction relabelled fresh.');
+   input('#answer-input','My labelled drawing is on paper.');input('#reason-input','Construct a midpoint and perpendicular, then use Pythagoras and transfer the diagonal.');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'construction draft reload');assert(latestSession().id===s.id&&el('#answer-input').value==='My labelled drawing is on paper.','Construction summary lost.');assert(el('#reason-input').value.includes('Pythagoras'),'Construction steps lost.');click('[data-action="language"]');
+   checkAnswer('1.414','I retain the drawing and justify each exact construction.');assert(latestSession().responses[0].attempts.at(-1).status==='manual','A measured decimal was automatically judged.');
+   assert(!appDocument().querySelector('[data-phase="worked"]'),'Worked construction revealed before solution.');click('[data-action="solution"]');assert(appDocument().querySelector('[data-phase="worked"]'),'Revealed construction diagram missing.');click('[data-action="self-review"]');assert(latestSession().responses[0].manualReview==='self','Construction review not retained.');
+   input('#answer-input','Revised point labels');assert(latestSession().responses[0].manualReview===null,'Editing the construction summary retained review.');checkAnswer('Revised point labels','A labelled construction with justification.');click('[data-action="self-review"]');input('#reason-input','A changed compass radius');assert(latestSession().responses[0].manualReview===null,'Editing the construction method retained review.');click('[data-action="next"]');assert(el('#main').textContent.includes('excluded from the automatic-score denominator'),'Construction was not excluded from automatic scores.');
+   await go('progress','#progress-import');const before=currentProfile();input('#progress-import',JSON.stringify({kind:'secondary-mathquiz-progress',schema:1,profile:before}));click('[data-action="review-progress"]');assert(appDocument().querySelector('[data-action="confirm-progress"]'),'Manual construction backup rejected.');click('[data-action="cancel-progress"]');assert(JSON.stringify(currentProfile())===JSON.stringify(before),'Backup review changed work.');
+   return 'One wholly manual submission, summary/reason reload, measured-decimal manual state, reveal separation, edited-review invalidation, score exclusion and backup validation passed.';
+  });
+  await step('A45',async()=>{
+   await go('setup/practice','#session-setup');assert(!el('[name="family"][value="RI09"]').checked,'Construction forced into generic practice.');
+   await go('paper','#paper-setup');assert(!el('[name="family"][value="RI09"]').checked,'Construction forced into generic paper.');
+   await go('rational','[data-action="construction-paper"]');click('[data-action="construction-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'construction worksheet');
+   const snapshot=JSON.stringify(currentProfile().paper);assert(currentProfile().paper.items.length===1&&currentProfile().paper.items[0].question.id==='RI09','Worksheet does not contain one investigation.');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'construction worksheet reload');assert(JSON.stringify(currentProfile().paper)===snapshot,'Construction paper snapshot changed.');
+   for(const language of ['en','zh']){
+    change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>el('#paper-id').textContent===hash.slice(0,12),'construction paper identity');
+    if(appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('#paper-pages .construction-space'),'student construction preview');assert(!el('#paper-pages').querySelector('[data-phase="worked"]'),'Student paper leaks worked construction.');
+    click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('#paper-pages .solution'),'construction review guide');assert(el('#paper-pages').querySelector('[data-phase="worked"]'),'Worked diagram missing from key.');assert(!el('#paper-pages').querySelector('.construction-space'),'Key retains student drawing space.');
+    assert(el('#paper-pages').textContent.includes(language==='en'?'All 5 marks require manual review':'5'),'Construction marking allocation missing.');
+   }
+   if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');await go('topic/js-4','[data-action="start-topic"]');click('[data-action="start-topic"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'default Unit 4 practice');assert(latestSession().items.map(q=>q.id).join(',')==='RI01,RI02,RI03,RI04','Optional construction leaked into topic defaults.');
+   return 'One unchanged worksheet snapshot, bilingual identities, student drawing space, revealed all-manual review key and generic/topic default exclusion passed.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

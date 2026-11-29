@@ -1,0 +1,88 @@
+{
+  "kind": "secondary-mathquiz-paper",
+  "schema": 1,
+  "generatorVersion": 2,
+  "title": "Construct exact lengths — optional investigation",
+  "seed": "construction-print-v1",
+  "lang": "en",
+  "layout": {
+    "format": "A4",
+    "perPage": 3
+  },
+  "items": [
+    {
+      "question": {
+        "id": "RI09",
+        "seed": "construction-print-v1:0",
+        "version": 1,
+        "objective": "JS-4-4",
+        "classification": "enrichment",
+        "optional": true,
+        "resourceState": "author-draft",
+        "marks": 5,
+        "lines": 6,
+        "manualReason": true,
+        "model": {
+          "kind": "unit-segment-construction",
+          "unit": [
+            "A",
+            "B"
+          ],
+          "targets": [
+            "1/2",
+            "sqrt(2)",
+            "1+sqrt(2)"
+          ],
+          "tools": [
+            "unmarked-straightedge",
+            "compass"
+          ],
+          "triangle": {
+            "A": [
+              0,
+              0
+            ],
+            "B": [
+              1,
+              0
+            ],
+            "C": [
+              1,
+              1
+            ]
+          },
+          "midpoint": "M",
+          "extension": "P"
+        },
+        "math": "sqrt(2)",
+        "answer": "A labelled construction with steps and justification.",
+        "contract": {
+          "type": "manual"
+        },
+        "prompt": {
+          "en": "Optional investigation; all marks require manual review. Given AB = 1, use an unmarked straightedge and compass to construct lengths 1/2, sqrt(2) and 1+sqrt(2). Label your drawing, record the construction steps and justify each length. A measured decimal or sketch alone is insufficient.",
+          "zh": "選修探究，全部分數均須人手評閱。已知 AB = 1，用無刻度直尺和圓規構作長度 1/2、sqrt(2) 及 1+sqrt(2)。在圖上加上標記，記錄構作步驟並論證每個長度。只有量度所得的小數或草圖並不足夠。"
+        },
+        "hint": {
+          "en": "Bisect AB for the rational length. For sqrt(2), construct a right triangle with two unit legs. Transfer its diagonal with a compass to extend the unit segment. Explain how you construct the perpendicular.",
+          "zh": "平分 AB 可得有理數長度。要構作 sqrt(2)，可先構作兩條直角邊均為單位長度的直角三角形，再用圓規把斜邊長度移到單位線段的延長線上。須交代垂線的構作方法。"
+        },
+        "solution": {
+          "en": "One method: (1) Circles of radius AB centred at A and B meet above and below AB; join their intersections. This perpendicular bisector meets AB at M, so AM = 1/2. (2) Extend AB. A circle centred at B through A marks X = A and Y on opposite sides of B. Circles centred at X and Y, both of radius XY, have two intersections; their joining line is perpendicular at B. Mark C on it with BC = AB = 1. Pythagoras gives AC^2 = 1^2+1^2 = 2, so AC = sqrt(2). (3) A circle centred at B with radius AC meets ray AB beyond B at P. Then AP = AB+BP = 1+sqrt(2). Measuring the illustration is not a proof.",
+          "zh": "一個方法：(1) 以 A、B 為圓心、AB 為半徑畫圓，連接 AB 上下兩交點。此垂直平分線與 AB 交於 M，故 AM = 1/2。(2) 延長 AB；以 B 為圓心、BA 為半徑畫圓，在 B 兩側取得 X = A 及 Y。再以 X、Y 為圓心、XY 為半徑畫圓，連接兩交點，構作過 B 的垂線。在垂線上取 C，使 BC = AB = 1。由畢氏定理，AC^2 = 1^2+1^2 = 2，故 AC = sqrt(2)。(3) 以 B 為圓心、AC 為半徑畫圓，與射線 AB 在 B 以外交於 P，則 AP = AB+BP = 1+sqrt(2)。量度示意圖不等於證明。"
+        },
+        "reasonRubric": {
+          "en": "Review the unit/tool assumptions, midpoint construction, perpendicular and unit-leg construction, Pythagoras justification, and compass transfer/addition. A decimal, picture or self-review alone does not verify the construction. Retain the drawing separately when working online.",
+          "zh": "評閱單位長度及工具假設、中點構作、垂線與單位直角邊的構作、畢氏定理的論證，以及圓規移長與長度相加。只有小數、圖片或自我覆核均不能核實構作。網上作答時，請另行保存繪圖。"
+        },
+        "diagram": {
+          "type": "construction-model",
+          "phase": "unit"
+        },
+        "exposureKey": "RI09:unit-segment-construction-v1"
+      },
+      "marks": 5,
+      "lines": 6
+    }
+  ]
+}
