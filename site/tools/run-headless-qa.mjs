@@ -16,6 +16,7 @@ const sourceHash=createHash('sha256').update(fs.readFileSync(path.join(site,'ind
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};
 const reportNode="document.querySelector('#headless-evidence')";
 const printScript=`
+import {identity as computePaperIdentity} from '../src/papers/paper.mjs';
 const files=['en_Student','en_Solutions','zh_Student','zh_Solutions'];
 const results=[];let failure=null;
 try {
@@ -24,6 +25,7 @@ try {
   await new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=reject;frame.src='../samples/rational/'+file+'.html';});
   await frame.contentDocument.fonts.ready;
   const doc=frame.contentDocument,key=file.endsWith('Solutions'),spec=await (await fetch('../samples/rational/'+file.slice(0,2)+'_Specification.json')).json();
+  const fingerprint=await computePaperIdentity(spec);
   const pages=[...doc.querySelectorAll('.paper-page')],questions=[...doc.querySelectorAll('.paper-question')];
   const measurements=pages.map((page,index)=>{
    const box=page.getBoundingClientRect(),footer=page.querySelector('.paper-footer').getBoundingClientRect();
@@ -34,8 +36,8 @@ try {
   const marks=doc.querySelectorAll('.solution').length,working=doc.querySelectorAll('.paper-work').length;
   const math=[...doc.querySelectorAll('msqrt,mroot,mover')].map(e=>{const r=e.getBoundingClientRect();return {tag:e.tagName,width:r.width,height:r.height};});
   const identity=[...doc.querySelectorAll('.paper-footer')].map(e=>e.textContent.trim());
-  const pass=pages.length===6&&questions.length===8&&numbering.every((n,i)=>n===i+1)&&marks===(key?8:0)&&working===(key?0:spec.items.reduce((n,i)=>n+i.lines,0))&&measurements.every(p=>p.pass)&&math.length>0&&math.every(m=>m.width>0&&m.height>0);
-  results.push({file:file+'.html',pages:pages.length,questions:questions.length,solutionBlocks:marks,workingLines:working,numbering,identity,math,measurements,pass});frame.remove();
+  const pass=pages.length===6&&questions.length===8&&numbering.every((n,i)=>n===i+1)&&marks===(key?8:0)&&working===(key?0:spec.items.reduce((n,i)=>n+i.lines,0))&&identity.every(s=>s.startsWith(fingerprint.slice(0,12)))&&measurements.every(p=>p.pass)&&math.length>0&&math.every(m=>m.width>0&&m.height>0);
+  results.push({file:file+'.html',fingerprint,pages:pages.length,questions:questions.length,solutionBlocks:marks,workingLines:working,numbering,identity,math,measurements,pass});frame.remove();
  }
 }catch(e){failure=String(e.message||e);}
 ${reportNode}.textContent=JSON.stringify({kind:'secondary-mathquiz-rational-print-layout',mode:'headless Chrome HTML geometry; no physical-print claim',sourceHash:${JSON.stringify(sourceHash)},results,failure,pass:!failure&&results.length===4&&results.every(r=>r.pass),actualPDF:false,physicalPrint:false});
@@ -45,7 +47,9 @@ const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');let decoded=decodeURIComponent(url.pathname);
   if(decoded==='/qa/headless.html'){
    let html=fs.readFileSync(path.join(site,'qa/index.html'),'utf8');
-   html=html.replace(/src="runner\.mjs(?:\?v=[^"]*)?"/,'src="headless-runner.mjs"').replace('</body>','<pre id="headless-evidence"></pre></body>');
+   // The interactive runner's frame follows its long results list. Keep that
+   // frame on-screen in this test copy so native animation-frame checks paint.
+   html=html.replace(/src="runner\.mjs(?:\?v=[^"]*)?"/,'src="headless-runner.mjs"').replace('</head>','<style>#application{position:fixed;top:0;left:0;background:white;z-index:10}</style></head>').replace('</body>','<pre id="headless-evidence"></pre></body>');
    res.writeHead(200,{'Content-Type':mime['.html']});res.end(html);return;
   }
   if(decoded==='/qa/headless-print.html'){
