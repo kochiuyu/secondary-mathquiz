@@ -1,3 +1,4 @@
+import {surdMath} from './surds.mjs';
 import {rationalMath,rationalDiagram} from './rational-diagrams.mjs';
 import {estimationDiagram} from './estimation-diagrams.mjs';
 import {ratioDiagram} from './ratio-diagrams.mjs';
@@ -10,6 +11,7 @@ import {expressionDiagram} from './expression-diagrams.mjs';
 export const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const optionLabel=(o,lang='en')=>typeof o.label==='string'?o.label:o.label?.[lang]||'';
 export function math(text){
+ const surdNotation=surdMath(text);if(surdNotation)return surdNotation;
  const rootNotation=rationalMath(text);if(rootNotation)return rootNotation;
  // Render our authored, bounded fixture notation with native MathML; text fallback is its aria-label.
  const tokens=String(text).match(/\d+\/\d+|\d+(?:\.\d+)?|[A-Za-zαβγ]|[^\s]/g)||[],parts=[];

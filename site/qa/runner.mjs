@@ -1,4 +1,4 @@
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=83b18b417aaa';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=f8bea0b964de';
 import {identity} from '../src/papers/paper.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
@@ -436,7 +436,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
     if(appDocument().documentElement.lang!==(language==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
     await go('rational','[data-action="rational-check"]');assert(el('.lesson-grid').children.length===2,'Missing foundation lessons.');
     frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'roots mobile viewport');
-    for(const id of ['RI-L1','RI-L2']){await go('lesson/'+id,'[data-action="rational-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('.lesson-roadmap [aria-current="step"]')?.getAttribute('href')==='#lesson/'+id,'current root lesson');assert(el('.lesson-roadmap').querySelectorAll('a').length===2,'Root roadmap incomplete.');assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Root lesson overflow.');assert(currentProfile().studied.includes('lesson:'+id+':v1'),'Root exposure lost.');}
+    for(const id of ['RI-L1','RI-L2']){await go('lesson/'+id,'[data-action="rational-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('.lesson-roadmap [aria-current="step"]')?.getAttribute('href')==='#lesson/'+id,'current root lesson');assert(el('.lesson-roadmap').querySelectorAll('a').length===4,'Root roadmap incomplete.');assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Root lesson overflow.');assert(currentProfile().studied.includes('lesson:'+id+':v1'),'Root exposure lost.');}
    }
    frame.width='1120';return 'Both foundation lessons in both languages retained exposure and reflowed at 390px.';
   });
@@ -454,6 +454,52 @@ document.querySelector('#run').addEventListener('click',async()=>{
    if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
    for(const language of ['en','zh']){change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'root paper identity');assert(el('#paper-pages').querySelectorAll('.solution').length===4,'Root key incomplete.');assert(el('#paper-pages').querySelector('msqrt,mroot'),'Native radical notation missing.');assert(el('#paper-pages').textContent.includes(language==='en'?'manual review':'自動核對'),'Root reason review missing.');}
    return 'Four snapshots reopened unchanged; both language identities, native roots and manual review keys passed.';
+  });
+
+  await step('A40',async()=>{
+   for(const language of ['en','zh']){
+    if(appDocument().documentElement.lang!==(language==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
+    await go('rational','[data-action="surds-check"]');assert(el('.surd-route').textContent.includes(language==='en'?'NON-FOUNDATION':'非基礎'),'Additional route lost its label.');
+    frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'surd mobile viewport');
+    for(const id of ['RI-L3','RI-L4']){
+     await go('lesson/'+id,'[data-action="rational-lesson-check"]');await waitFor(()=>el('.lesson-roadmap [aria-current="step"]').getAttribute('href')==='#lesson/'+id,'current surd lesson');
+     assert(el('.lesson-roadmap').querySelectorAll('a').length===4,'Four-lesson roadmap missing.');
+     assert(el('.page-heading').textContent.includes(language==='en'?'NON-FOUNDATION':'非基礎'),'Lesson scope missing.');
+     assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Surd lesson overflows at 390px.');
+     assert(currentProfile().studied.includes('lesson:'+id+':v1'),'Surd exposure lost.');
+     assert(el('.lesson-model').querySelector('msqrt'),'Surd model does not render a native root.');
+    }
+   }
+   frame.width='1120';return 'Two additional lessons in both languages retain scope labels, native roots, exposure and 390px reflow.';
+  });
+  await step('A41',async()=>{
+   if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
+   await go('rational','[data-action="surds-check"]');click('[data-action="surds-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-input'),'surd answer field');
+   const s=latestSession();assert(s.items.map(q=>q.id).join(',')==='RI05,RI06,RI07,RI08','Additional check scope wrong.');
+   input('#answer-input','');click('[data-action="key"][data-key="sqrt("]');assert(el('#answer-input').value==='sqrt()'&&el('#answer-input').selectionStart===5,'Root button did not insert at caret.');
+   input('#answer-input','sqrt(12)');assert(el('#surd-preview').querySelector('msqrt'),'Input preview missing.');
+   click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'surd draft reload');assert(el('#answer-input').value==='sqrt(12)'&&latestSession().id===s.id,'Surd draft changed.');click('[data-action="language"]');
+   checkAnswer('1/(1+sqrt(2))','Unsupported input must stay in the draft.');assert(latestSession().responses[0].attempts.length===0,'Unsupported expression counted as an attempt.');assert(el('#answer-input').value==='1/(1+sqrt(2))','Unsupported draft erased.');
+   const q=s.items[0];checkAnswer('('+q.answer+')+0','Value is exact, but this has an unfinished product.');assert(latestSession().responses[0].attempts.at(-1).status==='wrong-form','Equivalent unsimplified form accepted.');assert(el('.feedback').textContent.includes('simplify'),'Surd-specific form feedback absent.');
+   for(let i=0;i<4;i++){
+    const item=latestSession().items[i];checkAnswer(item.answer,'Square factors, matching radicals and nonzero denominators.');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Exact surd rejected.');assert(latestSession().responses[i].manualReview===null,'Reason automatically reviewed.');
+    click('[data-action="solution"]');click('[data-action="self-review"]');assert(latestSession().responses[i].manualReview==='self','Surd self-review not recorded.');input('#answer-input',item.answer+'+0');assert(latestSession().responses[i].manualReview===null,'Edited answer retained review.');
+    checkAnswer(item.answer,'Recheck each equality.');click('[data-action="self-review"]');input('#reason-input','A revised equality');assert(latestSession().responses[i].manualReview===null,'Edited reason retained review.');click('[data-action="next"]');
+   }
+   assert(el('.result-grid').textContent.includes('4 / 4'),'Surd denominator wrong.');
+   await go('progress','#progress-import');const before=currentProfile();input('#progress-import',JSON.stringify({kind:'secondary-mathquiz-progress',schema:1,profile:before}));click('[data-action="review-progress"]');assert(appDocument().querySelector('[data-action="confirm-progress"]'),'Surd backup rejected.');click('[data-action="cancel-progress"]');assert(JSON.stringify(currentProfile())===JSON.stringify(before),'Backup review changed work.');
+   return 'Exact values, requested form, root insertion, interpreted preview, unsupported draft retention, bilingual reload, review invalidation and backup validation passed.';
+  });
+  await step('A42',async()=>{
+   await go('setup/practice','#session-setup');assert([...appDocument().querySelectorAll('[name="family"]')].filter(x=>/^RI0[5-8]$/.test(x.value)).every(x=>!x.checked),'Non-foundation families forced into generic practice defaults.');
+   await go('paper','#paper-setup');assert([...appDocument().querySelectorAll('[name="family"]')].filter(x=>/^RI0[5-8]$/.test(x.value)).every(x=>!x.checked),'Non-foundation families forced into paper defaults.');
+   await go('rational','[data-action="surds-paper"]');click('[data-action="surds-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'surd paper');
+   const snapshot=JSON.stringify(currentProfile().paper);assert(currentProfile().paper.items.length===8&&currentProfile().paper.items.every(i=>/^RI0[5-8]$/.test(i.question.id)),'Surd paper scope wrong.');
+   await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'surd paper reload');assert(JSON.stringify(currentProfile().paper)===snapshot,'Surd paper snapshots changed.');
+   if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
+   for(const language of ['en','zh']){change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>el('#paper-id').textContent===hash.slice(0,12),'surd paper identity');assert(el('#paper-pages').querySelectorAll('.solution').length===8,'Surd review key incomplete.');assert(el('#paper-pages').querySelector('msqrt'),'Native surd notation absent.');}
+   await go('rational','[data-action="rational-check"]');click('[data-action="rational-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'foundation default check');assert(latestSession().items.map(q=>q.id).join(',')==='RI01,RI02,RI03,RI04','Surds leaked into foundation check.');
+   return 'Generic defaults exclude the additional families; eight paper snapshots, bilingual identities and keys survived reload; foundation defaults still select four foundation families.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}
