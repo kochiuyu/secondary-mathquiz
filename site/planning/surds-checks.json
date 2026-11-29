@@ -1,0 +1,41 @@
+{
+  "kind": "secondary-mathquiz-surd-release-checks",
+  "version": "0.15.0",
+  "date": "2026-11-29",
+  "timezone": "Asia/Hong_Kong",
+  "source_sha256": "fe4c03632eb1ac321a5492ecb064b170b49b33b9a9783395a1dfa22f2c62b086",
+  "curriculum_families": 64,
+  "bilingual_author_draft_lessons": 31,
+  "coverage": {
+    "records": 237,
+    "state": "planned"
+  },
+  "node_tests": {
+    "pass": 115,
+    "fail": 0,
+    "report": "surds-tests.txt"
+  },
+  "browser": {
+    "pass": 42,
+    "fail": 0,
+    "source_matched": true,
+    "report": "browser-surds-run.json",
+    "execution": "isolated CI headless Chrome/ChromeDriver; real compositor clock"
+  },
+  "booklets": {
+    "documents": 4,
+    "html_pages": 16,
+    "pass": true,
+    "specification_fingerprints_matched": true,
+    "report": "surds-print-layout.json"
+  },
+  "ci_provenance": "surds-ci-provenance.json",
+  "pending": [
+    "Actual PDF/physical printing",
+    "Native keyboard and 200% zoom",
+    "Spoken output",
+    "Independent mathematics and Traditional Chinese review",
+    "Classroom review"
+  ],
+  "next": "RI09 / RI-L5: optional, wholly manual construction investigation"
+}

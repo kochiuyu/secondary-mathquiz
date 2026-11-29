@@ -1,0 +1,20 @@
+{
+  "kind": "secondary-mathquiz-surd-ci-provenance",
+  "date": "2026-11-29",
+  "timezone": "Asia/Hong_Kong",
+  "repository": "kochiuyu/secondary-mathquiz",
+  "candidate_commit": "b98d0150b019828ff98e42ef38ce7bf210579c7b",
+  "run_id": 46271480712,
+  "job_id": 141373148892,
+  "run_url": "https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46271480712",
+  "conclusion": "success",
+  "source_sha256": "fe4c03632eb1ac321a5492ecb064b170b49b33b9a9783395a1dfa22f2c62b086",
+  "node_tests": {
+    "pass": 115,
+    "fail": 0
+  },
+  "bundle_syntax": "pass",
+  "acceptance_syntax": "pass",
+  "workflow_evidence": "browser-surds-run.json",
+  "booklet_evidence": "surds-print-layout.json"
+}

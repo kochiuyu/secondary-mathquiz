@@ -14,7 +14,7 @@ Development commands:
     node tools/run-headless-qa.mjs --surds
     node tools/run-headless-qa.mjs --print --surds
 
-The browser commands need an installed Chrome/ChromeDriver pair (`MATHQUIZ_CHROME`, `MATHQUIZ_CHROMEDRIVER`). CI supplies both and Chinese fonts. `--surds` writes new evidence names so historical foundation reports are preserved. Rebuild default/portable/QA copies together after source edits. All 115 Node tests and both syntax checks pass; current browser/print execution status is in planning/release-surds-v1.md.
+The browser commands need an installed Chrome/ChromeDriver pair (`MATHQUIZ_CHROME`, `MATHQUIZ_CHROMEDRIVER`). CI supplies both and Chinese fonts. `--surds` writes new evidence names so historical foundation reports are preserved. Rebuild default/portable/QA copies together after source edits. All 115 Node tests, both syntax checks, all 42 current-source browser workflows and all 16 booklet HTML pages pass. See planning/release-surds-v1.md, planning/surds-checks.json and the linked raw reports/CI provenance.
 
 The opt-in `quadratic-surd` contract has version 1 and a canonical coefficient map. `src/math/marking.mjs` dispatches new contracts to the bounded surd marker; legacy exact parsers remain unchanged. Simplest-form checking is structural. Decimal approximations do not equal irrational answers. Answers can include unlike-term sums, rational results and cancellation to zero. Unsupported input is retained for editing and is excluded from attempts. The root button inserts `sqrt()` at the caret; previews show the entered expression without simplifying it.
 
