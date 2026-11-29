@@ -1,0 +1,454 @@
+{
+  "kind": "secondary-mathquiz-paper",
+  "schema": 1,
+  "generatorVersion": 2,
+  "title": "Exact surds — non-foundation review",
+  "seed": "surds-print-v1",
+  "lang": "en",
+  "layout": {
+    "format": "A4",
+    "perPage": 3
+  },
+  "items": [
+    {
+      "question": {
+        "id": "RI05",
+        "seed": "surds-print-v1:0",
+        "version": 1,
+        "objective": "JS-4-3",
+        "classification": "non-foundation",
+        "marks": 3,
+        "lines": 5,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "rational-radicand",
+          "n": 12,
+          "den": 3,
+          "coefficient": "3",
+          "coefficientDen": "1"
+        },
+        "math": "(3)*sqrt(4)",
+        "answer": "6",
+        "prompt": {
+          "en": "Give the exact value in simplest form. Collect like surds, use reduced coefficients and leave no surd in a denominator. Explain your steps.",
+          "zh": "求最簡根式的準確值。合併同類根式、約簡係數，並把分母有理化。說明你的步驟。"
+        },
+        "hint": {
+          "en": "Extract square factors. For a rational radicand p/q, use sqrt(p*q)/q (q > 0), then reduce the rational coefficient.",
+          "zh": "先提出平方因數。若被開方數為 p/q，可用 sqrt(p*q)/q（q > 0），再約簡有理數係數。"
+        },
+        "solution": {
+          "en": "Extract square factors. For a rational radicand p/q, use sqrt(p*q)/q (q > 0), then reduce the rational coefficient. Answer: 6.",
+          "zh": "先提出平方因數。若被開方數為 p/q，可用 sqrt(p*q)/q（q > 0），再約簡有理數係數。 答案：6。"
+        },
+        "reasonRubric": {
+          "en": "Check each equality and sign, square-factor extraction and any rationalisation. Automatic checking verifies the final value and requested form; the explanation requires manual review.",
+          "zh": "檢查每一步等式、正負號、平方因數的提出及分母有理化。自動批改只檢查答案的值和指定形式，解說須另作人手評閱。"
+        },
+        "contract": {
+          "type": "quadratic-surd",
+          "version": 1,
+          "answer": "6",
+          "canonical": [
+            {
+              "radicand": 1,
+              "n": "6",
+              "d": "1"
+            }
+          ],
+          "form": "simplest"
+        },
+        "exposureKey": "RI05:rational-radicand"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "RI06",
+        "seed": "surds-print-v1:1",
+        "version": 1,
+        "objective": "JS-4-3",
+        "classification": "non-foundation",
+        "marks": 3,
+        "lines": 5,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "unlike",
+          "d": 3,
+          "e": 6,
+          "k": 3,
+          "a": 2,
+          "b": 2
+        },
+        "math": "2*sqrt(27)+2*sqrt(3)+sqrt(6)",
+        "answer": "8*sqrt(3)+sqrt(6)",
+        "prompt": {
+          "en": "Give the exact value in simplest form. Collect like surds, use reduced coefficients and leave no surd in a denominator. Explain your steps.",
+          "zh": "求最簡根式的準確值。合併同類根式、約簡係數，並把分母有理化。說明你的步驟。"
+        },
+        "hint": {
+          "en": "Simplify each root first. Add coefficients only when the remaining squarefree radicands match; unlike surds stay separate. Cancellation may give zero.",
+          "zh": "先化簡每個根式；只有被開方數相同的同類根式才可合併係數。不同類的根式保留，互相抵消可得零。"
+        },
+        "solution": {
+          "en": "Simplify each root first. Add coefficients only when the remaining squarefree radicands match; unlike surds stay separate. Cancellation may give zero. Answer: 8*sqrt(3)+sqrt(6).",
+          "zh": "先化簡每個根式；只有被開方數相同的同類根式才可合併係數。不同類的根式保留，互相抵消可得零。 答案：8*sqrt(3)+sqrt(6)。"
+        },
+        "reasonRubric": {
+          "en": "Check each equality and sign, square-factor extraction and any rationalisation. Automatic checking verifies the final value and requested form; the explanation requires manual review.",
+          "zh": "檢查每一步等式、正負號、平方因數的提出及分母有理化。自動批改只檢查答案的值和指定形式，解說須另作人手評閱。"
+        },
+        "contract": {
+          "type": "quadratic-surd",
+          "version": 1,
+          "answer": "8*sqrt(3)+sqrt(6)",
+          "canonical": [
+            {
+              "radicand": 3,
+              "n": "8",
+              "d": "1"
+            },
+            {
+              "radicand": 6,
+              "n": "1",
+              "d": "1"
+            }
+          ],
+          "form": "simplest"
+        },
+        "exposureKey": "RI06:unlike"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "RI07",
+        "seed": "surds-print-v1:2",
+        "version": 1,
+        "objective": "JS-4-3",
+        "classification": "non-foundation",
+        "marks": 3,
+        "lines": 5,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "rational-product",
+          "d": 5,
+          "e": 5,
+          "a": 1,
+          "b": 3,
+          "den": 1
+        },
+        "math": "(1/1)*sqrt(5)*(3)*sqrt(5)",
+        "answer": "15",
+        "prompt": {
+          "en": "Give the exact value in simplest form. Collect like surds, use reduced coefficients and leave no surd in a denominator. Explain your steps.",
+          "zh": "求最簡根式的準確值。合併同類根式、約簡係數，並把分母有理化。說明你的步驟。"
+        },
+        "hint": {
+          "en": "Multiply the rational coefficients and the nonnegative radicands separately, then extract square factors. In particular, sqrt(d)*sqrt(d) = d.",
+          "zh": "分別相乘有理數係數和非負的被開方數，再提出平方因數。特別是 sqrt(d)*sqrt(d) = d。"
+        },
+        "solution": {
+          "en": "Multiply the rational coefficients and the nonnegative radicands separately, then extract square factors. In particular, sqrt(d)*sqrt(d) = d. Answer: 15.",
+          "zh": "分別相乘有理數係數和非負的被開方數，再提出平方因數。特別是 sqrt(d)*sqrt(d) = d。 答案：15。"
+        },
+        "reasonRubric": {
+          "en": "Check each equality and sign, square-factor extraction and any rationalisation. Automatic checking verifies the final value and requested form; the explanation requires manual review.",
+          "zh": "檢查每一步等式、正負號、平方因數的提出及分母有理化。自動批改只檢查答案的值和指定形式，解說須另作人手評閱。"
+        },
+        "contract": {
+          "type": "quadratic-surd",
+          "version": 1,
+          "answer": "15",
+          "canonical": [
+            {
+              "radicand": 1,
+              "n": "15",
+              "d": "1"
+            }
+          ],
+          "form": "simplest"
+        },
+        "exposureKey": "RI07:rational-product"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "RI08",
+        "seed": "surds-print-v1:3",
+        "version": 1,
+        "objective": "JS-4-3",
+        "classification": "non-foundation",
+        "marks": 3,
+        "lines": 5,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "rationalise",
+          "d": 2,
+          "e": 3,
+          "a": 1,
+          "b": -3
+        },
+        "math": "(1)/(-3*sqrt(3))",
+        "answer": "-sqrt(3)/9",
+        "prompt": {
+          "en": "Give the exact value in simplest form. Collect like surds, use reduced coefficients and leave no surd in a denominator. Explain your steps.",
+          "zh": "求最簡根式的準確值。合併同類根式、約簡係數，並把分母有理化。說明你的步驟。"
+        },
+        "hint": {
+          "en": "The single-term divisor is nonzero. Multiply numerator and denominator by its radical, simplify, then collect any like terms. Binomial denominators are outside this lesson.",
+          "zh": "除數是非零的單項根式。分子和分母同乘分母的根式，再化簡並合併同類項。本課不包括二項式分母。"
+        },
+        "solution": {
+          "en": "The single-term divisor is nonzero. Multiply numerator and denominator by its radical, simplify, then collect any like terms. Binomial denominators are outside this lesson. Answer: -sqrt(3)/9.",
+          "zh": "除數是非零的單項根式。分子和分母同乘分母的根式，再化簡並合併同類項。本課不包括二項式分母。 答案：-sqrt(3)/9。"
+        },
+        "reasonRubric": {
+          "en": "Check each equality and sign, square-factor extraction and any rationalisation. Automatic checking verifies the final value and requested form; the explanation requires manual review.",
+          "zh": "檢查每一步等式、正負號、平方因數的提出及分母有理化。自動批改只檢查答案的值和指定形式，解說須另作人手評閱。"
+        },
+        "contract": {
+          "type": "quadratic-surd",
+          "version": 1,
+          "answer": "-sqrt(3)/9",
+          "canonical": [
+            {
+              "radicand": 3,
+              "n": "-1",
+              "d": "9"
+            }
+          ],
+          "form": "simplest"
+        },
+        "exposureKey": "RI08:rationalise"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "RI05",
+        "seed": "surds-print-v1:4",
+        "version": 1,
+        "objective": "JS-4-3",
+        "classification": "non-foundation",
+        "marks": 3,
+        "lines": 5,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "rational-radicand",
+          "n": 12,
+          "den": 3,
+          "coefficient": "-3",
+          "coefficientDen": "1"
+        },
+        "math": "(-3)*sqrt(4)",
+        "answer": "-6",
+        "prompt": {
+          "en": "Give the exact value in simplest form. Collect like surds, use reduced coefficients and leave no surd in a denominator. Explain your steps.",
+          "zh": "求最簡根式的準確值。合併同類根式、約簡係數，並把分母有理化。說明你的步驟。"
+        },
+        "hint": {
+          "en": "Extract square factors. For a rational radicand p/q, use sqrt(p*q)/q (q > 0), then reduce the rational coefficient.",
+          "zh": "先提出平方因數。若被開方數為 p/q，可用 sqrt(p*q)/q（q > 0），再約簡有理數係數。"
+        },
+        "solution": {
+          "en": "Extract square factors. For a rational radicand p/q, use sqrt(p*q)/q (q > 0), then reduce the rational coefficient. Answer: -6.",
+          "zh": "先提出平方因數。若被開方數為 p/q，可用 sqrt(p*q)/q（q > 0），再約簡有理數係數。 答案：-6。"
+        },
+        "reasonRubric": {
+          "en": "Check each equality and sign, square-factor extraction and any rationalisation. Automatic checking verifies the final value and requested form; the explanation requires manual review.",
+          "zh": "檢查每一步等式、正負號、平方因數的提出及分母有理化。自動批改只檢查答案的值和指定形式，解說須另作人手評閱。"
+        },
+        "contract": {
+          "type": "quadratic-surd",
+          "version": 1,
+          "answer": "-6",
+          "canonical": [
+            {
+              "radicand": 1,
+              "n": "-6",
+              "d": "1"
+            }
+          ],
+          "form": "simplest"
+        },
+        "exposureKey": "RI05:rational-radicand"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "RI06",
+        "seed": "surds-print-v1:5",
+        "version": 1,
+        "objective": "JS-4-3",
+        "classification": "non-foundation",
+        "marks": 3,
+        "lines": 5,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "cancellation",
+          "d": 5,
+          "e": 3,
+          "k": 3,
+          "a": 2,
+          "b": 2
+        },
+        "math": "2*sqrt(45)-6*sqrt(5)",
+        "answer": "0",
+        "prompt": {
+          "en": "Give the exact value in simplest form. Collect like surds, use reduced coefficients and leave no surd in a denominator. Explain your steps.",
+          "zh": "求最簡根式的準確值。合併同類根式、約簡係數，並把分母有理化。說明你的步驟。"
+        },
+        "hint": {
+          "en": "Simplify each root first. Add coefficients only when the remaining squarefree radicands match; unlike surds stay separate. Cancellation may give zero.",
+          "zh": "先化簡每個根式；只有被開方數相同的同類根式才可合併係數。不同類的根式保留，互相抵消可得零。"
+        },
+        "solution": {
+          "en": "Simplify each root first. Add coefficients only when the remaining squarefree radicands match; unlike surds stay separate. Cancellation may give zero. Answer: 0.",
+          "zh": "先化簡每個根式；只有被開方數相同的同類根式才可合併係數。不同類的根式保留，互相抵消可得零。 答案：0。"
+        },
+        "reasonRubric": {
+          "en": "Check each equality and sign, square-factor extraction and any rationalisation. Automatic checking verifies the final value and requested form; the explanation requires manual review.",
+          "zh": "檢查每一步等式、正負號、平方因數的提出及分母有理化。自動批改只檢查答案的值和指定形式，解說須另作人手評閱。"
+        },
+        "contract": {
+          "type": "quadratic-surd",
+          "version": 1,
+          "answer": "0",
+          "canonical": [],
+          "form": "simplest"
+        },
+        "exposureKey": "RI06:cancellation"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "RI07",
+        "seed": "surds-print-v1:6",
+        "version": 1,
+        "objective": "JS-4-3",
+        "classification": "non-foundation",
+        "marks": 3,
+        "lines": 5,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "unlike-product",
+          "d": 6,
+          "e": 3,
+          "a": -1,
+          "b": 3,
+          "den": 1
+        },
+        "math": "(-1/1)*sqrt(6)*(3)*sqrt(3)",
+        "answer": "-9*sqrt(2)",
+        "prompt": {
+          "en": "Give the exact value in simplest form. Collect like surds, use reduced coefficients and leave no surd in a denominator. Explain your steps.",
+          "zh": "求最簡根式的準確值。合併同類根式、約簡係數，並把分母有理化。說明你的步驟。"
+        },
+        "hint": {
+          "en": "Multiply the rational coefficients and the nonnegative radicands separately, then extract square factors. In particular, sqrt(d)*sqrt(d) = d.",
+          "zh": "分別相乘有理數係數和非負的被開方數，再提出平方因數。特別是 sqrt(d)*sqrt(d) = d。"
+        },
+        "solution": {
+          "en": "Multiply the rational coefficients and the nonnegative radicands separately, then extract square factors. In particular, sqrt(d)*sqrt(d) = d. Answer: -9*sqrt(2).",
+          "zh": "分別相乘有理數係數和非負的被開方數，再提出平方因數。特別是 sqrt(d)*sqrt(d) = d。 答案：-9*sqrt(2)。"
+        },
+        "reasonRubric": {
+          "en": "Check each equality and sign, square-factor extraction and any rationalisation. Automatic checking verifies the final value and requested form; the explanation requires manual review.",
+          "zh": "檢查每一步等式、正負號、平方因數的提出及分母有理化。自動批改只檢查答案的值和指定形式，解說須另作人手評閱。"
+        },
+        "contract": {
+          "type": "quadratic-surd",
+          "version": 1,
+          "answer": "-9*sqrt(2)",
+          "canonical": [
+            {
+              "radicand": 2,
+              "n": "-9",
+              "d": "1"
+            }
+          ],
+          "form": "simplest"
+        },
+        "exposureKey": "RI07:unlike-product"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "RI08",
+        "seed": "surds-print-v1:7",
+        "version": 1,
+        "objective": "JS-4-3",
+        "classification": "non-foundation",
+        "marks": 3,
+        "lines": 5,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "mixed",
+          "d": 7,
+          "e": 2,
+          "a": 1,
+          "b": 1
+        },
+        "math": "((1*sqrt(7))/(sqrt(2)))+sqrt(7)",
+        "answer": "sqrt(7)+sqrt(14)/2",
+        "prompt": {
+          "en": "Give the exact value in simplest form. Collect like surds, use reduced coefficients and leave no surd in a denominator. Explain your steps.",
+          "zh": "求最簡根式的準確值。合併同類根式、約簡係數，並把分母有理化。說明你的步驟。"
+        },
+        "hint": {
+          "en": "The single-term divisor is nonzero. Multiply numerator and denominator by its radical, simplify, then collect any like terms. Binomial denominators are outside this lesson.",
+          "zh": "除數是非零的單項根式。分子和分母同乘分母的根式，再化簡並合併同類項。本課不包括二項式分母。"
+        },
+        "solution": {
+          "en": "The single-term divisor is nonzero. Multiply numerator and denominator by its radical, simplify, then collect any like terms. Binomial denominators are outside this lesson. Answer: sqrt(7)+sqrt(14)/2.",
+          "zh": "除數是非零的單項根式。分子和分母同乘分母的根式，再化簡並合併同類項。本課不包括二項式分母。 答案：sqrt(7)+sqrt(14)/2。"
+        },
+        "reasonRubric": {
+          "en": "Check each equality and sign, square-factor extraction and any rationalisation. Automatic checking verifies the final value and requested form; the explanation requires manual review.",
+          "zh": "檢查每一步等式、正負號、平方因數的提出及分母有理化。自動批改只檢查答案的值和指定形式，解說須另作人手評閱。"
+        },
+        "contract": {
+          "type": "quadratic-surd",
+          "version": 1,
+          "answer": "sqrt(7)+sqrt(14)/2",
+          "canonical": [
+            {
+              "radicand": 7,
+              "n": "1",
+              "d": "1"
+            },
+            {
+              "radicand": 14,
+              "n": "1",
+              "d": "2"
+            }
+          ],
+          "form": "simplest"
+        },
+        "exposureKey": "RI08:mixed"
+      },
+      "marks": 3,
+      "lines": 6
+    }
+  ]
+}

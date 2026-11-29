@@ -25,3 +25,5 @@
 .estimation-model{display:block;width:100%;max-width:560px;height:auto;margin:1rem auto}
 
 .rational-figure{margin:1rem 0}.rational-figure svg{display:block;width:100%;max-height:180px}.rational-figure figcaption{color:#526a77;font-size:.9rem;line-height:1.5}.rational-figure svg text{font:18px "Segoe UI","Microsoft JhengHei",sans-serif;text-anchor:middle;fill:#173349;stroke:none}
+
+.surd-preview{min-height:2.8rem;padding:.75rem;margin:.5rem 0;overflow-x:auto;background:#f1f7f5;border-radius:.5rem}.surd-preview math{font-size:1.4rem}.square-factor-model{display:flex;align-items:center;gap:1.5rem}.square-factor-grid{display:grid;grid-template-columns:repeat(3,2.5rem);flex-shrink:0}.square-factor-grid span{border:1px solid #176d65;aspect-ratio:1;display:grid;place-items:center;background:#e5f3ed}.square-factor-model figcaption{min-width:0}.square-factor-model math{display:inline-block}@media(max-width:600px){.square-factor-model{flex-direction:column;align-items:flex-start}}

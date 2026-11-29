@@ -1,5 +1,5 @@
 // Opt-in exact quadratic surds. No decimal tolerance and no learner-code execution.
-// This module is deliberately not wired into learner questions until the Unit 4 release.
+// Connected through the opt-in shared marker; historical exact contracts remain separate.
 import {Q,InputError} from './exact.mjs';
 
 export const SURD_CONTRACT_VERSION=1;

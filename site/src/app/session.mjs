@@ -1,5 +1,5 @@
 import {generate,makeItems} from '../math/registry.mjs';
-import {mark} from '../math/exact.mjs';
+import {markAnswer} from '../math/marking.mjs';
 import {questionSnapshotMatches} from '../papers/paper.mjs';
 const sessionSeed=s=>typeof s==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,59}$/.test(s);
 export function createSession(ids,seed,mode='practice',count=6){
@@ -34,10 +34,10 @@ export function selfReviewReason(session,index){
  if(!q.manualReason||!r.solution||!r.attempts.length||!r.reason.trim()||r.input!==r.attempts.at(-1).input)throw new Error('Write a reason, record/check the current answer and compare the solution before self-reviewing.');
  r.manualReview='self';
 }
-export function answer(session,index,input){
+export function answer(session,index,input,lang='en'){
  const response=session.responses[index],q=session.items[index];
  setAnswerDraft(session,index,input);if(response.manualReview&&response.attempts.at(-1)?.input!==response.input)response.manualReview=null;
- const result=mark(q.contract,input);
+ const result=markAnswer(q.contract,input,lang);
  response.input=String(input);
  if(!['empty','invalid','unsupported'].includes(result.status)){
   if(response.attempts.length>=100)response.attempts.splice(1,1); // Keep the original first attempt.

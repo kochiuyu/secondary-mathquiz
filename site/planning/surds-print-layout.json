@@ -1,0 +1,707 @@
+{
+  "kind": "secondary-mathquiz-surds-print-layout",
+  "mode": "headless Chrome HTML geometry; no physical-print claim",
+  "sourceHash": "fe4c03632eb1ac321a5492ecb064b170b49b33b9a9783395a1dfa22f2c62b086",
+  "results": [
+    {
+      "file": "en_Student.html",
+      "fingerprint": "ab4cad238acd020676fe942a9d4e18beb85bb4af2c7efccc2c825bafb179bc88",
+      "pages": 4,
+      "questions": 8,
+      "solutionBlocks": 0,
+      "workingLines": 48,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "ab4cad238acd · PAPER · EN1 / 4",
+        "ab4cad238acd · PAPER · EN2 / 4",
+        "ab4cad238acd · PAPER · EN3 / 4",
+        "ab4cad238acd · PAPER · EN4 / 4"
+      ],
+      "math": [
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.609375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 17.125,
+          "height": 14.796875
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.609375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 17.125,
+          "height": 14.796875
+        },
+        {
+          "tag": "msqrt",
+          "width": 17.125,
+          "height": 14.796875
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 468.75,
+              "footerClearance": 607.03125
+            },
+            {
+              "bottom": 767.359375,
+              "footerClearance": 308.421875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 470.40625,
+              "footerClearance": 605.375
+            },
+            {
+              "bottom": 785.0625,
+              "footerClearance": 290.71875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 468.75,
+              "footerClearance": 607.03125
+            },
+            {
+              "bottom": 767.359375,
+              "footerClearance": 308.421875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 470.40625,
+              "footerClearance": 605.375
+            },
+            {
+              "bottom": 786.90625,
+              "footerClearance": 288.875
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "en_Solutions.html",
+      "fingerprint": "ab4cad238acd020676fe942a9d4e18beb85bb4af2c7efccc2c825bafb179bc88",
+      "pages": 4,
+      "questions": 8,
+      "solutionBlocks": 8,
+      "workingLines": 0,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "ab4cad238acd · KEY · EN1 / 4",
+        "ab4cad238acd · KEY · EN2 / 4",
+        "ab4cad238acd · KEY · EN3 / 4",
+        "ab4cad238acd · KEY · EN4 / 4"
+      ],
+      "math": [
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.609375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 17.125,
+          "height": 14.796875
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.609375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        },
+        {
+          "tag": "msqrt",
+          "width": 17.125,
+          "height": 14.796875
+        },
+        {
+          "tag": "msqrt",
+          "width": 17.125,
+          "height": 14.796875
+        },
+        {
+          "tag": "msqrt",
+          "width": 24.109375,
+          "height": 21.109375
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 441.25,
+              "footerClearance": 634.53125
+            },
+            {
+              "bottom": 712.359375,
+              "footerClearance": 363.421875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 442.90625,
+              "footerClearance": 632.875
+            },
+            {
+              "bottom": 730.0625,
+              "footerClearance": 345.71875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 441.25,
+              "footerClearance": 634.53125
+            },
+            {
+              "bottom": 712.359375,
+              "footerClearance": 363.421875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 442.90625,
+              "footerClearance": 632.875
+            },
+            {
+              "bottom": 731.90625,
+              "footerClearance": 343.875
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "zh_Student.html",
+      "fingerprint": "0a4b0b3d2f24ef2de99a14adbda0b3b8451ff431d865814cab757697475905be",
+      "pages": 4,
+      "questions": 8,
+      "solutionBlocks": 0,
+      "workingLines": 48,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "0a4b0b3d2f24 · PAPER · ZH1 / 4",
+        "0a4b0b3d2f24 · PAPER · ZH2 / 4",
+        "0a4b0b3d2f24 · PAPER · ZH3 / 4",
+        "0a4b0b3d2f24 · PAPER · ZH4 / 4"
+      ],
+      "math": [
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 48.53125,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 25.375,
+          "height": 16.8125
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 48.53125,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 25.375,
+          "height": 16.8125
+        },
+        {
+          "tag": "msqrt",
+          "width": 25.375,
+          "height": 16.8125
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 448.390625,
+              "footerClearance": 627.390625
+            },
+            {
+              "bottom": 727.53125,
+              "footerClearance": 348.25
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 450.09375,
+              "footerClearance": 625.6875
+            },
+            {
+              "bottom": 744.21875,
+              "footerClearance": 331.5625
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 448.390625,
+              "footerClearance": 627.390625
+            },
+            {
+              "bottom": 727.53125,
+              "footerClearance": 348.25
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 450.09375,
+              "footerClearance": 625.6875
+            },
+            {
+              "bottom": 745.9375,
+              "footerClearance": 329.84375
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "zh_Solutions.html",
+      "fingerprint": "0a4b0b3d2f24ef2de99a14adbda0b3b8451ff431d865814cab757697475905be",
+      "pages": 4,
+      "questions": 8,
+      "solutionBlocks": 8,
+      "workingLines": 0,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "0a4b0b3d2f24 · KEY · ZH1 / 4",
+        "0a4b0b3d2f24 · KEY · ZH2 / 4",
+        "0a4b0b3d2f24 · KEY · ZH3 / 4",
+        "0a4b0b3d2f24 · KEY · ZH4 / 4"
+      ],
+      "math": [
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 48.53125,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 25.375,
+          "height": 16.8125
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 48.53125,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        },
+        {
+          "tag": "msqrt",
+          "width": 25.375,
+          "height": 16.8125
+        },
+        {
+          "tag": "msqrt",
+          "width": 25.375,
+          "height": 16.8125
+        },
+        {
+          "tag": "msqrt",
+          "width": 35.765625,
+          "height": 24.140625
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 378.890625,
+              "footerClearance": 696.890625
+            },
+            {
+              "bottom": 609.53125,
+              "footerClearance": 466.25
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 380.59375,
+              "footerClearance": 695.1875
+            },
+            {
+              "bottom": 626.21875,
+              "footerClearance": 449.5625
+            },
+            {
+              "bottom": 838.203125,
+              "footerClearance": 237.578125
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 397.546875,
+              "footerClearance": 678.234375
+            },
+            {
+              "bottom": 632.234375,
+              "footerClearance": 443.546875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 414.25,
+              "footerClearance": 661.53125
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "failure": null,
+  "pass": true,
+  "actualPDF": false,
+  "physicalPrint": false,
+  "execution": {
+    "date": "2026-11-29",
+    "timezone": "Asia/Hong_Kong",
+    "mode": "isolated headless Chrome",
+    "transport": "WebDriver with real compositor clock",
+    "processExit": 0,
+    "source_sha256": "fe4c03632eb1ac321a5492ecb064b170b49b33b9a9783395a1dfa22f2c62b086"
+  }
+}

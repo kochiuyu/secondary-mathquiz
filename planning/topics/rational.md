@@ -1,6 +1,6 @@
 # Rational and irrational numbers — implementation brief
 
-Status: source-checked plan, 22 November 2026 (Hong Kong). No new lesson, generator or answer contract is implemented by this document. The published application remains v0.13.0 with 56 curriculum families and 27 bilingual author-draft lessons. All 237 objective records remain planned.
+Status: original source-checked plan of 22 November 2026, with implementation continuation on 29 November. Foundation RI01–RI04 were merged in PR #2; the v0.15.0 candidate implements non-foundation RI05–RI08. RI09 remains planned. See the implementation continuation below and the linked release record. All 237 objective records remain planned.
 
 ## Source and scope
 
@@ -108,3 +108,7 @@ For arithmetic verification, use integer-power reversal for RI01 and independent
 Retain the existing browser-local learner-data policy and historical release evidence. Numeric or option correctness does not verify a written explanation. Exhausted model types remain prior exposure/practice; renaming numbers is not fresh conceptual evidence.
 
 No browser or print acceptance is claimed for this planning change. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain separate pending work. Record only tests actually run against the released implementation.
+
+## Implementation continuation — 29 November 2026
+
+The foundation slice was merged in PR #2. The v0.15.0 continuation implements RI05–RI08 and RI-L3/RI-L4, connecting the versioned exact-surd contract through shared marking, input previews, saved work, papers and all builds. Non-foundation selections remain separate from foundation defaults. See ../../site/planning/release-surds-v1.md for current verification. RI09/RI-L5 remain the next optional, wholly manual slice. All source classifications and planned coverage states are unchanged. The earlier status paragraphs above describe the original planning checkpoint.
