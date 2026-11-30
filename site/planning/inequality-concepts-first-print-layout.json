@@ -1,0 +1,911 @@
+{
+  "kind": "secondary-mathquiz-inequality-concepts-print-layout",
+  "mode": "headless Chrome HTML geometry; no physical-print claim",
+  "sourceHash": "814b8b5568774a3a1a9aa665d91bd03e38c8a708a8017104843198a1b91fd684",
+  "results": [
+    {
+      "file": "en_Student.html",
+      "fingerprint": "593fa9b1381f0f5e6fbfc0d9dbd208e72668c904791af75c887b36e4bfe749ce",
+      "pages": 6,
+      "questions": 8,
+      "solutionBlocks": 0,
+      "workingLines": 48,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "593fa9b1381f · PAPER · EN1 / 6",
+        "593fa9b1381f · PAPER · EN2 / 6",
+        "593fa9b1381f · PAPER · EN3 / 6",
+        "593fa9b1381f · PAPER · EN4 / 6",
+        "593fa9b1381f · PAPER · EN5 / 6",
+        "593fa9b1381f · PAPER · EN6 / 6"
+      ],
+      "math": [
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 15
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 25.3125
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 16
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 25.3125
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 25.3125
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 16
+        }
+      ],
+      "graphs": [
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "false",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "true",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "false",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "true",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "true",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "true",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "false",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "false",
+          "boundary": "-1/3",
+          "accessible": true
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 497.90625,
+              "footerClearance": 577.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 898.59375,
+              "footerClearance": 177.1875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 489.71875,
+              "footerClearance": 586.0625
+            },
+            {
+              "bottom": 870.71875,
+              "footerClearance": 205.0625
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 497.90625,
+              "footerClearance": 577.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 5,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 908.90625,
+              "footerClearance": 166.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 6,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 489.71875,
+              "footerClearance": 586.0625
+            },
+            {
+              "bottom": 848.21875,
+              "footerClearance": 227.5625
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "en_Solutions.html",
+      "fingerprint": "593fa9b1381f0f5e6fbfc0d9dbd208e72668c904791af75c887b36e4bfe749ce",
+      "pages": 6,
+      "questions": 8,
+      "solutionBlocks": 8,
+      "workingLines": 0,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "593fa9b1381f · KEY · EN1 / 6",
+        "593fa9b1381f · KEY · EN2 / 6",
+        "593fa9b1381f · KEY · EN3 / 6",
+        "593fa9b1381f · KEY · EN4 / 6",
+        "593fa9b1381f · KEY · EN5 / 6",
+        "593fa9b1381f · KEY · EN6 / 6"
+      ],
+      "math": [
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 15
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 25.3125
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 16
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 25.3125
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 25.3125
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 16
+        }
+      ],
+      "graphs": [
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "false",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "true",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "false",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "true",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "true",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "true",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "false",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "false",
+          "boundary": "-1/3",
+          "accessible": true
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 484.40625,
+              "footerClearance": 591.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 906.09375,
+              "footerClearance": 169.6875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 497.21875,
+              "footerClearance": 578.5625
+            },
+            {
+              "bottom": 906.71875,
+              "footerClearance": 169.0625
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 484.40625,
+              "footerClearance": 591.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 5,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 916.40625,
+              "footerClearance": 159.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 6,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 497.21875,
+              "footerClearance": 578.5625
+            },
+            {
+              "bottom": 863.21875,
+              "footerClearance": 212.5625
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "zh_Student.html",
+      "fingerprint": "045cadf954391b36df4fc6100b90c7679d21156a50c1ec17aa10d7d876dc2cb9",
+      "pages": 6,
+      "questions": 8,
+      "solutionBlocks": 0,
+      "workingLines": 48,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "045cadf95439 · PAPER · ZH1 / 6",
+        "045cadf95439 · PAPER · ZH2 / 6",
+        "045cadf95439 · PAPER · ZH3 / 6",
+        "045cadf95439 · PAPER · ZH4 / 6",
+        "045cadf95439 · PAPER · ZH5 / 6",
+        "045cadf95439 · PAPER · ZH6 / 6"
+      ],
+      "math": [
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 17
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 27.40625
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 19
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 27.40625
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 27.40625
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 19
+        }
+      ],
+      "graphs": [
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "false",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "true",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "false",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "true",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "true",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "true",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "false",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "false",
+          "boundary": "-1/3",
+          "accessible": true
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 477.40625,
+              "footerClearance": 598.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 878.09375,
+              "footerClearance": 197.6875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 491.8125,
+              "footerClearance": 583.96875
+            },
+            {
+              "bottom": 830.8125,
+              "footerClearance": 244.96875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 477.40625,
+              "footerClearance": 598.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 5,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 888.5,
+              "footerClearance": 187.28125
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 6,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 491.8125,
+              "footerClearance": 583.96875
+            },
+            {
+              "bottom": 830.8125,
+              "footerClearance": 244.96875
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "zh_Solutions.html",
+      "fingerprint": "045cadf954391b36df4fc6100b90c7679d21156a50c1ec17aa10d7d876dc2cb9",
+      "pages": 6,
+      "questions": 8,
+      "solutionBlocks": 8,
+      "workingLines": 0,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "045cadf95439 · KEY · ZH1 / 6",
+        "045cadf95439 · KEY · ZH2 / 6",
+        "045cadf95439 · KEY · ZH3 / 6",
+        "045cadf95439 · KEY · ZH4 / 6",
+        "045cadf95439 · KEY · ZH5 / 6",
+        "045cadf95439 · KEY · ZH6 / 6"
+      ],
+      "math": [
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 17
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 27.40625
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 19
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 27.40625
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 27.40625
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 19
+        }
+      ],
+      "graphs": [
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "false",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "true",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "false",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "true",
+          "boundary": "-1",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "true",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "true",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "left",
+          "included": "false",
+          "boundary": "-1/3",
+          "accessible": true
+        },
+        {
+          "width": 440,
+          "height": 65,
+          "direction": "right",
+          "included": "false",
+          "boundary": "-1/3",
+          "accessible": true
+        }
+      ],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 442.90625,
+              "footerClearance": 632.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 843.59375,
+              "footerClearance": 232.1875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 457.3125,
+              "footerClearance": 618.46875
+            },
+            {
+              "bottom": 782.8125,
+              "footerClearance": 292.96875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 442.90625,
+              "footerClearance": 632.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 5,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 854,
+              "footerClearance": 221.78125
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 6,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 457.3125,
+              "footerClearance": 618.46875
+            },
+            {
+              "bottom": 782.8125,
+              "footerClearance": 292.96875
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "failure": null,
+  "pass": true,
+  "actualPDF": false,
+  "physicalPrint": false,
+  "execution": {
+    "date": "2026-11-30",
+    "timezone": "Asia/Hong_Kong",
+    "mode": "isolated headless Chrome",
+    "transport": "WebDriver with real compositor clock",
+    "processExit": 0,
+    "source_sha256": "814b8b5568774a3a1a9aa665d91bd03e38c8a708a8017104843198a1b91fd684"
+  }
+}

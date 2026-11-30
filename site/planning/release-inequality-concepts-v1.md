@@ -1,4 +1,4 @@
-# Inequality concepts - v0.17.0 candidate
+# Inequality concepts - v0.17.0 release
 
 Implements step 2 of the [Unit 14 plan](../../planning/topics/inequalities.md), 30 November 2026 (Hong Kong). PR #5 is merged; its exact inequality checker remains standalone.
 
@@ -15,6 +15,16 @@ Two full English/Traditional Chinese lessons include readiness, explanations, co
 
 Application totals: 69 curriculum families, 34 bilingual lessons, ten topics and six separate development fixtures. The coordinated prerequisite proposal changes only site readiness; all official wording/classifications, the S3 proposal and 237 planned coverage states remain intact. Existing optional/non-foundation defaults and historical generators stay supported. LI05-LI08 are not exposed.
 
-All 141 Node tests and both bundle syntax checks pass locally. Six new integration tests cover 1,600 independent exact membership/order cases, graph semantics/coordinates, exposure, drafts/reviews, backups/papers, readiness consistency and module/default/portable/QA parity. Local Chrome failed to launch in the managed environment. A46-A48 add bilingual mobile graph, draft/exposure and paper/key workflows; hosted A01-A48 and four six-page bilingual booklet HTML documents (24 pages total) are pending in CI.
+All 141 Node tests, both bundle syntax checks, all 48 headless browser workflows and all 24 pages of the four bilingual worksheet HTML documents pass in CI run [46435489155](https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46435489155). Six new integration tests cover 1,600 independent exact membership/order cases, graph semantics/coordinates, exposure, drafts/reviews, backups/papers, readiness consistency and module/default/portable/QA parity.
 
 Actual PDFs and physical printouts, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. HTML geometry is not a physical-print result. Correct choices do not certify explanations. Historical reports retain their own source identities.
+
+
+## Retained verification
+
+- [Browser report](browser-inequality-concepts-run.json): A01–A48 pass, including bilingual 390px graphs, choices/reasons saved through reload, edited-review invalidation, conservative exposure, backup validation and paper/key identities.
+- [Booklet report](inequality-concepts-print-layout.json): four six-page English/Traditional Chinese student/key documents, 24 pages total; all checked A4 bounds, numbering, footer clearance, graphs, notation and student/key separation pass.
+- [Check summary](inequality-concepts-checks.json) and [CI provenance](inequality-concepts-ci-provenance.json).
+- [First browser run](browser-inequality-concepts-first-run.json): 47 passes and one A47 timeout. The test requested two questions from a select that offers 4, 6, 8 and 12. The correction uses four questions and retains the draft/reload/review/backup assertions. The application source did not change; the corrected full run passes. [First print report](inequality-concepts-first-print-layout.json) also passed all 24 pages.
+
+Tested source head: `2b596ad27bf2caaf63a46697132d1787d7a6325f`; tested merge: `e4c1959c0892ef4c74faee48a97ffc3904f3d243`. Application SHA-256: `814b8b5568774a3a1a9aa665d91bd03e38c8a708a8017104843198a1b91fd684`. Exact standalone solver SHA-256 remains `1becac338f69b53ea807b1180e78a599a5f4d4ed4d6bcbe852d1042c1de29ed7`. The evidence-only follow-up changes documentation/reports and preserves this tested application identity.

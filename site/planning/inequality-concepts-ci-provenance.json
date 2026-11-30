@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-30",
+  "timezone": "Asia/Hong_Kong",
+  "repository": "kochiuyu/secondary-mathquiz",
+  "pull_request": 6,
+  "source_head_commit": "2b596ad27bf2caaf63a46697132d1787d7a6325f",
+  "tested_merge_commit": "e4c1959c0892ef4c74faee48a97ffc3904f3d243",
+  "source_sha256": "814b8b5568774a3a1a9aa665d91bd03e38c8a708a8017104843198a1b91fd684",
+  "run_id": 46435489155,
+  "job_id": 141906236642,
+  "url": "https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46435489155",
+  "conclusion": "success",
+  "node_tests": {
+    "pass": 141,
+    "fail": 0
+  },
+  "bundle_syntax_checks": 2,
+  "browser": {
+    "pass": 48,
+    "fail": 0,
+    "blocked": 0,
+    "report": "browser-inequality-concepts-run.json"
+  },
+  "booklets": {
+    "documents": 4,
+    "pages": 24,
+    "pass": true,
+    "report": "inequality-concepts-print-layout.json",
+    "actualPDF": false,
+    "physicalPrint": false
+  },
+  "first_run": {
+    "run_id": 46435014798,
+    "conclusion": "failure",
+    "browser_pass": 47,
+    "browser_fail": 1,
+    "report": "browser-inequality-concepts-first-run.json",
+    "cause": "A47 set the session-length select to 2, absent from the UI's options [4,6,8,12].",
+    "correction": "Use the supported four-question practice session; retain the same draft, reload, review and backup assertions.",
+    "application_source_unchanged": true
+  },
+  "limits": [
+    "Author drafts; all 237 coverage states remain planned.",
+    "Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending."
+  ]
+}

@@ -145,3 +145,8 @@ The module is not connected to shared marking or learner tasks/bundles. The curr
 LI01-LI04 and LI-L1/LI-L2 now implement phrase translation, accessible number-line selection, exact candidate membership and order properties with stable choice contracts and separately reviewed reasons. The Unit 14 readiness correction is coordinated across the full ledger, prerequisite edges and generated catalogue. Official wording, Foundation classifications, suggested S3 route and planned coverage states are unchanged.
 
 The application now has 69 curriculum families and 34 bilingual lessons across ten topics. The earlier step-1 section records its historical baseline; readiness is no longer merely proposed. See ../../site/planning/release-inequality-concepts-v1.md for current bounds, evidence and limitations. Next: integrate the versioned exact inequality contract through the learner workflow before adding LI05/LI06 and LI-L3.
+
+
+## Step 2 verification — 30 November 2026
+
+LI01–LI04, LI-L1/LI-L2 and the coordinated site readiness correction are implemented in v0.17.0. All 141 Node tests, both bundle syntax checks, all 48 headless browser workflows and all 24 bilingual worksheet HTML pages pass in CI run 46435489155. See [the release record](../../site/planning/release-inequality-concepts-v1.md) for raw evidence, the corrected test setup and source identity. Counts remain 69 curriculum families and 34 bilingual lessons; all 237 coverage records remain planned. Next is step 3: full versioned inequality-answer integration before LI05/LI06 and LI-L3.

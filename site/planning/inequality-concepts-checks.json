@@ -1,0 +1,27 @@
+{
+  "version": "0.17.0",
+  "state": "implemented-author-draft; CI workflows and HTML booklet geometry passed",
+  "source_sha256": "814b8b5568774a3a1a9aa665d91bd03e38c8a708a8017104843198a1b91fd684",
+  "source_head_commit": "2b596ad27bf2caaf63a46697132d1787d7a6325f",
+  "counts": {
+    "curriculum_families": 69,
+    "bilingual_lessons": 34,
+    "topics": 10,
+    "development_fixtures": 6,
+    "planned_coverage_records": 237
+  },
+  "node_tests": {
+    "pass": 141,
+    "fail": 0
+  },
+  "browser_workflows": {
+    "pass": 48,
+    "fail": 0,
+    "blocked": 0
+  },
+  "booklet_documents": 4,
+  "booklet_pages": 24,
+  "actual_pdf": false,
+  "independent_review": false,
+  "provenance": "inequality-concepts-ci-provenance.json"
+}
