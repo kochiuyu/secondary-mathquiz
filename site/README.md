@@ -21,3 +21,5 @@ All 154 Node tests, both bundle syntax checks, all 52 browser workflows and all 
 LI07 uses direct model-selection choices; LI08 uses the existing exact number-literal answer contract. A nonnegative whole count is not a real half-line. Written modelling/neighbor checks require manual review. Historical family versions, snapshots, backup schema 1 and paper schema 1 remain supported. All official classifications, source wording, prerequisites and coverage states are unchanged.
 
 Actual PDF/physical printing, native keyboard/zoom, spoken output and independent content/classroom review remain pending.
+
+Next development checkpoint: [standalone integer-index core](planning/index-core-v1.md). Exact power evaluation and versioned monomial/domain/form checks pass 20 new tests; all 174 Node tests pass locally. The new modules are deliberately not connected to the shared marker, lessons or bundles yet. Published application version/counts and all historical contracts remain unchanged. Follow the Unit 10 plan's integration gate before exposing free-entry tasks.
