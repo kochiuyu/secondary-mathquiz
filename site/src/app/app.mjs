@@ -1,3 +1,4 @@
+import {inequalityContextFamilies} from '../math/inequality-contexts.mjs';
 import {inequalitySolvingFamilies} from '../math/inequality-solving.mjs';
 import {inequalityPreview,inequalitySolutionDiagram} from '../renderers/inequality-answer.mjs';
 import {markAnswer} from '../math/marking.mjs';
@@ -219,10 +220,13 @@ root.addEventListener('click',async e=>{
   if(action==='language'){lang=lang==='en'?'zh':'en';const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();}
   if(action==='menu')setMenu(!menuOpen);
   if(action==='clear-filters'){filters={q:'',year:'all',classification:'all'};saveFilters();go('catalogue');render();}
-  if(action==='start-topic'){const fs=families.filter(f=>f.topic===control.dataset.topic&&!f.optional&&!(control.dataset.topic==='js-4'&&f.classification==='non-foundation'));start((fs.some(f=>!f.development)?fs.filter(f=>!f.development):fs).map(f=>f.id),'practice',control.dataset.topic==='js-14'?6:4);}
+  if(action==='start-topic'){const fs=families.filter(f=>f.topic===control.dataset.topic&&!f.optional&&!(control.dataset.topic==='js-4'&&f.classification==='non-foundation'));start((fs.some(f=>!f.development)?fs.filter(f=>!f.development):fs).map(f=>f.id),'practice',control.dataset.topic==='js-14'?8:4);}
   if(action==='construction-paper'){profile.paper=createPaper(['RI09'],seed(),1,lang);save();go('paper');}
   if(action==='surds-practice'||action==='surds-check')start(surdFamilies.map(f=>f.id),action==='surds-check'?'check':'practice',4);
   if(action==='surds-paper'){profile.paper=createPaper(surdFamilies.map(f=>f.id),seed(),8,lang);save();go('paper');}
+  if(action==='inequality-context-practice'||action==='inequality-context-check')start(inequalityContextFamilies.map(f=>f.id),action==='inequality-context-check'?'check':'practice',4);
+  if(action==='inequality-context-paper'){profile.paper=createPaper(inequalityContextFamilies.map(f=>f.id),seed(),8,lang);save();go('paper');}
+  if(action==='inequality-unit-check')start([...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies].map(f=>f.id),'check',8);
   if(action==='inequality-solving-practice'||action==='inequality-solving-check')start(inequalitySolvingFamilies.map(f=>f.id),action==='inequality-solving-check'?'check':'practice',4);
   if(action==='inequality-solving-paper'){profile.paper=createPaper(inequalitySolvingFamilies.map(f=>f.id),seed(),8,lang);save();go('paper');}
   if(action==='inequalities-practice'||action==='inequalities-check')start(inequalityConceptFamilies.map(f=>f.id),action==='inequalities-check'?'check':'practice',4);

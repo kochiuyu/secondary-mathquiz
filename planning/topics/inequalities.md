@@ -160,3 +160,8 @@ LI05/LI06 and LI-L3 now connect the exact version-1 real-inequality contract thr
 ## Step 3 verification — 1 December 2026
 
 All 148 Node tests, both syntax checks, all 50 browser workflows and all 32 pages of the four bilingual worksheet HTML documents passed in CI run 46462701267. Application SHA-256: face20839a94a07236afa9f9c8b3b9589f46d578700a42beb86cd965db2dc46d. The preceding candidate paragraph records the pre-CI stage. See [the release record](../../site/planning/release-inequality-solving-v1.md) for raw results, source identity and limits. LI07/LI08 and LI-L4 remain the next implementation step; no coverage status changed.
+
+
+## Step 4 candidate — 1 December 2026
+
+LI07/LI08 and LI-L4 now add direct contextual models, exact limiting nonnegative integer counts, original/adjacent-count verification and an eight-family unit check. All eight planned families and four lessons are implemented as author drafts; totals are 73 curriculum families and 36 bilingual lessons. All 154 Node tests and both syntax checks pass locally; 52 browser workflows and 32 bilingual worksheet HTML pages await CI. See [the context release record](../../site/planning/release-inequality-contexts-v1.md). Earlier stage descriptions are historical; all 237 coverage states remain planned.

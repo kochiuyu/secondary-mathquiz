@@ -13,7 +13,7 @@ export function paginate(spec,key=false){
   const expressionTask=(q.id.startsWith('LI')||q.id.startsWith('RI')||q.id.startsWith('BC')||q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')),optionLines=q.options?q.options.reduce((n,o)=>n+Math.max(1,Math.ceil(optionLabel(o,spec.lang).length/(spec.lang==='zh'?28:60))),0):0;
   const graphCost=q.options?.some(o=>o.diagram)?q.options.length*110:0;
   const solving=q.contract.type==='linear-inequality';
-  const cost=(solving?key?155:120:0)+graphCost+promptLines*23+50+(q.diagram?.type==='angle-geometry'?280:q.diagram?.type==='signed-line'?185:q.diagram?expressionTask?165:90:0)+(q.options?expressionTask?optionLines*23:28:0)+(key?Math.max(115,solutionLines*23+100):item.lines*24+28)+28;
+  const cost=(q.id==='LI07'||q.id==='LI08'?200:0)+(solving?key?155:120:0)+graphCost+promptLines*23+50+(q.diagram?.type==='angle-geometry'?280:q.diagram?.type==='signed-line'?185:q.diagram?expressionTask?165:90:0)+(q.options?expressionTask?optionLines*23:28:0)+(key?Math.max(115,solutionLines*23+100):item.lines*24+28)+28;
   if(current.length&&(current.length>=spec.layout.perPage||height+cost>810)){pages.push({items:current,start});current=[];height=0;start=i;}
   current.push(item);height+=cost;
  }

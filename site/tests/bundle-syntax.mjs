@@ -298,6 +298,66 @@ function generateInequalitySolving(id,seed,version=1){
  q.exposureKey=inequalitySolvingExposureKey(id,model);return q;
 }
 
+// src/math/inequality-contexts.mjs
+
+const liContextPair=(en,zh)=>({en,zh});
+const liContextJSON=q=>({n:String(q.n),d:String(q.d)});
+const liContextSymbol=s=>s.replace('<=','≤').replace('>=','≥');
+const liContextReverse={'<':'>','<=':'>=','>':'<','>=':'<='};
+const liContextToggle={'<':'<=','<=':'<','>':'>=','>=':'>'};
+function rationalFloor(value){const q=new Q(value.n,value.d),truncated=q.n/q.d;return q.n<0n&&q.n%q.d?truncated-1n:truncated;}
+function rationalCeiling(value){const q=new Q(value.n,value.d);return -rationalFloor(q.neg());}
+// A count is nonnegative and integral. A negative maximum means no feasible count.
+function inequalityCountExtreme(boundary,relation){
+ if(!['<','<=','>','>='].includes(relation))throw Error('Unsupported count relation.');
+ const q=new Q(boundary.n,boundary.d),minimum=relation.startsWith('>');
+ let count=relation==='<'?rationalCeiling(q)-1n:relation==='<='?rationalFloor(q):relation==='>'?rationalFloor(q)+1n:rationalCeiling(q);
+ if(minimum&&count<0n)count=0n;
+ return {kind:minimum?'minimum':'maximum',count:!minimum&&count<0n?null:String(count)};
+}
+const inequalityContextFamilies=[
+ ['LI07','Translate a contextual limit into a model','把情境中的限制寫成不等式','choice'],
+ ['LI08','Find a limiting feasible whole-number count','求符合限制的整數數量','number']
+].map(([id,en,zh,contract])=>({id,title:liContextPair(en,zh),objective:'JS-14-4',contract,topic:'js-14',version:1,state:'implemented-author-draft',source:'EDB JS 2017; explanatory notes 2020, Unit 14 foundation; independent review pending'}));
+function inequalityContextExposureKey(id,m){return id+':'+JSON.stringify({kind:m.kind,relation:m.relation,boundaryKind:m.boundary.d==='1'?'integer':'fraction',zeroCount:m.extreme.count==='0'});}
+function liContextCompare(a,b,relation){const n=a.n*b.d-b.n*a.d;return relation==='<'?n<0n:relation==='<='?n<=0n:relation==='>'?n>0n:n>=0n;}
+function generateInequalityContext(id,seed,version=1){
+ if(version!==1)throw Error('This inequality context version is unavailable.');
+ if(!inequalityContextFamilies.some(f=>f.id===id))throw Error('Unknown inequality context family.');
+ if(typeof seed!=='string'||seed.length>80)throw Error('Invalid seed.');
+ let state=2166136261;for(const ch of id+':'+seed)state=Math.imul(state^ch.charCodeAt(0),16777619);
+ const random=()=>{state+=0x6d2b79f5;let v=state;v=Math.imul(v^v>>>15,v|1);v^=v+Math.imul(v^v>>>7,v|61);return((v^v>>>14)>>>0)/4294967296;};
+ const int=(a,b)=>a+Math.floor(random()*(b-a+1)),kind=['budget','target','remaining'][int(0,2)],inclusive=!!int(0,1);
+ const rate=kind==='budget'?new Q(int(1,8),int(1,2)):new Q(2*int(1,4)),base=kind==='remaining'?rate.mul(new Q(12)).add(new Q(8)):new Q(int(1,12));
+ let boundary=new Q(int(0,10)*2+int(0,1),2);
+ if(kind!=='target'&&!inclusive&&!boundary.n)boundary=new Q(1,2);
+ if(kind==='target'&&int(0,4)===0)boundary=new Q(-1).div(rate); // Existing stock already exceeds the target by one card.
+ const coefficient=kind==='remaining'?rate.neg():rate,limit=base.add(coefficient.mul(boundary));
+ const relation=kind==='budget'?(inclusive?'<=':'<'):(inclusive?'>=':'>'),solvedRelation=coefficient.n<0n?liContextReverse[relation]:relation,extreme=inequalityCountExtreme(boundary,solvedRelation);
+ if(extreme.count===null)throw Error('Generated context has no feasible count.');
+ const count=BigInt(extreme.count),neighbor=extreme.kind==='maximum'?count+1n:count-1n;
+ const total=n=>base.add(coefficient.mul(new Q(n))),valid=n=>n>=0n&&liContextCompare(total(n),limit,relation);
+ if(!valid(count)||valid(neighbor))throw Error('Generated count is not limiting.');
+ const model={kind,relation,solvedRelation,base:liContextJSON(base),rate:liContextJSON(rate),coefficient:liContextJSON(coefficient),limit:liContextJSON(limit),boundary:liContextJSON(boundary),extreme,neighbor:String(neighbor),total:liContextJSON(total(count)),neighborTotal:liContextJSON(total(neighbor))};
+ const amount=kind==='budget'?liContextPair('HK dollars','港元'):liContextPair('cards','張卡片'),countUnit=kind==='target'?liContextPair('packs','包'):liContextPair('items','件');
+ const phrase=kind==='budget'?(inclusive?liContextPair('at most','最多'):liContextPair('strictly less than','少於')):(inclusive?liContextPair('at least','至少'):liContextPair('strictly more than','多於'));
+ const story=kind==='budget'?liContextPair(`A fictional activity charges a fixed HK$${base} plus HK$${rate} per item. Total spending must be ${phrase.en} HK$${limit}. Let n be the nonnegative whole number of items bought.`,`某虛構活動收固定費 HK$${base}，每件另收 HK$${rate}。總支出須${phrase.zh} HK$${limit}。設 n 為購買件數，且 n 為非負整數。`):kind==='target'?liContextPair(`A fictional classroom already has ${base} cards. Each new pack adds ${rate} cards. The final total must be ${phrase.en} ${limit} cards. Let n be the nonnegative whole number of new packs.`,`某虛構課室已有 ${base} 張卡片，每包新卡增加 ${rate} 張。最後總數須${phrase.zh} ${limit} 張。設 n 為新增包數，且 n 為非負整數。`):liContextPair(`A fictional store has ${base} cards. Each item uses ${rate} cards. After making the items, the remaining stock must be ${phrase.en} ${limit} cards. Let n be the nonnegative whole number of items made.`,`某虛構小店有 ${base} 張卡片，每製作一件物品需用 ${rate} 張。製作後餘下的卡片須${phrase.zh} ${limit} 張。設 n 為製作件數，且 n 為非負整數。`);
+ const expression=(r=relation,a=rate)=>`${base} ${kind==='remaining'?'−':'+'} (${a})n ${liContextSymbol(r)} ${limit}`,equation=expression();
+ const q={id,seed,version,objective:'JS-14-4',marks:id==='LI07'?3:4,lines:6,resourceState:'author-draft',manualReason:true,model,
+  math:id==='LI07'?'n':equation,
+  prompt:liContextPair(story.en+' '+(id==='LI07'?'Choose the direct translation of the stated limit, before solving or simplifying for whole-number counts. Explain the quantity, unit and sign.':`What is the ${extreme.kind==='maximum'?'greatest feasible':'least sufficient'} number of ${countUnit.en}? Check that count and the adjacent count.`),story.zh+(id==='LI07'?'在解題或按整數條件化簡之前，選出直接對應文字限制的模型，並說明數量、單位及不等號。':`求${extreme.kind==='maximum'?'最多可行':'最少足夠'}的${countUnit.zh==='包'?'包數':'件數'}，並檢查該數量及相鄰數量。`)),
+  hint:liContextPair('Define n and its unit first. Track the fixed amount, change per count, strict/inclusive limit and nonnegative whole-number domain. Use exact floor/ceiling logic, not nearest rounding.','先定義 n 及單位，再辨認原有數量、每單位的變化、是否容許等於限制，以及非負整數條件。須按準確界限取整，不能四捨五入。'),
+  reasonRubric:liContextPair('Manual review: justify the unknown, units, fixed/per-count quantities, sign and inclusion. For a limiting count, verify it in the original model and reject the adjacent count by the original constraint or the stated nonnegative domain. Correct selection/count credit does not certify the modelling explanation.','人手評閱：說明未知數、單位、原有數量、每單位變化、不等號及是否容許相等。求極限數量時，須代入原模型驗證，並指出相鄰數量違反原限制或非負條件。選項或數量正確，不代表建模理由已獲核實。')};
+ const neighborExplanation=neighbor<0n?liContextPair('The adjacent count −1 is outside the stated nonnegative domain.','相鄰數量 −1 不符合題目所定的非負條件。'):liContextPair(`At ${neighbor}, the total/remaining amount is ${total(neighbor)} ${amount.en}, which fails the original limit.`,`數量為 ${neighbor} 時，總量／餘額為 ${total(neighbor)} ${amount.zh}，不符合原限制。`);
+ q.solution=liContextPair(`Direct model: ${equation}, with n a nonnegative whole count. The real boundary condition is n ${liContextSymbol(solvedRelation)} ${boundary}. The ${extreme.kind} feasible count is ${count}. At ${count}, the total/remaining amount is ${total(count)} ${amount.en} and the original condition holds. ${neighborExplanation.en} A fractional boundary does not permit a fractional item/pack.`,`直接模型：${equation}，n 為非負整數。實數的臨界條件是 n ${liContextSymbol(solvedRelation)} ${boundary}；符合情境的${extreme.kind==='maximum'?'最大':'最小'}整數數量是 ${count}。數量為 ${count} 時，總量／餘額為 ${total(count)} ${amount.zh}，符合原條件。${neighborExplanation.zh}臨界值是分數，也不代表可以購買或製作分數件／包。`);
+ if(id==='LI07'){
+  q.answer='model';q.contract={type:'choice',answer:'model'};
+  q.options=[['model',equation],['direction',expression(liContextReverse[relation])],['inclusion',expression(liContextToggle[relation])],['rate',expression(relation,rate.add(new Q(1)))]].map(([id,text])=>({id,label:liContextPair(text,text)}));
+  for(let i=q.options.length-1;i>0;i--){const j=int(0,i);[q.options[i],q.options[j]]=[q.options[j],q.options[i]];}
+ }else{q.answer=String(count);q.contract={type:'number',answer:q.answer,form:'number-literal'};q.answerUnit=countUnit;}
+ q.exposureKey=inequalityContextExposureKey(id,model);return q;
+}
+
 // src/math/inequality-concepts.mjs
 
 const liPair=(en,zh)=>({en,zh});
@@ -1554,9 +1614,10 @@ function rationalFeedback(q,input){
 
 
 
-const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
+
+const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 function generate(id,seed,version){
- return inequalitySolvingFamilies.some(f=>f.id===id)?generateInequalitySolving(id,seed,version??1):inequalityConceptFamilies.some(f=>f.id===id)?generateInequalityConcept(id,seed,version??1):constructionFamilies.some(f=>f.id===id)?generateConstruction(id,seed,version??1):surdFamilies.some(f=>f.id===id)?generateSurd(id,seed,version??1):rationalFamilies.some(f=>f.id===id)?generateRational(id,seed,version??1):estimationFamilies.some(f=>f.id===id)?generateEstimation(id,seed,version??1):ratioFamilies.some(f=>f.id===id)?generateRatio(id,seed,version??1):percentageFamilies.some(f=>f.id===id)?generatePercentage(id,seed,version??1):basicFamilies.some(f=>f.id===id)?generateBasic(id,seed,version??1):angleFamilies.some(f=>f.id===id)?generateAngle(id,seed,version??1):equationFamilies.some(f=>f.id===id)?generateEquation(id,seed,version??1):expressionFamilies.some(f=>f.id===id)?generateExpression(id,seed,version??1):curriculumFamilies.some(f=>f.id===id)?generateCurriculum(id,seed,version??1):generateFixture(id,seed,version??FIXTURE_VERSION);
+ return inequalityContextFamilies.some(f=>f.id===id)?generateInequalityContext(id,seed,version??1):inequalitySolvingFamilies.some(f=>f.id===id)?generateInequalitySolving(id,seed,version??1):inequalityConceptFamilies.some(f=>f.id===id)?generateInequalityConcept(id,seed,version??1):constructionFamilies.some(f=>f.id===id)?generateConstruction(id,seed,version??1):surdFamilies.some(f=>f.id===id)?generateSurd(id,seed,version??1):rationalFamilies.some(f=>f.id===id)?generateRational(id,seed,version??1):estimationFamilies.some(f=>f.id===id)?generateEstimation(id,seed,version??1):ratioFamilies.some(f=>f.id===id)?generateRatio(id,seed,version??1):percentageFamilies.some(f=>f.id===id)?generatePercentage(id,seed,version??1):basicFamilies.some(f=>f.id===id)?generateBasic(id,seed,version??1):angleFamilies.some(f=>f.id===id)?generateAngle(id,seed,version??1):equationFamilies.some(f=>f.id===id)?generateEquation(id,seed,version??1):expressionFamilies.some(f=>f.id===id)?generateExpression(id,seed,version??1):curriculumFamilies.some(f=>f.id===id)?generateCurriculum(id,seed,version??1):generateFixture(id,seed,version??FIXTURE_VERSION);
 }
 function makeItems(ids,seed,count=6){
  if(!Array.isArray(ids)||!ids.length||ids.some(id=>!families.some(f=>f.id===id))||!Number.isInteger(count)||count<1||count>12)throw Error('Choose 1–12 questions and at least one available set.');
@@ -1674,7 +1735,38 @@ function recordedInequalitySolvingExamples(studied){
  return ['LI05','LI06'].flatMap(id=>(id==='LI05'?['simple']:['bracket','both-sides']).flatMap(kind=>[-1,1].flatMap(sign=>['<','<=','>','>='].flatMap(relation=>[{n:'0',d:'1'},{n:'2',d:'1'},{n:'1',d:'2'}].map(boundary=>({id,exposureKey:inequalitySolvingExposureKey(id,{kind,coefficient:{n:String(sign)},relation,boundary})}))))));
 }
 
+// src/lessons/inequality-contexts.mjs
+
+const liContextLessonPair=(en,zh)=>({en,zh});
+const inequalityContextLesson={id:'LI-L4',version:1,families:['LI07','LI08'],
+ title:liContextLessonPair('From a limit to a feasible decision','從限制條件作可行的決定'),
+ why:liContextLessonPair('Translate a practical limit, solve exactly and choose a count that works in the original situation.','把實際限制寫成模型，準確求解，再選擇符合原情境的數量。'),
+ before:liContextLessonPair('Revisit simple expressions, contextual equations and LI-L3. Distinguish an amount of money/material from a whole count. No score gate is imposed.','重溫簡單代數式、情境方程及 LI-L3；分清金額／物料量與整數數量。毋須先通過分數門檻。'),
+ goals:liContextLessonPair(['Define the unknown, unit and nonnegative whole-number domain.','Model fixed and per-count amounts with a strict/inclusive limit.','Find the limiting integer exactly and check it and its neighbor.'],['定義未知數、單位及非負整數範圍。','把固定及每單位數量連同嚴格／容許相等的限制寫成模型。','準確求極限整數，並檢查它及相鄰數量。']),
+ readiness:liContextLessonPair('An activity charges HK$12 plus HK$8 per item. With at most HK$60, how many whole items can you buy? What changes if spending must be less than HK$60?','某活動收固定費 HK$12，每件另收 HK$8。最多可花 HK$60，可買多少完整件數？若總支出必須少於 HK$60，答案怎樣改變？'),
+ readinessAnswer:liContextLessonPair('Let n be a nonnegative whole count. 12+8n ≤ 60 gives n ≤ 6, so the maximum is 6; 6 costs 60 and 7 costs 68. With a strict limit, n < 6, so the maximum is 5; 5 costs 52 and 6 costs 60, which fails the strict condition.','設 n 為非負整數件數。12+8n ≤ 60 得 n ≤ 6，最多 6 件；6 件需 60 元，7 件需 68 元。若限制是嚴格小於，則 n < 6，最多 5 件；5 件需 52 元，6 件需 60 元，不符合嚴格限制。'),
+ sections:[
+ {title:liContextLessonPair('Name what is counted before choosing a sign','先說清數甚麼，再選不等號'),text:liContextLessonPair('Define n as the number of items or packs, not as dollars or cards. State that n is a nonnegative whole number. A total may be fractional even when the count is whole: a fictional item may cost HK$3/2, but buying half an indivisible item is outside the stated domain.','n 要代表件數或包數，而不是元數或卡片張數，並須說明是非負整數。即使件數是整數，總金額也可包含分數，例如虛構物品每件 HK$3/2；但題目若規定完整件數，便不能買半件。')},
+ {title:liContextLessonPair('Model the stated quantity and words directly','直接對應數量與文字限制'),text:liContextLessonPair('A fixed fee plus a per-item cost gives total = fixed + rate × n. Remaining stock gives remaining = initial − use × n. “At most” uses ≤; “less than” uses <; “at least” uses ≥; “more than” uses >. In a model-selection task, translate the stated words directly before exploiting the integer domain to simplify the condition.','固定費加每件費用，總額＝固定費＋單價×n；餘下存量＝原有存量−每件用量×n。「最多」用 ≤，「少於」用 <，「至少」用 ≥，「多於」用 >。選模型時，須先直接對應文字；之後才可按整數範圍化簡條件。')},
+ {title:liContextLessonPair('A real boundary is not yet a whole-count decision','實數界限還不是整數決定'),text:liContextLessonPair('For n ≤ 13/2, the greatest whole count is 6, not 7. For n ≥ 13/2, the least is 7. Nearest rounding would give the same rounded value for both and cannot decide feasibility. At an exact integer threshold, strictness matters: n < 6 permits at most 5, while n > 6 requires at least 7.','n ≤ 13/2 時，最大整數是 6，不是 7；n ≥ 13/2 時，最小整數是 7。四捨五入不能同時判斷兩個方向的可行性。若界限剛好是整數，嚴格與否尤其重要：n < 6 最多是 5；n > 6 最少是 7。')},
+ {title:liContextLessonPair('Account for existing stock and nonnegativity','把原有數量及非負條件計算在內'),text:liContextLessonPair('If a classroom already has 8 cards and each pack adds 3, a target of at least 7 cards needs 0 new packs. The real inequality n ≥ −1/3 does not mean buying a negative pack. In contrast, a maximum condition n < 0 has no feasible nonnegative count; never turn an empty feasible domain into a negative item count. The first generated questions have feasible decisions.','課室已有 8 張卡，每包增加 3 張，若目標至少有 7 張，便毋須新增，答案是 0 包。實數條件 n ≥ −1/3 並不代表買負數包。相反，n < 0 在非負整數範圍內沒有可行數量，不能把無可行答案寫成負數件。本批生成題均有可行決定。')},
+ {title:liContextLessonPair('Verify the chosen count and its neighbor','驗證所選數量及相鄰數量'),text:liContextLessonPair('Substitute the chosen count into the original total or remaining-stock expression. For a maximum, test one more; for a positive minimum, test one less. At a minimum of zero, −1 is excluded by the domain. With a positive fixed rate, the amount changes monotonically, so these checks support the limiting decision after the model is justified. A correct final count alone does not verify that modelling argument.','把所選數量代入原來的總額或餘量式。求最大值時，多試一個；求正的最小值時，少試一個。最小值是零時，−1 已被範圍排除。固定單價／用量為正時，數量變化有固定方向；模型獲正確解釋後，這些檢查能支持極限決定。但只答對數量，並不代表建模論證已獲核實。')}
+ ],takeaway:liContextLessonPair('Define, model, solve exactly, impose the count domain, then verify the limiting choice and its neighbor in the original situation.','先定義、再建模、準確求解、套用整數範圍，最後回到原情境檢查極限數量及相鄰數量。'),
+ next:liContextLessonPair('Compare the four lessons: meaning → order rules → exact solving → feasible decisions. Use a separate check to identify which step needs practice.','把四課連起來：含義 → 大小規則 → 準確求解 → 可行決定。用獨立檢視找出需要再練習的步驟。'),
+ countRules:[
+  {condition:'n ≤ 13/2',decision:liContextLessonPair('Maximum','最大值'),count:'6',neighbor:liContextLessonPair('7 exceeds 13/2','7 超過 13/2')},
+  {condition:'n ≥ 13/2',decision:liContextLessonPair('Minimum','最小值'),count:'7',neighbor:liContextLessonPair('6 is below 13/2','6 小於 13/2')},
+  {condition:'n < 6',decision:liContextLessonPair('Maximum','最大值'),count:'5',neighbor:liContextLessonPair('6 is excluded by the strict sign','嚴格不等號排除了 6')},
+  {condition:'n > 6',decision:liContextLessonPair('Minimum','最小值'),count:'7',neighbor:liContextLessonPair('6 is excluded by the strict sign','嚴格不等號排除了 6')}
+ ]};
+function recordedInequalityContextExamples(studied){
+ if(!studied.includes('lesson:LI-L4:v1'))return [];
+ return ['LI07','LI08'].flatMap(id=>['budget','target','remaining'].flatMap(kind=>['<','<=','>','>='].flatMap(relation=>['integer','fraction'].flatMap(boundaryKind=>[false,true].map(zeroCount=>({id,exposureKey:inequalityContextExposureKey(id,{kind,relation,boundary:{d:boundaryKind==='integer'?'1':'2'},extreme:{count:zeroCount?'0':'2'}})}))))));
+}
+
 // src/lessons/inequalities.mjs
+
+
 
 
 
@@ -1703,9 +1795,9 @@ const inequalityLessons=[
   {title:liLessonPair('Zero loses information; an unknown sign needs cases','零會失去資料；正負未明要分情況'),text:liLessonPair('Multiplying by zero gives 0 = 0 and loses the original order information; it is not a reversible step. Division by zero is undefined. For a real factor k of unknown sign, k = 1 preserves order, k = −1 reverses it and k = 0 gives equality. Do not cancel or divide by an expression before establishing that it is nonzero and knowing its sign.','兩邊同乘零只得到 0 = 0，原來的大小關係資料會消失，不能逆推回去；除以零則沒有定義。對正負未明的實數乘數 k，k = 1 保留方向，k = −1 反轉方向，k = 0 則兩邊相等。在約去或除以某個式之前，必須先確定它不等於零，並知道其正負。')}
  ],takeaway:liLessonPair('Name the operation, establish the sign of the common factor or divisor, then decide the direction. Preserve whether equality is included.','先指出運算，再確定共同乘數或除數的正負，最後決定方向，並保留原來是否容許相等的條件。'),next:liLessonPair('Use a separate check to revisit these rules. Solving and contextual inequality models will follow in later lessons.','用獨立檢視重溫這些規則；解不等式及情境建模將在後續課堂加入。')}
 ];
-const inequalityLessonExamples=l=>l.families.map((id,i)=>(id==='LI05'||id==='LI06'?generateInequalitySolving:generateInequalityConcept)(id,l.id+':model-'+i));
+const inequalityLessonExamples=l=>l.families.map((id,i)=>(id==='LI07'||id==='LI08'?generateInequalityContext:id==='LI05'||id==='LI06'?generateInequalitySolving:generateInequalityConcept)(id,l.id+':model-'+i));
 function recordedInequalityConceptExamples(studied){
- return inequalityLessons.filter(l=>l.id!=='LI-L3'&&studied.includes('lesson:'+l.id+':v1')).flatMap(l=>{
+ return inequalityLessons.filter(l=>!['LI-L3','LI-L4'].includes(l.id)&&studied.includes('lesson:'+l.id+':v1')).flatMap(l=>{
   const boundary={n:'3',d:'2'},neg={n:'-1',d:'2'};
   const fixed=l.id==='LI-L1'?[['LI01',{relation:'ge',phrase:0,boundary}],['LI02',{relation:'ge',boundary}],['LI02',{relation:'le',boundary:neg}],...['endpoint','inside'].map(category=>['LI03',{relation:'ge',category,boundary}]),...['endpoint','inside'].map(category=>['LI03',{relation:'lt',category,boundary:neg}]),['LI01',{relation:'gt',phrase:0,boundary}]]:[['LI04',{kind:'add',relation:'lt',k:4}],['LI04',{kind:'subtract',relation:'lt',k:4}],['LI04',{kind:'multiply',relation:'lt',k:-3}],['LI04',{kind:'divide',relation:'le',k:-2}],['LI04',{kind:'swap',relation:'lt'}],...['lt','le'].map(relation=>['LI04',{kind:'chain',relation}]),...['zero-product','zero-divisor','unknown'].map(kind=>['LI04',{kind,relation:'lt'}])];
   // Definitions and general operation rules are shown too. Conservatively retain
@@ -1720,8 +1812,8 @@ function recordedInequalityConceptExamples(studied){
  });
 }
 
-inequalityLessons.push(inequalitySolvingLesson);
-function recordedInequalityExamples(studied){return [...recordedInequalityConceptExamples(studied),...recordedInequalitySolvingExamples(studied)];}
+inequalityLessons.push(inequalitySolvingLesson,inequalityContextLesson);
+function recordedInequalityExamples(studied){return [...recordedInequalityConceptExamples(studied),...recordedInequalitySolvingExamples(studied),...recordedInequalityContextExamples(studied)];}
 
 // src/lessons/estimation.mjs
 
@@ -2278,12 +2370,13 @@ function expressionDiagram(q,lang='en'){
 
 
 
+
 function inequalityHub(lang,studied=[]){
- const z=lang==='zh';return `<div class="page-heading"><p class="eyebrow">${z?'一元一次不等式 · 基礎概念':'LINEAR INEQUALITIES · FOUNDATIONS'}</p><h1>${z?'從大小比較到數線':'From comparisons to the number line'}</h1><p class="lede">${z?'先理解條件所表示的數，再解釋運算如何影響大小關係。':'Understand which values a condition describes, then explain how operations affect order.'}</p></div><p class="notice">${z?'作者草稿，尚待獨立內容審閱。系統檢查選項；理由須由人手評閱。':'Author draft awaiting independent content review. Choices are checked automatically; explanations require manual review.'}</p><section class="panel"><h2>${z?'預備知識與方向':'Preparation and direction'}</h2><p>${z?'重溫有向數的大小及簡單代數式；按需要複習分數。概念課後可學習解不等式；情境建模將在下一階段加入。':'Revisit directed-number order and simple expressions; review fractions as needed. Solving follows the concept lessons; contextual models will follow in the next stage.'}</p><a href="#signed">${z?'有向數':'Directed numbers'}</a> · <a href="#expressions">${z?'代數式':'Expressions'}</a> · <a href="#equations">${z?'參照方程步驟':'Compare equation steps'}</a></section><div class="lesson-grid">${inequalityLessons.map((l,i)=>`<a class="panel lesson-card" href="#lesson/${l.id}"><p class="eyebrow">${z?'第':'LESSON'} ${i+1} · ${studied.includes('lesson:'+l.id+':v1')?(z?'已開啟':'Opened'):(z?'可開啟':'Ready to open')}</p><h2>${escape(l.title[lang])}</h2><p>${escape(l.why[lang])}</p></a>`).join('')}</div><section class="panel"><h2>${z?'練習與獨立檢視':'Practice and a separate check'}</h2><div class="hero-actions"><button class="primary" data-action="inequalities-practice">${z?'練習四類概念題':'Practise four concept families'}</button><button class="secondary" data-action="inequalities-check">${z?'獨立檢視':'Separate check'}</button><button class="secondary" data-action="inequalities-paper">${z?'製作概念練習紙':'Create a concept paper'}</button></div><h3>${z?'解不等式':'Solve inequalities'}</h3><div class="hero-actions"><button class="primary" data-action="inequality-solving-practice">${z?'練習解不等式':'Practise solving'}</button><button class="secondary" data-action="inequality-solving-check">${z?'獨立檢視解題':'Separate solving check'}</button><button class="secondary" data-action="inequality-solving-paper">${z?'製作解題練習紙':'Create a solving paper'}</button></div><details><summary>${z?'題目類型與範圍':'Families and scope'}</summary><ul>${[...inequalityConceptFamilies,...inequalitySolvingFamilies].map(f=>`<li>${f.id} · ${escape(f.title[lang])} · ${f.objective}</li>`).join('')}</ul><p>${z?'本批教材涉及 JS-14-1、JS-14-2 及 JS-14-3，所有課程覆蓋記錄仍標為規劃中。實數條件不應默認為只限整數。':'This batch addresses JS-14-1, JS-14-2 and JS-14-3; all curriculum coverage records remain planned. A real-number condition does not silently restrict values to integers.'}</p></details><a href="#topic/js-14">${z?'學習重點與來源':'Objectives and sources'}</a></section>`;
+ const z=lang==='zh';return `<div class="page-heading"><p class="eyebrow">${z?'一元一次不等式 · 基礎概念':'LINEAR INEQUALITIES · FOUNDATIONS'}</p><h1>${z?'從大小比較到數線':'From comparisons to the number line'}</h1><p class="lede">${z?'先理解條件所表示的數，再解釋運算如何影響大小關係。':'Understand which values a condition describes, then explain how operations affect order.'}</p></div><p class="notice">${z?'作者草稿，尚待獨立內容審閱。系統核對選項、實數不等式及最終數量；理由須由人手評閱。':'Author draft awaiting independent content review. Selections, real inequalities and final counts are checked automatically; explanations require manual review.'}</p><section class="panel"><h2>${z?'預備知識與方向':'Preparation and direction'}</h2><p>${z?'重溫有向數的大小及簡單代數式；按需要複習分數。四課把含義、大小規則、準確求解及情境中的可行決定連起來。':'Revisit directed-number order and simple expressions; review fractions as needed. The four lessons connect meaning, order rules, exact solving and feasible contextual decisions.'}</p><a href="#signed">${z?'有向數':'Directed numbers'}</a> · <a href="#expressions">${z?'代數式':'Expressions'}</a> · <a href="#equations">${z?'參照方程步驟':'Compare equation steps'}</a></section><div class="lesson-grid">${inequalityLessons.map((l,i)=>`<a class="panel lesson-card" href="#lesson/${l.id}"><p class="eyebrow">${z?'第':'LESSON'} ${i+1} · ${studied.includes('lesson:'+l.id+':v1')?(z?'已開啟':'Opened'):(z?'可開啟':'Ready to open')}</p><h2>${escape(l.title[lang])}</h2><p>${escape(l.why[lang])}</p></a>`).join('')}</div><section class="panel"><h2>${z?'練習與獨立檢視':'Practice and a separate check'}</h2><div class="hero-actions"><button class="primary" data-action="inequalities-practice">${z?'練習四類概念題':'Practise four concept families'}</button><button class="secondary" data-action="inequalities-check">${z?'獨立檢視':'Separate check'}</button><button class="secondary" data-action="inequalities-paper">${z?'製作概念練習紙':'Create a concept paper'}</button></div><h3>${z?'解不等式':'Solve inequalities'}</h3><div class="hero-actions"><button class="primary" data-action="inequality-solving-practice">${z?'練習解不等式':'Practise solving'}</button><button class="secondary" data-action="inequality-solving-check">${z?'獨立檢視解題':'Separate solving check'}</button><button class="secondary" data-action="inequality-solving-paper">${z?'製作解題練習紙':'Create a solving paper'}</button></div><h3>${z?'情境與整數決定':'Contexts and whole-count decisions'}</h3><div class="hero-actions"><button class="primary" data-action="inequality-context-practice">${z?'練習情境建模':'Practise contextual models'}</button><button class="secondary" data-action="inequality-context-check">${z?'獨立檢視情境應用':'Separate context check'}</button><button class="secondary" data-action="inequality-context-paper">${z?'製作情境練習紙':'Create a context paper'}</button><button class="secondary" data-action="inequality-unit-check">${z?'綜合檢視八類題目':'Review all eight families'}</button></div><details><summary>${z?'題目類型與範圍':'Families and scope'}</summary><ul>${[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies].map(f=>`<li>${f.id} · ${escape(f.title[lang])} · ${f.objective}</li>`).join('')}</ul><p>${z?'本批教材涉及 JS-14-1 至 JS-14-4，所有課程覆蓋記錄仍標為規劃中。實數條件不應默認為只限整數。':'This batch addresses JS-14-1 through JS-14-4; all curriculum coverage records remain planned. A real-number condition does not silently restrict values to integers.'}</p></details><a href="#topic/js-14">${z?'學習重點與來源':'Objectives and sources'}</a></section>`;
 }
 function inequalityLessonView(id,lang){
  const l=inequalityLessons.find(l=>l.id===id);if(!l)return '';const z=lang==='zh',i=inequalityLessons.indexOf(l);
- return `<a class="back-link" href="#inequalities">${z?'不等式學習路線':'Inequalities learning path'}</a><div class="page-heading"><p class="eyebrow">${z?'基礎課 · 作者草稿':'FOUNDATION LESSON · AUTHOR DRAFT'} ${i+1} / ${inequalityLessons.length}</p><h1>${escape(l.title[lang])}</h1><p class="lede">${escape(l.why[lang])}</p></div><nav class="lesson-roadmap" aria-label="${z?'學習路線':'Lesson roadmap'}">${inequalityLessons.map(s=>`<a href="#lesson/${s.id}" ${s.id===id?'aria-current="step"':''}>${escape(s.title[lang])}</a>`).join('')}</nav><section class="panel"><h2>${z?'學習目標':'What will you learn?'}</h2><ul>${l.goals[lang].map(g=>`<li>${escape(g)}</li>`).join('')}</ul><p>${escape(l.before[lang])}</p><p class="muted">${z?'開啟課堂只記錄接觸過教材，並不代表已掌握。':'Opening a lesson records exposure, not mastery.'}</p></section><section class="panel"><h2>${z?'先想一想':'Think first'}</h2><p>${escape(l.readiness[lang])}</p><details><summary>${z?'比較你的想法':'Compare your idea'}</summary><p>${escape(l.readinessAnswer[lang])}</p></details></section>${l.sections.map(s=>`<section class="panel lesson-explanation"><h2>${escape(s.title[lang])}</h2><p>${escape(s.text[lang])}</p></section>`).join('')}<section class="panel"><h2>${z?'先試做，再比較示例':'Try first, then compare models'}</h2>${inequalityLessonExamples(l).map(q=>`<article class="lesson-model"><h3>${escape(q.prompt[lang])}</h3><div class="math-display">${math(q.math)}</div>${q.options?`<ul>${q.options.map(o=>`<li>${optionContent(o,lang)}</li>`).join('')}</ul>`:''}<details><summary>${z?'查看方法與評閱準則':'Reveal method and review criteria'}</summary><p>${escape(q.hint[lang])}</p><p>${escape(q.solution[lang])}</p>${inequalitySolutionDiagram(q,lang)}<p class="muted">${escape(q.reasonRubric[lang])}</p></details></article>`).join('')}</section><section class="panel lesson-takeaway"><h2>${z?'學習小結':'Takeaway'}</h2><p>${escape(l.takeaway[lang])}</p><p>${escape(l.next[lang])}</p><div class="hero-actions"><button class="primary" data-action="inequalities-lesson-practice" data-lesson="${id}">${z?'引導練習':'Guided practice'}</button><button class="secondary" data-action="inequalities-lesson-check" data-lesson="${id}">${z?'獨立檢視':'Separate check'}</button><a class="secondary" href="${inequalityLessons[i+1]?'#lesson/'+inequalityLessons[i+1].id:'#inequalities'}">${z?'繼續':'Continue'}</a></div></section>`;
+ return `<a class="back-link" href="#inequalities">${z?'不等式學習路線':'Inequalities learning path'}</a><div class="page-heading"><p class="eyebrow">${z?'基礎課 · 作者草稿':'FOUNDATION LESSON · AUTHOR DRAFT'} ${i+1} / ${inequalityLessons.length}</p><h1>${escape(l.title[lang])}</h1><p class="lede">${escape(l.why[lang])}</p></div><nav class="lesson-roadmap" aria-label="${z?'學習路線':'Lesson roadmap'}">${inequalityLessons.map(s=>`<a href="#lesson/${s.id}" ${s.id===id?'aria-current="step"':''}>${escape(s.title[lang])}</a>`).join('')}</nav><section class="panel"><h2>${z?'學習目標':'What will you learn?'}</h2><ul>${l.goals[lang].map(g=>`<li>${escape(g)}</li>`).join('')}</ul><p>${escape(l.before[lang])}</p><p class="muted">${z?'開啟課堂只記錄接觸過教材，並不代表已掌握。':'Opening a lesson records exposure, not mastery.'}</p></section><section class="panel"><h2>${z?'先想一想':'Think first'}</h2><p>${escape(l.readiness[lang])}</p><details><summary>${z?'比較你的想法':'Compare your idea'}</summary><p>${escape(l.readinessAnswer[lang])}</p></details></section>${l.sections.map(s=>`<section class="panel lesson-explanation"><h2>${escape(s.title[lang])}</h2><p>${escape(s.text[lang])}</p></section>`).join('')}${l.countRules?`<section class="panel inequality-count-rules"><h2>${z?'比較整數決定':'Compare whole-count decisions'}</h2><div class="expression-table-wrap"><table class="expression-table"><thead><tr><th>${z?'條件':'Condition'}</th><th>${z?'所求':'Decision'}</th><th>${z?'整數答案':'Whole count'}</th><th>${z?'相鄰數量':'Neighbor'}</th></tr></thead><tbody>${l.countRules.map(row=>`<tr><td>${math(row.condition)}</td><td>${escape(row.decision[lang])}</td><td>${row.count}</td><td>${escape(row.neighbor[lang])}</td></tr>`).join('')}</tbody></table></div></section>`:''}<section class="panel"><h2>${z?'先試做，再比較示例':'Try first, then compare models'}</h2>${inequalityLessonExamples(l).map(q=>`<article class="lesson-model"><h3>${escape(q.prompt[lang])}</h3><div class="math-display">${math(q.math)}</div>${q.options?`<ul>${q.options.map(o=>`<li>${optionContent(o,lang)}</li>`).join('')}</ul>`:''}<details><summary>${z?'查看方法與評閱準則':'Reveal method and review criteria'}</summary><p>${escape(q.hint[lang])}</p><p>${escape(q.solution[lang])}</p>${inequalitySolutionDiagram(q,lang)}<p class="muted">${escape(q.reasonRubric[lang])}</p></details></article>`).join('')}</section><section class="panel lesson-takeaway"><h2>${z?'學習小結':'Takeaway'}</h2><p>${escape(l.takeaway[lang])}</p><p>${escape(l.next[lang])}</p><div class="hero-actions"><button class="primary" data-action="inequalities-lesson-practice" data-lesson="${id}">${z?'引導練習':'Guided practice'}</button><button class="secondary" data-action="inequalities-lesson-check" data-lesson="${id}">${z?'獨立檢視':'Separate check'}</button><a class="secondary" href="${inequalityLessons[i+1]?'#lesson/'+inequalityLessons[i+1].id:'#inequalities'}">${z?'繼續':'Continue'}</a></div></section>`;
 }
 
 // src/app/rational-views.mjs
@@ -2456,7 +2549,7 @@ function paginate(spec,key=false){
   const expressionTask=(q.id.startsWith('LI')||q.id.startsWith('RI')||q.id.startsWith('BC')||q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')),optionLines=q.options?q.options.reduce((n,o)=>n+Math.max(1,Math.ceil(optionLabel(o,spec.lang).length/(spec.lang==='zh'?28:60))),0):0;
   const graphCost=q.options?.some(o=>o.diagram)?q.options.length*110:0;
   const solving=q.contract.type==='linear-inequality';
-  const cost=(solving?key?155:120:0)+graphCost+promptLines*23+50+(q.diagram?.type==='angle-geometry'?280:q.diagram?.type==='signed-line'?185:q.diagram?expressionTask?165:90:0)+(q.options?expressionTask?optionLines*23:28:0)+(key?Math.max(115,solutionLines*23+100):item.lines*24+28)+28;
+  const cost=(q.id==='LI07'||q.id==='LI08'?200:0)+(solving?key?155:120:0)+graphCost+promptLines*23+50+(q.diagram?.type==='angle-geometry'?280:q.diagram?.type==='signed-line'?185:q.diagram?expressionTask?165:90:0)+(q.options?expressionTask?optionLines*23:28:0)+(key?Math.max(115,solutionLines*23+100):item.lines*24+28)+28;
   if(current.length&&(current.length>=spec.layout.perPage||height+cost>810)){pages.push({items:current,start});current=[];height=0;start=i;}
   current.push(item);height+=cost;
  }
@@ -2610,6 +2703,7 @@ function progressImportReview(){
 
 // src/app/app.mjs
 const esc=escape;
+
 
 
 
@@ -2830,10 +2924,13 @@ root.addEventListener('click',async e=>{
   if(action==='language'){lang=lang==='en'?'zh':'en';const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();}
   if(action==='menu')setMenu(!menuOpen);
   if(action==='clear-filters'){filters={q:'',year:'all',classification:'all'};saveFilters();go('catalogue');render();}
-  if(action==='start-topic'){const fs=families.filter(f=>f.topic===control.dataset.topic&&!f.optional&&!(control.dataset.topic==='js-4'&&f.classification==='non-foundation'));start((fs.some(f=>!f.development)?fs.filter(f=>!f.development):fs).map(f=>f.id),'practice',control.dataset.topic==='js-14'?6:4);}
+  if(action==='start-topic'){const fs=families.filter(f=>f.topic===control.dataset.topic&&!f.optional&&!(control.dataset.topic==='js-4'&&f.classification==='non-foundation'));start((fs.some(f=>!f.development)?fs.filter(f=>!f.development):fs).map(f=>f.id),'practice',control.dataset.topic==='js-14'?8:4);}
   if(action==='construction-paper'){profile.paper=createPaper(['RI09'],seed(),1,lang);save();go('paper');}
   if(action==='surds-practice'||action==='surds-check')start(surdFamilies.map(f=>f.id),action==='surds-check'?'check':'practice',4);
   if(action==='surds-paper'){profile.paper=createPaper(surdFamilies.map(f=>f.id),seed(),8,lang);save();go('paper');}
+  if(action==='inequality-context-practice'||action==='inequality-context-check')start(inequalityContextFamilies.map(f=>f.id),action==='inequality-context-check'?'check':'practice',4);
+  if(action==='inequality-context-paper'){profile.paper=createPaper(inequalityContextFamilies.map(f=>f.id),seed(),8,lang);save();go('paper');}
+  if(action==='inequality-unit-check')start([...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies].map(f=>f.id),'check',8);
   if(action==='inequality-solving-practice'||action==='inequality-solving-check')start(inequalitySolvingFamilies.map(f=>f.id),action==='inequality-solving-check'?'check':'practice',4);
   if(action==='inequality-solving-paper'){profile.paper=createPaper(inequalitySolvingFamilies.map(f=>f.id),seed(),8,lang);save();go('paper');}
   if(action==='inequalities-practice'||action==='inequalities-check')start(inequalityConceptFamilies.map(f=>f.id),action==='inequalities-check'?'check':'practice',4);

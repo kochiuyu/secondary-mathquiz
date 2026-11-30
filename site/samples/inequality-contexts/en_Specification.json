@@ -1,0 +1,754 @@
+{
+  "kind": "secondary-mathquiz-paper",
+  "schema": 1,
+  "generatorVersion": 2,
+  "title": "Contextual inequalities: models and feasible counts",
+  "seed": "inequality-contexts-print-1",
+  "lang": "en",
+  "layout": {
+    "format": "A4",
+    "perPage": 3
+  },
+  "items": [
+    {
+      "question": {
+        "id": "LI07",
+        "seed": "inequality-contexts-print-1:0",
+        "version": 1,
+        "objective": "JS-14-4",
+        "marks": 3,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "remaining",
+          "relation": ">",
+          "solvedRelation": "<",
+          "base": {
+            "n": "32",
+            "d": "1"
+          },
+          "rate": {
+            "n": "2",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "-2",
+            "d": "1"
+          },
+          "limit": {
+            "n": "16",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "8",
+            "d": "1"
+          },
+          "extreme": {
+            "kind": "maximum",
+            "count": "7"
+          },
+          "neighbor": "8",
+          "total": {
+            "n": "18",
+            "d": "1"
+          },
+          "neighborTotal": {
+            "n": "16",
+            "d": "1"
+          }
+        },
+        "math": "n",
+        "prompt": {
+          "en": "A fictional store has 32 cards. Each item uses 2 cards. After making the items, the remaining stock must be strictly more than 16 cards. Let n be the nonnegative whole number of items made. Choose the direct translation of the stated limit, before solving or simplifying for whole-number counts. Explain the quantity, unit and sign.",
+          "zh": "某虛構小店有 32 張卡片，每製作一件物品需用 2 張。製作後餘下的卡片須多於 16 張。設 n 為製作件數，且 n 為非負整數。在解題或按整數條件化簡之前，選出直接對應文字限制的模型，並說明數量、單位及不等號。"
+        },
+        "hint": {
+          "en": "Define n and its unit first. Track the fixed amount, change per count, strict/inclusive limit and nonnegative whole-number domain. Use exact floor/ceiling logic, not nearest rounding.",
+          "zh": "先定義 n 及單位，再辨認原有數量、每單位的變化、是否容許等於限制，以及非負整數條件。須按準確界限取整，不能四捨五入。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: justify the unknown, units, fixed/per-count quantities, sign and inclusion. For a limiting count, verify it in the original model and reject the adjacent count by the original constraint or the stated nonnegative domain. Correct selection/count credit does not certify the modelling explanation.",
+          "zh": "人手評閱：說明未知數、單位、原有數量、每單位變化、不等號及是否容許相等。求極限數量時，須代入原模型驗證，並指出相鄰數量違反原限制或非負條件。選項或數量正確，不代表建模理由已獲核實。"
+        },
+        "solution": {
+          "en": "Direct model: 32 − (2)n > 16, with n a nonnegative whole count. The real boundary condition is n < 8. The maximum feasible count is 7. At 7, the total/remaining amount is 18 cards and the original condition holds. At 8, the total/remaining amount is 16 cards, which fails the original limit. A fractional boundary does not permit a fractional item/pack.",
+          "zh": "直接模型：32 − (2)n > 16，n 為非負整數。實數的臨界條件是 n < 8；符合情境的最大整數數量是 7。數量為 7 時，總量／餘額為 18 張卡片，符合原條件。數量為 8 時，總量／餘額為 16 張卡片，不符合原限制。臨界值是分數，也不代表可以購買或製作分數件／包。"
+        },
+        "answer": "model",
+        "contract": {
+          "type": "choice",
+          "answer": "model"
+        },
+        "options": [
+          {
+            "id": "rate",
+            "label": {
+              "en": "32 − (3)n > 16",
+              "zh": "32 − (3)n > 16"
+            }
+          },
+          {
+            "id": "direction",
+            "label": {
+              "en": "32 − (2)n < 16",
+              "zh": "32 − (2)n < 16"
+            }
+          },
+          {
+            "id": "inclusion",
+            "label": {
+              "en": "32 − (2)n ≥ 16",
+              "zh": "32 − (2)n ≥ 16"
+            }
+          },
+          {
+            "id": "model",
+            "label": {
+              "en": "32 − (2)n > 16",
+              "zh": "32 − (2)n > 16"
+            }
+          }
+        ],
+        "exposureKey": "LI07:{\"kind\":\"remaining\",\"relation\":\">\",\"boundaryKind\":\"integer\",\"zeroCount\":false}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI08",
+        "seed": "inequality-contexts-print-1:1",
+        "version": 1,
+        "objective": "JS-14-4",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "target",
+          "relation": ">",
+          "solvedRelation": ">",
+          "base": {
+            "n": "10",
+            "d": "1"
+          },
+          "rate": {
+            "n": "4",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "4",
+            "d": "1"
+          },
+          "limit": {
+            "n": "9",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "-1",
+            "d": "4"
+          },
+          "extreme": {
+            "kind": "minimum",
+            "count": "0"
+          },
+          "neighbor": "-1",
+          "total": {
+            "n": "10",
+            "d": "1"
+          },
+          "neighborTotal": {
+            "n": "6",
+            "d": "1"
+          }
+        },
+        "math": "10 + (4)n > 9",
+        "prompt": {
+          "en": "A fictional classroom already has 10 cards. Each new pack adds 4 cards. The final total must be strictly more than 9 cards. Let n be the nonnegative whole number of new packs. What is the least sufficient number of packs? Check that count and the adjacent count.",
+          "zh": "某虛構課室已有 10 張卡片，每包新卡增加 4 張。最後總數須多於 9 張。設 n 為新增包數，且 n 為非負整數。求最少足夠的包數，並檢查該數量及相鄰數量。"
+        },
+        "hint": {
+          "en": "Define n and its unit first. Track the fixed amount, change per count, strict/inclusive limit and nonnegative whole-number domain. Use exact floor/ceiling logic, not nearest rounding.",
+          "zh": "先定義 n 及單位，再辨認原有數量、每單位的變化、是否容許等於限制，以及非負整數條件。須按準確界限取整，不能四捨五入。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: justify the unknown, units, fixed/per-count quantities, sign and inclusion. For a limiting count, verify it in the original model and reject the adjacent count by the original constraint or the stated nonnegative domain. Correct selection/count credit does not certify the modelling explanation.",
+          "zh": "人手評閱：說明未知數、單位、原有數量、每單位變化、不等號及是否容許相等。求極限數量時，須代入原模型驗證，並指出相鄰數量違反原限制或非負條件。選項或數量正確，不代表建模理由已獲核實。"
+        },
+        "solution": {
+          "en": "Direct model: 10 + (4)n > 9, with n a nonnegative whole count. The real boundary condition is n > -1/4. The minimum feasible count is 0. At 0, the total/remaining amount is 10 cards and the original condition holds. The adjacent count −1 is outside the stated nonnegative domain. A fractional boundary does not permit a fractional item/pack.",
+          "zh": "直接模型：10 + (4)n > 9，n 為非負整數。實數的臨界條件是 n > -1/4；符合情境的最小整數數量是 0。數量為 0 時，總量／餘額為 10 張卡片，符合原條件。相鄰數量 −1 不符合題目所定的非負條件。臨界值是分數，也不代表可以購買或製作分數件／包。"
+        },
+        "answer": "0",
+        "contract": {
+          "type": "number",
+          "answer": "0",
+          "form": "number-literal"
+        },
+        "answerUnit": {
+          "en": "packs",
+          "zh": "包"
+        },
+        "exposureKey": "LI08:{\"kind\":\"target\",\"relation\":\">\",\"boundaryKind\":\"fraction\",\"zeroCount\":true}"
+      },
+      "marks": 4,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI07",
+        "seed": "inequality-contexts-print-1:2",
+        "version": 1,
+        "objective": "JS-14-4",
+        "marks": 3,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "target",
+          "relation": ">=",
+          "solvedRelation": ">=",
+          "base": {
+            "n": "11",
+            "d": "1"
+          },
+          "rate": {
+            "n": "2",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "2",
+            "d": "1"
+          },
+          "limit": {
+            "n": "10",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "-1",
+            "d": "2"
+          },
+          "extreme": {
+            "kind": "minimum",
+            "count": "0"
+          },
+          "neighbor": "-1",
+          "total": {
+            "n": "11",
+            "d": "1"
+          },
+          "neighborTotal": {
+            "n": "9",
+            "d": "1"
+          }
+        },
+        "math": "n",
+        "prompt": {
+          "en": "A fictional classroom already has 11 cards. Each new pack adds 2 cards. The final total must be at least 10 cards. Let n be the nonnegative whole number of new packs. Choose the direct translation of the stated limit, before solving or simplifying for whole-number counts. Explain the quantity, unit and sign.",
+          "zh": "某虛構課室已有 11 張卡片，每包新卡增加 2 張。最後總數須至少 10 張。設 n 為新增包數，且 n 為非負整數。在解題或按整數條件化簡之前，選出直接對應文字限制的模型，並說明數量、單位及不等號。"
+        },
+        "hint": {
+          "en": "Define n and its unit first. Track the fixed amount, change per count, strict/inclusive limit and nonnegative whole-number domain. Use exact floor/ceiling logic, not nearest rounding.",
+          "zh": "先定義 n 及單位，再辨認原有數量、每單位的變化、是否容許等於限制，以及非負整數條件。須按準確界限取整，不能四捨五入。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: justify the unknown, units, fixed/per-count quantities, sign and inclusion. For a limiting count, verify it in the original model and reject the adjacent count by the original constraint or the stated nonnegative domain. Correct selection/count credit does not certify the modelling explanation.",
+          "zh": "人手評閱：說明未知數、單位、原有數量、每單位變化、不等號及是否容許相等。求極限數量時，須代入原模型驗證，並指出相鄰數量違反原限制或非負條件。選項或數量正確，不代表建模理由已獲核實。"
+        },
+        "solution": {
+          "en": "Direct model: 11 + (2)n ≥ 10, with n a nonnegative whole count. The real boundary condition is n ≥ -1/2. The minimum feasible count is 0. At 0, the total/remaining amount is 11 cards and the original condition holds. The adjacent count −1 is outside the stated nonnegative domain. A fractional boundary does not permit a fractional item/pack.",
+          "zh": "直接模型：11 + (2)n ≥ 10，n 為非負整數。實數的臨界條件是 n ≥ -1/2；符合情境的最小整數數量是 0。數量為 0 時，總量／餘額為 11 張卡片，符合原條件。相鄰數量 −1 不符合題目所定的非負條件。臨界值是分數，也不代表可以購買或製作分數件／包。"
+        },
+        "answer": "model",
+        "contract": {
+          "type": "choice",
+          "answer": "model"
+        },
+        "options": [
+          {
+            "id": "model",
+            "label": {
+              "en": "11 + (2)n ≥ 10",
+              "zh": "11 + (2)n ≥ 10"
+            }
+          },
+          {
+            "id": "direction",
+            "label": {
+              "en": "11 + (2)n ≤ 10",
+              "zh": "11 + (2)n ≤ 10"
+            }
+          },
+          {
+            "id": "rate",
+            "label": {
+              "en": "11 + (3)n ≥ 10",
+              "zh": "11 + (3)n ≥ 10"
+            }
+          },
+          {
+            "id": "inclusion",
+            "label": {
+              "en": "11 + (2)n > 10",
+              "zh": "11 + (2)n > 10"
+            }
+          }
+        ],
+        "exposureKey": "LI07:{\"kind\":\"target\",\"relation\":\">=\",\"boundaryKind\":\"fraction\",\"zeroCount\":true}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI08",
+        "seed": "inequality-contexts-print-1:3",
+        "version": 1,
+        "objective": "JS-14-4",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "target",
+          "relation": ">",
+          "solvedRelation": ">",
+          "base": {
+            "n": "2",
+            "d": "1"
+          },
+          "rate": {
+            "n": "4",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "4",
+            "d": "1"
+          },
+          "limit": {
+            "n": "32",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "15",
+            "d": "2"
+          },
+          "extreme": {
+            "kind": "minimum",
+            "count": "8"
+          },
+          "neighbor": "7",
+          "total": {
+            "n": "34",
+            "d": "1"
+          },
+          "neighborTotal": {
+            "n": "30",
+            "d": "1"
+          }
+        },
+        "math": "2 + (4)n > 32",
+        "prompt": {
+          "en": "A fictional classroom already has 2 cards. Each new pack adds 4 cards. The final total must be strictly more than 32 cards. Let n be the nonnegative whole number of new packs. What is the least sufficient number of packs? Check that count and the adjacent count.",
+          "zh": "某虛構課室已有 2 張卡片，每包新卡增加 4 張。最後總數須多於 32 張。設 n 為新增包數，且 n 為非負整數。求最少足夠的包數，並檢查該數量及相鄰數量。"
+        },
+        "hint": {
+          "en": "Define n and its unit first. Track the fixed amount, change per count, strict/inclusive limit and nonnegative whole-number domain. Use exact floor/ceiling logic, not nearest rounding.",
+          "zh": "先定義 n 及單位，再辨認原有數量、每單位的變化、是否容許等於限制，以及非負整數條件。須按準確界限取整，不能四捨五入。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: justify the unknown, units, fixed/per-count quantities, sign and inclusion. For a limiting count, verify it in the original model and reject the adjacent count by the original constraint or the stated nonnegative domain. Correct selection/count credit does not certify the modelling explanation.",
+          "zh": "人手評閱：說明未知數、單位、原有數量、每單位變化、不等號及是否容許相等。求極限數量時，須代入原模型驗證，並指出相鄰數量違反原限制或非負條件。選項或數量正確，不代表建模理由已獲核實。"
+        },
+        "solution": {
+          "en": "Direct model: 2 + (4)n > 32, with n a nonnegative whole count. The real boundary condition is n > 15/2. The minimum feasible count is 8. At 8, the total/remaining amount is 34 cards and the original condition holds. At 7, the total/remaining amount is 30 cards, which fails the original limit. A fractional boundary does not permit a fractional item/pack.",
+          "zh": "直接模型：2 + (4)n > 32，n 為非負整數。實數的臨界條件是 n > 15/2；符合情境的最小整數數量是 8。數量為 8 時，總量／餘額為 34 張卡片，符合原條件。數量為 7 時，總量／餘額為 30 張卡片，不符合原限制。臨界值是分數，也不代表可以購買或製作分數件／包。"
+        },
+        "answer": "8",
+        "contract": {
+          "type": "number",
+          "answer": "8",
+          "form": "number-literal"
+        },
+        "answerUnit": {
+          "en": "packs",
+          "zh": "包"
+        },
+        "exposureKey": "LI08:{\"kind\":\"target\",\"relation\":\">\",\"boundaryKind\":\"fraction\",\"zeroCount\":false}"
+      },
+      "marks": 4,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI07",
+        "seed": "inequality-contexts-print-1:4",
+        "version": 1,
+        "objective": "JS-14-4",
+        "marks": 3,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "budget",
+          "relation": "<=",
+          "solvedRelation": "<=",
+          "base": {
+            "n": "4",
+            "d": "1"
+          },
+          "rate": {
+            "n": "4",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "4",
+            "d": "1"
+          },
+          "limit": {
+            "n": "30",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "13",
+            "d": "2"
+          },
+          "extreme": {
+            "kind": "maximum",
+            "count": "6"
+          },
+          "neighbor": "7",
+          "total": {
+            "n": "28",
+            "d": "1"
+          },
+          "neighborTotal": {
+            "n": "32",
+            "d": "1"
+          }
+        },
+        "math": "n",
+        "prompt": {
+          "en": "A fictional activity charges a fixed HK$4 plus HK$4 per item. Total spending must be at most HK$30. Let n be the nonnegative whole number of items bought. Choose the direct translation of the stated limit, before solving or simplifying for whole-number counts. Explain the quantity, unit and sign.",
+          "zh": "某虛構活動收固定費 HK$4，每件另收 HK$4。總支出須最多 HK$30。設 n 為購買件數，且 n 為非負整數。在解題或按整數條件化簡之前，選出直接對應文字限制的模型，並說明數量、單位及不等號。"
+        },
+        "hint": {
+          "en": "Define n and its unit first. Track the fixed amount, change per count, strict/inclusive limit and nonnegative whole-number domain. Use exact floor/ceiling logic, not nearest rounding.",
+          "zh": "先定義 n 及單位，再辨認原有數量、每單位的變化、是否容許等於限制，以及非負整數條件。須按準確界限取整，不能四捨五入。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: justify the unknown, units, fixed/per-count quantities, sign and inclusion. For a limiting count, verify it in the original model and reject the adjacent count by the original constraint or the stated nonnegative domain. Correct selection/count credit does not certify the modelling explanation.",
+          "zh": "人手評閱：說明未知數、單位、原有數量、每單位變化、不等號及是否容許相等。求極限數量時，須代入原模型驗證，並指出相鄰數量違反原限制或非負條件。選項或數量正確，不代表建模理由已獲核實。"
+        },
+        "solution": {
+          "en": "Direct model: 4 + (4)n ≤ 30, with n a nonnegative whole count. The real boundary condition is n ≤ 13/2. The maximum feasible count is 6. At 6, the total/remaining amount is 28 HK dollars and the original condition holds. At 7, the total/remaining amount is 32 HK dollars, which fails the original limit. A fractional boundary does not permit a fractional item/pack.",
+          "zh": "直接模型：4 + (4)n ≤ 30，n 為非負整數。實數的臨界條件是 n ≤ 13/2；符合情境的最大整數數量是 6。數量為 6 時，總量／餘額為 28 港元，符合原條件。數量為 7 時，總量／餘額為 32 港元，不符合原限制。臨界值是分數，也不代表可以購買或製作分數件／包。"
+        },
+        "answer": "model",
+        "contract": {
+          "type": "choice",
+          "answer": "model"
+        },
+        "options": [
+          {
+            "id": "model",
+            "label": {
+              "en": "4 + (4)n ≤ 30",
+              "zh": "4 + (4)n ≤ 30"
+            }
+          },
+          {
+            "id": "direction",
+            "label": {
+              "en": "4 + (4)n ≥ 30",
+              "zh": "4 + (4)n ≥ 30"
+            }
+          },
+          {
+            "id": "rate",
+            "label": {
+              "en": "4 + (5)n ≤ 30",
+              "zh": "4 + (5)n ≤ 30"
+            }
+          },
+          {
+            "id": "inclusion",
+            "label": {
+              "en": "4 + (4)n < 30",
+              "zh": "4 + (4)n < 30"
+            }
+          }
+        ],
+        "exposureKey": "LI07:{\"kind\":\"budget\",\"relation\":\"<=\",\"boundaryKind\":\"fraction\",\"zeroCount\":false}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI08",
+        "seed": "inequality-contexts-print-1:5",
+        "version": 1,
+        "objective": "JS-14-4",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "target",
+          "relation": ">=",
+          "solvedRelation": ">=",
+          "base": {
+            "n": "12",
+            "d": "1"
+          },
+          "rate": {
+            "n": "8",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "8",
+            "d": "1"
+          },
+          "limit": {
+            "n": "56",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "11",
+            "d": "2"
+          },
+          "extreme": {
+            "kind": "minimum",
+            "count": "6"
+          },
+          "neighbor": "5",
+          "total": {
+            "n": "60",
+            "d": "1"
+          },
+          "neighborTotal": {
+            "n": "52",
+            "d": "1"
+          }
+        },
+        "math": "12 + (8)n ≥ 56",
+        "prompt": {
+          "en": "A fictional classroom already has 12 cards. Each new pack adds 8 cards. The final total must be at least 56 cards. Let n be the nonnegative whole number of new packs. What is the least sufficient number of packs? Check that count and the adjacent count.",
+          "zh": "某虛構課室已有 12 張卡片，每包新卡增加 8 張。最後總數須至少 56 張。設 n 為新增包數，且 n 為非負整數。求最少足夠的包數，並檢查該數量及相鄰數量。"
+        },
+        "hint": {
+          "en": "Define n and its unit first. Track the fixed amount, change per count, strict/inclusive limit and nonnegative whole-number domain. Use exact floor/ceiling logic, not nearest rounding.",
+          "zh": "先定義 n 及單位，再辨認原有數量、每單位的變化、是否容許等於限制，以及非負整數條件。須按準確界限取整，不能四捨五入。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: justify the unknown, units, fixed/per-count quantities, sign and inclusion. For a limiting count, verify it in the original model and reject the adjacent count by the original constraint or the stated nonnegative domain. Correct selection/count credit does not certify the modelling explanation.",
+          "zh": "人手評閱：說明未知數、單位、原有數量、每單位變化、不等號及是否容許相等。求極限數量時，須代入原模型驗證，並指出相鄰數量違反原限制或非負條件。選項或數量正確，不代表建模理由已獲核實。"
+        },
+        "solution": {
+          "en": "Direct model: 12 + (8)n ≥ 56, with n a nonnegative whole count. The real boundary condition is n ≥ 11/2. The minimum feasible count is 6. At 6, the total/remaining amount is 60 cards and the original condition holds. At 5, the total/remaining amount is 52 cards, which fails the original limit. A fractional boundary does not permit a fractional item/pack.",
+          "zh": "直接模型：12 + (8)n ≥ 56，n 為非負整數。實數的臨界條件是 n ≥ 11/2；符合情境的最小整數數量是 6。數量為 6 時，總量／餘額為 60 張卡片，符合原條件。數量為 5 時，總量／餘額為 52 張卡片，不符合原限制。臨界值是分數，也不代表可以購買或製作分數件／包。"
+        },
+        "answer": "6",
+        "contract": {
+          "type": "number",
+          "answer": "6",
+          "form": "number-literal"
+        },
+        "answerUnit": {
+          "en": "packs",
+          "zh": "包"
+        },
+        "exposureKey": "LI08:{\"kind\":\"target\",\"relation\":\">=\",\"boundaryKind\":\"fraction\",\"zeroCount\":false}"
+      },
+      "marks": 4,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI07",
+        "seed": "inequality-contexts-print-1:6",
+        "version": 1,
+        "objective": "JS-14-4",
+        "marks": 3,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "target",
+          "relation": ">",
+          "solvedRelation": ">",
+          "base": {
+            "n": "11",
+            "d": "1"
+          },
+          "rate": {
+            "n": "6",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "6",
+            "d": "1"
+          },
+          "limit": {
+            "n": "29",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "3",
+            "d": "1"
+          },
+          "extreme": {
+            "kind": "minimum",
+            "count": "4"
+          },
+          "neighbor": "3",
+          "total": {
+            "n": "35",
+            "d": "1"
+          },
+          "neighborTotal": {
+            "n": "29",
+            "d": "1"
+          }
+        },
+        "math": "n",
+        "prompt": {
+          "en": "A fictional classroom already has 11 cards. Each new pack adds 6 cards. The final total must be strictly more than 29 cards. Let n be the nonnegative whole number of new packs. Choose the direct translation of the stated limit, before solving or simplifying for whole-number counts. Explain the quantity, unit and sign.",
+          "zh": "某虛構課室已有 11 張卡片，每包新卡增加 6 張。最後總數須多於 29 張。設 n 為新增包數，且 n 為非負整數。在解題或按整數條件化簡之前，選出直接對應文字限制的模型，並說明數量、單位及不等號。"
+        },
+        "hint": {
+          "en": "Define n and its unit first. Track the fixed amount, change per count, strict/inclusive limit and nonnegative whole-number domain. Use exact floor/ceiling logic, not nearest rounding.",
+          "zh": "先定義 n 及單位，再辨認原有數量、每單位的變化、是否容許等於限制，以及非負整數條件。須按準確界限取整，不能四捨五入。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: justify the unknown, units, fixed/per-count quantities, sign and inclusion. For a limiting count, verify it in the original model and reject the adjacent count by the original constraint or the stated nonnegative domain. Correct selection/count credit does not certify the modelling explanation.",
+          "zh": "人手評閱：說明未知數、單位、原有數量、每單位變化、不等號及是否容許相等。求極限數量時，須代入原模型驗證，並指出相鄰數量違反原限制或非負條件。選項或數量正確，不代表建模理由已獲核實。"
+        },
+        "solution": {
+          "en": "Direct model: 11 + (6)n > 29, with n a nonnegative whole count. The real boundary condition is n > 3. The minimum feasible count is 4. At 4, the total/remaining amount is 35 cards and the original condition holds. At 3, the total/remaining amount is 29 cards, which fails the original limit. A fractional boundary does not permit a fractional item/pack.",
+          "zh": "直接模型：11 + (6)n > 29，n 為非負整數。實數的臨界條件是 n > 3；符合情境的最小整數數量是 4。數量為 4 時，總量／餘額為 35 張卡片，符合原條件。數量為 3 時，總量／餘額為 29 張卡片，不符合原限制。臨界值是分數，也不代表可以購買或製作分數件／包。"
+        },
+        "answer": "model",
+        "contract": {
+          "type": "choice",
+          "answer": "model"
+        },
+        "options": [
+          {
+            "id": "inclusion",
+            "label": {
+              "en": "11 + (6)n ≥ 29",
+              "zh": "11 + (6)n ≥ 29"
+            }
+          },
+          {
+            "id": "direction",
+            "label": {
+              "en": "11 + (6)n < 29",
+              "zh": "11 + (6)n < 29"
+            }
+          },
+          {
+            "id": "rate",
+            "label": {
+              "en": "11 + (7)n > 29",
+              "zh": "11 + (7)n > 29"
+            }
+          },
+          {
+            "id": "model",
+            "label": {
+              "en": "11 + (6)n > 29",
+              "zh": "11 + (6)n > 29"
+            }
+          }
+        ],
+        "exposureKey": "LI07:{\"kind\":\"target\",\"relation\":\">\",\"boundaryKind\":\"integer\",\"zeroCount\":false}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI08",
+        "seed": "inequality-contexts-print-1:7",
+        "version": 1,
+        "objective": "JS-14-4",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "remaining",
+          "relation": ">",
+          "solvedRelation": "<",
+          "base": {
+            "n": "56",
+            "d": "1"
+          },
+          "rate": {
+            "n": "4",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "-4",
+            "d": "1"
+          },
+          "limit": {
+            "n": "50",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "3",
+            "d": "2"
+          },
+          "extreme": {
+            "kind": "maximum",
+            "count": "1"
+          },
+          "neighbor": "2",
+          "total": {
+            "n": "52",
+            "d": "1"
+          },
+          "neighborTotal": {
+            "n": "48",
+            "d": "1"
+          }
+        },
+        "math": "56 − (4)n > 50",
+        "prompt": {
+          "en": "A fictional store has 56 cards. Each item uses 4 cards. After making the items, the remaining stock must be strictly more than 50 cards. Let n be the nonnegative whole number of items made. What is the greatest feasible number of items? Check that count and the adjacent count.",
+          "zh": "某虛構小店有 56 張卡片，每製作一件物品需用 4 張。製作後餘下的卡片須多於 50 張。設 n 為製作件數，且 n 為非負整數。求最多可行的件數，並檢查該數量及相鄰數量。"
+        },
+        "hint": {
+          "en": "Define n and its unit first. Track the fixed amount, change per count, strict/inclusive limit and nonnegative whole-number domain. Use exact floor/ceiling logic, not nearest rounding.",
+          "zh": "先定義 n 及單位，再辨認原有數量、每單位的變化、是否容許等於限制，以及非負整數條件。須按準確界限取整，不能四捨五入。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: justify the unknown, units, fixed/per-count quantities, sign and inclusion. For a limiting count, verify it in the original model and reject the adjacent count by the original constraint or the stated nonnegative domain. Correct selection/count credit does not certify the modelling explanation.",
+          "zh": "人手評閱：說明未知數、單位、原有數量、每單位變化、不等號及是否容許相等。求極限數量時，須代入原模型驗證，並指出相鄰數量違反原限制或非負條件。選項或數量正確，不代表建模理由已獲核實。"
+        },
+        "solution": {
+          "en": "Direct model: 56 − (4)n > 50, with n a nonnegative whole count. The real boundary condition is n < 3/2. The maximum feasible count is 1. At 1, the total/remaining amount is 52 cards and the original condition holds. At 2, the total/remaining amount is 48 cards, which fails the original limit. A fractional boundary does not permit a fractional item/pack.",
+          "zh": "直接模型：56 − (4)n > 50，n 為非負整數。實數的臨界條件是 n < 3/2；符合情境的最大整數數量是 1。數量為 1 時，總量／餘額為 52 張卡片，符合原條件。數量為 2 時，總量／餘額為 48 張卡片，不符合原限制。臨界值是分數，也不代表可以購買或製作分數件／包。"
+        },
+        "answer": "1",
+        "contract": {
+          "type": "number",
+          "answer": "1",
+          "form": "number-literal"
+        },
+        "answerUnit": {
+          "en": "items",
+          "zh": "件"
+        },
+        "exposureKey": "LI08:{\"kind\":\"remaining\",\"relation\":\">\",\"boundaryKind\":\"fraction\",\"zeroCount\":false}"
+      },
+      "marks": 4,
+      "lines": 6
+    }
+  ]
+}

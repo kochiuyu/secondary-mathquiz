@@ -1,4 +1,6 @@
 import {generateInequalityConcept,inequalityConceptExposureKey} from '../math/inequality-concepts.mjs';
+import {inequalityContextLesson,recordedInequalityContextExamples} from './inequality-contexts.mjs';
+import {generateInequalityContext} from '../math/inequality-contexts.mjs';
 import {inequalitySolvingLesson,recordedInequalitySolvingExamples} from './inequality-solving.mjs';
 import {generateInequalitySolving} from '../math/inequality-solving.mjs';
 const liLessonPair=(en,zh)=>({en,zh});
@@ -26,9 +28,9 @@ export const inequalityLessons=[
   {title:liLessonPair('Zero loses information; an unknown sign needs cases','零會失去資料；正負未明要分情況'),text:liLessonPair('Multiplying by zero gives 0 = 0 and loses the original order information; it is not a reversible step. Division by zero is undefined. For a real factor k of unknown sign, k = 1 preserves order, k = −1 reverses it and k = 0 gives equality. Do not cancel or divide by an expression before establishing that it is nonzero and knowing its sign.','兩邊同乘零只得到 0 = 0，原來的大小關係資料會消失，不能逆推回去；除以零則沒有定義。對正負未明的實數乘數 k，k = 1 保留方向，k = −1 反轉方向，k = 0 則兩邊相等。在約去或除以某個式之前，必須先確定它不等於零，並知道其正負。')}
  ],takeaway:liLessonPair('Name the operation, establish the sign of the common factor or divisor, then decide the direction. Preserve whether equality is included.','先指出運算，再確定共同乘數或除數的正負，最後決定方向，並保留原來是否容許相等的條件。'),next:liLessonPair('Use a separate check to revisit these rules. Solving and contextual inequality models will follow in later lessons.','用獨立檢視重溫這些規則；解不等式及情境建模將在後續課堂加入。')}
 ];
-export const inequalityLessonExamples=l=>l.families.map((id,i)=>(id==='LI05'||id==='LI06'?generateInequalitySolving:generateInequalityConcept)(id,l.id+':model-'+i));
+export const inequalityLessonExamples=l=>l.families.map((id,i)=>(id==='LI07'||id==='LI08'?generateInequalityContext:id==='LI05'||id==='LI06'?generateInequalitySolving:generateInequalityConcept)(id,l.id+':model-'+i));
 function recordedInequalityConceptExamples(studied){
- return inequalityLessons.filter(l=>l.id!=='LI-L3'&&studied.includes('lesson:'+l.id+':v1')).flatMap(l=>{
+ return inequalityLessons.filter(l=>!['LI-L3','LI-L4'].includes(l.id)&&studied.includes('lesson:'+l.id+':v1')).flatMap(l=>{
   const boundary={n:'3',d:'2'},neg={n:'-1',d:'2'};
   const fixed=l.id==='LI-L1'?[['LI01',{relation:'ge',phrase:0,boundary}],['LI02',{relation:'ge',boundary}],['LI02',{relation:'le',boundary:neg}],...['endpoint','inside'].map(category=>['LI03',{relation:'ge',category,boundary}]),...['endpoint','inside'].map(category=>['LI03',{relation:'lt',category,boundary:neg}]),['LI01',{relation:'gt',phrase:0,boundary}]]:[['LI04',{kind:'add',relation:'lt',k:4}],['LI04',{kind:'subtract',relation:'lt',k:4}],['LI04',{kind:'multiply',relation:'lt',k:-3}],['LI04',{kind:'divide',relation:'le',k:-2}],['LI04',{kind:'swap',relation:'lt'}],...['lt','le'].map(relation=>['LI04',{kind:'chain',relation}]),...['zero-product','zero-divisor','unknown'].map(kind=>['LI04',{kind,relation:'lt'}])];
   // Definitions and general operation rules are shown too. Conservatively retain
@@ -43,5 +45,5 @@ function recordedInequalityConceptExamples(studied){
  });
 }
 
-inequalityLessons.push(inequalitySolvingLesson);
-export function recordedInequalityExamples(studied){return [...recordedInequalityConceptExamples(studied),...recordedInequalitySolvingExamples(studied)];}
+inequalityLessons.push(inequalitySolvingLesson,inequalityContextLesson);
+export function recordedInequalityExamples(studied){return [...recordedInequalityConceptExamples(studied),...recordedInequalitySolvingExamples(studied),...recordedInequalityContextExamples(studied)];}
