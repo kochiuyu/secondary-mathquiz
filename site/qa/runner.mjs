@@ -1,4 +1,5 @@
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=3fd0e7bb5514';
+import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=71a6a0a4d7ee';
 import {identity} from '../src/papers/paper.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
@@ -540,6 +541,42 @@ document.querySelector('#run').addEventListener('click',async()=>{
    }
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');await go('topic/js-4','[data-action="start-topic"]');click('[data-action="start-topic"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'default Unit 4 practice');assert(latestSession().items.map(q=>q.id).join(',')==='RI01,RI02,RI03,RI04','Optional construction leaked into topic defaults.');
    return 'One unchanged worksheet snapshot, bilingual identities, student drawing space, revealed all-manual review key and generic/topic default exclusion passed.';
+  });
+  await step('A46',async()=>{
+   for(const language of ['en','zh']){
+    if(appDocument().documentElement.lang!==(language==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
+    await go('inequalities','[data-action="inequalities-check"]');assert(el('#main').querySelectorAll('.lesson-card').length===2,'Two inequality lessons missing.');
+    frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'inequality mobile viewport');
+    for(const id of ['LI-L1','LI-L2']){
+     await go('lesson/'+id,'[data-lesson="'+id+'"][data-action="inequalities-lesson-check"]');assert(el('#main').querySelectorAll('.lesson-explanation').length>=4,'Inequality explanation sections missing.');assert(currentProfile().studied.includes('lesson:'+id+':v1'),'Inequality study exposure missing.');
+     assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Inequality lesson overflows at 390px.');
+     if(id==='LI-L1'){
+      const graphs=[...el('#main').querySelectorAll('.inequality-line')];assert(graphs.length===4,'Four number-line choices missing.');assert(new Set(graphs.map(g=>g.dataset.direction+g.dataset.included)).size===4,'Graph endpoint/direction choices collapsed.');
+      assert(graphs.every(g=>g.getAttribute('role')==='img'&&g.getAttribute('aria-label')&&g.getBoundingClientRect().width>0&&g.getBoundingClientRect().height>0),'Accessible graph geometry missing.');assert(el('#main').querySelectorAll('math').length>=3,'Native inequality notation missing.');
+     }
+    }
+   }
+   frame.width='1120';return 'Both bilingual lessons, semantic graph alternatives, native notation, retained study exposure and 390px reflow passed.';
+  });
+  await step('A47',async()=>{
+   if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
+   await startSession(['LI02'],'practice',2);const s=latestSession(),q=s.items[0];click('input[name="answer"][value="'+q.answer+'"]');input('#reason-input','The endpoint and ray match the comparison.');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-form'),'inequality draft reload');
+   assert(latestSession().id===s.id&&el('input[name="answer"]:checked').value===q.answer,'Inequality choice draft lost.');assert(el('#reason-input').value.includes('endpoint'),'Inequality reason draft lost.');assert(el('#main').querySelectorAll('.inequality-line').length===4,'Draft graph choices lost.');click('[data-action="language"]');
+   checkAnswer(q.answer,'The endpoint and ray match the comparison.');assert(latestSession().responses[0].attempts.at(-1).status==='correct','Inequality choice was not checked.');assert(latestSession().responses[0].manualReview===null,'Reason automatically marked.');click('[data-action="solution"]');click('[data-action="self-review"]');assert(latestSession().responses[0].manualReview==='self','Reason review missing.');input('#reason-input','Revised direction explanation');assert(latestSession().responses[0].manualReview===null,'Edited inequality reason retained review.');
+   await go('inequalities','[data-action="inequalities-check"]');click('[data-action="inequalities-check"]');await waitFor(()=>latestSession().id!==s.id&&appDocument()?.querySelector('#answer-form'),'separate inequality check');const fresh=latestSession();assert(fresh.mode==='check'&&fresh.items.map(q=>q.id).join(',')==='LI01,LI02,LI03,LI04','Separate check families incorrect.');
+   const seen=new Set(recordedInequalityExamples(currentProfile().studied).map(q=>q.exposureKey));fresh.items.forEach((q,i)=>assert(!seen.has(q.exposureKey)||fresh.responses[i].priorExposure,'Studied inequality concept labelled fresh.'));
+   await go('progress','#progress-import');const before=currentProfile();input('#progress-import',JSON.stringify({kind:'secondary-mathquiz-progress',schema:1,profile:before}));click('[data-action="review-progress"]');assert(appDocument().querySelector('[data-action="confirm-progress"]'),'Inequality backup rejected.');click('[data-action="cancel-progress"]');assert(JSON.stringify(currentProfile())===JSON.stringify(before),'Backup preview changed work.');
+   return 'Radio/reason drafts survived bilingual reload; automatic choice and manual reason review remained separate, edited review cleared, exposure and backup validation passed.';
+  });
+  await step('A48',async()=>{
+   await go('inequalities','[data-action="inequalities-paper"]');click('[data-action="inequalities-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'inequality paper');const snapshot=JSON.stringify(currentProfile().paper);assert(currentProfile().paper.items.length===8,'Eight inequality snapshots missing.');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'inequality paper reload');assert(JSON.stringify(currentProfile().paper)===snapshot,'Inequality paper snapshot changed.');
+   for(const language of ['en','zh']){
+    change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>el('#paper-id').textContent===hash.slice(0,12),'inequality paper digest');
+    if(appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>!appDocument()?.querySelector('.solution')&&appDocument()?.querySelectorAll('.paper-question').length===8,'inequality student paper');assert(el('#paper-pages').querySelectorAll('.inequality-line').length===8,'Student graph choices missing.');
+    click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelectorAll('.solution').length===8,'inequality solutions');assert(el('#paper-pages').querySelectorAll('.inequality-line').length===8,'Key graph choices changed.');assert([...el('#paper-pages').querySelectorAll('.paper-footer')].every(e=>e.textContent.includes(hash.slice(0,12))),'Inequality key identity mismatch.');
+   }
+   if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');await go('topic/js-14','[data-action="start-topic"][data-topic="js-14"]');click('[data-action="start-topic"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'Unit 14 defaults');assert(latestSession().items.map(q=>q.id).join(',')==='LI01,LI02,LI03,LI04','Unit 14 default includes unfinished families.');
+   return 'Eight retained snapshots, bilingual identities, matching graph choices, manual reason keys and four-family Unit 14 defaults passed.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

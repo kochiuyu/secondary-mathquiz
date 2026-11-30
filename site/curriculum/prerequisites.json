@@ -688,76 +688,6 @@
       "reason": "Preparation for Formulae: use substitution to find the values of unknowns in the formulae"
     },
     {
-      "from": "JS-8-1",
-      "to": "JS-14-1",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Linear inequalities in one unknown: solve linear equations in one unknown"
-    },
-    {
-      "from": "JS-2-2",
-      "to": "JS-14-1",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Linear inequalities in one unknown: perform mixed arithmetic operations of directed numbers"
-    },
-    {
-      "from": "JS-8-1",
-      "to": "JS-14-2",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Linear inequalities in one unknown: solve linear equations in one unknown"
-    },
-    {
-      "from": "JS-2-2",
-      "to": "JS-14-2",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Linear inequalities in one unknown: perform mixed arithmetic operations of directed numbers"
-    },
-    {
-      "from": "JS-8-1",
-      "to": "JS-14-3",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Linear inequalities in one unknown: solve linear equations in one unknown"
-    },
-    {
-      "from": "JS-2-2",
-      "to": "JS-14-3",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Linear inequalities in one unknown: perform mixed arithmetic operations of directed numbers"
-    },
-    {
-      "from": "JS-14-2",
-      "to": "JS-14-3",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Linear inequalities in one unknown: recognise the basic properties of inequalities"
-    },
-    {
-      "from": "JS-8-1",
-      "to": "JS-14-4",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Linear inequalities in one unknown: solve linear equations in one unknown"
-    },
-    {
-      "from": "JS-2-2",
-      "to": "JS-14-4",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Linear inequalities in one unknown: perform mixed arithmetic operations of directed numbers"
-    },
-    {
-      "from": "JS-14-3",
-      "to": "JS-14-4",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Linear inequalities in one unknown: solve linear inequalities in one unknown"
-    },
-    {
       "from": "JS-3-1",
       "to": "JS-15-1",
       "type": "required",
@@ -3976,6 +3906,125 @@
       "type": "required",
       "basis": "site-authored",
       "reason": "Preparation for Uses and abuses of statistics: compare the dispersions of different sets of data using appropriate measures"
+    },
+    {
+      "to": "JS-14-1",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-2-1"
+    },
+    {
+      "to": "JS-14-1",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-7-1"
+    },
+    {
+      "to": "JS-14-1",
+      "type": "helpful",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-1-6"
+    },
+    {
+      "to": "JS-14-1",
+      "type": "helpful",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-8-1"
+    },
+    {
+      "to": "JS-14-2",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-2-1"
+    },
+    {
+      "to": "JS-14-2",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-2-2"
+    },
+    {
+      "to": "JS-14-2",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-14-1"
+    },
+    {
+      "to": "JS-14-2",
+      "type": "helpful",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-8-1"
+    },
+    {
+      "to": "JS-14-3",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-8-1"
+    },
+    {
+      "to": "JS-14-3",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-2-2"
+    },
+    {
+      "to": "JS-14-3",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-14-1"
+    },
+    {
+      "to": "JS-14-3",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-14-2"
+    },
+    {
+      "to": "JS-14-3",
+      "type": "helpful",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-1-6"
+    },
+    {
+      "to": "JS-14-3",
+      "type": "helpful",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-7-1"
+    },
+    {
+      "to": "JS-14-4",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-7-1"
+    },
+    {
+      "to": "JS-14-4",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-8-2"
+    },
+    {
+      "to": "JS-14-4",
+      "type": "required",
+      "basis": "site-authored",
+      "reason": "Unit 14 readiness proposal; source-checked authoring plan, not an access gate",
+      "from": "JS-14-3"
     }
   ]
 }

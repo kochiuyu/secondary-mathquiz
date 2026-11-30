@@ -1,8 +1,8 @@
-# Secondary MathQuiz — optional construction candidate v0.16.0
+# Secondary MathQuiz - inequality concepts candidate v0.17.0
 
-65 curriculum families and 32 bilingual author-draft lessons across nine topics. Unit 4 has four foundation families, four additional non-foundation surd families and the optional manual RI09 investigation, with five bilingual lessons. Six development fixtures remain separate; all 237 curriculum records remain planned.
+69 curriculum families and 34 bilingual author-draft lessons across ten topics. Six development fixtures remain separate; all 237 mapped objectives remain planned. LI01-LI04 and LI-L1/LI-L2 introduce meaning, real-number rays, exact membership and order properties.
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#rational. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#inequalities. The portable HTML also opens directly.
 
 Development commands:
 
@@ -10,14 +10,14 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
-    node tools/make-construction-samples.mjs
-    node tools/run-headless-qa.mjs --construction
-    node tools/run-headless-qa.mjs --print --construction
+    node tools/make-inequality-concept-samples.mjs
+    node tools/run-headless-qa.mjs --inequality-concepts
+    node tools/run-headless-qa.mjs --print --inequality-concepts
 
-Browser commands require Chrome/ChromeDriver (`MATHQUIZ_CHROME`, `MATHQUIZ_CHROMEDRIVER`); CI supplies both and Chinese fonts. `--construction` writes new report names and checks the four bilingual student/key worksheet pages. Older `--surds` and default foundation sample checks remain available. Rebuild default/portable/QA copies together after source edits. All 121 Node tests, both syntax checks, all 45 current-source browser workflows and all four worksheet HTML pages pass. See planning/release-construction-v1.md, planning/construction-checks.json and the linked raw reports/CI provenance.
+Chrome/ChromeDriver and Chinese fonts are supplied in CI; local executables may be configured with MATHQUIZ_CHROME and MATHQUIZ_CHROMEDRIVER. The new sample flag writes separate evidence names. Construction, surd and default foundation samples remain available with their earlier flags. Rebuild default/portable/QA copies together after source edits.
 
-RI09 uses the existing manual contract: even a decimal-only submission stays manual and never becomes automatically correct. The lesson gives the unit/tool assumptions and actual midpoint/perpendicular construction recaps before Pythagoras and compass transfer. A starter figure does not reveal the completed construction. Worked diagrams appear in the lesson disclosure, revealed session solution and paper key. Student worksheets include drawing space. Online sessions save text summaries and steps; drawings are retained separately.
+All 141 Node tests and both syntax checks pass locally. Browser workflows A01-A48 and 24 bilingual booklet HTML page measurements are pending in CI. See planning/release-inequality-concepts-v1.md for actual candidate evidence. Local Chrome could not launch in this managed environment, so no local browser pass is claimed.
 
-Foundation, generic practice/paper and generic topic defaults exclude the optional activity. Lesson actions create one manual investigation. Number/seed changes do not create fresh conceptual evidence. Editing the summary or method invalidates self-review. Existing generator versions, exact-surd contracts, backups and paper schema 1 remain supported. No coverage state or official classification changes.
+Selections use the existing choice contract. Explanations remain manual, and editing an answer or reason invalidates self-review. Numeric renaming does not create fresh conceptual evidence. Exact rational data determines membership and graph endpoints; pixels do not mark answers. Number-line alternatives include the boundary, direction and inclusion in text.
 
-Actual PDFs/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. Geometry checks cannot certify a learner construction. Export browser-local learner work before moving devices.
+The standalone exact inequality contract remains outside shared marking and bundles until LI05/LI06 integration. Historical generator versions, backups, papers and optional/non-foundation defaults remain supported. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent content/classroom review remain pending.
