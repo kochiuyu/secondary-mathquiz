@@ -1,0 +1,38 @@
+{
+  "state": "generated HTML; browser/PDF review separate",
+  "seed": "inequality-solving-print-1",
+  "results": [
+    {
+      "lang": "en",
+      "document": "Student",
+      "pages": 8,
+      "specification_sha256": "6f40d0857991e3eb2f01075eba7b3df1ccf24f7fa61804b8c151f72aa840a5f8",
+      "actual_browser_layout": "pending",
+      "actual_pdf": "pending"
+    },
+    {
+      "lang": "en",
+      "document": "Solutions",
+      "pages": 8,
+      "specification_sha256": "6f40d0857991e3eb2f01075eba7b3df1ccf24f7fa61804b8c151f72aa840a5f8",
+      "actual_browser_layout": "pending",
+      "actual_pdf": "pending"
+    },
+    {
+      "lang": "zh",
+      "document": "Student",
+      "pages": 8,
+      "specification_sha256": "615f7bfac45856e314526152cf715ba9384a93fc6e6e693ace512ab58ec2efb6",
+      "actual_browser_layout": "pending",
+      "actual_pdf": "pending"
+    },
+    {
+      "lang": "zh",
+      "document": "Solutions",
+      "pages": 8,
+      "specification_sha256": "615f7bfac45856e314526152cf715ba9384a93fc6e6e693ace512ab58ec2efb6",
+      "actual_browser_layout": "pending",
+      "actual_pdf": "pending"
+    }
+  ]
+}

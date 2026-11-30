@@ -10,8 +10,9 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const site=path.resolve(fileURLToPath(new URL('..',import.meta.url)));
 const kind=process.argv.includes('--print')?'print':'workflow';
+const solvingRun=process.argv.includes('--inequality-solving');
 const inequalityRun=process.argv.includes('--inequality-concepts');
-const constructionRun=process.argv.includes('--construction'),surdRun=process.argv.includes('--surds'),sampleDir=inequalityRun?'inequality-concepts':constructionRun?'construction':surdRun?'surds':'rational';
+const constructionRun=process.argv.includes('--construction'),surdRun=process.argv.includes('--surds'),sampleDir=solvingRun?'inequality-solving':inequalityRun?'inequality-concepts':constructionRun?'construction':surdRun?'surds':'rational';
 const chrome=process.env.MATHQUIZ_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe';
 if(!fs.existsSync(chrome))throw Error('Set MATHQUIZ_CHROME to an installed Chrome executable.');
 const driverCandidate=process.env.MATHQUIZ_CHROMEDRIVER||(process.env.CHROMEWEBDRIVER?path.join(process.env.CHROMEWEBDRIVER,process.platform==='win32'?'chromedriver.exe':'chromedriver'):'');
@@ -40,12 +41,13 @@ try {
   });
   const numbering=questions.map(q=>Number(q.querySelector('h2').textContent.match(/^([0-9]+)\\./)?.[1]));
   const marks=doc.querySelectorAll('.solution').length,working=doc.querySelectorAll('.paper-work').length;
-  const math=[...doc.querySelectorAll(${inequalityRun}? 'math':'msqrt,mroot,mover')].map(e=>{const r=e.getBoundingClientRect();return {tag:e.tagName,width:r.width,height:r.height};});
+  const math=[...doc.querySelectorAll(${inequalityRun||solvingRun}? 'math':'msqrt,mroot,mover')].map(e=>{const r=e.getBoundingClientRect();return {tag:e.tagName,width:r.width,height:r.height};});
   const graphs=[...doc.querySelectorAll('.inequality-line')].map(g=>{const r=g.getBoundingClientRect();return {width:r.width,height:r.height,direction:g.dataset.direction,included:g.dataset.included,boundary:g.dataset.boundary,accessible:!!g.getAttribute('aria-label')};});
   const identity=[...doc.querySelectorAll('.paper-footer')].map(e=>e.textContent.trim());
   const expectedPages=generation.results.find(r=>r.lang===file.slice(0,2)&&r.document===(key?'Solutions':'Student')).pages;
   const graphPass=!${inequalityRun}||(graphs.length===8&&graphs.every(g=>g.width>0&&g.height>0&&g.accessible)&&graphs.filter(g=>g.included==='true').length===4&&graphs.filter(g=>g.direction==='left').length===4);
-  const pass=graphPass&&pages.length===expectedPages&&questions.length===spec.items.length&&numbering.every((n,i)=>n===i+1)&&marks===(key?spec.items.length:0)&&working===(key?0:spec.items.reduce((n,i)=>n+i.lines,0))&&identity.every(s=>s.startsWith(fingerprint.slice(0,12)))&&measurements.every(p=>p.pass)&&math.length>0&&math.every(m=>m.width>0&&m.height>0)&&(${constructionRun}?doc.querySelectorAll('.construction-space').length===(key?0:1)&&doc.querySelectorAll('[data-phase="worked"]').length===(key?1:0):true);
+  const solvingPass=!${solvingRun}||(graphs.length===(key?8:0)&&doc.querySelectorAll('.inequality-sketch-space').length===(key?0:8)&&(!key||graphs.every(g=>g.accessible&&g.width>0&&g.height>0)));
+  const pass=solvingPass&&graphPass&&pages.length===expectedPages&&questions.length===spec.items.length&&numbering.every((n,i)=>n===i+1)&&marks===(key?spec.items.length:0)&&working===(key?0:spec.items.reduce((n,i)=>n+i.lines,0))&&identity.every(s=>s.startsWith(fingerprint.slice(0,12)))&&measurements.every(p=>p.pass)&&math.length>0&&math.every(m=>m.width>0&&m.height>0)&&(${constructionRun}?doc.querySelectorAll('.construction-space').length===(key?0:1)&&doc.querySelectorAll('[data-phase="worked"]').length===(key?1:0):true);
   results.push({file:file+'.html',fingerprint,pages:pages.length,questions:questions.length,solutionBlocks:marks,workingLines:working,numbering,identity,math,graphs,measurements,pass});frame.remove();
  }
 }catch(e){failure=String(e.message||e);}
@@ -131,7 +133,7 @@ try{
  if(!match?.[1]){fs.writeFileSync(path.join(profile,'failure-dom.html'),output);throw Error('No completed browser evidence; exit '+code+(timedOut?' (timeout)':'')+'. '+errors.slice(0,2500)+'\n'+errors.slice(-1000));}
  const report=JSON.parse(decode(match[1]));
  report.execution={date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),timezone:'Asia/Hong_Kong',mode:'isolated headless Chrome',transport:driverBinary?'WebDriver with real compositor clock':'CLI virtual-time dump-dom',processExit:code,source_sha256:sourceHash};
- const destination=path.join(site,'planning',kind==='print'?(inequalityRun?'inequality-concepts-print-layout.json':constructionRun?'construction-print-layout.json':surdRun?'surds-print-layout.json':'rational-print-layout.json'):(inequalityRun?'browser-inequality-concepts-run.json':constructionRun?'browser-construction-run.json':surdRun?'browser-surds-run.json':'browser-rational-foundation-run.json'));fs.writeFileSync(destination,JSON.stringify(report,null,2)+'\n');
+ const destination=path.join(site,'planning',kind==='print'?(solvingRun?'inequality-solving-print-layout.json':inequalityRun?'inequality-concepts-print-layout.json':constructionRun?'construction-print-layout.json':surdRun?'surds-print-layout.json':'rational-print-layout.json'):(solvingRun?'browser-inequality-solving-run.json':inequalityRun?'browser-inequality-concepts-run.json':constructionRun?'browser-construction-run.json':surdRun?'browser-surds-run.json':'browser-rational-foundation-run.json'));fs.writeFileSync(destination,JSON.stringify(report,null,2)+'\n');
  if(kind==='print'){console.log(JSON.stringify({evidence:path.basename(destination),pass:report.pass,pages:report.results.reduce((n,r)=>n+r.pages,0),failure:report.failure,failedDocuments:report.results.filter(r=>!r.pass).map(r=>r.file)}));process.exitCode=report.pass?0:1;}
  else{const counts={};for(const row of report.automatic)counts[row.status]=(counts[row.status]||0)+1;console.log(JSON.stringify({evidence:path.basename(destination),sourceHash:report.sourceHash,complete:report.headlessComplete,counts,failures:report.automatic.filter(r=>r.status!=='pass').map(({id,status,notes})=>({id,status,notes}))}));process.exitCode=report.headlessComplete&&report.automatic.length===automaticChecks.length&&report.automatic.every(r=>r.status==='pass')?0:1;}
 }finally{clearTimeout(timer);server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
