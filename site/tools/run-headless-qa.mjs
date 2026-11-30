@@ -98,8 +98,8 @@ async function webdriverDOM(){
  const driver=spawn(driverBinary,['--port='+port,'--allowed-ips=127.0.0.1'],{windowsHide:true,stdio:['ignore','pipe','pipe']});
  let diagnostics='',launchError=null,session=null;driver.stdout.on('data',b=>diagnostics+=b);driver.stderr.on('data',b=>diagnostics+=b);driver.on('error',e=>launchError=e);
  const base='http://127.0.0.1:'+port;
- async function command(method,endpoint,payload){
-  const res=await fetch(base+endpoint,{method,headers:{'Content-Type':'application/json'},...(payload===undefined?{}:{body:JSON.stringify(payload)}),signal:AbortSignal.timeout(15000)});
+ async function command(method,endpoint,payload,timeoutMs=15000){
+  const res=await fetch(base+endpoint,{method,headers:{'Content-Type':'application/json'},...(payload===undefined?{}:{body:JSON.stringify(payload)}),signal:AbortSignal.timeout(timeoutMs)});
   const data=await res.json();if(!res.ok||data.value?.error)throw Error(data.value?.message||'WebDriver request failed');return data.value;
  }
  try{
@@ -108,7 +108,8 @@ async function webdriverDOM(){
    try{await command('GET','/status');ready=true;break;}catch{await new Promise(resolve=>setTimeout(resolve,100));}
   }
   if(!ready)throw Error('ChromeDriver did not start. '+diagnostics.slice(-1000));
-  const value=await command('POST','/session',{capabilities:{alwaysMatch:{browserName:'chrome','goog:chromeOptions':{binary:chrome,args:browserArgs}}}});session=value.sessionId;
+  // The first Chrome start may build the newly installed CJK font cache.
+  const value=await command('POST','/session',{capabilities:{alwaysMatch:{browserName:'chrome','goog:chromeOptions':{binary:chrome,args:browserArgs}}}},60000);session=value.sessionId;
   await command('POST','/session/'+session+'/url',{url});
   const deadline=Date.now()+90000;let completed=false;
   while(Date.now()<deadline){
