@@ -8,6 +8,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Unit 14 plan and source boundary](planning/topics/inequalities.md)
 - [Unit 10 plan: integral indices and separate numeral-system routes](planning/topics/indices.md)
 - [Integer-index core: exact powers and form-aware checking](site/planning/index-core-v1.md)
+- [Fresh index-core CI regression evidence](planning/evidence/index-core-ci-46540430720.json)
 - [Next actions](planning/next-action.md)
 
 The v0.19.0 release contains 73 curriculum families and 36 bilingual author-draft lessons across ten topics. Six development fixtures remain separate; all 237 curriculum coverage records remain planned.
