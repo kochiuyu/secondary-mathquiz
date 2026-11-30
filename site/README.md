@@ -1,6 +1,6 @@
-# Secondary MathQuiz — inequality solving release v0.18.0
+# Secondary MathQuiz — contextual inequalities release v0.19.0
 
-71 curriculum families, 35 bilingual author-draft lessons, ten topics and six separate development fixtures. All 237 mapped objectives remain planned. LI05–LI06 and LI-L3 extend the existing inequality concepts with exact solving and manually reviewed number-line sketches.
+73 curriculum families, 36 bilingual author-draft lessons, ten topics and six separate development fixtures. All 237 mapped objectives remain planned. LI07/LI08 and LI-L4 complete implementation of the eight-family/four-lesson Unit 14 plan as author drafts.
 
 Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#inequalities. The portable HTML also opens directly.
 
@@ -10,14 +10,14 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
-    node tools/make-inequality-solving-samples.mjs
-    node tools/run-headless-qa.mjs --inequality-solving
-    node tools/run-headless-qa.mjs --print --inequality-solving
+    node tools/make-inequality-context-samples.mjs
+    node tools/run-headless-qa.mjs --inequality-contexts
+    node tools/run-headless-qa.mjs --print --inequality-contexts
 
-Chrome/ChromeDriver and Chinese fonts are supplied in CI. Configure MATHQUIZ_CHROME and MATHQUIZ_CHROMEDRIVER for local checks. Older --inequality-concepts, --construction, --surds and foundation flags remain available and write their separate historical reports. Rebuild default/portable/QA copies together after source edits.
+CI supplies Chrome/ChromeDriver and Chinese fonts. Configure MATHQUIZ_CHROME and MATHQUIZ_CHROMEDRIVER for local checks. Existing --inequality-solving, --inequality-concepts, --construction, --surds and foundation flags keep their separate report identities. Rebuild default/portable/QA copies together after source edits.
 
-All 148 Node tests, both bundle syntax checks, all 50 browser workflows and all 32 bilingual worksheet HTML pages pass in CI. Seven new tests cover 1,200 independent rational reconstructions, exact/form feedback, previews, drafts/reviews, malformed snapshots, backups/papers and bundle parity. See planning/release-inequality-solving-v1.md and its raw reports/provenance.
+All 154 Node tests, both bundle syntax checks, all 52 browser workflows and all 32 bilingual context worksheet HTML pages pass in CI. Six new tests independently check contextual models, exact count limits, model choices, final counts, exposure, drafts/review invalidation, backups/papers and bundle parity. See planning/release-inequality-contexts-v1.md and its raw reports/provenance.
 
-Inequality answers use the existing response string: a complete relation such as x >= -3/2, not a scalar endpoint. Invalid/unsupported drafts remain saved but do not create a submitted attempt. Unknown/future contracts are rejected. A preview shows the supported original entry and does not canonicalise it to a solved answer. Automatic relation credit is separate from method and drawing review.
+LI07 uses direct model-selection choices; LI08 uses the existing exact number-literal answer contract. A nonnegative whole count is not a real half-line. Written modelling/neighbor checks require manual review. Historical family versions, snapshots, backup schema 1 and paper schema 1 remain supported. All official classifications, source wording, prerequisites and coverage states are unchanged.
 
-All prior generator versions, sessions/backups and paper schema 1 stay supported. LI07/LI08 contextual families remain reserved. Actual PDF/physical printing and independent content/classroom review remain pending.
+Actual PDF/physical printing, native keyboard/zoom, spoken output and independent content/classroom review remain pending.

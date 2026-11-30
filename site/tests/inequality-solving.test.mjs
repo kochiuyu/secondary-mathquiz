@@ -33,7 +33,7 @@ test('1,200 solving models agree with independent rational reconstruction and ne
   shapes.add(m.kind);relations.add(q.contract.relation);signs.add(coefficient[0]<0n?-1:1);boundaries.add(m.boundary.n==='0'?'zero':m.boundary.d==='1'?'integer':'fraction');
  }
  assert.equal(shapes.size,3);assert.equal(relations.size,4);assert.equal(signs.size,2);assert.equal(boundaries.size,3);
- assert.throws(()=>generate('LI05','seed',2),/unavailable/);assert.equal(families.filter(f=>!f.development).length,71);
+ assert.throws(()=>generate('LI05','seed',2),/unavailable/);assert.equal(families.filter(f=>!f.development).length,73);
 });
 test('shared inequality dispatch retains exactness, solved form, bilingual feedback and legacy marking',()=>{
  const c={type:'linear-inequality',version:1,variable:'x',domain:'real',relation:'<',boundary:{n:'3',d:'2'},form:'solved'};
@@ -59,7 +59,7 @@ test('relation drafts and explanations invalidate review, survive backup and exc
  for(const mutate of [q=>q.contract.version=2,q=>q.contract.domain='integer',q=>q.contract.boundary.n='999',q=>q.model.kind='forged']){const bad=structuredClone(backup);mutate(bad.profile.sessions[0].items[0]);assert.throws(()=>validateBackup(bad),/snapshot/);}
 });
 test('bilingual lesson, semantic exposure and separate practice/check actions cover solving',()=>{
- assert.equal(inequalityLessons.length,3);
+ assert.equal(inequalityLessons.length,4);
  for(const lang of ['en','zh']){const html=inequalityLessonView('LI-L3',lang);assert.ok(html.includes('inequalities-lesson-check'));assert.ok(html.includes('lesson-takeaway'));assert.ok(html.includes('inequality-solution'));assert.ok(inequalityHub(lang).includes('inequality-solving-check'));}
  const seen=recordedInequalityExamples(['lesson:LI-L3:v1']);assert.equal(seen.length,72);
  const s=avoidExposedExamples(createSession(['LI05','LI06'],'solving-exposure','check',4),[],seen);assert.ok(s.responses.every(r=>r.priorExposure));

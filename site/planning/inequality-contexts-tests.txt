@@ -1,0 +1,934 @@
+TAP version 13
+# Subtest: acceptance application isolates storage while retaining the portable application code
+ok 1 - acceptance application isolates storage while retaining the portable application code
+  ---
+  duration_ms: 11.272388
+  type: 'test'
+  ...
+# Subtest: acceptance run identifiers cannot overlap production storage or escape their namespace
+ok 2 - acceptance run identifiers cannot overlap production storage or escape their namespace
+  ---
+  duration_ms: 0.281798
+  type: 'test'
+  ...
+# Subtest: controlled storage-fault copies stay isolated and reject undeclared fault modes
+ok 3 - controlled storage-fault copies stay isolated and reject undeclared fault modes
+  ---
+  duration_ms: 8.957238
+  type: 'test'
+  ...
+# Subtest: automatic results alone cannot declare browser acceptance complete
+ok 4 - automatic results alone cannot declare browser acceptance complete
+  ---
+  duration_ms: 4.70462
+  type: 'test'
+  ...
+# Subtest: acceptance report omits learner payloads and ignores undeclared check results
+ok 5 - acceptance report omits learner payloads and ignores undeclared check results
+  ---
+  duration_ms: 0.379203
+  type: 'test'
+  ...
+# Subtest: six geometry families: 1,800 deterministic cases with independent angle and parallel conditions
+ok 6 - six geometry families: 1,800 deterministic cases with independent angle and parallel conditions
+  ---
+  duration_ms: 85.649716
+  type: 'test'
+  ...
+# Subtest: ray geometry, triangle coordinates, rotation/reflection and premise marks agree with labelled angles
+ok 7 - ray geometry, triangle coordinates, rotation/reflection and premise marks agree with labelled angles
+  ---
+  duration_ms: 67.242096
+  type: 'test'
+  ...
+# Subtest: appearance-only changes and general-proof redraws never count as fresh questions
+ok 8 - appearance-only changes and general-proof redraws never count as fresh questions
+  ---
+  duration_ms: 1.28559
+  type: 'test'
+  ...
+# Subtest: all three bilingual angle lessons retain fixed/generated exposure, full explanations and separate checks
+ok 9 - all three bilingual angle lessons retain fixed/generated exposure, full explanations and separate checks
+  ---
+  duration_ms: 2.075473
+  type: 'test'
+  ...
+# Subtest: geometry answer scores exclude the proof and preserve separate manual reasoning under edits
+ok 10 - geometry answer scores exclude the proof and preserve separate manual reasoning under edits
+  ---
+  duration_ms: 1.698895
+  type: 'test'
+  ...
+# Subtest: geometry versions and paper snapshots keep proof marks manual and student/key identities reproducible
+ok 11 - geometry versions and paper snapshots keep proof marks manual and student/key identities reproducible
+  ---
+  duration_ms: 12.523507
+  type: 'test'
+  ...
+# Subtest: application routes, bilingual draft preservation, completion, catalogue and paper wiring
+ok 12 - application routes, bilingual draft preservation, completion, catalogue and paper wiring
+  ---
+  duration_ms: 108.411505
+  type: 'test'
+  ...
+# Subtest: signed lessons, exposure-aware check, bilingual resume, manual reason and curriculum paper wiring
+ok 13 - signed lessons, exposure-aware check, bilingual resume, manual reason and curriculum paper wiring
+  ---
+  duration_ms: 21.158491
+  type: 'test'
+  ...
+# Subtest: expression routes, bilingual manual drafts, review invalidation and automatic-score denominator integrate
+ok 14 - expression routes, bilingual manual drafts, review invalidation and automatic-score denominator integrate
+  ---
+  duration_ms: 19.017035
+  type: 'test'
+  ...
+# Subtest: equation lesson routes, six-family checks, reviewed reasoning and paper integrate with retained app
+ok 15 - equation lesson routes, six-family checks, reviewed reasoning and paper integrate with retained app
+  ---
+  duration_ms: 23.988171
+  type: 'test'
+  ...
+# Subtest: angle routes, manual proof, appearance exposure and five-answer score integrate with the four-topic app
+ok 16 - angle routes, manual proof, appearance exposure and five-answer score integrate with the four-topic app
+  ---
+  duration_ms: 45.930262
+  type: 'test'
+  ...
+# Subtest: skip navigation preserves the current route, content and answer draft
+ok 17 - skip navigation preserves the current route, content and answer draft
+  ---
+  duration_ms: 3.032075
+  type: 'test'
+  ...
+# Subtest: optional construction opens one manual activity, preserves drafts and keeps foundation defaults intact
+ok 18 - optional construction opens one manual activity, preserves drafts and keeps foundation defaults intact
+  ---
+  duration_ms: 24.973495
+  type: 'test'
+  ...
+# Subtest: basic learning routes, eight-family checks, bilingual draft resume and matching paper integrate
+ok 19 - basic learning routes, eight-family checks, bilingual draft resume and matching paper integrate
+  ---
+  duration_ms: 39.745713
+  type: 'test'
+  ...
+# Subtest: percentage lessons, exact eight-family check, reviewed reasons, bilingual drafts and paper integrate
+ok 20 - percentage lessons, exact eight-family check, reviewed reasons, bilingual drafts and paper integrate
+  ---
+  duration_ms: 86.766911
+  type: 'test'
+  ...
+# Subtest: rate/ratio lessons, exact eight-family check, reviewed reasons, bilingual drafts and paper integrate
+ok 21 - rate/ratio lessons, exact eight-family check, reviewed reasons, bilingual drafts and paper integrate
+  ---
+  duration_ms: 122.661667
+  type: 'test'
+  ...
+# Subtest: estimation core keeps optional investigation separate, enforces report precision and retains manual evidence
+ok 22 - estimation core keeps optional investigation separate, enforces report precision and retains manual evidence
+  ---
+  duration_ms: 123.86202
+  type: 'test'
+  ...
+# Subtest: root foundation lessons, bilingual drafts, manual review and matching paper integrate
+ok 23 - root foundation lessons, bilingual drafts, manual review and matching paper integrate
+  ---
+  duration_ms: 68.6042
+  type: 'test'
+  ...
+# Subtest: eight basic families: 2,400 deterministic cases checked independently, with bounded exact operations
+ok 24 - eight basic families: 2,400 deterministic cases checked independently, with bounded exact operations
+  ---
+  duration_ms: 182.50828
+  type: 'test'
+  ...
+# Subtest: prime-factor and three-input boundaries, power rendering and feedback preserve response restrictions
+ok 25 - prime-factor and three-input boundaries, power rendering and feedback preserve response restrictions
+  ---
+  duration_ms: 1.315555
+  type: 'test'
+  ...
+# Subtest: basic lesson exposure includes fixed and generated models, and input order never makes a fresh GCD/LCM
+ok 26 - basic lesson exposure includes fixed and generated models, and input order never makes a fresh GCD/LCM
+  ---
+  duration_ms: 5.475045
+  type: 'test'
+  ...
+# Subtest: basic numerical/selection scores stay separate from reviewed reasoning and exact near misses
+ok 27 - basic numerical/selection scores stay separate from reviewed reasoning and exact near misses
+  ---
+  duration_ms: 1.131992
+  type: 'test'
+  ...
+# Subtest: basic bilingual paper snapshots preserve eight models, non-answer diagrams and separate keys
+ok 28 - basic bilingual paper snapshots preserve eight models, non-answer diagrams and separate keys
+  ---
+  duration_ms: 11.842966
+  type: 'test'
+  ...
+# Subtest: the actual published HTML generates the same snapshots as modules, including literal currency markers
+ok 29 - the actual published HTML generates the same snapshots as modules, including literal currency markers
+  ---
+  duration_ms: 185.059482
+  type: 'test'
+  ...
+# Subtest: historical bundled fee snapshots reopen unchanged while altered answers, models and prompts are rejected
+ok 30 - historical bundled fee snapshots reopen unchanged while altered answers, models and prompts are rejected
+  ---
+  duration_ms: 9.481077
+  type: 'test'
+  ...
+# Subtest: optional construction is one versioned manual investigation with independently checked geometric premises
+ok 31 - optional construction is one versioned manual investigation with independently checked geometric premises
+  ---
+  duration_ms: 1.839063
+  type: 'test'
+  ...
+# Subtest: construction submissions never become automatically correct and editing clears the manual review
+ok 32 - construction submissions never become automatically correct and editing clears the manual review
+  ---
+  duration_ms: 1.340402
+  type: 'test'
+  ...
+# Subtest: bilingual construction lesson has actual construction recaps, classifications and separately revealed diagrams
+ok 33 - bilingual construction lesson has actual construction recaps, classifications and separately revealed diagrams
+  ---
+  duration_ms: 1.918321
+  type: 'test'
+  ...
+# Subtest: construction worksheets keep drawing space and all marks manual while preserving paper identity
+ok 34 - construction worksheets keep drawing space and all marks manual while preserving paper identity
+  ---
+  duration_ms: 7.695845
+  type: 'test'
+  ...
+# Subtest: construction module, portable and QA builds retain identical manual contracts and snapshots
+ok 35 - construction module, portable and QA builds retain identical manual contracts and snapshots
+  ---
+  duration_ms: 43.188969
+  type: 'test'
+  ...
+# Subtest: six equation families: 1,800 deterministic cases independently checked, one solution and distinct choice meanings
+ok 36 - six equation families: 1,800 deterministic cases independently checked, one solution and distinct choice meanings
+  ---
+  duration_ms: 395.818746
+  type: 'test'
+  ...
+# Subtest: equation version/input guards and scalar contracts do not accept equation strings as computed reasoning
+ok 37 - equation version/input guards and scalar contracts do not accept equation strings as computed reasoning
+  ---
+  duration_ms: 0.508866
+  type: 'test'
+  ...
+# Subtest: three bilingual equation lessons record generated and authored examples before fresh checks
+ok 38 - three bilingual equation lessons record generated and authored examples before fresh checks
+  ---
+  duration_ms: 4.503351
+  type: 'test'
+  ...
+# Subtest: equation selections and final values keep written reasons separate; edits invalidate self review
+ok 39 - equation selections and final values keep written reasons separate; edits invalidate self review
+  ---
+  duration_ms: 2.491191
+  type: 'test'
+  ...
+# Subtest: equation diagrams preserve givens without pre-revealing answer judgements and paper choices retain identities
+ok 40 - equation diagrams preserve givens without pre-revealing answer judgements and paper choices retain identities
+  ---
+  duration_ms: 29.218172
+  type: 'test'
+  ...
+# Subtest: eight estimation families: 2,400 independently checked models, precise reports and manual investigations
+ok 41 - eight estimation families: 2,400 independently checked models, precise reports and manual investigations
+  ---
+  duration_ms: 195.06335
+  type: 'test'
+  ...
+# Subtest: decimal precision, significant carries and halfway boundaries use stated rules without changing legacy numeric contracts
+ok 42 - decimal precision, significant carries and halfway boundaries use stated rules without changing legacy numeric contracts
+  ---
+  duration_ms: 0.946606
+  type: 'test'
+  ...
+# Subtest: four lessons preserve optional status, all model exposure and exhaustion without treating number renaming as fresh
+ok 43 - four lessons preserve optional status, all model exposure and exhaustion without treating number renaming as fresh
+  ---
+  duration_ms: 3.840886
+  type: 'test'
+  ...
+# Subtest: mixed checks exclude enrichment from numeric scores and keep all explanations manually reviewed
+ok 44 - mixed checks exclude enrichment from numeric scores and keep all explanations manually reviewed
+  ---
+  duration_ms: 2.276191
+  type: 'test'
+  ...
+# Subtest: bilingual core and enrichment paper snapshots retain precision, numbering and entirely manual investigation keys
+ok 45 - bilingual core and enrichment paper snapshots retain precision, numbering and entirely manual investigation keys
+  ---
+  duration_ms: 26.237948
+  type: 'test'
+  ...
+# Subtest: six expression families: 1,800 generated cases with exact independent rules, distinct options and explicit manual states
+ok 46 - six expression families: 1,800 generated cases with exact independent rules, distinct options and explicit manual states
+  ---
+  duration_ms: 214.75016
+  type: 'test'
+  ...
+# Subtest: a finite sequence prefix has another consistent continuation; automatic/manual contracts remain different
+ok 47 - a finite sequence prefix has another consistent continuation; automatic/manual contracts remain different
+  ---
+  duration_ms: 0.36344
+  type: 'test'
+  ...
+# Subtest: manual responses are excluded from automatic score and fresh correctness; edits invalidate review and snapshots remain valid
+ok 48 - manual responses are excluded from automatic score and fresh correctness; edits invalidate review and snapshots remain valid
+  ---
+  duration_ms: 5.231373
+  type: 'test'
+  ...
+# Subtest: expression lesson exposure includes static/generated models and all three bilingual lesson paths
+ok 49 - expression lesson exposure includes static/generated models and all three bilingual lesson paths
+  ---
+  duration_ms: 8.289957
+  type: 'test'
+  ...
+# Subtest: MathML letters, square/subscript semantics, bilingual options and non-answer diagrams render safely
+ok 50 - MathML letters, square/subscript semantics, bilingual options and non-answer diagrams render safely
+  ---
+  duration_ms: 0.689445
+  type: 'test'
+  ...
+# Subtest: expression papers retain all six versioned models, translated choices and manual rubrics; no unique correctness claim for proposals
+ok 51 - expression papers retain all six versioned models, translated choices and manual rubrics; no unique correctness claim for proposals
+  ---
+  duration_ms: 23.730032
+  type: 'test'
+  ...
+# Subtest: 2,400 affine comparisons match an independent rational cross-product oracle
+ok 52 - 2,400 affine comparisons match an independent rational cross-product oracle
+  ---
+  duration_ms: 247.743916
+  type: 'test'
+  ...
+# Subtest: 1,200 independently constructed equivalent comparisons preserve sign, boundary and requested form
+ok 53 - 1,200 independently constructed equivalent comparisons preserve sign, boundary and requested form
+  ---
+  duration_ms: 301.952918
+  type: 'test'
+  ...
+# Subtest: solved-form checking is structural and accepts harmless signs, parentheses and reversed sides
+ok 54 - solved-form checking is structural and accepts harmless signs, parentheses and reversed sides
+  ---
+  duration_ms: 0.956081
+  type: 'test'
+  ...
+# Subtest: direction and strictness are separate exact parts of every real-ray answer
+ok 55 - direction and strictness are separate exact parts of every real-ray answer
+  ---
+  duration_ms: 0.689615
+  type: 'test'
+  ...
+# Subtest: negative coefficients and bracketed both-side expressions reverse direction exactly once
+ok 56 - negative coefficients and bracketed both-side expressions reverse direction exactly once
+  ---
+  duration_ms: 0.46455
+  type: 'test'
+  ...
+# Subtest: nearby finite decimals and boundaries beyond floating precision never become exact matches
+ok 57 - nearby finite decimals and boundaries beyond floating precision never become exact matches
+  ---
+  duration_ms: 0.412664
+  type: 'test'
+  ...
+# Subtest: nonlinear, variable-denominator, power, compound and code-like inputs remain unsupported
+ok 58 - nonlinear, variable-denominator, power, compound and code-like inputs remain unsupported
+  ---
+  duration_ms: 0.546151
+  type: 'test'
+  ...
+# Subtest: malformed comparisons and missing operands are reported as invalid without inventing values
+ok 59 - malformed comparisons and missing operands are reported as invalid without inventing values
+  ---
+  duration_ms: 0.509637
+  type: 'test'
+  ...
+# Subtest: Unicode relation/minus/fullwidth notation is accepted while compatibility powers are rejected
+ok 60 - Unicode relation/minus/fullwidth notation is accepted while compatibility powers are rejected
+  ---
+  duration_ms: 0.483719
+  type: 'test'
+  ...
+# Subtest: character, token, sign and parenthesis limits include the combined recursive depth
+ok 61 - character, token, sign and parenthesis limits include the combined recursive depth
+  ---
+  duration_ms: 0.74741
+  type: 'test'
+  ...
+# Subtest: numeric literal and intermediate coefficient growth are bounded before large calculations
+ok 62 - numeric literal and intermediate coefficient growth are bounded before large calculations
+  ---
+  duration_ms: 0.441245
+  type: 'test'
+  ...
+# Subtest: zero net coefficients yield all/empty internally and never become an invented ray
+ok 63 - zero net coefficients yield all/empty internally and never become an invented ray
+  ---
+  duration_ms: 0.873858
+  type: 'test'
+  ...
+# Subtest: versioned real-ray contracts round-trip and reject malformed, unreduced or out-of-scope encodings
+ok 64 - versioned real-ray contracts round-trip and reject malformed, unreduced or out-of-scope encodings
+  ---
+  duration_ms: 0.611469
+  type: 'test'
+  ...
+# Subtest: feedback is bilingual, parsed values are caller-owned and failures do not poison later parses
+ok 65 - feedback is bilingual, parsed values are caller-owned and failures do not poison later parses
+  ---
+  duration_ms: 0.731737
+  type: 'test'
+  ...
+# Subtest: 1,600 deterministic concept models match independent exact membership and order oracles
+ok 66 - 1,600 deterministic concept models match independent exact membership and order oracles
+  ---
+  duration_ms: 107.088164
+  type: 'test'
+  ...
+# Subtest: number-line options retain exact semantics, open/closed endpoints, noninteger coordinates and native inequality notation
+ok 67 - number-line options retain exact semantics, open/closed endpoints, noninteger coordinates and native inequality notation
+  ---
+  duration_ms: 3.708319
+  type: 'test'
+  ...
+# Subtest: two bilingual lessons expose conceptual examples and conservative semantic freshness survives numeric renaming
+ok 68 - two bilingual lessons expose conceptual examples and conservative semantic freshness survives numeric renaming
+  ---
+  duration_ms: 18.732993
+  type: 'test'
+  ...
+# Subtest: choice drafts, review invalidation, backups and paper snapshots preserve exact inequality models
+ok 69 - choice drafts, review invalidation, backups and paper snapshots preserve exact inequality models
+  ---
+  duration_ms: 33.734762
+  type: 'test'
+  ...
+# Subtest: Unit 14 readiness agrees across ledger, edges and catalogue without changing official states or S3 route
+ok 70 - Unit 14 readiness agrees across ledger, edges and catalogue without changing official states or S3 route
+  ---
+  duration_ms: 21.162212
+  type: 'test'
+  ...
+# Subtest: published, portable and isolated bundles preserve concept choices alongside the connected inequality checker
+ok 71 - published, portable and isolated bundles preserve concept choices alongside the connected inequality checker
+  ---
+  duration_ms: 35.864767
+  type: 'test'
+  ...
+# Subtest: exact floor and ceiling respect signed rational ordering, large integers and strict limits
+ok 72 - exact floor and ceiling respect signed rational ordering, large integers and strict limits
+  ---
+  duration_ms: 68.499294
+  type: 'test'
+  ...
+# Subtest: 2,000 contextual models match independent original-constraint enumeration and adjacent-count checks
+ok 73 - 2,000 contextual models match independent original-constraint enumeration and adjacent-count checks
+  ---
+  duration_ms: 361.097859
+  type: 'test'
+  ...
+# Subtest: context choices and final counts preserve drafts, manual reasons, backups and reviewed-answer invalidation
+ok 74 - context choices and final counts preserve drafts, manual reasons, backups and reviewed-answer invalidation
+  ---
+  duration_ms: 4.088906
+  type: 'test'
+  ...
+# Subtest: four-lesson bilingual route links contextual and whole-unit checks and conservatively records method exposure
+ok 75 - four-lesson bilingual route links contextual and whole-unit checks and conservatively records method exposure
+  ---
+  duration_ms: 10.766517
+  type: 'test'
+  ...
+# Subtest: context worksheets retain model snapshots, bilingual units and separate manual modelling credit
+ok 76 - context worksheets retain model snapshots, bilingual units and separate manual modelling credit
+  ---
+  duration_ms: 14.389289
+  type: 'test'
+  ...
+# Subtest: module, default, portable and QA copies agree on context models, exact limits and historical solving contracts
+ok 77 - module, default, portable and QA copies agree on context models, exact limits and historical solving contracts
+  ---
+  duration_ms: 57.427143
+  type: 'test'
+  ...
+# Subtest: 1,200 solving models agree with independent rational reconstruction and neighboring real values
+ok 78 - 1,200 solving models agree with independent rational reconstruction and neighboring real values
+  ---
+  duration_ms: 224.480928
+  type: 'test'
+  ...
+# Subtest: shared inequality dispatch retains exactness, solved form, bilingual feedback and legacy marking
+ok 79 - shared inequality dispatch retains exactness, solved form, bilingual feedback and legacy marking
+  ---
+  duration_ms: 1.592646
+  type: 'test'
+  ...
+# Subtest: preview retains unsolved input, rejects injection and does not reveal an answer diagram
+ok 80 - preview retains unsolved input, rejects injection and does not reveal an answer diagram
+  ---
+  duration_ms: 0.958634
+  type: 'test'
+  ...
+# Subtest: relation drafts and explanations invalidate review, survive backup and exclude invalid checks from attempts
+ok 81 - relation drafts and explanations invalidate review, survive backup and exclude invalid checks from attempts
+  ---
+  duration_ms: 2.340197
+  type: 'test'
+  ...
+# Subtest: bilingual lesson, semantic exposure and separate practice/check actions cover solving
+ok 82 - bilingual lesson, semantic exposure and separate practice/check actions cover solving
+  ---
+  duration_ms: 5.688943
+  type: 'test'
+  ...
+# Subtest: bilingual papers preserve snapshots, separate reference rays from student sketches and allocate manual credit
+ok 83 - bilingual papers preserve snapshots, separate reference rays from student sketches and allocate manual credit
+  ---
+  duration_ms: 15.273743
+  type: 'test'
+  ...
+# Subtest: module, default, portable and QA builds share the exact inequality contract, generator and entry preview
+ok 84 - module, default, portable and QA builds share the exact inequality contract, generator and entry preview
+  ---
+  duration_ms: 41.279602
+  type: 'test'
+  ...
+# Subtest: exact rational arithmetic preserves equality beyond floating-point precision
+ok 85 - exact rational arithmetic preserves equality beyond floating-point precision
+  ---
+  duration_ms: 4.151779
+  type: 'test'
+  ...
+# Subtest: symbolic equivalence and requested form are independent
+ok 86 - symbolic equivalence and requested form are independent
+  ---
+  duration_ms: 1.508802
+  type: 'test'
+  ...
+# Subtest: new numeric contracts require a final literal while preserving legacy rules
+ok 87 - new numeric contracts require a final literal while preserving legacy rules
+  ---
+  duration_ms: 2.97457
+  type: 'test'
+  ...
+# Subtest: unsafe and unsupported syntax is rejected without evaluating it
+ok 88 - unsafe and unsupported syntax is rejected without evaluating it
+  ---
+  duration_ms: 0.500383
+  type: 'test'
+  ...
+# Subtest: finite solution sets require all and only valid solutions
+ok 89 - finite solution sets require all and only valid solutions
+  ---
+  duration_ms: 0.526402
+  type: 'test'
+  ...
+# Subtest: fixture generation is deterministic and each generated answer matches its contract
+ok 90 - fixture generation is deterministic and each generated answer matches its contract
+  ---
+  duration_ms: 112.862158
+  type: 'test'
+  ...
+# Subtest: eight percentage families: 2,400 independently checked deterministic exact models and domain boundaries
+ok 91 - eight percentage families: 2,400 independently checked deterministic exact models and domain boundaries
+  ---
+  duration_ms: 441.235681
+  type: 'test'
+  ...
+# Subtest: percentage feedback distinguishes wrong bases, inverse rates, component weights and successive addition
+ok 92 - percentage feedback distinguishes wrong bases, inverse rates, component weights and successive addition
+  ---
+  duration_ms: 0.391782
+  type: 'test'
+  ...
+# Subtest: four bilingual lessons retain generated and fixed exposures; bounded tax exhaustion stays practice
+ok 93 - four bilingual lessons retain generated and fixed exposures; bounded tax exhaustion stays practice
+  ---
+  duration_ms: 7.020962
+  type: 'test'
+  ...
+# Subtest: percentage scores do not certify written reasons; edited answers clear self review
+ok 94 - percentage scores do not certify written reasons; edited answers clear self review
+  ---
+  duration_ms: 0.809903
+  type: 'test'
+  ...
+# Subtest: percentage bilingual paper snapshots retain every given, separate keys and non-answer diagrams
+ok 95 - percentage bilingual paper snapshots retain every given, separate keys and non-answer diagrams
+  ---
+  duration_ms: 12.299945
+  type: 'test'
+  ...
+# Subtest: quadratic surds reduce 3,600 positive rational roots using independent prime-exponent checks
+ok 96 - quadratic surds reduce 3,600 positive rational roots using independent prime-exponent checks
+  ---
+  duration_ms: 199.487904
+  type: 'test'
+  ...
+# Subtest: exact products and single-term quotients match independent squared rational values
+ok 97 - exact products and single-term quotients match independent squared rational values
+  ---
+  duration_ms: 119.035294
+  type: 'test'
+  ...
+# Subtest: mixed expressions preserve unlike roots, signs, rational results and exact cancellation
+ok 98 - mixed expressions preserve unlike roots, signs, rational results and exact cancellation
+  ---
+  duration_ms: 3.133095
+  type: 'test'
+  ...
+# Subtest: exact answers reject close finite decimals and keep precision requirements separate
+ok 99 - exact answers reject close finite decimals and keep precision requirements separate
+  ---
+  duration_ms: 0.776504
+  type: 'test'
+  ...
+# Subtest: simplest form accepts reordered unlike terms, rational coefficients and harmless parentheses
+ok 100 - simplest form accepts reordered unlike terms, rational coefficients and harmless parentheses
+  ---
+  duration_ms: 4.099901
+  type: 'test'
+  ...
+# Subtest: simplest form detects unsimplified roots, duplicate terms, unevaluated products and radical denominators
+ok 101 - simplest form detects unsimplified roots, duplicate terms, unevaluated products and radical denominators
+  ---
+  duration_ms: 5.218183
+  type: 'test'
+  ...
+# Subtest: unsupported expressions and malformed input never fall back to numerical evaluation
+ok 102 - unsupported expressions and malformed input never fall back to numerical evaluation
+  ---
+  duration_ms: 1.436485
+  type: 'test'
+  ...
+# Subtest: length, tokens, sign depth, bracket depth and coefficient growth are bounded
+ok 103 - length, tokens, sign depth, bracket depth and coefficient growth are bounded
+  ---
+  duration_ms: 0.744867
+  type: 'test'
+  ...
+# Subtest: root inputs, intermediate radicands and surviving canonical terms have explicit bounds
+ok 104 - root inputs, intermediate radicands and surviving canonical terms have explicit bounds
+  ---
+  duration_ms: 2.385925
+  type: 'test'
+  ...
+# Subtest: Unicode entry is normalised without changing legacy number or expression contracts
+ok 105 - Unicode entry is normalised without changing legacy number or expression contracts
+  ---
+  duration_ms: 1.436214
+  type: 'test'
+  ...
+# Subtest: canonical snapshots round-trip with stable ordering and reject alternate or oversized encodings
+ok 106 - canonical snapshots round-trip with stable ordering and reject alternate or oversized encodings
+  ---
+  duration_ms: 1.382865
+  type: 'test'
+  ...
+# Subtest: canonical coefficients cannot be mutated through caller-owned Q values or returned entries
+ok 107 - canonical coefficients cannot be mutated through caller-owned Q values or returned entries
+  ---
+  duration_ms: 0.226527
+  type: 'test'
+  ...
+# Subtest: contract version, expected answer and optional canonical snapshot must agree before checking input
+ok 108 - contract version, expected answer and optional canonical snapshot must agree before checking input
+  ---
+  duration_ms: 0.655864
+  type: 'test'
+  ...
+# Subtest: learner feedback distinguishes empty, invalid, unsupported and wrong form in both languages
+ok 109 - learner feedback distinguishes empty, invalid, unsupported and wrong form in both languages
+  ---
+  duration_ms: 1.157951
+  type: 'test'
+  ...
+# Subtest: four foundation families: 1,200 deterministic models independently checked for roots, classification and strict intervals
+ok 110 - four foundation families: 1,200 deterministic models independently checked for roots, classification and strict intervals
+  ---
+  duration_ms: 123.684307
+  type: 'test'
+  ...
+# Subtest: root notation and recurring decimals use native MathML without changing legacy polynomial rendering
+ok 111 - root notation and recurring decimals use native MathML without changing legacy polynomial rendering
+  ---
+  duration_ms: 1.138381
+  type: 'test'
+  ...
+# Subtest: two bilingual lessons retain authored and generated exposure; numeric renaming is not a new classification concept
+ok 112 - two bilingual lessons retain authored and generated exposure; numeric renaming is not a new classification concept
+  ---
+  duration_ms: 1.691123
+  type: 'test'
+  ...
+# Subtest: foundation answers preserve manual reasoning, draft invalidation and backward-compatible backup validation
+ok 113 - foundation answers preserve manual reasoning, draft invalidation and backward-compatible backup validation
+  ---
+  duration_ms: 1.220654
+  type: 'test'
+  ...
+# Subtest: bilingual foundation papers keep reproducible root models, native notation and separate review keys
+ok 114 - bilingual foundation papers keep reproducible root models, native notation and separate review keys
+  ---
+  duration_ms: 14.787221
+  type: 'test'
+  ...
+# Subtest: Unit 4 readiness fields, edges and generated catalogue agree while classifications and all planned states remain
+ok 115 - Unit 4 readiness fields, edges and generated catalogue agree while classifications and all planned states remain
+  ---
+  duration_ms: 11.773783
+  type: 'test'
+  ...
+# Subtest: eight rate/ratio families: 2,400 deterministic models independently checked with exact unit arithmetic
+ok 116 - eight rate/ratio families: 2,400 deterministic models independently checked with exact unit arithmetic
+  ---
+  duration_ms: 243.329402
+  type: 'test'
+  ...
+# Subtest: feedback detects unweighted speeds, wrong proportional direction and missing scale-unit conversion
+ok 117 - feedback detects unweighted speeds, wrong proportional direction and missing scale-unit conversion
+  ---
+  duration_ms: 0.434085
+  type: 'test'
+  ...
+# Subtest: four bilingual lessons record fixed/generated models and numeric renaming cannot create fresh ratio concepts
+ok 118 - four bilingual lessons record fixed/generated models and numeric renaming cannot create fresh ratio concepts
+  ---
+  duration_ms: 9.09943
+  type: 'test'
+  ...
+# Subtest: all eight rate/ratio answers keep manual reasons separate and edits clear self review
+ok 119 - all eight rate/ratio answers keep manual reasons separate and edits clear self review
+  ---
+  duration_ms: 0.838106
+  type: 'test'
+  ...
+# Subtest: bilingual ratio papers retain snapshots, ordered choices, accessible givens and separate keys
+ok 120 - bilingual ratio papers retain snapshots, ordered choices, accessible givens and separate keys
+  ---
+  duration_ms: 21.798928
+  type: 'test'
+  ...
+# Subtest: area guidance reviews the actual shape in both languages without changing retained snapshots
+ok 121 - area guidance reviews the actual shape in both languages without changing retained snapshots
+  ---
+  duration_ms: 6.817459
+  type: 'test'
+  ...
+# Subtest: all curriculum mark allocations omit zero-mark criteria and preserve manual review at one mark
+ok 122 - all curriculum mark allocations omit zero-mark criteria and preserve manual review at one mark
+  ---
+  duration_ms: 124.103449
+  type: 'test'
+  ...
+# Subtest: paper keys distinguish selection, numeric methods and whole-response review at edited marks
+ok 123 - paper keys distinguish selection, numeric methods and whole-response review at edited marks
+  ---
+  duration_ms: 3.655611
+  type: 'test'
+  ...
+# Subtest: six curriculum families: 1,800 deterministic variants, independent model arithmetic and negative answers
+ok 124 - six curriculum families: 1,800 deterministic variants, independent model arithmetic and negative answers
+  ---
+  duration_ms: 218.983074
+  type: 'test'
+  ...
+# Subtest: number lines preserve exact scales, valid bounds, movement direction and non-answer text alternatives
+ok 125 - number lines preserve exact scales, valid bounds, movement direction and non-answer text alternatives
+  ---
+  duration_ms: 40.98862
+  type: 'test'
+  ...
+# Subtest: lesson exposure includes generated and static models before independent checks; exhausted examples stay practice evidence
+ok 126 - lesson exposure includes generated and static models before independent checks; exhausted examples stay practice evidence
+  ---
+  duration_ms: 2.568226
+  type: 'test'
+  ...
+# Subtest: all three bilingual lessons have overview, readiness, explanation, models, takeaways and separate practice/check routes
+ok 127 - all three bilingual lessons have overview, readiness, explanation, models, takeaways and separate practice/check routes
+  ---
+  duration_ms: 1.894295
+  type: 'test'
+  ...
+# Subtest: specific feedback only describes checked answer patterns; contextual reasoning stays separate
+ok 128 - specific feedback only describes checked answer patterns; contextual reasoning stays separate
+  ---
+  duration_ms: 0.606461
+  type: 'test'
+  ...
+# Subtest: curriculum paper snapshots and backups retain versioned models and matching bilingual keys
+ok 129 - curriculum paper snapshots and backups retain versioned models and matching bilingual keys
+  ---
+  duration_ms: 12.084665
+  type: 'test'
+  ...
+# Subtest: local profiles isolate work and preserve input at the exact question
+ok 130 - local profiles isolate work and preserve input at the exact question
+  ---
+  duration_ms: 3.388154
+  type: 'test'
+  ...
+# Subtest: concurrent-tab writes do not clobber a newer revision
+ok 131 - concurrent-tab writes do not clobber a newer revision
+  ---
+  duration_ms: 0.895731
+  type: 'test'
+  ...
+# Subtest: interleaved learner-registry saves preserve profiles added by another tab
+ok 132 - interleaved learner-registry saves preserve profiles added by another tab
+  ---
+  duration_ms: 0.574834
+  type: 'test'
+  ...
+# Subtest: malformed and future learner registries are preserved instead of being replaced
+ok 133 - malformed and future learner registries are preserved instead of being replaced
+  ---
+  duration_ms: 0.344051
+  type: 'test'
+  ...
+# Subtest: denied/quota-full storage retains in-memory work and reports the failure
+ok 134 - denied/quota-full storage retains in-memory work and reports the failure
+  ---
+  duration_ms: 0.602925
+  type: 'test'
+  ...
+# Subtest: a revealed or retried answer is never promoted to fresh independent evidence
+ok 135 - a revealed or retried answer is never promoted to fresh independent evidence
+  ---
+  duration_ms: 1.99915
+  type: 'test'
+  ...
+# Subtest: attempt snapshots survive later draft edits and the bounded history retains the first attempt
+ok 136 - attempt snapshots survive later draft edits and the bounded history retains the first attempt
+  ---
+  duration_ms: 6.201173
+  type: 'test'
+  ...
+# Subtest: numeric angle evidence remains separate from manually reviewed reasoning
+ok 137 - numeric angle evidence remains separate from manually reviewed reasoning
+  ---
+  duration_ms: 1.813244
+  type: 'test'
+  ...
+# Subtest: self-review requires written reasoning and is invalidated when the reasoning changes
+ok 138 - self-review requires written reasoning and is invalidated when the reasoning changes
+  ---
+  duration_ms: 2.455839
+  type: 'test'
+  ...
+# Subtest: guided example snapshots are retained and excluded from fresh follow-up questions
+ok 139 - guided example snapshots are retained and excluded from fresh follow-up questions
+  ---
+  duration_ms: 12.239205
+  type: 'test'
+  ...
+# Subtest: exhausted fresh-question variants are explicitly marked as prior exposure
+ok 140 - exhausted fresh-question variants are explicitly marked as prior exposure
+  ---
+  duration_ms: 1.046295
+  type: 'test'
+  ...
+# Subtest: session identities reject markup and route delimiters before entering application templates
+ok 141 - session identities reject markup and route delimiters before entering application templates
+  ---
+  duration_ms: 0.422758
+  type: 'test'
+  ...
+# Subtest: backup validation rejects malformed and incompatible snapshots
+ok 142 - backup validation rejects malformed and incompatible snapshots
+  ---
+  duration_ms: 0.810665
+  type: 'test'
+  ...
+# Subtest: failed backup review clears its confirmation and cannot replace the current learner
+ok 143 - failed backup review clears its confirmation and cannot replace the current learner
+  ---
+  duration_ms: 0.937412
+  type: 'test'
+  ...
+# Subtest: backup confirmation consumes a frozen copy, stays bound to one learner and supports cancellation
+ok 144 - backup confirmation consumes a frozen copy, stays bound to one learner and supports cancellation
+  ---
+  duration_ms: 1.207184
+  type: 'test'
+  ...
+# Subtest: paper identity includes language, title, order, marks, working space and snapshots
+ok 145 - paper identity includes language, title, order, marks, working space and snapshots
+  ---
+  duration_ms: 30.872921
+  type: 'test'
+  ...
+# Subtest: student and solution sheets retain numbering and parameters without learner responses
+ok 146 - student and solution sheets retain numbering and parameters without learner responses
+  ---
+  duration_ms: 3.799119
+  type: 'test'
+  ...
+# Subtest: larger working areas create additional pages without losing numbering or questions
+ok 147 - larger working areas create additional pages without losing numbering or questions
+  ---
+  duration_ms: 0.538781
+  type: 'test'
+  ...
+# Subtest: legacy v1 paper snapshots and sessions reopen without changing their contracts
+ok 148 - legacy v1 paper snapshots and sessions reopen without changing their contracts
+  ---
+  duration_ms: 10.056051
+  type: 'test'
+  ...
+# Subtest: paper snapshots keep async exports stable and discard out-of-order previews
+ok 149 - paper snapshots keep async exports stable and discard out-of-order previews
+  ---
+  duration_ms: 4.180121
+  type: 'test'
+  ...
+# Subtest: 1,600 surd models match an independent integer oracle and bounded exact contracts
+ok 150 - 1,600 surd models match an independent integer oracle and bounded exact contracts
+  ---
+  duration_ms: 466.766237
+  type: 'test'
+  ...
+# Subtest: shared marking is exact, versioned and form-aware, without changing historical contracts
+ok 151 - shared marking is exact, versioned and form-aware, without changing historical contracts
+  ---
+  duration_ms: 1.573949
+  type: 'test'
+  ...
+# Subtest: session drafts, backups and papers preserve surd snapshots and invalidate reviewed work on edits
+ok 152 - session drafts, backups and papers preserve surd snapshots and invalidate reviewed work on edits
+  ---
+  duration_ms: 12.812877
+  type: 'test'
+  ...
+# Subtest: bilingual additional route keeps foundation actions and records authored exposure
+ok 153 - bilingual additional route keeps foundation actions and records authored exposure
+  ---
+  duration_ms: 4.592754
+  type: 'test'
+  ...
+# Subtest: published and isolated QA builds share the versioned marker and preview with modules
+ok 154 - published and isolated QA builds share the versioned marker and preview with modules
+  ---
+  duration_ms: 39.178931
+  type: 'test'
+  ...
+1..154
+# tests 154
+# suites 0
+# pass 154
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3011.103953

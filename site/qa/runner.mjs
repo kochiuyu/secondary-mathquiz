@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=91bd39400ba5';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=dec5badd55d6';
 import {identity} from '../src/papers/paper.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
@@ -545,7 +545,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
   await step('A46',async()=>{
    for(const language of ['en','zh']){
     if(appDocument().documentElement.lang!==(language==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
-    await go('inequalities','[data-action="inequalities-check"]');assert(el('#main').querySelectorAll('.lesson-card').length===3,'Three inequality lessons missing.');
+    await go('inequalities','[data-action="inequalities-check"]');assert(el('#main').querySelectorAll('.lesson-card').length===4,'Four inequality lessons missing.');
     frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'inequality mobile viewport');
     for(const id of ['LI-L1','LI-L2']){
      await go('lesson/'+id,'[data-lesson="'+id+'"][data-action="inequalities-lesson-check"]');assert(el('#main').querySelectorAll('.lesson-explanation').length>=4,'Inequality explanation sections missing.');assert(currentProfile().studied.includes('lesson:'+id+':v1'),'Inequality study exposure missing.');
@@ -575,7 +575,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
     if(appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>!appDocument()?.querySelector('.solution')&&appDocument()?.querySelectorAll('.paper-question').length===8,'inequality student paper');assert(el('#paper-pages').querySelectorAll('.inequality-line').length===8,'Student graph choices missing.');
     click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelectorAll('.solution').length===8,'inequality solutions');assert(el('#paper-pages').querySelectorAll('.inequality-line').length===8,'Key graph choices changed.');assert([...el('#paper-pages').querySelectorAll('.paper-footer')].every(e=>e.textContent.includes(hash.slice(0,12))),'Inequality key identity mismatch.');
    }
-   if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');await go('topic/js-14','[data-action="start-topic"][data-topic="js-14"]');click('[data-action="start-topic"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'Unit 14 defaults');assert(latestSession().items.map(q=>q.id).join(',')==='LI01,LI02,LI03,LI04,LI05,LI06','Unit 14 default includes unfinished families.');
+   if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');await go('topic/js-14','[data-action="start-topic"][data-topic="js-14"]');click('[data-action="start-topic"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'Unit 14 defaults');assert(latestSession().items.map(q=>q.id).join(',')==='LI01,LI02,LI03,LI04,LI05,LI06,LI07,LI08','Unit 14 default omits an implemented family.');
    return 'Eight retained snapshots, bilingual identities, matching graph choices, manual reason keys and four-family Unit 14 defaults passed.';
   });
 
@@ -612,6 +612,26 @@ document.querySelector('#run').addEventListener('click',async()=>{
     click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelectorAll('.solution').length===8,'solving key');assert(el('#paper-pages').querySelectorAll('.inequality-line').length===8,'Reference rays missing from key.');assert([...el('#paper-pages').querySelectorAll('.paper-footer')].every(e=>e.textContent.includes(hash.slice(0,12))),'Solving key identity mismatch.');
    }
    return 'Eight retained solving snapshots survived reload; bilingual student sheets hide solution rays and supply manual drawing space, while keys show matching exact rays and fingerprints.';
+  });
+
+  await step('A51',async()=>{
+   for(const language of ['en','zh']){
+    if(appDocument().documentElement.lang!==(language==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
+    frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'context mobile viewport');
+    await go('lesson/LI-L4','[data-action="inequalities-lesson-check"][data-lesson="LI-L4"]');assert(el('#main').querySelectorAll('.lesson-explanation').length===5,'Context explanation sections missing.');assert(el('.inequality-count-rules').querySelectorAll('tbody tr').length===4,'Integer decision comparisons missing.');assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Context lesson mobile overflow.');
+   }
+   frame.width='1120';if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
+   await startSession(['LI07','LI08'],'practice',4);const s=latestSession(),q=s.items[0];click('input[name="answer"][value="'+q.answer+'"]');input('#reason-input','I defined the unit and translated the stated limit directly.');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-form'),'context choice reload');assert(latestSession().id===s.id&&el('input[name="answer"]:checked').value===q.answer,'Context model draft lost.');assert(el('#reason-input').value.includes('unit'),'Model explanation draft lost.');click('[data-action="language"]');
+   checkAnswer(q.answer,'I defined the unit and translated the stated limit directly.');assert(latestSession().responses[0].attempts.at(-1).status==='correct','Context model not checked.');assert(latestSession().responses[0].manualReview===null,'Model explanation automatically certified.');click('[data-action="solution"]');click('[data-action="self-review"]');const other=q.options.find(o=>o.id!==q.answer);click('input[name="answer"][value="'+other.id+'"]');assert(latestSession().responses[0].manualReview===null,'Edited model selection retained self-review.');
+   await startSession(['LI08'],'check',4);const countSession=latestSession(),countQuestion=countSession.items[0];assert(countSession.responses.every(r=>r.priorExposure),'Studied contextual method labelled fresh.');input('#answer-input',countQuestion.answer);input('#reason-input','The limiting whole count satisfies the original constraint; its neighbor fails or is negative.');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-form'),'count draft reload');assert(latestSession().id===countSession.id&&el('#answer-input').value===countQuestion.answer,'Final count draft lost.');click('[data-action="language"]');checkAnswer(countQuestion.answer,'The limiting whole count satisfies the original constraint; its neighbor fails or is negative.');assert(latestSession().responses[0].attempts.at(-1).status==='correct','Exact count not checked.');assert(latestSession().responses[0].manualReview===null,'Count correctness certified modelling.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Revised adjacent-count check');assert(latestSession().responses[0].manualReview===null,'Edited count explanation retained review.');
+   await go('progress','#progress-import');const before=currentProfile();input('#progress-import',JSON.stringify({kind:'secondary-mathquiz-progress',schema:1,profile:before}));click('[data-action="review-progress"]');assert(appDocument().querySelector('[data-action="confirm-progress"]'),'Context backup failed validation.');click('[data-action="cancel-progress"]');assert(JSON.stringify(currentProfile())===JSON.stringify(before),'Context backup preview changed work.');
+   return 'Bilingual 390px contextual lesson/table, model and final-count drafts through reload, manual review separation/invalidation, exposure and backups passed.';
+  });
+  await step('A52',async()=>{
+   await go('inequalities','[data-action="inequality-context-paper"]');click('[data-action="inequality-context-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'context paper');const saved=JSON.stringify(currentProfile().paper);assert(currentProfile().paper.items.every(i=>['LI07','LI08'].includes(i.question.id)),'Wrong context paper family.');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'context paper reload');assert(JSON.stringify(currentProfile().paper)===saved,'Context paper snapshot changed.');
+   for(const language of ['en','zh']){change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>el('#paper-id').textContent===hash.slice(0,12),'context paper digest');if(appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>!appDocument()?.querySelector('.solution')&&appDocument()?.querySelectorAll('.paper-question').length===8,'context student paper');assert(!el('#paper-pages').querySelector('.inequality-line'),'Context count silently presented as real ray.');click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelectorAll('.solution').length===8,'context answer key');assert([...el('#paper-pages').querySelectorAll('.paper-footer')].every(e=>e.textContent.includes(hash.slice(0,12))),'Context key identity mismatch.');}
+   if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');await go('inequalities','[data-action="inequality-unit-check"]');click('[data-action="inequality-unit-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'whole inequality unit review');assert(latestSession().items.map(q=>q.id).join(',')==='LI01,LI02,LI03,LI04,LI05,LI06,LI07,LI08','Whole-unit check omits a family.');assert(latestSession().mode==='check','Whole-unit review has wrong mode.');
+   return 'Eight contextual paper snapshots survived reload; bilingual student/key fingerprints and whole-unit eight-family review passed.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}
