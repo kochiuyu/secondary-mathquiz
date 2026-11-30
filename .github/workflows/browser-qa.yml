@@ -38,6 +38,8 @@ jobs:
         run: node tools/make-inequality-context-samples.mjs
       - name: Run Node tests
         run: node --test tests/*.test.mjs
+      - name: Clear retained reports before fresh measurements
+        run: node -e 'const fs=require("fs");for(const p of ["planning/browser-inequality-contexts-run.json","planning/inequality-contexts-print-layout.json"])fs.rmSync(p,{force:true});'
       - name: Run browser workflows
         id: workflows
         continue-on-error: true
