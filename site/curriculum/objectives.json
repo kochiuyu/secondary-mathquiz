@@ -6087,10 +6087,13 @@
       },
       "prerequisites": {
         "required": [
-          "JS-8-1",
-          "JS-2-2"
+          "JS-2-1",
+          "JS-7-1"
         ],
-        "helpful": [],
+        "helpful": [
+          "JS-1-6",
+          "JS-8-1"
+        ],
         "basis": "site-authored mathematical preparation; no learner access lock",
         "primary_readiness": null
       },
@@ -6213,10 +6216,13 @@
       },
       "prerequisites": {
         "required": [
-          "JS-8-1",
-          "JS-2-2"
+          "JS-2-1",
+          "JS-2-2",
+          "JS-14-1"
         ],
-        "helpful": [],
+        "helpful": [
+          "JS-8-1"
+        ],
         "basis": "site-authored mathematical preparation; no learner access lock",
         "primary_readiness": null
       },
@@ -6340,9 +6346,13 @@
         "required": [
           "JS-8-1",
           "JS-2-2",
+          "JS-14-1",
           "JS-14-2"
         ],
-        "helpful": [],
+        "helpful": [
+          "JS-1-6",
+          "JS-7-1"
+        ],
         "basis": "site-authored mathematical preparation; no learner access lock",
         "primary_readiness": null
       },
@@ -6465,8 +6475,8 @@
       },
       "prerequisites": {
         "required": [
-          "JS-8-1",
-          "JS-2-2",
+          "JS-7-1",
+          "JS-8-2",
           "JS-14-3"
         ],
         "helpful": [],

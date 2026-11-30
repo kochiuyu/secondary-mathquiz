@@ -1,3 +1,4 @@
+import {inequalityConceptFamilies,generateInequalityConcept} from './inequality-concepts.mjs';
 import {constructionFamilies,generateConstruction} from './construction.mjs';
 import {surdFamilies,generateSurd} from './surds.mjs';
 import {rationalFamilies,generateRational} from './rational.mjs';
@@ -11,9 +12,9 @@ import {equationFamilies,generateEquation} from './equations.mjs';
 import {angleFamilies,generateAngle} from './angles.mjs';
 import {basicFamilies,generateBasic} from './basic.mjs';
 export {FIXTURE_VERSION};
-export const families=[...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
+export const families=[...inequalityConceptFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 export function generate(id,seed,version){
- return constructionFamilies.some(f=>f.id===id)?generateConstruction(id,seed,version??1):surdFamilies.some(f=>f.id===id)?generateSurd(id,seed,version??1):rationalFamilies.some(f=>f.id===id)?generateRational(id,seed,version??1):estimationFamilies.some(f=>f.id===id)?generateEstimation(id,seed,version??1):ratioFamilies.some(f=>f.id===id)?generateRatio(id,seed,version??1):percentageFamilies.some(f=>f.id===id)?generatePercentage(id,seed,version??1):basicFamilies.some(f=>f.id===id)?generateBasic(id,seed,version??1):angleFamilies.some(f=>f.id===id)?generateAngle(id,seed,version??1):equationFamilies.some(f=>f.id===id)?generateEquation(id,seed,version??1):expressionFamilies.some(f=>f.id===id)?generateExpression(id,seed,version??1):curriculumFamilies.some(f=>f.id===id)?generateCurriculum(id,seed,version??1):generateFixture(id,seed,version??FIXTURE_VERSION);
+ return inequalityConceptFamilies.some(f=>f.id===id)?generateInequalityConcept(id,seed,version??1):constructionFamilies.some(f=>f.id===id)?generateConstruction(id,seed,version??1):surdFamilies.some(f=>f.id===id)?generateSurd(id,seed,version??1):rationalFamilies.some(f=>f.id===id)?generateRational(id,seed,version??1):estimationFamilies.some(f=>f.id===id)?generateEstimation(id,seed,version??1):ratioFamilies.some(f=>f.id===id)?generateRatio(id,seed,version??1):percentageFamilies.some(f=>f.id===id)?generatePercentage(id,seed,version??1):basicFamilies.some(f=>f.id===id)?generateBasic(id,seed,version??1):angleFamilies.some(f=>f.id===id)?generateAngle(id,seed,version??1):equationFamilies.some(f=>f.id===id)?generateEquation(id,seed,version??1):expressionFamilies.some(f=>f.id===id)?generateExpression(id,seed,version??1):curriculumFamilies.some(f=>f.id===id)?generateCurriculum(id,seed,version??1):generateFixture(id,seed,version??FIXTURE_VERSION);
 }
 export function makeItems(ids,seed,count=6){
  if(!Array.isArray(ids)||!ids.length||ids.some(id=>!families.some(f=>f.id===id))||!Number.isInteger(count)||count<1||count>12)throw Error('Choose 1–12 questions and at least one available set.');

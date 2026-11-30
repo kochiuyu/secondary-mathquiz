@@ -1,6 +1,6 @@
 {
-  "name": "secondary-mathquiz-nine-topic-pilot",
-  "version": "0.16.0",
+  "name": "secondary-mathquiz-ten-topic-pilot",
+  "version": "0.17.0",
   "private": true,
   "type": "module",
   "scripts": {

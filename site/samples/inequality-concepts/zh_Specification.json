@@ -1,0 +1,642 @@
+{
+  "kind": "secondary-mathquiz-paper",
+  "schema": 1,
+  "generatorVersion": 2,
+  "title": "不等式：含義、數線與大小關係",
+  "seed": "inequality-concepts-print-v1",
+  "lang": "zh",
+  "layout": {
+    "format": "A4",
+    "perPage": 3
+  },
+  "items": [
+    {
+      "question": {
+        "id": "LI01",
+        "seed": "inequality-concepts-print-v1:0",
+        "version": 1,
+        "objective": "JS-14-1",
+        "marks": 3,
+        "lines": 4,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "relation": "gt",
+          "boundary": {
+            "n": "-4",
+            "d": "3"
+          },
+          "phrase": 0
+        },
+        "math": "x",
+        "answer": "gt",
+        "prompt": {
+          "en": "The real number x is greater than -4/3. Choose the matching inequality and explain whether the boundary is allowed.",
+          "zh": "實數 x 大於 -4/3。選出相應的不等式，並說明是否包括臨界值。"
+        },
+        "options": [
+          {
+            "id": "gt",
+            "label": {
+              "en": "x > -4/3",
+              "zh": "x > -4/3"
+            }
+          },
+          {
+            "id": "le",
+            "label": {
+              "en": "x ≤ -4/3",
+              "zh": "x ≤ -4/3"
+            }
+          },
+          {
+            "id": "lt",
+            "label": {
+              "en": "x < -4/3",
+              "zh": "x < -4/3"
+            }
+          },
+          {
+            "id": "ge",
+            "label": {
+              "en": "x ≥ -4/3",
+              "zh": "x ≥ -4/3"
+            }
+          }
+        ],
+        "hint": {
+          "en": "Separate the direction of the comparison from whether equality is allowed.",
+          "zh": "先判斷大小方向，再判斷是否容許相等。"
+        },
+        "solution": {
+          "en": "x > -4/3. Equality is excluded: the boundary itself does not satisfy the condition.",
+          "zh": "x > -4/3。不容許相等，因此臨界值不符合條件。"
+        },
+        "reasonRubric": {
+          "en": "Review the explanation manually: identify the comparison, boundary inclusion or operation sign, and justify the chosen direction. A correct selection alone does not verify the reasoning.",
+          "zh": "理由須由人手評閱：辨認大小關係、是否包括臨界值或運算所涉的正負，並說明方向的依據。選對答案並不代表理由已獲驗證。"
+        },
+        "contract": {
+          "type": "choice",
+          "answer": "gt"
+        },
+        "exposureKey": "LI01:{\"relation\":\"gt\",\"phrase\":0}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI02",
+        "seed": "inequality-concepts-print-v1:1",
+        "version": 1,
+        "objective": "JS-14-1",
+        "marks": 3,
+        "lines": 4,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "relation": "lt",
+          "boundary": {
+            "n": "-1",
+            "d": "1"
+          }
+        },
+        "math": "x < -1",
+        "answer": "lt",
+        "prompt": {
+          "en": "Here x may be any real number. Choose the number line showing all allowed values. Explain the endpoint and the direction of the ray.",
+          "zh": "x 可以是任何實數。選出表示所有符合條件的數的數線，並解釋端點及射線的方向。"
+        },
+        "options": [
+          {
+            "id": "lt",
+            "label": {
+              "en": "At -1: open endpoint; ray extends left without bound.",
+              "zh": "在 -1 處用空心端點；射線向左方無限延伸。"
+            },
+            "diagram": {
+              "type": "inequality-line",
+              "boundary": {
+                "n": "-1",
+                "d": "1"
+              },
+              "relation": "<"
+            }
+          },
+          {
+            "id": "ge",
+            "label": {
+              "en": "At -1: filled endpoint; ray extends right without bound.",
+              "zh": "在 -1 處用實心端點；射線向右方無限延伸。"
+            },
+            "diagram": {
+              "type": "inequality-line",
+              "boundary": {
+                "n": "-1",
+                "d": "1"
+              },
+              "relation": "≥"
+            }
+          },
+          {
+            "id": "gt",
+            "label": {
+              "en": "At -1: open endpoint; ray extends right without bound.",
+              "zh": "在 -1 處用空心端點；射線向右方無限延伸。"
+            },
+            "diagram": {
+              "type": "inequality-line",
+              "boundary": {
+                "n": "-1",
+                "d": "1"
+              },
+              "relation": ">"
+            }
+          },
+          {
+            "id": "le",
+            "label": {
+              "en": "At -1: filled endpoint; ray extends left without bound.",
+              "zh": "在 -1 處用實心端點；射線向左方無限延伸。"
+            },
+            "diagram": {
+              "type": "inequality-line",
+              "boundary": {
+                "n": "-1",
+                "d": "1"
+              },
+              "relation": "≤"
+            }
+          }
+        ],
+        "hint": {
+          "en": "A filled endpoint includes equality. Greater values lie to the right. The arrow continues beyond the displayed window.",
+          "zh": "實心端點表示包括相等的情況。較大的數在右方；箭頭表示超出圖中範圍後仍繼續延伸。"
+        },
+        "solution": {
+          "en": "Use a open endpoint at -1 and a ray to the left. Every real number on that ray is allowed, including numbers between the labelled ticks.",
+          "zh": "在 -1 處畫空心端點，射線向左方延伸。射線上的每個實數都符合條件，也包括刻度之間的數。"
+        },
+        "reasonRubric": {
+          "en": "Review the explanation manually: identify the comparison, boundary inclusion or operation sign, and justify the chosen direction. A correct selection alone does not verify the reasoning.",
+          "zh": "理由須由人手評閱：辨認大小關係、是否包括臨界值或運算所涉的正負，並說明方向的依據。選對答案並不代表理由已獲驗證。"
+        },
+        "contract": {
+          "type": "choice",
+          "answer": "lt"
+        },
+        "exposureKey": "LI02:{\"relation\":\"lt\",\"boundaryKind\":\"integer\"}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI03",
+        "seed": "inequality-concepts-print-v1:2",
+        "version": 1,
+        "objective": "JS-14-1",
+        "marks": 3,
+        "lines": 4,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "relation": "lt",
+          "boundary": {
+            "n": "-10",
+            "d": "3"
+          },
+          "category": "outside",
+          "candidate": {
+            "n": "-7",
+            "d": "3"
+          }
+        },
+        "math": "x < -10/3",
+        "answer": "no",
+        "prompt": {
+          "en": "Does x = -7/3 satisfy this inequality over the real numbers? Give an exact comparison.",
+          "zh": "在實數範圍內，x = -7/3 是否符合這個不等式？用準確的大小比較說明。"
+        },
+        "options": [
+          {
+            "id": "yes",
+            "label": {
+              "en": "Yes",
+              "zh": "是"
+            }
+          },
+          {
+            "id": "no",
+            "label": {
+              "en": "No",
+              "zh": "否"
+            }
+          }
+        ],
+        "hint": {
+          "en": "Substitute the candidate and compare exact fractions. Check equality separately if the candidate is the boundary.",
+          "zh": "代入這個數，準確比較分數的大小。若代入的是臨界值，要留意是否容許相等。"
+        },
+        "solution": {
+          "en": "-7/3 is greater than -10/3, so the displayed condition is false. This checks one value; it does not list every allowed value.",
+          "zh": "-7/3 大於 -10/3，因此所示條件不成立。這只檢查了一個數，並沒有列出所有符合條件的數。"
+        },
+        "reasonRubric": {
+          "en": "Review the explanation manually: identify the comparison, boundary inclusion or operation sign, and justify the chosen direction. A correct selection alone does not verify the reasoning.",
+          "zh": "理由須由人手評閱：辨認大小關係、是否包括臨界值或運算所涉的正負，並說明方向的依據。選對答案並不代表理由已獲驗證。"
+        },
+        "contract": {
+          "type": "choice",
+          "answer": "no"
+        },
+        "exposureKey": "LI03:{\"relation\":\"lt\",\"category\":\"outside\"}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI04",
+        "seed": "inequality-concepts-print-v1:3",
+        "version": 1,
+        "objective": "JS-14-2",
+        "marks": 3,
+        "lines": 4,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "relation": "gt",
+          "boundary": {
+            "n": "1",
+            "d": "1"
+          },
+          "kind": "unknown"
+        },
+        "math": "a > b",
+        "options": [
+          {
+            "id": "unknown",
+            "label": {
+              "en": "The sign of k is needed; k = 0 also gives equality",
+              "zh": "需要知道 k 的正負；k = 0 時兩邊相等"
+            }
+          },
+          {
+            "id": "reverse",
+            "label": {
+              "en": "Always reverse the inequality sign",
+              "zh": "必定反轉不等號"
+            }
+          },
+          {
+            "id": "same",
+            "label": {
+              "en": "Always keep the same inequality sign",
+              "zh": "必定保持原來的不等號"
+            }
+          }
+        ],
+        "answer": "unknown",
+        "prompt": {
+          "en": "Multiply both sides by an arbitrary real k whose sign is unknown. What can you conclude about ka and kb without extra information? Choose the equivalent comparison, or the stated limitation. Explain your choice.",
+          "zh": "兩邊同乘一個正負未明的任意實數 k。在沒有其他資料時，能怎樣判斷 ka 與 kb 的大小關係？ 選出等價的大小關係或正確的限制，並解釋。"
+        },
+        "hint": {
+          "en": "Identify the operation and the sign of any multiplier or divisor before deciding the inequality sign.",
+          "zh": "先辨認運算及乘數或除數的正負，再決定不等號方向。"
+        },
+        "solution": {
+          "en": "The sign of k is needed; k = 0 also gives equality. For k = 1 the original direction remains; for k = −1 it reverses; for k = 0 both products are zero. Hence no single one of the four inequality signs is an equivalent condition for every k.",
+          "zh": "需要知道 k 的正負；k = 0 時兩邊相等。k = 1 時保留原方向；k = −1 時反轉方向；k = 0 時兩邊乘積都是零。因此，不能選定一個不等號，對所有 k 都表示等價的條件。"
+        },
+        "reasonRubric": {
+          "en": "Review the explanation manually: identify the comparison, boundary inclusion or operation sign, and justify the chosen direction. A correct selection alone does not verify the reasoning.",
+          "zh": "理由須由人手評閱：辨認大小關係、是否包括臨界值或運算所涉的正負，並說明方向的依據。選對答案並不代表理由已獲驗證。"
+        },
+        "contract": {
+          "type": "choice",
+          "answer": "unknown"
+        },
+        "exposureKey": "LI04:{\"kind\":\"unknown\",\"relation\":\"gt\"}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI01",
+        "seed": "inequality-concepts-print-v1:4",
+        "version": 1,
+        "objective": "JS-14-1",
+        "marks": 3,
+        "lines": 4,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "relation": "lt",
+          "boundary": {
+            "n": "-10",
+            "d": "3"
+          },
+          "phrase": 0
+        },
+        "math": "x",
+        "answer": "lt",
+        "prompt": {
+          "en": "The real number x is less than -10/3. Choose the matching inequality and explain whether the boundary is allowed.",
+          "zh": "實數 x 小於 -10/3。選出相應的不等式，並說明是否包括臨界值。"
+        },
+        "options": [
+          {
+            "id": "lt",
+            "label": {
+              "en": "x < -10/3",
+              "zh": "x < -10/3"
+            }
+          },
+          {
+            "id": "ge",
+            "label": {
+              "en": "x ≥ -10/3",
+              "zh": "x ≥ -10/3"
+            }
+          },
+          {
+            "id": "le",
+            "label": {
+              "en": "x ≤ -10/3",
+              "zh": "x ≤ -10/3"
+            }
+          },
+          {
+            "id": "gt",
+            "label": {
+              "en": "x > -10/3",
+              "zh": "x > -10/3"
+            }
+          }
+        ],
+        "hint": {
+          "en": "Separate the direction of the comparison from whether equality is allowed.",
+          "zh": "先判斷大小方向，再判斷是否容許相等。"
+        },
+        "solution": {
+          "en": "x < -10/3. Equality is excluded: the boundary itself does not satisfy the condition.",
+          "zh": "x < -10/3。不容許相等，因此臨界值不符合條件。"
+        },
+        "reasonRubric": {
+          "en": "Review the explanation manually: identify the comparison, boundary inclusion or operation sign, and justify the chosen direction. A correct selection alone does not verify the reasoning.",
+          "zh": "理由須由人手評閱：辨認大小關係、是否包括臨界值或運算所涉的正負，並說明方向的依據。選對答案並不代表理由已獲驗證。"
+        },
+        "contract": {
+          "type": "choice",
+          "answer": "lt"
+        },
+        "exposureKey": "LI01:{\"relation\":\"lt\",\"phrase\":0}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI02",
+        "seed": "inequality-concepts-print-v1:5",
+        "version": 1,
+        "objective": "JS-14-1",
+        "marks": 3,
+        "lines": 4,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "relation": "ge",
+          "boundary": {
+            "n": "-1",
+            "d": "3"
+          }
+        },
+        "math": "x ≥ -1/3",
+        "answer": "ge",
+        "prompt": {
+          "en": "Here x may be any real number. Choose the number line showing all allowed values. Explain the endpoint and the direction of the ray.",
+          "zh": "x 可以是任何實數。選出表示所有符合條件的數的數線，並解釋端點及射線的方向。"
+        },
+        "options": [
+          {
+            "id": "ge",
+            "label": {
+              "en": "At -1/3: filled endpoint; ray extends right without bound.",
+              "zh": "在 -1/3 處用實心端點；射線向右方無限延伸。"
+            },
+            "diagram": {
+              "type": "inequality-line",
+              "boundary": {
+                "n": "-1",
+                "d": "3"
+              },
+              "relation": "≥"
+            }
+          },
+          {
+            "id": "le",
+            "label": {
+              "en": "At -1/3: filled endpoint; ray extends left without bound.",
+              "zh": "在 -1/3 處用實心端點；射線向左方無限延伸。"
+            },
+            "diagram": {
+              "type": "inequality-line",
+              "boundary": {
+                "n": "-1",
+                "d": "3"
+              },
+              "relation": "≤"
+            }
+          },
+          {
+            "id": "lt",
+            "label": {
+              "en": "At -1/3: open endpoint; ray extends left without bound.",
+              "zh": "在 -1/3 處用空心端點；射線向左方無限延伸。"
+            },
+            "diagram": {
+              "type": "inequality-line",
+              "boundary": {
+                "n": "-1",
+                "d": "3"
+              },
+              "relation": "<"
+            }
+          },
+          {
+            "id": "gt",
+            "label": {
+              "en": "At -1/3: open endpoint; ray extends right without bound.",
+              "zh": "在 -1/3 處用空心端點；射線向右方無限延伸。"
+            },
+            "diagram": {
+              "type": "inequality-line",
+              "boundary": {
+                "n": "-1",
+                "d": "3"
+              },
+              "relation": ">"
+            }
+          }
+        ],
+        "hint": {
+          "en": "A filled endpoint includes equality. Greater values lie to the right. The arrow continues beyond the displayed window.",
+          "zh": "實心端點表示包括相等的情況。較大的數在右方；箭頭表示超出圖中範圍後仍繼續延伸。"
+        },
+        "solution": {
+          "en": "Use a filled endpoint at -1/3 and a ray to the right. Every real number on that ray is allowed, including numbers between the labelled ticks.",
+          "zh": "在 -1/3 處畫實心端點，射線向右方延伸。射線上的每個實數都符合條件，也包括刻度之間的數。"
+        },
+        "reasonRubric": {
+          "en": "Review the explanation manually: identify the comparison, boundary inclusion or operation sign, and justify the chosen direction. A correct selection alone does not verify the reasoning.",
+          "zh": "理由須由人手評閱：辨認大小關係、是否包括臨界值或運算所涉的正負，並說明方向的依據。選對答案並不代表理由已獲驗證。"
+        },
+        "contract": {
+          "type": "choice",
+          "answer": "ge"
+        },
+        "exposureKey": "LI02:{\"relation\":\"ge\",\"boundaryKind\":\"fraction\"}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI03",
+        "seed": "inequality-concepts-print-v1:6",
+        "version": 1,
+        "objective": "JS-14-1",
+        "marks": 3,
+        "lines": 4,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "relation": "ge",
+          "boundary": {
+            "n": "-5",
+            "d": "4"
+          },
+          "category": "endpoint",
+          "candidate": {
+            "n": "-5",
+            "d": "4"
+          }
+        },
+        "math": "x ≥ -5/4",
+        "answer": "yes",
+        "prompt": {
+          "en": "Does x = -5/4 satisfy this inequality over the real numbers? Give an exact comparison.",
+          "zh": "在實數範圍內，x = -5/4 是否符合這個不等式？用準確的大小比較說明。"
+        },
+        "options": [
+          {
+            "id": "no",
+            "label": {
+              "en": "No",
+              "zh": "否"
+            }
+          },
+          {
+            "id": "yes",
+            "label": {
+              "en": "Yes",
+              "zh": "是"
+            }
+          }
+        ],
+        "hint": {
+          "en": "Substitute the candidate and compare exact fractions. Check equality separately if the candidate is the boundary.",
+          "zh": "代入這個數，準確比較分數的大小。若代入的是臨界值，要留意是否容許相等。"
+        },
+        "solution": {
+          "en": "-5/4 is equal to -5/4, so the displayed condition is true. This checks one value; it does not list every allowed value.",
+          "zh": "-5/4 等於 -5/4，因此所示條件成立。這只檢查了一個數，並沒有列出所有符合條件的數。"
+        },
+        "reasonRubric": {
+          "en": "Review the explanation manually: identify the comparison, boundary inclusion or operation sign, and justify the chosen direction. A correct selection alone does not verify the reasoning.",
+          "zh": "理由須由人手評閱：辨認大小關係、是否包括臨界值或運算所涉的正負，並說明方向的依據。選對答案並不代表理由已獲驗證。"
+        },
+        "contract": {
+          "type": "choice",
+          "answer": "yes"
+        },
+        "exposureKey": "LI03:{\"relation\":\"ge\",\"category\":\"endpoint\"}"
+      },
+      "marks": 3,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI04",
+        "seed": "inequality-concepts-print-v1:7",
+        "version": 1,
+        "objective": "JS-14-2",
+        "marks": 3,
+        "lines": 4,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "relation": "lt",
+          "boundary": {
+            "n": "-1",
+            "d": "2"
+          },
+          "kind": "zero-product"
+        },
+        "math": "a < b",
+        "options": [
+          {
+            "id": "equal",
+            "label": {
+              "en": "Both sides become 0; the original order cannot be recovered",
+              "zh": "兩邊都變成 0，無法據此還原原來的大小關係"
+            }
+          },
+          {
+            "id": "reverse",
+            "label": {
+              "en": "Zero reverses the original order",
+              "zh": "零會反轉原來的大小關係"
+            }
+          },
+          {
+            "id": "undefined",
+            "label": {
+              "en": "Multiplication by zero is undefined",
+              "zh": "乘以零沒有定義"
+            }
+          }
+        ],
+        "answer": "equal",
+        "prompt": {
+          "en": "Multiply both sides by zero. What happens to the comparison information? Choose the equivalent comparison, or the stated limitation. Explain your choice.",
+          "zh": "兩邊同乘零，原來的大小關係資料會怎樣？ 選出等價的大小關係或正確的限制，並解釋。"
+        },
+        "hint": {
+          "en": "Identify the operation and the sign of any multiplier or divisor before deciding the inequality sign.",
+          "zh": "先辨認運算及乘數或除數的正負，再決定不等號方向。"
+        },
+        "solution": {
+          "en": "Both sides become 0; the original order cannot be recovered. Both products equal zero. Multiplication by zero is defined, but it erases order information and is not a reversible equivalence step.",
+          "zh": "兩邊都變成 0，無法據此還原原來的大小關係。兩邊的乘積均為零。乘以零有定義，卻會失去原來的大小關係資料，不能用作可逆的等價步驟。"
+        },
+        "reasonRubric": {
+          "en": "Review the explanation manually: identify the comparison, boundary inclusion or operation sign, and justify the chosen direction. A correct selection alone does not verify the reasoning.",
+          "zh": "理由須由人手評閱：辨認大小關係、是否包括臨界值或運算所涉的正負，並說明方向的依據。選對答案並不代表理由已獲驗證。"
+        },
+        "contract": {
+          "type": "choice",
+          "answer": "equal"
+        },
+        "exposureKey": "LI04:{\"kind\":\"zero-product\",\"relation\":\"lt\"}"
+      },
+      "marks": 3,
+      "lines": 6
+    }
+  ]
+}
