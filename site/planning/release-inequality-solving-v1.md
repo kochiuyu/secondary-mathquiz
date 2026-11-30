@@ -1,4 +1,4 @@
-# Inequality solving — v0.18.0 candidate
+# Inequality solving — v0.18.0 release
 
 Implements step 3 of the [Unit 14 plan](../../planning/topics/inequalities.md), 1 December 2026 (Hong Kong). The preceding concept release is retained separately.
 
@@ -21,8 +21,17 @@ Student papers give number-line drawing space and six working lines. Reference r
 
 ## Verification
 
-All 148 Node tests and both bundle syntax checks pass locally. Seven new integration tests cover 1,200 independently reconstructed generator models, exact neighboring values, negative coefficient reversal, four relations and boundary kinds, solved form, bilingual diagnostics, hostile/unsupported input, draft persistence, review invalidation, backups/papers and module/default/portable/QA parity. The unchanged core retains its prior independent 2,400-comparison and 1,200-transformation tests.
+All 148 Node tests and both bundle syntax checks pass in CI. Seven new integration tests cover 1,200 independently reconstructed generator models, exact neighboring values, negative coefficient reversal, four relations and boundary kinds, solved form, bilingual diagnostics, hostile/unsupported input, draft persistence, review invalidation, backups/papers and module/default/portable/QA parity. The unchanged core retains its prior independent 2,400-comparison and 1,200-transformation tests.
 
-Fifty hosted browser workflows, including new A49/A50, and four bilingual eight-page booklet HTML documents (32 pages) are pending CI. The balanced sample paper contains two of each solved relation and all three procedural shapes. Preserve raw results, source hash and CI provenance before declaring a release. Earlier concept/construction/surd reports retain their own source identities.
+All 50 hosted browser workflows, including A49/A50, and all 32 pages of four bilingual eight-page booklet HTML documents pass in [CI run 46462701267](https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46462701267). The balanced sample paper contains two of each solved relation and all three procedural shapes. Earlier concept/construction/surd reports retain their own source identities.
 
 Application totals are 71 curriculum families and 35 bilingual lessons. All 237 coverage records remain planned. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. HTML geometry does not certify a physical printout; a correct relation does not verify a written argument or sketch.
+
+
+## Retained evidence
+
+- [Browser workflows](browser-inequality-solving-run.json): A01–A50 pass; A49 checks bilingual mobile teaching, original-entry preview, exact/form diagnostics, invalid draft reload, manual review invalidation, exposure and backup validation. A50 checks retained paper snapshots and bilingual student/key reveal separation.
+- [Booklet measurements](inequality-solving-print-layout.json): four eight-page documents, 32 pages total. A4 bounds, footer clearance, numbering, working lines, native notation, drawing-space separation and accessible exact reference rays pass.
+- [Node TAP report](inequality-solving-tests.txt), [check summary](inequality-solving-checks.json) and [CI/source provenance](inequality-solving-ci-provenance.json).
+
+Tested source head: `cfc28f5cda7f19a4aef40f89a0909a3617bf60b3`; tested merge: `66b7d7f43d7c9cc2e3b9eca72801cc43126b614f`. Application SHA-256: `face20839a94a07236afa9f9c8b3b9589f46d578700a42beb86cd965db2dc46d`. The exact core retains SHA-256 `1becac338f69b53ea807b1180e78a599a5f4d4ed4d6bcbe852d1042c1de29ed7`. The evidence-only follow-up changes documentation/reports and preserves the tested application.

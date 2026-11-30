@@ -155,3 +155,8 @@ LI01–LI04, LI-L1/LI-L2 and the coordinated site readiness correction are imple
 ## Step 3 candidate — 1 December 2026
 
 LI05/LI06 and LI-L3 now connect the exact version-1 real-inequality contract through shared marking, bilingual free-form entry/feedback, original-entry preview, drafts, sessions/backups, paper snapshots, manual sketch/reference rendering and all bundles. The application candidate is v0.18.0 with 71 families and 35 bilingual lessons. All 148 Node tests and both syntax checks pass locally; 50 browser workflows and 32 bilingual worksheet HTML pages await CI. See [the solving release record](../../site/planning/release-inequality-solving-v1.md). Earlier standalone-core/concept sections are historical stage records. Next: contextual LI07/LI08 and LI-L4; all 237 coverage records remain planned.
+
+
+## Step 3 verification — 1 December 2026
+
+All 148 Node tests, both syntax checks, all 50 browser workflows and all 32 pages of the four bilingual worksheet HTML documents passed in CI run 46462701267. Application SHA-256: face20839a94a07236afa9f9c8b3b9589f46d578700a42beb86cd965db2dc46d. The preceding candidate paragraph records the pre-CI stage. See [the release record](../../site/planning/release-inequality-solving-v1.md) for raw results, source identity and limits. LI07/LI08 and LI-L4 remain the next implementation step; no coverage status changed.

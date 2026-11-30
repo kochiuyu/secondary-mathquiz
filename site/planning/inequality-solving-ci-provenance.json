@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-01",
+  "timezone": "Asia/Hong_Kong",
+  "repository": "kochiuyu/secondary-mathquiz",
+  "pull_request": 7,
+  "source_head_commit": "cfc28f5cda7f19a4aef40f89a0909a3617bf60b3",
+  "tested_merge_commit": "66b7d7f43d7c9cc2e3b9eca72801cc43126b614f",
+  "source_sha256": "face20839a94a07236afa9f9c8b3b9589f46d578700a42beb86cd965db2dc46d",
+  "run_id": 46462701267,
+  "job_id": 142002937928,
+  "url": "https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46462701267",
+  "conclusion": "success",
+  "node_tests": {
+    "pass": 148,
+    "fail": 0,
+    "report": "inequality-solving-tests.txt"
+  },
+  "bundle_syntax_checks": 2,
+  "browser": {
+    "pass": 50,
+    "fail": 0,
+    "blocked": 0,
+    "report": "browser-inequality-solving-run.json"
+  },
+  "booklets": {
+    "documents": 4,
+    "pages": 32,
+    "pass": true,
+    "report": "inequality-solving-print-layout.json",
+    "actualPDF": false,
+    "physicalPrint": false
+  },
+  "core_sha256": "1becac338f69b53ea807b1180e78a599a5f4d4ed4d6bcbe852d1042c1de29ed7",
+  "limits": [
+    "All content remains author draft; all 237 coverage states remain planned.",
+    "Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending."
+  ]
+}
