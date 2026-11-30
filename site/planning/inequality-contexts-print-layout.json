@@ -1,0 +1,731 @@
+{
+  "kind": "secondary-mathquiz-inequality-contexts-print-layout",
+  "mode": "headless Chrome HTML geometry; no physical-print claim",
+  "sourceHash": "6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c",
+  "results": [
+    {
+      "file": "en_Student.html",
+      "fingerprint": "fa64e65ac881e78860a56ee842105b8cafcb0284167b63e2857967697fd8b047",
+      "pages": 8,
+      "questions": 8,
+      "solutionBlocks": 0,
+      "workingLines": 48,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "fa64e65ac881 · PAPER · EN1 / 8",
+        "fa64e65ac881 · PAPER · EN2 / 8",
+        "fa64e65ac881 · PAPER · EN3 / 8",
+        "fa64e65ac881 · PAPER · EN4 / 8",
+        "fa64e65ac881 · PAPER · EN5 / 8",
+        "fa64e65ac881 · PAPER · EN6 / 8",
+        "fa64e65ac881 · PAPER · EN7 / 8",
+        "fa64e65ac881 · PAPER · EN8 / 8"
+      ],
+      "math": [
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 22
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 22
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 22
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 22
+        }
+      ],
+      "graphs": [],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 542.90625,
+              "footerClearance": 532.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 488.90625,
+              "footerClearance": 586.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 542.90625,
+              "footerClearance": 532.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 488.90625,
+              "footerClearance": 586.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 5,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 542.90625,
+              "footerClearance": 532.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 6,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 488.90625,
+              "footerClearance": 586.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 7,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 542.90625,
+              "footerClearance": 532.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 8,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 488.90625,
+              "footerClearance": 586.875
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "en_Solutions.html",
+      "fingerprint": "fa64e65ac881e78860a56ee842105b8cafcb0284167b63e2857967697fd8b047",
+      "pages": 8,
+      "questions": 8,
+      "solutionBlocks": 8,
+      "workingLines": 0,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "fa64e65ac881 · KEY · EN1 / 8",
+        "fa64e65ac881 · KEY · EN2 / 8",
+        "fa64e65ac881 · KEY · EN3 / 8",
+        "fa64e65ac881 · KEY · EN4 / 8",
+        "fa64e65ac881 · KEY · EN5 / 8",
+        "fa64e65ac881 · KEY · EN6 / 8",
+        "fa64e65ac881 · KEY · EN7 / 8",
+        "fa64e65ac881 · KEY · EN8 / 8"
+      ],
+      "math": [
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 22
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 22
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 22
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 11
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 22
+        }
+      ],
+      "graphs": [],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 613.40625,
+              "footerClearance": 462.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 524.40625,
+              "footerClearance": 551.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 613.40625,
+              "footerClearance": 462.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 524.40625,
+              "footerClearance": 551.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 5,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 613.40625,
+              "footerClearance": 462.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 6,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 524.40625,
+              "footerClearance": 551.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 7,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 613.40625,
+              "footerClearance": 462.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 8,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 524.40625,
+              "footerClearance": 551.375
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "zh_Student.html",
+      "fingerprint": "a33cf49757f641577b69fcf5b79c2a37e75b33bd046dedfca4cd68775d743202",
+      "pages": 8,
+      "questions": 8,
+      "solutionBlocks": 0,
+      "workingLines": 48,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "a33cf49757f6 · PAPER · ZH1 / 8",
+        "a33cf49757f6 · PAPER · ZH2 / 8",
+        "a33cf49757f6 · PAPER · ZH3 / 8",
+        "a33cf49757f6 · PAPER · ZH4 / 8",
+        "a33cf49757f6 · PAPER · ZH5 / 8",
+        "a33cf49757f6 · PAPER · ZH6 / 8",
+        "a33cf49757f6 · PAPER · ZH7 / 8",
+        "a33cf49757f6 · PAPER · ZH8 / 8"
+      ],
+      "math": [
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 24
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 24
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 24.765625
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 24
+        }
+      ],
+      "graphs": [],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 522.40625,
+              "footerClearance": 553.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 468.40625,
+              "footerClearance": 607.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 522.40625,
+              "footerClearance": 553.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 468.40625,
+              "footerClearance": 607.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 5,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 522.40625,
+              "footerClearance": 553.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 6,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 469.171875,
+              "footerClearance": 606.609375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 7,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 522.40625,
+              "footerClearance": 553.375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 8,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 468.40625,
+              "footerClearance": 607.375
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "zh_Solutions.html",
+      "fingerprint": "a33cf49757f641577b69fcf5b79c2a37e75b33bd046dedfca4cd68775d743202",
+      "pages": 8,
+      "questions": 8,
+      "solutionBlocks": 8,
+      "workingLines": 0,
+      "numbering": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "identity": [
+        "a33cf49757f6 · KEY · ZH1 / 8",
+        "a33cf49757f6 · KEY · ZH2 / 8",
+        "a33cf49757f6 · KEY · ZH3 / 8",
+        "a33cf49757f6 · KEY · ZH4 / 8",
+        "a33cf49757f6 · KEY · ZH5 / 8",
+        "a33cf49757f6 · KEY · ZH6 / 8",
+        "a33cf49757f6 · KEY · ZH7 / 8",
+        "a33cf49757f6 · KEY · ZH8 / 8"
+      ],
+      "math": [
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 24
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 24
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 24.765625
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 13
+        },
+        {
+          "tag": "math",
+          "width": 672.75,
+          "height": 24
+        }
+      ],
+      "graphs": [],
+      "measurements": [
+        {
+          "page": 1,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 550.90625,
+              "footerClearance": 524.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 2,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 461.90625,
+              "footerClearance": 613.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 3,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 550.90625,
+              "footerClearance": 524.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 4,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 461.90625,
+              "footerClearance": 613.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 5,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 550.90625,
+              "footerClearance": 524.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 6,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 462.671875,
+              "footerClearance": 613.109375
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 7,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 550.90625,
+              "footerClearance": 524.875
+            }
+          ],
+          "pass": true
+        },
+        {
+          "page": 8,
+          "width": 793.6875,
+          "height": 1122.515625,
+          "footer": 1075.78125,
+          "content": [
+            {
+              "bottom": 461.90625,
+              "footerClearance": 613.875
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "failure": null,
+  "pass": true,
+  "actualPDF": false,
+  "physicalPrint": false,
+  "execution": {
+    "date": "2026-12-01",
+    "timezone": "Asia/Hong_Kong",
+    "mode": "isolated headless Chrome",
+    "transport": "WebDriver with real compositor clock",
+    "processExit": 0,
+    "source_sha256": "6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c"
+  }
+}

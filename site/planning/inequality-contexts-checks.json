@@ -1,0 +1,29 @@
+{
+  "version": "0.19.0",
+  "state": "implemented-author-draft; complete planned Unit 14 family/lesson implementation; CI browser workflows and HTML booklet geometry passed",
+  "source_sha256": "6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c",
+  "source_head_commit": "8147fe79aa0bba8127c1b91be06a9e947635e4f6",
+  "counts": {
+    "curriculum_families": 73,
+    "bilingual_lessons": 36,
+    "topics": 10,
+    "development_fixtures": 6,
+    "planned_coverage_records": 237,
+    "inequality_families": 8,
+    "inequality_lessons": 4
+  },
+  "node_tests": {
+    "pass": 154,
+    "fail": 0
+  },
+  "browser_workflows": {
+    "pass": 52,
+    "fail": 0,
+    "blocked": 0
+  },
+  "booklet_documents": 4,
+  "booklet_pages": 32,
+  "actual_pdf": false,
+  "independent_review": false,
+  "provenance": "inequality-contexts-ci-provenance.json"
+}

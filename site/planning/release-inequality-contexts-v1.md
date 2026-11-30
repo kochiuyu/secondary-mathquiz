@@ -1,4 +1,4 @@
-# Contextual inequalities — v0.19.0 candidate
+# Contextual inequalities — v0.19.0 release
 
 Implements step 4 of the [Unit 14 plan](../../planning/topics/inequalities.md), 1 December 2026 (Hong Kong). All eight planned families and four bilingual lessons are implemented as author drafts. All 237 coverage records remain planned.
 
@@ -25,8 +25,17 @@ LI07 reuses the choice contract and LI08 the exact final-number contract. Draft 
 
 ## Verification
 
-All 154 Node tests and both bundle syntax checks pass locally. Six new integration tests check 2,000 independent original-model enumerations, 8,407 signed floor/ceiling pairs plus large-integer cases, strict integer limits, fractional/negative boundaries, valid zero and empty helper outcomes, choice identity, final counts, manual review invalidation, backups/papers, conservative exposure and module/default/portable/QA parity.
+All 154 Node tests and both bundle syntax checks pass in CI. Six new integration tests check 2,000 independent original-model enumerations, 8,407 signed floor/ceiling pairs plus large-integer cases, strict integer limits, fractional/negative boundaries, valid zero and empty helper outcomes, choice identity, final counts, manual review invalidation, backups/papers, conservative exposure and module/default/portable/QA parity.
 
-Fifty-two browser workflows, including new A51/A52, and four bilingual eight-page worksheet HTML documents (32 pages) await CI. The sample paper covers all three model kinds, four solved relation signs, fractional boundaries, strict integer limits and a valid zero count. Preserve raw reports and CI/source identity before release. Earlier reports retain their historical source identities.
+All 52 browser workflows, including A51/A52, and all 32 pages of four bilingual eight-page worksheet HTML documents pass in [CI run 46534347084](https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46534347084). The sample paper covers all three model kinds, four solved relation signs, fractional boundaries, strict integer limits and a valid zero count. Earlier reports retain their historical source identities.
 
-The application candidate contains 73 curriculum families and 36 bilingual lessons across ten topics. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. HTML measurements do not certify a physical printout, and published author drafts do not certify curriculum coverage.
+The application contains 73 curriculum families and 36 bilingual lessons across ten topics. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. HTML measurements do not certify a physical printout, and published author drafts do not certify curriculum coverage.
+
+
+## Retained evidence
+
+- [Browser workflows](browser-inequality-contexts-run.json): A01–A52 pass; A51 covers the bilingual 390px lesson/table, model/count drafts through language/reload, manual review invalidation, exposure and backups. A52 covers contextual paper snapshots, bilingual student/key identities and eight-family unit review.
+- [Booklet measurements](inequality-contexts-print-layout.json): four eight-page context documents, 32 pages total; A4 bounds, footer clearance, numbering, six working lines, native notation and student/key separation pass.
+- [Node TAP report](inequality-contexts-tests.txt), [check summary](inequality-contexts-checks.json) and [CI/source provenance](inequality-contexts-ci-provenance.json).
+
+Tested source head: `8147fe79aa0bba8127c1b91be06a9e947635e4f6`; tested merge: `3a3fd88d1e2819cb32d2d24a67de96ee68d525dc`. Application SHA-256: `6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c`. The real-inequality core retains SHA-256 `1becac338f69b53ea807b1180e78a599a5f4d4ed4d6bcbe852d1042c1de29ed7`. The evidence-only follow-up changes documentation/reports and preserves the tested application.
