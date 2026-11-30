@@ -1,6 +1,6 @@
 # Laws of integral indices / 整數指數律
 
-Status: source-checked authoring and implementation plan, 1 December 2026 (Hong Kong). Reserve IX01–IX10 and IX-L1–IX-L6; none is implemented by this checkpoint. The current application remains v0.19.0: 73 curriculum families, 36 bilingual lessons, ten topics and six separate development fixtures. All 237 coverage records remain planned.
+Status: source-checked plan with the standalone exact power/monomial core implemented, 1 December 2026 (Hong Kong). See the [core checkpoint and API](../../site/planning/index-core-v1.md). IX01–IX10 and IX-L1–IX-L6 remain reserved; no new learner task or lesson is connected yet. The current application remains v0.19.0: 73 curriculum families, 36 bilingual lessons, ten topics and six separate development fixtures. All 237 coverage records remain planned.
 
 ## Purpose and source boundary
 
@@ -47,7 +47,7 @@ The existing ledger gives all six objectives numerical powers, directed arithmet
 
 ## Ten reserved families
 
-Use small, exact, non-calculator cases first. Initially bound numerical bases to magnitude 1–6 and numerical exponents to magnitude at most 6. Permit zero only in expressly defined domain questions. Symbolic input exponent literals have magnitude at most 6 and resulting exponent components at most 24. Bound intermediates as well as final values. Scientific examples initially have positive values, at most four significant digits and exponent magnitude at most 9. Binary/hexadecimal conversion initially covers 0–255. These are adjustable software/teaching bounds.
+Use small, exact, non-calculator cases first. Initially bound generated numerical bases to magnitude 1–6 and generated numerical/symbolic exponents to magnitude at most 6. Permit zero only in expressly defined domain questions. Learner-input exponent literals and intermediate/result exponent components have magnitude at most 24, so a collected result such as a^24 is enterable. This corrects the original plan's input limit of six; the core's exact-arithmetic guards still apply. Contract coefficient numerators/denominators have at most 12 magnitude digits, matching the entry bound. Scientific examples initially have positive values, at most four significant digits and exponent magnitude at most 9. Binary/hexadecimal conversion initially covers 0–255. These are adjustable software/teaching bounds.
 
 | ID | Objective / route | Original bilingual example and response |
 | --- | --- | --- |
@@ -100,8 +100,8 @@ The current topic-start handling has a Unit 4-specific non-foundation filter. Ge
 ## Execution and acceptance
 
 1. **Completed here:** source check, objective/classification map, readiness proposal and reserved family/lesson brief. No application release or objective coverage change.
-2. **Next:** implement the bounded integer-power and monomial helpers in separate modules, with independent exact oracles and domain/form tests. Positive-law/domain closed choices may precede free-entry delivery; free-entry must satisfy the full integration gate.
-3. Author IX01–IX04 and IX-L1–IX-L3; apply and validate the coordinated readiness changes. Cover all five laws, bracket/sign cases, zero/negative indices, all domain errors, equivalent form and wrong requested form.
+2. **Core implemented:** separate integer-power and index-monomial modules pass independent exact-oracle, domain/form and input-limit tests. They are not yet routed or bundled for learner use. See the core checkpoint for API, bounds and evidence.
+3. **Next:** author IX01–IX04 and IX-L1–IX-L3; apply and validate the coordinated readiness changes. Cover all five laws, bracket/sign cases, zero/negative indices, all domain errors, equivalent form and wrong requested form. Positive-law/domain closed choices may precede free-entry delivery; free-entry must satisfy the full integration gate.
 4. Implement scientific/decimal contracts, IX05–IX07 and IX-L4. Test normalisation boundaries, exponent zero/negative, leading/internal zeros, exact tiny values and near misses; compare independent integer-scaled values.
 5. Add the explicit Non-foundation binary route and optional Enrichment hexadecimal route, IX08–IX10 and IX-L5–IX-L6. Exhaustively round-trip 0–255 with an independent place-value oracle and test every invalid digit, leading-zero policy, both directions and default exclusion.
 6. Publish a bounded author-draft release only after current-source Node/bundle checks, hosted browser workflows and bilingual mobile/paper inspection. Capture current hashes and raw reports. Independently inspect every student/key page for exponent clipping, minus signs, base labels, working space and bounds. Record actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Chinese/classroom review separately.

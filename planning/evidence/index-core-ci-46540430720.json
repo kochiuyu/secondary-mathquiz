@@ -1,0 +1,1215 @@
+{
+  "kind": "secondary-mathquiz-index-core-ci-provenance",
+  "recorded_on": "2026-12-01",
+  "timezone": "Asia/Hong_Kong",
+  "pr": 11,
+  "source_head": "2b1256d3ff56a06c42a8ea3cb225f499d3ea4a0f",
+  "tested_pr_merge": "c4ddba5c51ed2be61eeeeac42ae7e7df50c580d1",
+  "baseline": "d70f66ca683f471c8d4bcb87ed6cd965223942b6",
+  "run_id": 46540430720,
+  "job_id": 142277366641,
+  "run_url": "https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46540430720",
+  "result": "success",
+  "node": {
+    "tests": 174,
+    "pass": 174,
+    "fail": 0
+  },
+  "browser": {
+    "automatic_workflows": 52,
+    "pass": 52,
+    "report_at": "2026-11-30T23:53:16.750Z",
+    "scope": "Regression of the unchanged application; new index entry integration is not connected or exercised."
+  },
+  "booklets": {
+    "html_documents": 4,
+    "html_pages": 32,
+    "pass": true,
+    "actualPDF": false,
+    "physicalPrint": false
+  },
+  "source_sha256": "6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c",
+  "new_module_hashes": {
+    "site/src/math/integer-powers.mjs": "5a8350a6f651cf518dffa498b04530d6ea2fefaf00dec09771d11844c200f28e",
+    "site/src/math/index-monomial.mjs": "59b322634ead672aed7f008790619ace44531c7a3a5cf238e2929deedf3f7348",
+    "site/tests/index-monomial.test.mjs": "7cd4421a63b1c2cf4f05451bc842f190db5d934daeba89d6fd8a0880eacba48b"
+  },
+  "provenance": "Fresh job log evidence parsed between standalone markers after retained reports were cleared. All reports match the unchanged application hash. Source modules have Node coverage; no claim of new browser entry coverage.",
+  "evidence": {
+    "browser-inequality-contexts-run.json": {
+      "kind": "secondary-mathquiz-acceptance",
+      "schema": 1,
+      "prototypeVersion": "0.19.0",
+      "run": "bace3fef-e80e-43c0-94de-e98a915aa2ce",
+      "at": "2026-11-30T23:53:16.750Z",
+      "sourceHash": "6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c",
+      "status": "pending",
+      "environment": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "language": "en-US",
+        "runnerViewport": {
+          "width": 1400,
+          "height": 957
+        },
+        "applicationViewport": {
+          "width": 1120,
+          "height": 800
+        },
+        "basePath": "/qa/"
+      },
+      "automatic": [
+        {
+          "id": "A01",
+          "title": "Load the application",
+          "status": "pass",
+          "notes": "Application overview rendered in the isolated test frame.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A02",
+          "title": "Catalogue and cleared URL filters",
+          "status": "pass",
+          "notes": "Observed expected application behaviour.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A03",
+          "title": "Draft, language switch and reload",
+          "status": "pass",
+          "notes": "English/Chinese draft, reload, requested answer form and feedback focus checked.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A04",
+          "title": "Reason review after editing",
+          "status": "pass",
+          "notes": "Observed expected application behaviour.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A05",
+          "title": "Learner isolation",
+          "status": "pass",
+          "notes": "Observed expected application behaviour.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A06",
+          "title": "Paper identity and reopen",
+          "status": "pass",
+          "notes": "Order, edited preview identity and specification reopen checked; PDF output remains manual.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A07",
+          "title": "Import cancellation and failed review",
+          "status": "pass",
+          "notes": "Observed expected application behaviour.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A08",
+          "title": "390px page overflow",
+          "status": "pass",
+          "notes": "home: 0px; catalogue: 0px; setup/practice: 0px; paper: 0px. Visual inspection and 200% zoom remain manual.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A09",
+          "title": "Rendered fraction geometry",
+          "status": "pass",
+          "notes": "Native fraction stacking measured on screen; print and assistive output remain manual.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A10",
+          "title": "Three bilingual signed-number lessons and mobile reflow",
+          "status": "pass",
+          "notes": "All three lesson titles/models/routes checked in both languages; 390px overflow ≤2px; study exposure retained. Spoken accessibility and content review remain manual.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A11",
+          "title": "Six curriculum families, resume and separate reason evidence",
+          "status": "pass",
+          "notes": "All six version-1 curriculum families checked; bilingual draft/reload and independent/manual reason labels exercised.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A12",
+          "title": "Curriculum paper identity and bilingual key",
+          "status": "pass",
+          "notes": "Six curriculum snapshots, Chinese paper hash, number line and contextual solution key rendered. Actual PDF pagination remains a manual observation.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A13",
+          "title": "Three bilingual expressions lessons and mobile reflow",
+          "status": "pass",
+          "notes": "All three expression lessons, model counts and 390px reflow checked in English/Traditional Chinese.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A14",
+          "title": "Manual expressions, draft review and scoring separation",
+          "status": "pass",
+          "notes": "All six expression families exercised; manual responses stayed ungraded, bilingual drafts survived, edits invalidated self-review, and automatic result remained 4/4.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A15",
+          "title": "Expressions paper and bilingual manual rubrics",
+          "status": "pass",
+          "notes": "Six expression snapshots, translated choices, sequence subscript and Chinese manual rubrics rendered; actual PDF remains a separate observation.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A16",
+          "title": "Three bilingual equation lessons and mobile reflow",
+          "status": "pass",
+          "notes": "Three equation lessons, two models each, English/Traditional Chinese titles and 390px reflow checked; study exposure retained.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A17",
+          "title": "Six equation families, draft resume and separate reasoning",
+          "status": "pass",
+          "notes": "Six equation families checked; bilingual numeric draft/reload, manual-reason labels and edit invalidation exercised; automatic answer score 6/6.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A18",
+          "title": "Equation paper snapshots and bilingual key",
+          "status": "pass",
+          "notes": "Six retained equation snapshots, Chinese paper/key hash, substitution panels, fee tables and separate reasoning rubrics rendered; actual PDF remains pending.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A19",
+          "title": "Three bilingual angle lessons and mobile geometry",
+          "status": "pass",
+          "notes": "Three bilingual angle lessons, two geometry models each and 390px page reflow checked; content/diagram judgement remains manual.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A20",
+          "title": "Geometry answers, manual proof and freshness",
+          "status": "pass",
+          "notes": "Six geometry families, 5/5 automatic answer score, wholly manual proof, redraw exposure, bilingual proof draft/reload and review invalidation checked.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A21",
+          "title": "Geometry paper and wholly manual proof rubric",
+          "status": "pass",
+          "notes": "Six versioned geometry snapshots, Chinese paper/key hash, diagrams and manually reviewed proof rubric rendered; actual PDF remains separate.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A22",
+          "title": "Skip navigation and mobile keyboard focus",
+          "status": "pass",
+          "notes": "English/Chinese skip links preserved the route, answer form and draft; mobile focus boundaries, background isolation, Escape and desktop resize passed. Synthetic key events check handlers; native keyboard and spoken output remain separate.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A23",
+          "title": "Shape-specific and edited-mark review guidance",
+          "status": "pass",
+          "notes": "Lesson and English/Chinese practice criteria follow the actual area shape; retained rectangle paper/key and edited one-mark selection keep manual review without zero-mark criteria. Version-1 question snapshots remain valid.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A24",
+          "title": "Currency template parity and retained fee snapshots",
+          "status": "pass",
+          "notes": "Published HTML preserves all three currency markers in both languages; exact historical bundled fee papers import and reload without changing retained snapshots. Modular/bundled parity and tamper rejection also have Node regressions.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A25",
+          "title": "Basic bilingual lessons and mobile reflow",
+          "status": "pass",
+          "notes": "Three lessons in both languages, study exposure, roadmap and 390px reflow passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A26",
+          "title": "Eight basic families, resume and separate written reasons",
+          "status": "pass",
+          "notes": "All eight families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A27",
+          "title": "Basic bilingual paper identity, powers and factor choices",
+          "status": "pass",
+          "notes": "Eight snapshots survived reload; language-sensitive identities, MathML powers, choice labels and manual criteria passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A28",
+          "title": "Four bilingual percentage lessons and mobile reflow",
+          "status": "pass",
+          "notes": "Four lessons in both languages, study exposure, roadmap and 390px reflow passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A29",
+          "title": "Eight percentage families, resume and separate reasons",
+          "status": "pass",
+          "notes": "All eight families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A30",
+          "title": "Percentage paper snapshots and bilingual key",
+          "status": "pass",
+          "notes": "Eight snapshots survived reload; language-sensitive identities, MathML reference diagrams, values and manual criteria passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A31",
+          "title": "Four bilingual rate/ratio lessons and mobile reflow",
+          "status": "pass",
+          "notes": "Four lessons in both languages, study exposure, roadmap and 390px reflow passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A32",
+          "title": "Eight rate/ratio families, drafts, choices and separate reasons",
+          "status": "pass",
+          "notes": "All eight families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A33",
+          "title": "Rates/ratios paper snapshots and bilingual key",
+          "status": "pass",
+          "notes": "Eight snapshots survived reload; language-sensitive identities, MathML reference diagrams, values and manual criteria passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A34",
+          "title": "Bilingual estimation lessons, optional enrichment and mobile reflow",
+          "status": "pass",
+          "notes": "Four lessons in both languages, study exposure, roadmap and 390px reflow passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A35",
+          "title": "Precision-aware rounding, retained drafts and wholly manual enrichment",
+          "status": "pass",
+          "notes": "Seven core answers, precision-specific wrong form, trailing-zero draft reload, edited reasons and wholly manual optional investigation passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A36",
+          "title": "Estimation paper snapshots, core/enrichment separation and bilingual key",
+          "status": "pass",
+          "notes": "Seven-question core paper survived reload; optional investigation added explicitly; both languages kept all eight keys and wholly manual marking.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A37",
+          "title": "Two bilingual root foundation lessons and 390px reflow",
+          "status": "pass",
+          "notes": "Both foundation lessons in both languages retained exposure and reflowed at 390px.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A38",
+          "title": "Four root families, exact answers, drafts and reviewed reasons",
+          "status": "pass",
+          "notes": "Four families answered with exact contracts; draft reload, prior exposure and manual review separation passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A39",
+          "title": "Root paper snapshots, native notation and bilingual review keys",
+          "status": "pass",
+          "notes": "Four snapshots reopened unchanged; both language identities, native roots and manual review keys passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A40",
+          "title": "Bilingual non-foundation surd lessons and mobile reflow",
+          "status": "pass",
+          "notes": "Two additional lessons in both languages retain scope labels, native roots, exposure and 390px reflow.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A41",
+          "title": "Exact surd marking, preview, drafts, backup and reason invalidation",
+          "status": "pass",
+          "notes": "Exact values, requested form, root insertion, interpreted preview, unsupported draft retention, bilingual reload, review invalidation and backup validation passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A42",
+          "title": "Non-foundation paper identity and foundation default separation",
+          "status": "pass",
+          "notes": "Generic defaults exclude the additional families; eight paper snapshots, bilingual identities and keys survived reload; foundation defaults still select four foundation families.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A43",
+          "title": "Optional bilingual construction lesson and mobile figures",
+          "status": "pass",
+          "notes": "Optional lesson, actual tool/perpendicular/midpoint recaps, revealed figure, retained exposure and 390px reflow passed in both languages.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A44",
+          "title": "Manual construction drafts, backup and review invalidation",
+          "status": "pass",
+          "notes": "One wholly manual submission, summary/reason reload, measured-decimal manual state, reveal separation, edited-review invalidation, score exclusion and backup validation passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A45",
+          "title": "Construction worksheet/key identity and default exclusion",
+          "status": "pass",
+          "notes": "One unchanged worksheet snapshot, bilingual identities, student drawing space, revealed all-manual review key and generic/topic default exclusion passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A46",
+          "title": "Bilingual inequality lessons and accessible mobile graphs",
+          "status": "pass",
+          "notes": "Both bilingual lessons, semantic graph alternatives, native notation, retained study exposure and 390px reflow passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A47",
+          "title": "Inequality choices, drafts, exposure and separate reasons",
+          "status": "pass",
+          "notes": "Radio/reason drafts survived bilingual reload; automatic choice and manual reason review remained separate, edited review cleared, exposure and backup validation passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A48",
+          "title": "Inequality paper graphs, bilingual keys and topic defaults",
+          "status": "pass",
+          "notes": "Eight retained snapshots, bilingual identities, matching graph choices, manual reason keys and four-family Unit 14 defaults passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A49",
+          "title": "Exact inequality entry, preview, saved drafts and manual evidence",
+          "status": "pass",
+          "notes": "Bilingual mobile lesson, unsolved preview, exact/form feedback, invalid draft reload, manual review invalidation, exposure and backup validation passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A50",
+          "title": "Solving worksheet snapshots, hidden student answers and bilingual reference rays",
+          "status": "pass",
+          "notes": "Eight retained solving snapshots survived reload; bilingual student sheets hide solution rays and supply manual drawing space, while keys show matching exact rays and fingerprints.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A51",
+          "title": "Contextual models, whole-count answers and separate reviewed reasons",
+          "status": "pass",
+          "notes": "Bilingual 390px contextual lesson/table, model and final-count drafts through reload, manual review separation/invalidation, exposure and backups passed.",
+          "evidence": "browser-runner"
+        },
+        {
+          "id": "A52",
+          "title": "Context papers, units, eight-family review and stable snapshots",
+          "status": "pass",
+          "notes": "Eight contextual paper snapshots survived reload; bilingual student/key fingerprints and whole-unit eight-family review passed.",
+          "evidence": "browser-runner"
+        }
+      ],
+      "manual": [
+        {
+          "id": "M01",
+          "title": "Desktop and mobile appearance in both languages",
+          "status": "pending",
+          "notes": "",
+          "evidence": "reviewer-recorded"
+        },
+        {
+          "id": "M02",
+          "title": "Keyboard, focus and screen-reader feedback",
+          "status": "pending",
+          "notes": "",
+          "evidence": "reviewer-recorded"
+        },
+        {
+          "id": "M03",
+          "title": "200% browser zoom",
+          "status": "pending",
+          "notes": "",
+          "evidence": "reviewer-recorded"
+        },
+        {
+          "id": "M04",
+          "title": "English and Chinese student/key PDFs, including six working lines",
+          "status": "pending",
+          "notes": "",
+          "evidence": "reviewer-recorded"
+        },
+        {
+          "id": "M05",
+          "title": "Two real tabs and denied/full browser storage",
+          "status": "pending",
+          "notes": "",
+          "evidence": "reviewer-recorded"
+        },
+        {
+          "id": "M06",
+          "title": "Repository subdirectory and direct-link reload",
+          "status": "pending",
+          "notes": "",
+          "evidence": "reviewer-recorded"
+        }
+      ],
+      "independentCurriculumReview": false,
+      "classroomReview": false,
+      "scope": "Browser workflow measurements plus reviewer-recorded observations. A saved report does not independently certify curriculum, translation or classroom readiness.",
+      "headlessComplete": true,
+      "execution": {
+        "date": "2026-12-01",
+        "timezone": "Asia/Hong_Kong",
+        "mode": "isolated headless Chrome",
+        "transport": "WebDriver with real compositor clock",
+        "processExit": 0,
+        "source_sha256": "6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c"
+      }
+    },
+    "inequality-contexts-print-layout.json": {
+      "kind": "secondary-mathquiz-inequality-contexts-print-layout",
+      "mode": "headless Chrome HTML geometry; no physical-print claim",
+      "sourceHash": "6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c",
+      "results": [
+        {
+          "file": "en_Student.html",
+          "fingerprint": "fa64e65ac881e78860a56ee842105b8cafcb0284167b63e2857967697fd8b047",
+          "pages": 8,
+          "questions": 8,
+          "solutionBlocks": 0,
+          "workingLines": 48,
+          "numbering": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "identity": [
+            "fa64e65ac881 · PAPER · EN1 / 8",
+            "fa64e65ac881 · PAPER · EN2 / 8",
+            "fa64e65ac881 · PAPER · EN3 / 8",
+            "fa64e65ac881 · PAPER · EN4 / 8",
+            "fa64e65ac881 · PAPER · EN5 / 8",
+            "fa64e65ac881 · PAPER · EN6 / 8",
+            "fa64e65ac881 · PAPER · EN7 / 8",
+            "fa64e65ac881 · PAPER · EN8 / 8"
+          ],
+          "math": [
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 11
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 22
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 11
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 22
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 11
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 22
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 11
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 22
+            }
+          ],
+          "graphs": [],
+          "measurements": [
+            {
+              "page": 1,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 542.90625,
+                  "footerClearance": 532.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 2,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 488.90625,
+                  "footerClearance": 586.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 3,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 542.90625,
+                  "footerClearance": 532.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 4,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 488.90625,
+                  "footerClearance": 586.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 5,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 542.90625,
+                  "footerClearance": 532.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 6,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 488.90625,
+                  "footerClearance": 586.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 7,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 542.90625,
+                  "footerClearance": 532.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 8,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 488.90625,
+                  "footerClearance": 586.875
+                }
+              ],
+              "pass": true
+            }
+          ],
+          "pass": true
+        },
+        {
+          "file": "en_Solutions.html",
+          "fingerprint": "fa64e65ac881e78860a56ee842105b8cafcb0284167b63e2857967697fd8b047",
+          "pages": 8,
+          "questions": 8,
+          "solutionBlocks": 8,
+          "workingLines": 0,
+          "numbering": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "identity": [
+            "fa64e65ac881 · KEY · EN1 / 8",
+            "fa64e65ac881 · KEY · EN2 / 8",
+            "fa64e65ac881 · KEY · EN3 / 8",
+            "fa64e65ac881 · KEY · EN4 / 8",
+            "fa64e65ac881 · KEY · EN5 / 8",
+            "fa64e65ac881 · KEY · EN6 / 8",
+            "fa64e65ac881 · KEY · EN7 / 8",
+            "fa64e65ac881 · KEY · EN8 / 8"
+          ],
+          "math": [
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 11
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 22
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 11
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 22
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 11
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 22
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 11
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 22
+            }
+          ],
+          "graphs": [],
+          "measurements": [
+            {
+              "page": 1,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 613.40625,
+                  "footerClearance": 462.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 2,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 524.40625,
+                  "footerClearance": 551.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 3,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 613.40625,
+                  "footerClearance": 462.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 4,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 524.40625,
+                  "footerClearance": 551.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 5,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 613.40625,
+                  "footerClearance": 462.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 6,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 524.40625,
+                  "footerClearance": 551.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 7,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 613.40625,
+                  "footerClearance": 462.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 8,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 524.40625,
+                  "footerClearance": 551.375
+                }
+              ],
+              "pass": true
+            }
+          ],
+          "pass": true
+        },
+        {
+          "file": "zh_Student.html",
+          "fingerprint": "a33cf49757f641577b69fcf5b79c2a37e75b33bd046dedfca4cd68775d743202",
+          "pages": 8,
+          "questions": 8,
+          "solutionBlocks": 0,
+          "workingLines": 48,
+          "numbering": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "identity": [
+            "a33cf49757f6 · PAPER · ZH1 / 8",
+            "a33cf49757f6 · PAPER · ZH2 / 8",
+            "a33cf49757f6 · PAPER · ZH3 / 8",
+            "a33cf49757f6 · PAPER · ZH4 / 8",
+            "a33cf49757f6 · PAPER · ZH5 / 8",
+            "a33cf49757f6 · PAPER · ZH6 / 8",
+            "a33cf49757f6 · PAPER · ZH7 / 8",
+            "a33cf49757f6 · PAPER · ZH8 / 8"
+          ],
+          "math": [
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 13
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 24
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 13
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 24
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 13
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 24.765625
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 13
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 24
+            }
+          ],
+          "graphs": [],
+          "measurements": [
+            {
+              "page": 1,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 522.40625,
+                  "footerClearance": 553.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 2,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 468.40625,
+                  "footerClearance": 607.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 3,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 522.40625,
+                  "footerClearance": 553.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 4,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 468.40625,
+                  "footerClearance": 607.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 5,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 522.40625,
+                  "footerClearance": 553.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 6,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 469.171875,
+                  "footerClearance": 606.609375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 7,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 522.40625,
+                  "footerClearance": 553.375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 8,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 468.40625,
+                  "footerClearance": 607.375
+                }
+              ],
+              "pass": true
+            }
+          ],
+          "pass": true
+        },
+        {
+          "file": "zh_Solutions.html",
+          "fingerprint": "a33cf49757f641577b69fcf5b79c2a37e75b33bd046dedfca4cd68775d743202",
+          "pages": 8,
+          "questions": 8,
+          "solutionBlocks": 8,
+          "workingLines": 0,
+          "numbering": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "identity": [
+            "a33cf49757f6 · KEY · ZH1 / 8",
+            "a33cf49757f6 · KEY · ZH2 / 8",
+            "a33cf49757f6 · KEY · ZH3 / 8",
+            "a33cf49757f6 · KEY · ZH4 / 8",
+            "a33cf49757f6 · KEY · ZH5 / 8",
+            "a33cf49757f6 · KEY · ZH6 / 8",
+            "a33cf49757f6 · KEY · ZH7 / 8",
+            "a33cf49757f6 · KEY · ZH8 / 8"
+          ],
+          "math": [
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 13
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 24
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 13
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 24
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 13
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 24.765625
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 13
+            },
+            {
+              "tag": "math",
+              "width": 672.75,
+              "height": 24
+            }
+          ],
+          "graphs": [],
+          "measurements": [
+            {
+              "page": 1,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 550.90625,
+                  "footerClearance": 524.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 2,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 461.90625,
+                  "footerClearance": 613.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 3,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 550.90625,
+                  "footerClearance": 524.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 4,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 461.90625,
+                  "footerClearance": 613.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 5,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 550.90625,
+                  "footerClearance": 524.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 6,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 462.671875,
+                  "footerClearance": 613.109375
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 7,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 550.90625,
+                  "footerClearance": 524.875
+                }
+              ],
+              "pass": true
+            },
+            {
+              "page": 8,
+              "width": 793.6875,
+              "height": 1122.515625,
+              "footer": 1075.78125,
+              "content": [
+                {
+                  "bottom": 461.90625,
+                  "footerClearance": 613.875
+                }
+              ],
+              "pass": true
+            }
+          ],
+          "pass": true
+        }
+      ],
+      "failure": null,
+      "pass": true,
+      "actualPDF": false,
+      "physicalPrint": false,
+      "execution": {
+        "date": "2026-12-01",
+        "timezone": "Asia/Hong_Kong",
+        "mode": "isolated headless Chrome",
+        "transport": "WebDriver with real compositor clock",
+        "processExit": 0,
+        "source_sha256": "6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c"
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "kind": "secondary-mathquiz-index-core-checks",
+  "checked_on": "2026-12-01",
+  "timezone": "Asia/Hong_Kong",
+  "stage": "standalone core; not connected to learner tasks, marker router or bundles",
+  "baseline_commit": "d70f66ca683f471c8d4bcb87ed6cd965223942b6",
+  "hashes": {
+    "site/src/math/integer-powers.mjs": "5a8350a6f651cf518dffa498b04530d6ea2fefaf00dec09771d11844c200f28e",
+    "site/src/math/index-monomial.mjs": "59b322634ead672aed7f008790619ace44531c7a3a5cf238e2929deedf3f7348",
+    "site/tests/index-monomial.test.mjs": "7cd4421a63b1c2cf4f05451bc842f190db5d934daeba89d6fd8a0880eacba48b"
+  },
+  "local_checks": {
+    "node_tests": 174,
+    "new_index_core_tests": 20,
+    "passed": 174,
+    "failed": 0,
+    "build": "passed",
+    "default_bundle_syntax": "passed",
+    "qa_bundle_syntax": "passed",
+    "integer_power_module_syntax": "passed",
+    "index_monomial_module_syntax": "passed",
+    "raw_report": "index-core-tests.txt"
+  },
+  "independent_case_counts": {
+    "rational_base_integer_exponents_including_undefined": 845,
+    "rational_monomials": 2000,
+    "powers_of_products_and_quotients": 343,
+    "enterable_collected_exponent_pairs": 2401
+  },
+  "bounds_correction": "Input exponent literals now allow magnitude 24, matching result indices. Generated examples remain bounded to magnitude six. Contract coefficient numerator/denominator have at most 12 magnitude digits, matching literal entry limits.",
+  "unchanged": {
+    "site/Secondary_MathQuiz_Prototype.html": "6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c",
+    "site/index.html": "6b18b2ce68a3c9cb3db8eb841278f691813ff5cfb1f9a257a11bfbf38160520c",
+    "site/src/math/exact.mjs": "fa642a1ec854405d565c45d9243e4f5b359aadc4aa2751d49924a36b4e2c1c1e",
+    "site/src/math/marking.mjs": "59f71cd52e791bde9d809a3e216a65c6a37f0075c6a80ae2ecd80d6fbef4874e",
+    "site/src/math/inequalities.mjs": "1becac338f69b53ea807b1180e78a599a5f4d4ed4d6bcbe852d1042c1de29ed7",
+    "site/curriculum/objectives.json": "32db67773fa159ed9826a9a3b7c9f59192c0ef481b07f4ef9d1d63445284b419",
+    "site/curriculum/prerequisites.json": "23a03d0883c50f17f40e82552eb566cdac6da80e2cc73272a8cbd52b05f537fa",
+    "site/curriculum/catalogue.json": "da0d5685c9781a99a4a5b3fed9f23f8c6c157387ee54ffed2c100965945ea402"
+  },
+  "application_version": "0.19.0",
+  "curriculum_families": 73,
+  "bilingual_lessons": 36,
+  "topics": 10,
+  "development_fixtures": 6,
+  "coverage_records_planned": 237,
+  "browser_evidence": "No new local browser run claimed. Existing retained reports keep their historical identities. Hosted PR regression evidence will be recorded separately with source/run IDs; it does not exercise new learner entry integration.",
+  "independent_review": false,
+  "classroom_review": false
+}

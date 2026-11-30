@@ -87,3 +87,9 @@ The current v0.19.0 application has 73 curriculum families and 36 bilingual less
 The [Unit 10 brief](topics/indices.md), checked 1 December 2026 (Hong Kong), reserves IX01–IX10 and six bilingual lessons. Foundation index laws and scientific notation, Non-foundation binary/denary conversion, and optional Enrichment hexadecimal have separate routes. The source notes exclude any need for arithmetic in non-denary bases and locate rational indices in senior study. Examples and software bounds are site-authored.
 
 Next: implement bounded exact power/monomial helpers with explicit domain/form contracts, then IX01–IX04 and IX-L1–IX-L3. Scientific/decimal representation and radix-aware input follow in separate slices. Apply coordinated readiness corrections and generalise route exclusion during implementation. This documentation checkpoint changes no application version, generated content, objective/prerequisite data or coverage state.
+
+## Unit 10 standalone power/monomial core implemented
+
+Exact integer-power and versioned index-monomial helpers are implemented without connecting learner tasks or changing the generated v0.19.0 application. All 174 Node tests pass locally, including 20 new tests. Independent checks cover 845 rational powers (with undefined zero cases), 2,000 monomials, 343 powers of products/quotients and all 2,401 permitted exponent pairs. Input indices now allow magnitude 24 so collected results are enterable; generated examples remain small. See the [core checkpoint](../site/planning/index-core-v1.md).
+
+Next: IX01–IX04 and IX-L1–IX-L3, coordinated readiness edits and the full contract/draft/session/backup/paper/default+portable integration gate. No new family, lesson, application version or coverage status is claimed by this core checkpoint. Scientific notation and explicit numeral-system routes follow separately.

@@ -7,6 +7,8 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Contextual inequalities release](site/planning/release-inequality-contexts-v1.md)
 - [Unit 14 plan and source boundary](planning/topics/inequalities.md)
 - [Unit 10 plan: integral indices and separate numeral-system routes](planning/topics/indices.md)
+- [Integer-index core: exact powers and form-aware checking](site/planning/index-core-v1.md)
+- [Fresh index-core CI regression evidence](planning/evidence/index-core-ci-46540430720.json)
 - [Next actions](planning/next-action.md)
 
 The v0.19.0 release contains 73 curriculum families and 36 bilingual author-draft lessons across ten topics. Six development fixtures remain separate; all 237 curriculum coverage records remain planned.
@@ -19,4 +21,4 @@ All 154 Node tests, both bundle syntax checks, all 52 browser workflows and all 
 
 Learner work stays in the browser; export a backup before moving devices. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. A correct answer does not certify the model explanation or sketch.
 
-The next source-checked plan reserves ten integer-index/scientific-notation/numeral-system families and six bilingual lessons. Foundation indices and scientific notation, Non-foundation binary conversion, and optional Enrichment hexadecimal remain separate. See the Unit 10 plan for response contracts, readiness proposals and the staged implementation gates. This planning checkpoint adds no live questions or coverage claims.
+The Unit 10 plan reserves ten integer-index/scientific-notation/numeral-system families and six bilingual lessons. Its standalone exact power/monomial core now passes 20 new tests, with all 174 Node tests passing locally. Foundation indices and scientific notation, Non-foundation binary conversion, and optional Enrichment hexadecimal remain separate. The core is not yet connected to learner tasks; live counts and coverage states remain unchanged. See the core checkpoint for bounds, API and evidence, and the Unit 10 plan for the remaining integration gates.
