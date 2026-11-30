@@ -79,3 +79,11 @@ PR #4 merged the optional construction investigation on 29 November 2026. The cu
 A fresh [linear-inequality brief](topics/inequalities.md) checks both original learning-content documents and explanatory notes. It reserves LI01-LI08 and four bilingual lessons; it specifies exact boundary/direction/inclusion marking, number-line representations, manual reasoning and contextual count domains. Compound and/or inequalities remain outside this junior slice. The readiness correction is proposed, not applied.
 
 Next execution step: implement and independently verify the bounded versioned inequality module before exposing learner tasks, then integrate concept/number-line families and lessons. Preserve all historical contracts and snapshots. No application version, family total or coverage state changes for this planning checkpoint.
+
+## Unit 14 author drafts complete; Unit 10 source plan ready
+
+The current v0.19.0 application has 73 curriculum families and 36 bilingual lessons across ten topics, including LI01–LI08 and four Unit 14 lessons. All 237 coverage records remain planned. Fresh PR #9 CI run 46535606548 passed 154 Node tests, 52 browser workflows and 32 bilingual worksheet HTML pages after correcting browser-session startup timing and stale-report handling.
+
+The [Unit 10 brief](topics/indices.md), checked 1 December 2026 (Hong Kong), reserves IX01–IX10 and six bilingual lessons. Foundation index laws and scientific notation, Non-foundation binary/denary conversion, and optional Enrichment hexadecimal have separate routes. The source notes exclude any need for arithmetic in non-denary bases and locate rational indices in senior study. Examples and software bounds are site-authored.
+
+Next: implement bounded exact power/monomial helpers with explicit domain/form contracts, then IX01–IX04 and IX-L1–IX-L3. Scientific/decimal representation and radix-aware input follow in separate slices. Apply coordinated readiness corrections and generalise route exclusion during implementation. This documentation checkpoint changes no application version, generated content, objective/prerequisite data or coverage state.

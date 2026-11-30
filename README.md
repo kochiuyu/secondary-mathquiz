@@ -6,6 +6,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Development instructions](site/README.md)
 - [Contextual inequalities release](site/planning/release-inequality-contexts-v1.md)
 - [Unit 14 plan and source boundary](planning/topics/inequalities.md)
+- [Unit 10 plan: integral indices and separate numeral-system routes](planning/topics/indices.md)
 - [Next actions](planning/next-action.md)
 
 The v0.19.0 release contains 73 curriculum families and 36 bilingual author-draft lessons across ten topics. Six development fixtures remain separate; all 237 curriculum coverage records remain planned.
@@ -17,3 +18,5 @@ The new contexts cover fictional budgets, adding packs to existing stock and pre
 All 154 Node tests, both bundle syntax checks, all 52 browser workflows and all 32 pages of the four bilingual context worksheet HTML documents pass in CI. Six new integration tests independently enumerate 2,000 contextual models and check 8,407 signed rational floor/ceiling pairs. Raw reports and CI/source provenance are linked in the release record. Historical reports retain their source identities.
 
 Learner work stays in the browser; export a backup before moving devices. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. A correct answer does not certify the model explanation or sketch.
+
+The next source-checked plan reserves ten integer-index/scientific-notation/numeral-system families and six bilingual lessons. Foundation indices and scientific notation, Non-foundation binary conversion, and optional Enrichment hexadecimal remain separate. See the Unit 10 plan for response contracts, readiness proposals and the staged implementation gates. This planning checkpoint adds no live questions or coverage claims.
