@@ -1,0 +1,630 @@
+{
+  "kind": "secondary-mathquiz-paper",
+  "schema": 1,
+  "generatorVersion": 2,
+  "title": "解不等式：準確答案與數線",
+  "seed": "inequality-solving-print-1",
+  "lang": "zh",
+  "layout": {
+    "format": "A4",
+    "perPage": 3
+  },
+  "items": [
+    {
+      "question": {
+        "id": "LI05",
+        "seed": "inequality-solving-print-1:0",
+        "version": 1,
+        "objective": "JS-14-3",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "simple",
+          "relation": "<=",
+          "a": {
+            "n": "2",
+            "d": "1"
+          },
+          "b": {
+            "n": "-1",
+            "d": "2"
+          },
+          "c": {
+            "n": "0",
+            "d": "1"
+          },
+          "d": {
+            "n": "-35",
+            "d": "6"
+          },
+          "coefficient": {
+            "n": "2",
+            "d": "1"
+          },
+          "constant": {
+            "n": "-1",
+            "d": "2"
+          },
+          "boundary": {
+            "n": "-8",
+            "d": "3"
+          }
+        },
+        "math": "(2)x + (-1/2) ≤ (-35/6)",
+        "answer": "x <= -8/3",
+        "contract": {
+          "type": "linear-inequality",
+          "version": 1,
+          "variable": "x",
+          "domain": "real",
+          "relation": "<=",
+          "boundary": {
+            "n": "-8",
+            "d": "3"
+          },
+          "form": "solved"
+        },
+        "prompt": {
+          "en": "Solve for all real x. Isolate x, give the exact boundary, then draw the answer on a number line on paper and explain the sign.",
+          "zh": "求所有符合條件的實數 x。把 x 獨立放在一邊，寫出準確的臨界值，再在紙上用數線表示答案，並解釋不等號方向。"
+        },
+        "hint": {
+          "en": "Expand any brackets, collect x terms on one side and constants on the other. Check the sign before dividing.",
+          "zh": "先展開括號，把含 x 的項移到同一邊，常數移到另一邊；除之前先看除數的正負。"
+        },
+        "solution": {
+          "en": "Collect: (2)x ≤ -16/3. Divide by 2; retain the sign. x ≤ -8/3. Use a filled endpoint at -8/3, with the ray extending left without bound. A sample substitution checks only that value.",
+          "zh": "整理同類項：(2)x ≤ -16/3。兩邊同除 2，保持不等號方向，得 x ≤ -8/3。在 -8/3 處畫實心端點，射線向左方無限延伸。代入一個數，只能檢查該數是否符合條件。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: check expansion/collection, the sign of the nonzero divisor, direction and endpoint inclusion. Review the separate paper sketch for an equal scale, exact labelled endpoint and unbounded arrow. Only the typed real inequality is checked automatically; keep the drawing separately.",
+          "zh": "人手評閱：檢查展開及整理、非零除數的正負、不等號方向及是否包括端點。另檢查紙上數線是否等距、準確標示端點並以箭頭表示無限延伸。系統只核對輸入的實數不等式；繪圖請另行保存。"
+        },
+        "exposureKey": "LI05:{\"kind\":\"simple\",\"sign\":1,\"relation\":\"<=\",\"boundaryKind\":\"fraction\"}"
+      },
+      "marks": 4,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI06",
+        "seed": "inequality-solving-print-1:1",
+        "version": 1,
+        "objective": "JS-14-3",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "bracket",
+          "relation": ">",
+          "a": {
+            "n": "2",
+            "d": "1"
+          },
+          "b": {
+            "n": "-1",
+            "d": "2"
+          },
+          "c": {
+            "n": "0",
+            "d": "1"
+          },
+          "d": {
+            "n": "-13",
+            "d": "3"
+          },
+          "coefficient": {
+            "n": "2",
+            "d": "1"
+          },
+          "constant": {
+            "n": "-1",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "-5",
+            "d": "3"
+          }
+        },
+        "math": "(2)(x + (-1/2)) > -13/3",
+        "answer": "x > -5/3",
+        "contract": {
+          "type": "linear-inequality",
+          "version": 1,
+          "variable": "x",
+          "domain": "real",
+          "relation": ">",
+          "boundary": {
+            "n": "-5",
+            "d": "3"
+          },
+          "form": "solved"
+        },
+        "prompt": {
+          "en": "Solve for all real x. Isolate x, give the exact boundary, then draw the answer on a number line on paper and explain the sign.",
+          "zh": "求所有符合條件的實數 x。把 x 獨立放在一邊，寫出準確的臨界值，再在紙上用數線表示答案，並解釋不等號方向。"
+        },
+        "hint": {
+          "en": "Expand any brackets, collect x terms on one side and constants on the other. Check the sign before dividing.",
+          "zh": "先展開括號，把含 x 的項移到同一邊，常數移到另一邊；除之前先看除數的正負。"
+        },
+        "solution": {
+          "en": "Expand the bracket, then collect: (2)x > -10/3. Divide by 2; retain the sign. x > -5/3. Use a open endpoint at -5/3, with the ray extending right without bound. A sample substitution checks only that value.",
+          "zh": "展開括號後整理：(2)x > -10/3。兩邊同除 2，保持不等號方向，得 x > -5/3。在 -5/3 處畫空心端點，射線向右方無限延伸。代入一個數，只能檢查該數是否符合條件。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: check expansion/collection, the sign of the nonzero divisor, direction and endpoint inclusion. Review the separate paper sketch for an equal scale, exact labelled endpoint and unbounded arrow. Only the typed real inequality is checked automatically; keep the drawing separately.",
+          "zh": "人手評閱：檢查展開及整理、非零除數的正負、不等號方向及是否包括端點。另檢查紙上數線是否等距、準確標示端點並以箭頭表示無限延伸。系統只核對輸入的實數不等式；繪圖請另行保存。"
+        },
+        "exposureKey": "LI06:{\"kind\":\"bracket\",\"sign\":1,\"relation\":\">\",\"boundaryKind\":\"fraction\"}"
+      },
+      "marks": 4,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI05",
+        "seed": "inequality-solving-print-1:2",
+        "version": 1,
+        "objective": "JS-14-3",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "simple",
+          "relation": ">",
+          "a": {
+            "n": "-3",
+            "d": "1"
+          },
+          "b": {
+            "n": "-1",
+            "d": "2"
+          },
+          "c": {
+            "n": "0",
+            "d": "1"
+          },
+          "d": {
+            "n": "-1",
+            "d": "2"
+          },
+          "coefficient": {
+            "n": "-3",
+            "d": "1"
+          },
+          "constant": {
+            "n": "-1",
+            "d": "2"
+          },
+          "boundary": {
+            "n": "0",
+            "d": "1"
+          }
+        },
+        "math": "(-3)x + (-1/2) > (-1/2)",
+        "answer": "x < 0",
+        "contract": {
+          "type": "linear-inequality",
+          "version": 1,
+          "variable": "x",
+          "domain": "real",
+          "relation": "<",
+          "boundary": {
+            "n": "0",
+            "d": "1"
+          },
+          "form": "solved"
+        },
+        "prompt": {
+          "en": "Solve for all real x. Isolate x, give the exact boundary, then draw the answer on a number line on paper and explain the sign.",
+          "zh": "求所有符合條件的實數 x。把 x 獨立放在一邊，寫出準確的臨界值，再在紙上用數線表示答案，並解釋不等號方向。"
+        },
+        "hint": {
+          "en": "Expand any brackets, collect x terms on one side and constants on the other. Check the sign before dividing.",
+          "zh": "先展開括號，把含 x 的項移到同一邊，常數移到另一邊；除之前先看除數的正負。"
+        },
+        "solution": {
+          "en": "Collect: (-3)x > 0. Divide by -3; reverse the sign. x < 0. Use a open endpoint at 0, with the ray extending left without bound. A sample substitution checks only that value.",
+          "zh": "整理同類項：(-3)x > 0。兩邊同除 -3，反轉不等號方向，得 x < 0。在 0 處畫空心端點，射線向左方無限延伸。代入一個數，只能檢查該數是否符合條件。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: check expansion/collection, the sign of the nonzero divisor, direction and endpoint inclusion. Review the separate paper sketch for an equal scale, exact labelled endpoint and unbounded arrow. Only the typed real inequality is checked automatically; keep the drawing separately.",
+          "zh": "人手評閱：檢查展開及整理、非零除數的正負、不等號方向及是否包括端點。另檢查紙上數線是否等距、準確標示端點並以箭頭表示無限延伸。系統只核對輸入的實數不等式；繪圖請另行保存。"
+        },
+        "exposureKey": "LI05:{\"kind\":\"simple\",\"sign\":-1,\"relation\":\">\",\"boundaryKind\":\"zero\"}"
+      },
+      "marks": 4,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI06",
+        "seed": "inequality-solving-print-1:3",
+        "version": 1,
+        "objective": "JS-14-3",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "bracket",
+          "relation": "<=",
+          "a": {
+            "n": "-4",
+            "d": "1"
+          },
+          "b": {
+            "n": "2",
+            "d": "1"
+          },
+          "c": {
+            "n": "0",
+            "d": "1"
+          },
+          "d": {
+            "n": "-4",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "-4",
+            "d": "1"
+          },
+          "constant": {
+            "n": "-8",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "-1",
+            "d": "1"
+          }
+        },
+        "math": "(-4)(x + (2)) ≤ -4",
+        "answer": "x >= -1",
+        "contract": {
+          "type": "linear-inequality",
+          "version": 1,
+          "variable": "x",
+          "domain": "real",
+          "relation": ">=",
+          "boundary": {
+            "n": "-1",
+            "d": "1"
+          },
+          "form": "solved"
+        },
+        "prompt": {
+          "en": "Solve for all real x. Isolate x, give the exact boundary, then draw the answer on a number line on paper and explain the sign.",
+          "zh": "求所有符合條件的實數 x。把 x 獨立放在一邊，寫出準確的臨界值，再在紙上用數線表示答案，並解釋不等號方向。"
+        },
+        "hint": {
+          "en": "Expand any brackets, collect x terms on one side and constants on the other. Check the sign before dividing.",
+          "zh": "先展開括號，把含 x 的項移到同一邊，常數移到另一邊；除之前先看除數的正負。"
+        },
+        "solution": {
+          "en": "Expand the bracket, then collect: (-4)x ≤ 4. Divide by -4; reverse the sign. x ≥ -1. Use a filled endpoint at -1, with the ray extending right without bound. A sample substitution checks only that value.",
+          "zh": "展開括號後整理：(-4)x ≤ 4。兩邊同除 -4，反轉不等號方向，得 x ≥ -1。在 -1 處畫實心端點，射線向右方無限延伸。代入一個數，只能檢查該數是否符合條件。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: check expansion/collection, the sign of the nonzero divisor, direction and endpoint inclusion. Review the separate paper sketch for an equal scale, exact labelled endpoint and unbounded arrow. Only the typed real inequality is checked automatically; keep the drawing separately.",
+          "zh": "人手評閱：檢查展開及整理、非零除數的正負、不等號方向及是否包括端點。另檢查紙上數線是否等距、準確標示端點並以箭頭表示無限延伸。系統只核對輸入的實數不等式；繪圖請另行保存。"
+        },
+        "exposureKey": "LI06:{\"kind\":\"bracket\",\"sign\":-1,\"relation\":\"<=\",\"boundaryKind\":\"integer\"}"
+      },
+      "marks": 4,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI05",
+        "seed": "inequality-solving-print-1:4",
+        "version": 1,
+        "objective": "JS-14-3",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "simple",
+          "relation": ">",
+          "a": {
+            "n": "4",
+            "d": "1"
+          },
+          "b": {
+            "n": "-2",
+            "d": "1"
+          },
+          "c": {
+            "n": "0",
+            "d": "1"
+          },
+          "d": {
+            "n": "-2",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "4",
+            "d": "1"
+          },
+          "constant": {
+            "n": "-2",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "0",
+            "d": "1"
+          }
+        },
+        "math": "(4)x + (-2) > (-2)",
+        "answer": "x > 0",
+        "contract": {
+          "type": "linear-inequality",
+          "version": 1,
+          "variable": "x",
+          "domain": "real",
+          "relation": ">",
+          "boundary": {
+            "n": "0",
+            "d": "1"
+          },
+          "form": "solved"
+        },
+        "prompt": {
+          "en": "Solve for all real x. Isolate x, give the exact boundary, then draw the answer on a number line on paper and explain the sign.",
+          "zh": "求所有符合條件的實數 x。把 x 獨立放在一邊，寫出準確的臨界值，再在紙上用數線表示答案，並解釋不等號方向。"
+        },
+        "hint": {
+          "en": "Expand any brackets, collect x terms on one side and constants on the other. Check the sign before dividing.",
+          "zh": "先展開括號，把含 x 的項移到同一邊，常數移到另一邊；除之前先看除數的正負。"
+        },
+        "solution": {
+          "en": "Collect: (4)x > 0. Divide by 4; retain the sign. x > 0. Use a open endpoint at 0, with the ray extending right without bound. A sample substitution checks only that value.",
+          "zh": "整理同類項：(4)x > 0。兩邊同除 4，保持不等號方向，得 x > 0。在 0 處畫空心端點，射線向右方無限延伸。代入一個數，只能檢查該數是否符合條件。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: check expansion/collection, the sign of the nonzero divisor, direction and endpoint inclusion. Review the separate paper sketch for an equal scale, exact labelled endpoint and unbounded arrow. Only the typed real inequality is checked automatically; keep the drawing separately.",
+          "zh": "人手評閱：檢查展開及整理、非零除數的正負、不等號方向及是否包括端點。另檢查紙上數線是否等距、準確標示端點並以箭頭表示無限延伸。系統只核對輸入的實數不等式；繪圖請另行保存。"
+        },
+        "exposureKey": "LI05:{\"kind\":\"simple\",\"sign\":1,\"relation\":\">\",\"boundaryKind\":\"zero\"}"
+      },
+      "marks": 4,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI06",
+        "seed": "inequality-solving-print-1:5",
+        "version": 1,
+        "objective": "JS-14-3",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "both-sides",
+          "relation": "<",
+          "a": {
+            "n": "4",
+            "d": "1"
+          },
+          "b": {
+            "n": "3",
+            "d": "2"
+          },
+          "c": {
+            "n": "2",
+            "d": "1"
+          },
+          "d": {
+            "n": "3",
+            "d": "2"
+          },
+          "coefficient": {
+            "n": "2",
+            "d": "1"
+          },
+          "constant": {
+            "n": "3",
+            "d": "2"
+          },
+          "boundary": {
+            "n": "0",
+            "d": "1"
+          }
+        },
+        "math": "(4)x + (3/2) < (2)x + (3/2)",
+        "answer": "x < 0",
+        "contract": {
+          "type": "linear-inequality",
+          "version": 1,
+          "variable": "x",
+          "domain": "real",
+          "relation": "<",
+          "boundary": {
+            "n": "0",
+            "d": "1"
+          },
+          "form": "solved"
+        },
+        "prompt": {
+          "en": "Solve for all real x. Isolate x, give the exact boundary, then draw the answer on a number line on paper and explain the sign.",
+          "zh": "求所有符合條件的實數 x。把 x 獨立放在一邊，寫出準確的臨界值，再在紙上用數線表示答案，並解釋不等號方向。"
+        },
+        "hint": {
+          "en": "Expand any brackets, collect x terms on one side and constants on the other. Check the sign before dividing.",
+          "zh": "先展開括號，把含 x 的項移到同一邊，常數移到另一邊；除之前先看除數的正負。"
+        },
+        "solution": {
+          "en": "Collect: (2)x < 0. Divide by 2; retain the sign. x < 0. Use a open endpoint at 0, with the ray extending left without bound. A sample substitution checks only that value.",
+          "zh": "整理同類項：(2)x < 0。兩邊同除 2，保持不等號方向，得 x < 0。在 0 處畫空心端點，射線向左方無限延伸。代入一個數，只能檢查該數是否符合條件。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: check expansion/collection, the sign of the nonzero divisor, direction and endpoint inclusion. Review the separate paper sketch for an equal scale, exact labelled endpoint and unbounded arrow. Only the typed real inequality is checked automatically; keep the drawing separately.",
+          "zh": "人手評閱：檢查展開及整理、非零除數的正負、不等號方向及是否包括端點。另檢查紙上數線是否等距、準確標示端點並以箭頭表示無限延伸。系統只核對輸入的實數不等式；繪圖請另行保存。"
+        },
+        "exposureKey": "LI06:{\"kind\":\"both-sides\",\"sign\":1,\"relation\":\"<\",\"boundaryKind\":\"zero\"}"
+      },
+      "marks": 4,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI05",
+        "seed": "inequality-solving-print-1:6",
+        "version": 1,
+        "objective": "JS-14-3",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "simple",
+          "relation": ">=",
+          "a": {
+            "n": "3",
+            "d": "1"
+          },
+          "b": {
+            "n": "-1",
+            "d": "1"
+          },
+          "c": {
+            "n": "0",
+            "d": "1"
+          },
+          "d": {
+            "n": "11",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "3",
+            "d": "1"
+          },
+          "constant": {
+            "n": "-1",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "4",
+            "d": "1"
+          }
+        },
+        "math": "(3)x + (-1) ≥ (11)",
+        "answer": "x >= 4",
+        "contract": {
+          "type": "linear-inequality",
+          "version": 1,
+          "variable": "x",
+          "domain": "real",
+          "relation": ">=",
+          "boundary": {
+            "n": "4",
+            "d": "1"
+          },
+          "form": "solved"
+        },
+        "prompt": {
+          "en": "Solve for all real x. Isolate x, give the exact boundary, then draw the answer on a number line on paper and explain the sign.",
+          "zh": "求所有符合條件的實數 x。把 x 獨立放在一邊，寫出準確的臨界值，再在紙上用數線表示答案，並解釋不等號方向。"
+        },
+        "hint": {
+          "en": "Expand any brackets, collect x terms on one side and constants on the other. Check the sign before dividing.",
+          "zh": "先展開括號，把含 x 的項移到同一邊，常數移到另一邊；除之前先看除數的正負。"
+        },
+        "solution": {
+          "en": "Collect: (3)x ≥ 12. Divide by 3; retain the sign. x ≥ 4. Use a filled endpoint at 4, with the ray extending right without bound. A sample substitution checks only that value.",
+          "zh": "整理同類項：(3)x ≥ 12。兩邊同除 3，保持不等號方向，得 x ≥ 4。在 4 處畫實心端點，射線向右方無限延伸。代入一個數，只能檢查該數是否符合條件。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: check expansion/collection, the sign of the nonzero divisor, direction and endpoint inclusion. Review the separate paper sketch for an equal scale, exact labelled endpoint and unbounded arrow. Only the typed real inequality is checked automatically; keep the drawing separately.",
+          "zh": "人手評閱：檢查展開及整理、非零除數的正負、不等號方向及是否包括端點。另檢查紙上數線是否等距、準確標示端點並以箭頭表示無限延伸。系統只核對輸入的實數不等式；繪圖請另行保存。"
+        },
+        "exposureKey": "LI05:{\"kind\":\"simple\",\"sign\":1,\"relation\":\">=\",\"boundaryKind\":\"integer\"}"
+      },
+      "marks": 4,
+      "lines": 6
+    },
+    {
+      "question": {
+        "id": "LI06",
+        "seed": "inequality-solving-print-1:7",
+        "version": 1,
+        "objective": "JS-14-3",
+        "marks": 4,
+        "lines": 6,
+        "resourceState": "author-draft",
+        "manualReason": true,
+        "model": {
+          "kind": "both-sides",
+          "relation": ">=",
+          "a": {
+            "n": "2",
+            "d": "1"
+          },
+          "b": {
+            "n": "2",
+            "d": "1"
+          },
+          "c": {
+            "n": "7",
+            "d": "2"
+          },
+          "d": {
+            "n": "11",
+            "d": "1"
+          },
+          "coefficient": {
+            "n": "-3",
+            "d": "2"
+          },
+          "constant": {
+            "n": "2",
+            "d": "1"
+          },
+          "boundary": {
+            "n": "-6",
+            "d": "1"
+          }
+        },
+        "math": "(2)x + (2) ≥ (7/2)x + (11)",
+        "answer": "x <= -6",
+        "contract": {
+          "type": "linear-inequality",
+          "version": 1,
+          "variable": "x",
+          "domain": "real",
+          "relation": "<=",
+          "boundary": {
+            "n": "-6",
+            "d": "1"
+          },
+          "form": "solved"
+        },
+        "prompt": {
+          "en": "Solve for all real x. Isolate x, give the exact boundary, then draw the answer on a number line on paper and explain the sign.",
+          "zh": "求所有符合條件的實數 x。把 x 獨立放在一邊，寫出準確的臨界值，再在紙上用數線表示答案，並解釋不等號方向。"
+        },
+        "hint": {
+          "en": "Expand any brackets, collect x terms on one side and constants on the other. Check the sign before dividing.",
+          "zh": "先展開括號，把含 x 的項移到同一邊，常數移到另一邊；除之前先看除數的正負。"
+        },
+        "solution": {
+          "en": "Collect: (-3/2)x ≥ 9. Divide by -3/2; reverse the sign. x ≤ -6. Use a filled endpoint at -6, with the ray extending left without bound. A sample substitution checks only that value.",
+          "zh": "整理同類項：(-3/2)x ≥ 9。兩邊同除 -3/2，反轉不等號方向，得 x ≤ -6。在 -6 處畫實心端點，射線向左方無限延伸。代入一個數，只能檢查該數是否符合條件。"
+        },
+        "reasonRubric": {
+          "en": "Manual review: check expansion/collection, the sign of the nonzero divisor, direction and endpoint inclusion. Review the separate paper sketch for an equal scale, exact labelled endpoint and unbounded arrow. Only the typed real inequality is checked automatically; keep the drawing separately.",
+          "zh": "人手評閱：檢查展開及整理、非零除數的正負、不等號方向及是否包括端點。另檢查紙上數線是否等距、準確標示端點並以箭頭表示無限延伸。系統只核對輸入的實數不等式；繪圖請另行保存。"
+        },
+        "exposureKey": "LI06:{\"kind\":\"both-sides\",\"sign\":-1,\"relation\":\">=\",\"boundaryKind\":\"integer\"}"
+      },
+      "marks": 4,
+      "lines": 6
+    }
+  ]
+}

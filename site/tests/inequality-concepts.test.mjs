@@ -67,11 +67,11 @@ test('choice drafts, review invalidation, backups and paper snapshots preserve e
 });
 test('Unit 14 readiness agrees across ledger, edges and catalogue without changing official states or S3 route',()=>{
  const ledger=liRead('../curriculum/objectives.json'),catalogue=liRead('../curriculum/catalogue.json'),edges=liRead('../curriculum/prerequisites.json').edges;
- assert.equal(ledger.records.length,237);assert.ok(ledger.records.every(r=>r.coverage_state==='planned'));assert.equal(families.filter(f=>!f.development).length,69);
+ assert.equal(ledger.records.length,237);assert.ok(ledger.records.every(r=>r.coverage_state==='planned'));assert.equal(families.filter(f=>!f.development).length,71);
  const required=[['JS-2-1','JS-7-1'],['JS-2-1','JS-2-2','JS-14-1'],['JS-8-1','JS-2-2','JS-14-1','JS-14-2'],['JS-7-1','JS-8-2','JS-14-3']];
  for(let n=1;n<=4;n++){const id='JS-14-'+n,r=ledger.records.find(r=>r.id===id),c=catalogue.records.find(r=>r.id===id);assert.equal(r.official_classification,'foundation');assert.equal(r.suggested_route,'S3');assert.deepEqual(r.prerequisites.required,required[n-1]);assert.deepEqual(c.prerequisites.required,required[n-1]);for(const type of ['required','helpful'])assert.deepEqual(edges.filter(e=>e.to===id&&e.type===type).map(e=>e.from),r.prerequisites[type]);}
 });
-test('published, portable and isolated bundles preserve concept choices and leave the standalone inequality checker unconnected',()=>{
- const src=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');assert.equal(src,fs.readFileSync(new URL('../Secondary_MathQuiz_Prototype.html',import.meta.url),'utf8'));assert.ok(!src.includes('// src/math/inequalities.mjs'));
+test('published, portable and isolated bundles preserve concept choices alongside the connected inequality checker',()=>{
+ const src=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');assert.equal(src,fs.readFileSync(new URL('../Secondary_MathQuiz_Prototype.html',import.meta.url),'utf8'));assert.ok(src.includes('// src/math/inequalities.mjs'));
  for(const file of ['../index.html','../qa/app.html']){const html=fs.readFileSync(new URL(file,import.meta.url),'utf8'),script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1],prefix=script.slice(0,script.indexOf('// src/app/app.mjs'));const context=vm.createContext({URL,location:{href:'https://example.invalid/qa/app.html?run=concept-test-123'}});vm.runInContext(prefix+'\nglobalThis.liGenerate=generateInequalityConcept;',context);for(const f of inequalityConceptFamilies){const q=context.liGenerate(f.id,'portable-concepts');assert.deepEqual(JSON.parse(JSON.stringify(q)),generate(f.id,q.seed));}}
 });
