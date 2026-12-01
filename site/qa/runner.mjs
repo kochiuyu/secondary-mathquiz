@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=9246e7c566e4';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=78b6464c9e2e';
 import {identity} from '../src/papers/paper.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
@@ -684,6 +684,68 @@ document.querySelector('#run').addEventListener('click',async()=>{
     assert(solutions.includes(paper.items.find(x=>x.question.id==='IX05').question.answer),'Scientific key missing expected answer.');
    }
    return 'Scientific forms appear in bilingual keys, not student answers; the Foundation route excludes other bases.';
+  });
+  await step('A56',async()=>{
+   for(const mode of ['learn','practice','check']){
+    await go('setup/'+mode,'#session-setup');
+    for(const id of ['IX08','IX09']){
+     const field=el('input[name="family"][value="'+id+'"]');
+     assert(!field.checked&&/Non-foundation|非基礎/.test(field.closest('label').textContent),'Binary default or badge incorrect.');
+    }
+   }
+   await go('paper','#paper-setup');
+   assert(['IX08','IX09'].every(id=>!el('#paper-setup [value="'+id+'"]').checked),'Binary paper default selected.');
+   await go('topic/js-10','[data-action="start-topic"]');
+   click('[data-action="start-topic"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'Foundation topic start');
+   assert(latestSession().items.every(q=>/^IX0[1-7]$/.test(q.id)),'Topic start included binary by default.');
+   await go('indices','a[href="#lesson/IX-L5"]');
+   click('a[href="#lesson/IX-L5"]');await waitFor(()=>appDocument()?.querySelector('[data-lesson="IX-L5"]'),'explicit binary lesson');
+   click('[data-lesson="IX-L5"][data-action="indices-lesson-check"]');
+   await waitFor(()=>appDocument()?.querySelector('#answer-form'),'explicit binary check');
+   assert(latestSession().mode==='check'&&new Set(latestSession().items.map(q=>q.id)).size===2&&latestSession().items.every(q=>/^IX0[89]$/.test(q.id)),'Explicit lesson did not select only both binary families.');
+   return 'Binary is off in default setup, paper and topic entry, with an explicit two-family lesson check.';
+  });
+  await step('A57',async()=>{
+   frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'binary mobile viewport');
+   for(const language of ['en','zh']){
+    if(appDocument().documentElement.lang!==(language==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+    await go('lesson/IX-L5','[data-lesson="IX-L5"][data-action="indices-lesson-practice"]');
+    assert(el('h1').textContent===(language==='en'?'Binary and denary':'二進制與十進制'),'Wrong lesson heading.');
+    assert(el('.index-place-table tbody').rows.length===2&&el('#main').querySelectorAll('msub').length>=6,'Place-value table or base subscripts missing.');
+    assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Binary lesson overflows on mobile.');
+   }
+   frame.width='1120';await startSession(['IX09'],'practice',4);
+   const s=latestSession(),q=s.items[0],raw='00'+q.answer;
+   assert(el('#answer-input').inputMode==='numeric','Whole-number mobile input missing.');
+   input('#answer-input','102');el('#answer-form').requestSubmit();
+   assert(latestSession().responses[0].attempts.length===0,'An invalid binary digit counted as an attempt.');
+   input('#answer-input',raw);
+   assert(el('#radix-preview msub mn').textContent===raw,'Preview lost leading zeros.');
+   await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'binary draft reload');
+   assert(el('#answer-input').value===raw,'Binary draft did not survive reload.');
+   click('[data-action="language"]');assert(el('#answer-input').value===raw,'Binary draft changed across language.');
+   el('#answer-form').requestSubmit();
+   assert(latestSession().responses[0].attempts.at(-1).status==='correct'&&latestSession().responses[0].manualReview===null,'Exact binary marking or reason separation failed.');
+   return 'Bilingual mobile lesson, base labels, invalid digits, leading zeros and draft retention passed.';
+  });
+  await step('A58',async()=>{
+   await go('lesson/IX-L5','[data-action="binary-paper"]');click('[data-action="binary-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('.paper-page'),'binary worksheet');
+   const p=currentProfile().paper;
+   assert(p.items.length===6&&p.items.every(x=>/^IX0[89]$/.test(x.question.id)),'Wrong binary paper families.');
+   const saved=JSON.stringify(p);await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'binary paper reload');
+   assert(JSON.stringify(currentProfile().paper)===saved,'Paper snapshot changed.');
+   for(const language of ['en','zh']){
+    change('#paper-lang',language);const hash=await identity(currentProfile().paper);
+    await waitFor(()=>el('#paper-id').textContent===hash.slice(0,12),'binary paper identity');
+    if(appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
+    await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .paper-question').length===6&&!appDocument()?.querySelector('.solution'),'six student questions without answers');
+    assert(el('#paper-pages').querySelectorAll('msub').length===6,'Base subscripts missing from student paper.');
+    click('[data-action="toggle-key"]');
+    await waitFor(()=>appDocument()?.querySelectorAll('.solution').length===6,'six binary solutions');
+    assert([...el('#paper-pages').querySelectorAll('.paper-footer')].every(e=>e.textContent.includes(hash.slice(0,12))),'Binary key does not match paper.');
+   }
+   return 'Both language editions preserved all six question snapshots, labeled bases and matching keys.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

@@ -1,3 +1,4 @@
+import {generateRadixFamily} from '../math/radix-families.mjs';
 import {generateScientificFamily} from '../math/scientific-families.mjs';
 import {generateIndexFamily} from '../math/index-families.mjs';
 const ixText=(en,zh)=>({en,zh});
@@ -52,11 +53,23 @@ export const indicesLessons=[
   ],
   transfer:ixText('Two fictional microscope readings are 7.04 × 10⁻⁵ m and 6.9 × 10⁻⁵ m. Which is longer? Rewrite both in ordinary decimal form, keeping all digits.','兩個虛構的顯微鏡讀數是 7.04 × 10⁻⁵ 米和 6.9 × 10⁻⁵ 米。哪個較長？把兩者寫成普通十進數，保留所有數字。'),
   transferGuide:ixText('The ordinary decimals are 0.0000704 and 0.000069 m. The exponents and units are the same, so 7.04 > 6.9 determines the order. This is exact conversion, not a decision about measurement precision.','普通十進數分別是 0.0000704 和 0.000069 米。指數和單位相同，而 7.04 > 6.9，所以前者較長。這裏只作準確換算，不涉及量度精確度。')},
+ {id:'IX-L5',families:['IX08','IX09'],classification:'non-foundation',title:ixText('Binary and denary','二進制與十進制'),
+  intro:ixText('The same number can have different digits in different bases. Read the places to see what the digits are worth.','同一個數用不同進制表示，寫法可以不同。先看每個數字所在的位置，才知道它代表多少。'),
+  prereq:ixText('Start with whole-number place value and division with remainder. This is an optional route outside Foundation practice.','先重溫整數的位值和有餘數的除法。本課是非基礎內容，可自行選讀。'),
+  cards:[
+   ['10110_2',ixText('Start at the right. Each place is worth twice the place to its right. The table shows 16 + 4 + 2, so this number is 22 in denary. The two zeros keep the other digits in their places.','由右邊開始，左一位的位值是右一位的兩倍。從表可見，這個二進數等於 16 + 4 + 2，即十進數 22。兩個 0 都要保留，其他數字的位值才不會改變。')],
+   ['19_10',ixText('To go the other way, choose the largest available power of 2 first. Here 19 = 16 + 2 + 1. Write a 1 in each used place and a 0 in each unused place: 10011 in binary.','換算成二進數時，先選不大於原數的最大 2 的次方。19 = 16 + 2 + 1，所以這三個位置寫 1，其餘寫 0，得二進數 10011。')],
+   ['10011_2',ixText('Or divide 19 by 2 repeatedly. The quotients are 9, 4, 2, 1 and 0; the remainders are 1, 1, 0, 0 and 1. The first remainder is the ones digit. Read the remainders backwards to get 10011.','也可把 19 反覆除以 2，所得的商依次為 9、4、2、1、0，餘數依次為 1、1、0、0、1。第一個餘數是個位數字，所以要倒序讀取，得 10011。')],
+   ['10000_2',ixText('Binary 1111 is fifteen. The next number, sixteen, needs a new place worth 16. Binary 0000 and binary 0 both represent zero; leading zeros do not change the value.','二進數 1111 是十五；下一個數十六要用到位值為 16 的新一位。二進數 0000 和 0 都表示零；在最左邊加 0 不會改變數值。')],
+  ],
+  transfer:ixText('Which is larger: 110 (base 2) or 6 (base 10)? What happens if you add a zero at the right instead of at the left?','二進數 110 和十進數 6，哪個較大？若把 0 加在二進數右邊而不是左邊，數值會怎樣？'),
+  transferGuide:ixText('They are equal: 4 + 2 = 6. A zero on the left leaves all place values unchanged. A zero on the right shifts each original digit to a place worth twice as much, giving 12 in denary.','兩者相等：4 + 2 = 6。在左邊加 0 不會改變原有數字的位值；在右邊加 0，原有數字各向左移一位，數值增為兩倍，即十進數 12。')},
 ].map(l=>({...l,version:1}));
-export const indicesExamples=l=>l.families.map((id,j)=>(id>='IX05'?generateScientificFamily:generateIndexFamily)(id,l.id+':example-'+j));
+export const indicesExamples=l=>l.families.map((id,j)=>(id>='IX08'?generateRadixFamily:id>='IX05'?generateScientificFamily:generateIndexFamily)(id,l.id+':example-'+j));
 // Include worked representations and the actual generated example, but not unseen
 // concept contrasts. A changed numeral alone is not fresh conceptual evidence.
 const visibleIndexPatterns={
+ 'IX-L5':['IX08:trailing-zero','IX08:all-ones','IX08:boundary','IX08:zero','IX09:internal-zero'],
  'IX-L1':['IX01:same-base-product','IX01:same-base-quotient','IX01:power-of-power','IX01:same-index-product','IX01:same-index-quotient','IX02:bracket-even','IX02:leading-even'],
  'IX-L2':['IX03:zero-index','IX03:negative-index','IX03:negative-base-odd','IX03:zero-to-zero','IX03:zero-to-negative','IX03:zero-to-positive'],
  'IX-L3':['IX04:reciprocal-cancel','IX04:power-of-quotient'],
