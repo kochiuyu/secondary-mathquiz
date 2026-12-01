@@ -15,7 +15,8 @@ import {expressionDiagram} from './expression-diagrams.mjs';
 export const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const optionLabel=(o,lang='en')=>typeof o.label==='string'?o.label:o.label?.[lang]||'';
 export const optionContent=(o,lang='en')=>o.notation==='index'?indexMath(optionLabel(o,lang)):o.diagram?.type==='inequality-line'?inequalityLine(o.diagram,lang)+`<span class="inequality-graph-description">${escape(optionLabel(o,lang))}</span>`:escape(optionLabel(o,lang));
-export function math(text,id=''){
+export function math(text,id='',lang='en'){
+ if(/^IX0[89]$/.test(id))return radixMath(text,lang);
  if(id.startsWith('IX'))return indexMath(text);
  const surdNotation=surdMath(text);if(surdNotation)return surdNotation;
  const rootNotation=rationalMath(text);if(rootNotation)return rootNotation;
@@ -53,4 +54,12 @@ export function diagram(q,lang='en'){
   return `<svg viewBox="0 0 480 170" role="img" aria-label="${lang==='zh'?`直線上的兩個鄰角；已知一角為 ${d.a} 度，另一角為 x。`:`Two adjacent angles on a straight line; one is ${d.a} degrees and the other is x.`}"><path d="M35 140H445M240 140L${x} ${y}" class="ink"/><path d="M200 140A40 40 0 0 1 ${240+40*Math.cos(theta)} ${140-40*Math.sin(theta)}" fill="none" stroke="#196c65" stroke-width="2"/><text x="165" y="112">${d.a}°</text><text x="305" y="118">x</text><circle cx="240" cy="140" r="3" fill="#173349"/></svg>`;
  }
  return `<svg viewBox="0 0 480 110" role="img" aria-label="${lang==='zh'?'等式兩邊必須進行相同運算。':'Apply the same operation to both sides of the equation.'}"><path d="M90 45H390M240 45V95M205 95H275M120 45L90 80H150ZM360 45L330 80H390Z" class="ink"/><text x="120" y="28">${d.a}x ${d.b<0?'−':'+'} ${Math.abs(d.b)}</text><text x="360" y="28">${d.c}</text></svg>`;
+}
+
+export function radixMath(text,lang='en'){
+ const parts=/^([01]+)_2$|^([0-9]+)_10$/.exec(String(text));
+ if(!parts)return indexMath(text);
+ const base=parts[1]?2:10, digits=parts[1]??parts[2];
+ const label=lang==='zh'?(base===2?'二進數 ':'十進數 ')+digits:digits+' (base '+base+')';
+ return '<math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="'+escape(label)+'"><msub><mn>'+digits+'</mn><mn>'+base+'</mn></msub></math>';
 }

@@ -1,6 +1,6 @@
-# Secondary MathQuiz — scientific notation checkpoint v0.21.0
+# Secondary MathQuiz — binary and denary checkpoint v0.22.0
 
-80 curriculum families, 40 bilingual author-draft lessons, eleven topics and six separate development fixtures. All 237 mapped objectives remain planned. LI07/LI08 and LI-L4 complete implementation of the eight-family/four-lesson Unit 14 plan as author drafts.
+82 curriculum families, 41 bilingual author-draft lessons, eleven topics and six separate development fixtures. All 237 mapped objectives remain planned. LI07/LI08 and LI-L4 complete implementation of the eight-family/four-lesson Unit 14 plan as author drafts.
 
 Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#indices. The portable HTML also opens directly.
 
@@ -22,4 +22,4 @@ LI07 uses direct model-selection choices; LI08 uses the existing exact number-li
 
 Actual PDF/physical printing, native keyboard/zoom, spoken output and independent content/classroom review remain pending.
 
-Foundation Unit 10 now includes [scientific notation and scale](planning/release-scientific-notation-v1.md): exact ordinary/scientific conversions, same-unit comparisons, retained language-independent drafts and form-aware feedback. Next: explicit non-foundation binary and separate enrichment hexadecimal routes. Neither goes into default Foundation practice.
+Foundation Unit 10 now includes [scientific notation and scale](planning/release-scientific-notation-v1.md): exact ordinary/scientific conversions, same-unit comparisons, retained language-independent drafts and form-aware feedback. The [binary and denary lesson](planning/release-binary-v1.md) is a separate Non-foundation route. Hexadecimal remains a planned Enrichment route. Neither is part of default Foundation practice.

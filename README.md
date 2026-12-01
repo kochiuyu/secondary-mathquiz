@@ -11,9 +11,10 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Integer-index core: exact powers and form-aware checking](site/planning/index-core-v1.md)
 - [Fresh index-core CI regression evidence](planning/evidence/index-core-ci-46540430720.json)
 - [Scientific notation Foundation checkpoint](site/planning/release-scientific-notation-v1.md)
+- [Binary and denary Non-foundation checkpoint](site/planning/release-binary-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.21.0 draft contains 80 curriculum families and 40 bilingual author-draft lessons across eleven topics. Six development fixtures remain separate; all 237 curriculum coverage records remain planned.
+The v0.22.0 draft contains 82 curriculum families and 41 bilingual author-draft lessons across eleven topics. Six development fixtures remain separate; all 237 curriculum coverage records remain planned.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

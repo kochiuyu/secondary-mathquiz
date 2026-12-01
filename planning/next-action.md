@@ -1,8 +1,12 @@
-# Handoff — Unit 10 scientific notation
+# Handoff — Unit 10 binary and denary
+
+v0.22.0 adds IX08–IX09 and IX-L5 as a separate Non-foundation route. The seven Foundation question families and four Foundation lessons are unchanged; site-wide there are 82 curriculum families and 41 bilingual lessons. [Binary release record](../site/planning/release-binary-v1.md). Next: IX10/IX-L6 optional hexadecimal only, with Foundation defaults still unchanged.
+
+## Prior checkpoint: scientific notation
 
 v0.21.0 adds IX05–IX07 and IX-L4: positive-number scientific notation, exact ordinary-decimal conversion and same-unit scale comparisons. Foundation Unit 10 now has seven question families and four bilingual lessons. Site-wide there are 80 curriculum families, 40 bilingual author-draft lessons, eleven topics and six development fixtures; all 237 coverage statuses and official EDB wording/classification remain unchanged. See the [release record](../site/planning/release-scientific-notation-v1.md).
 
-Next: stage binary–denary conversions (Non-foundation, IX08–IX09/IX-L5) separately from Foundation; then optional hexadecimal (Enrichment, IX10/IX-L6). Keep both opt-in and cover only nonnegative integers, without arithmetic in other bases. Preserve the existing defaults, snapshots and evidence. See [Unit 10](topics/indices.md).
+The [Unit 10 brief](topics/indices.md) keeps binary and hexadecimal outside Foundation and limits both to nonnegative integers, without arithmetic in other bases.
 
 ## Prior checkpoint: exact integer-index core
 

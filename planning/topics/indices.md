@@ -1,6 +1,6 @@
 # Laws of integral indices / 整數指數律
 
-Status: source-checked plan with the standalone exact power/monomial core implemented, 1 December 2026 (Hong Kong). See the [core checkpoint and API](../../site/planning/index-core-v1.md). IX01–IX10 and IX-L1–IX-L6 remain reserved; no new learner task or lesson is connected yet. The current application remains v0.19.0: 73 curriculum families, 36 bilingual lessons, ten topics and six separate development fixtures. All 237 coverage records remain planned.
+Status: IX01–IX09 and IX-L1–IX-L5 are implemented as author drafts in v0.22.0. IX10 and IX-L6 remain planned. Site-wide: 82 curriculum families, 41 bilingual lessons, eleven topics and six separate development fixtures. All 237 coverage records remain planned. See the [binary checkpoint](../../site/planning/release-binary-v1.md).
 
 ## Purpose and source boundary
 
@@ -110,4 +110,4 @@ Author tests do not complete independent review or turn the 237 planned coverage
 
 ## Scientific notation learner checkpoint
 
-IX05–IX07 and IX-L4 are implemented as Foundation author drafts. Dual-field and declared single-line input share the same bounded exact version-1 contract; equal values in a different form receive separate feedback. The lesson compares fictional lengths in one unit and does not infer significant figures. Binary and hexadecimal remain forthcoming, separate routes. [Release record](../../site/planning/release-scientific-notation-v1.md).
+IX05–IX07 and IX-L4 are implemented as Foundation author drafts. Dual-field and declared single-line input share the same bounded exact version-1 contract; equal values in a different form receive separate feedback. The lesson compares fictional lengths in one unit and does not infer significant figures. Binary now has its own Non-foundation route; hexadecimal remains forthcoming as separate Enrichment. [Release record](../../site/planning/release-scientific-notation-v1.md).

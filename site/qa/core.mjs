@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.21.0';
+export const acceptanceVersion='0.22.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -13,7 +13,8 @@ export const automaticChecks=[
  ['A51','Contextual models, whole-count answers and separate reviewed reasons'],['A52','Context papers, units, eight-family review and stable snapshots'],
  ['A53','Bilingual scientific-notation lesson and mobile place-value table'],
  ['A54','Structured scientific entry, exact form feedback and saved drafts'],
- ['A55','Scientific worksheets, bilingual answer keys and Foundation routing']
+ ['A55','Scientific worksheets, bilingual answer keys and Foundation routing'],
+ ['A56','Binary opt-in and Foundation defaults'],['A57','Bilingual binary input and draft retention'],['A58','Matching bilingual binary worksheet and key']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],
