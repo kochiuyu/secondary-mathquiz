@@ -1,8 +1,8 @@
-# Handoff — integral indices learner checkpoint
+# Handoff — Unit 10 scientific notation
 
-The v0.20.0 checkpoint adds IX01–IX04 and IX-L1–IX-L3 for positive index laws, bracket/sign distinctions, zero and negative indices, and form-aware simplification to collected positive indices. It coordinates the site-authored readiness proposal across objectives, prerequisites and catalogue. There are 77 curriculum families and 39 bilingual lessons across eleven topics, plus six separate development fixtures; all 237 coverage status records remain planned. See the [local release record](../site/planning/release-indices-v1.md). This local checkpoint does not claim a public deployment.
+v0.21.0 adds IX05–IX07 and IX-L4: positive-number scientific notation, exact ordinary-decimal conversion and same-unit scale comparisons. Foundation Unit 10 now has seven question families and four bilingual lessons. Site-wide there are 80 curriculum families, 40 bilingual author-draft lessons, eleven topics and six development fixtures; all 237 coverage statuses and official EDB wording/classification remain unchanged. See the [release record](../site/planning/release-scientific-notation-v1.md).
 
-Next: implement bounded exact scientific-notation representation as IX05–IX07/IX-L4. Keep notation-form checks separate from numerical equivalence. Follow it with explicit Non-foundation binary conversion and optional Enrichment hexadecimal, neither of which should enter Foundation defaults. See the [Unit 10 brief](topics/indices.md).
+Next: stage binary–denary conversions (Non-foundation, IX08–IX09/IX-L5) separately from Foundation; then optional hexadecimal (Enrichment, IX10/IX-L6). Keep both opt-in and cover only nonnegative integers, without arithmetic in other bases. Preserve the existing defaults, snapshots and evidence. See [Unit 10](topics/indices.md).
 
 ## Prior checkpoint: exact integer-index core
 

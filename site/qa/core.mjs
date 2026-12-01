@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.20.0';
+export const acceptanceVersion='0.21.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -10,7 +10,10 @@ export const automaticChecks=[
  ['A43','Optional bilingual construction lesson and mobile figures'],['A44','Manual construction drafts, backup and review invalidation'],['A45','Construction worksheet/key identity and default exclusion'],
  ['A46','Bilingual inequality lessons and accessible mobile graphs'],['A47','Inequality choices, drafts, exposure and separate reasons'],['A48','Inequality paper graphs, bilingual keys and topic defaults'],
  ['A49','Exact inequality entry, preview, saved drafts and manual evidence'],['A50','Solving worksheet snapshots, hidden student answers and bilingual reference rays'],
- ['A51','Contextual models, whole-count answers and separate reviewed reasons'],['A52','Context papers, units, eight-family review and stable snapshots']
+ ['A51','Contextual models, whole-count answers and separate reviewed reasons'],['A52','Context papers, units, eight-family review and stable snapshots'],
+ ['A53','Bilingual scientific-notation lesson and mobile place-value table'],
+ ['A54','Structured scientific entry, exact form feedback and saved drafts'],
+ ['A55','Scientific worksheets, bilingual answer keys and Foundation routing']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

@@ -41,7 +41,7 @@ test('2,000 contextual models match independent original-constraint enumeration 
   }else{assert.equal(q.answer,String(expected));assert.equal(markAnswer(q.contract,String(expected+1)).status,'incorrect');assert.equal(markAnswer(q.contract,q.answer+'+0').status,'wrong-form');assert.ok(q.answerUnit.en);}
   kinds.add(m.kind);relations.add(m.solvedRelation);boundaries.add(m.boundary.d==='1'?'integer':'fraction');extrema.add(m.extreme.kind);if(expected===0)zeros.add(m.kind);negative||=BigInt(m.boundary.n)<0n;
  }
- assert.equal(kinds.size,3);assert.equal(relations.size,4);assert.equal(boundaries.size,2);assert.equal(extrema.size,2);assert.ok(zeros.size>=2);assert.ok(negative);assert.equal(families.filter(f=>!f.development).length,77);
+ assert.equal(kinds.size,3);assert.equal(relations.size,4);assert.equal(boundaries.size,2);assert.equal(extrema.size,2);assert.ok(zeros.size>=2);assert.ok(negative);assert.equal(families.filter(f=>!f.development).length,80);
  assert.throws(()=>generate('LI07','seed',2),/unavailable/);
 });
 test('context choices and final counts preserve drafts, manual reasons, backups and reviewed-answer invalidation',()=>{

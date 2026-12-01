@@ -107,3 +107,7 @@ The current topic-start handling has a Unit 4-specific non-foundation filter. Ge
 6. Publish a bounded author-draft release only after current-source Node/bundle checks, hosted browser workflows and bilingual mobile/paper inspection. Capture current hashes and raw reports. Independently inspect every student/key page for exponent clipping, minus signs, base labels, working space and bounds. Record actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Chinese/classroom review separately.
 
 Author tests do not complete independent review or turn the 237 planned coverage records into certified coverage. Keep automatic answer credit separate from manual law explanations, place-value working and transfer reasoning.
+
+## Scientific notation learner checkpoint
+
+IX05–IX07 and IX-L4 are implemented as Foundation author drafts. Dual-field and declared single-line input share the same bounded exact version-1 contract; equal values in a different form receive separate feedback. The lesson compares fictional lengths in one unit and does not infer significant figures. Binary and hexadecimal remain forthcoming, separate routes. [Release record](../../site/planning/release-scientific-notation-v1.md).
