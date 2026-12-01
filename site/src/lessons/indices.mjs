@@ -64,11 +64,23 @@ export const indicesLessons=[
   ],
   transfer:ixText('Which is larger: 110 (base 2) or 6 (base 10)? What happens if you add a zero at the right instead of at the left?','二進數 110 和十進數 6，哪個較大？若把 0 加在二進數右邊而不是左邊，數值會怎樣？'),
   transferGuide:ixText('They are equal: 4 + 2 = 6. A zero on the left leaves all place values unchanged. A zero on the right shifts each original digit to a place worth twice as much, giving 12 in denary.','兩者相等：4 + 2 = 6。在左邊加 0 不會改變原有數字的位值；在右邊加 0，原有數字各向左移一位，數值增為兩倍，即十進數 12。')},
+ {id:'IX-L6',families:['IX10'],classification:'enrichment',title:ixText('Explore hexadecimal','探索十六進制'),
+  intro:ixText('What changes when each place is worth sixteen times the one to its right? Use the same place-value idea as in binary.','如果每一位的位值都是右邊一位的十六倍，記數方法會怎樣改變？用二進制學過的位值概念來找答案。'),
+  prereq:ixText('Review whole-number place value in binary. This is optional enrichment, not part of Foundation or binary practice.','先重溫二進數的位值。本課是選修增潤，不屬於基礎或二進制練習。'),
+  cards:[
+   ['2A_16',ixText('A is a single digit worth ten. The 2 sits in the sixteens place, so this is 2 × 16 + 10, or 42 in denary.','A 是一個數字，代表十。2 在位值為 16 的位置，所以這個十六進數等於 2 × 16 + 10，即十進數 42。')],
+   ['31_10',ixText('To convert 31, divide by 16. The quotient is 1 and the remainder is 15. Write 1 in the sixteens place and F in the ones place.','把 31 除以 16，商是 1，餘數是 15。第二位寫 1；餘數 15 用 F 表示，寫在個位。')],
+   ['1F_16',ixText('Check by expanding: 1 × 16 + 15 = 31. The base label tells us that the F means fifteen.','用位值驗算：1 × 16 + 15 = 31。下標 16 說明這個數用十六進制表示，F 代表十五。')],
+   ['10_16',ixText('The numeral 10 in base 16 is sixteen, not ten. The same written digits can represent different values in different bases.','十六進數 10 代表十六，不是十。同一組數字在不同進制可以代表不同數值。')],
+  ],
+  transfer:ixText('What is FF (base 16) in denary? Why does the next whole number need a third hexadecimal place?','把十六進數 FF 換算為十進數。為甚麼下一個整數要用三位十六進數表示？'),
+  transferGuide:ixText('FF is 15 × 16 + 15 = 255. The next whole number is 256 = 16². It takes a 1 in the third place and two zero placeholders, giving 100 in base 16.','FF 等於 15 × 16 + 15 = 255。下一個整數是 256 = 16²，須在第三位寫 1，並在後面用兩個 0 佔位，因此寫成十六進數 100。')},
 ].map(l=>({...l,version:1}));
-export const indicesExamples=l=>l.families.map((id,j)=>(id>='IX08'?generateRadixFamily:id>='IX05'?generateScientificFamily:generateIndexFamily)(id,l.id+':example-'+j));
+export const indicesExamples=l=>(l.id==='IX-L6'?['IX10','IX10']:l.families).map((id,j)=>(id>='IX08'?generateRadixFamily:id>='IX05'?generateScientificFamily:generateIndexFamily)(id,l.id+(l.id==='IX-L6'?':example:':':example-')+j));
 // Include worked representations and the actual generated example, but not unseen
 // concept contrasts. A changed numeral alone is not fresh conceptual evidence.
 const visibleIndexPatterns={
+ 'IX-L6':['IX10:16:mixed','IX10:16:boundary','IX10:10:boundary'],
  'IX-L5':['IX08:trailing-zero','IX08:all-ones','IX08:boundary','IX08:zero','IX09:internal-zero'],
  'IX-L1':['IX01:same-base-product','IX01:same-base-quotient','IX01:power-of-power','IX01:same-index-product','IX01:same-index-quotient','IX02:bracket-even','IX02:leading-even'],
  'IX-L2':['IX03:zero-index','IX03:negative-index','IX03:negative-base-odd','IX03:zero-to-zero','IX03:zero-to-negative','IX03:zero-to-positive'],

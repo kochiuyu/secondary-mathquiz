@@ -16,7 +16,7 @@ export const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 export const optionLabel=(o,lang='en')=>typeof o.label==='string'?o.label:o.label?.[lang]||'';
 export const optionContent=(o,lang='en')=>o.notation==='index'?indexMath(optionLabel(o,lang)):o.diagram?.type==='inequality-line'?inequalityLine(o.diagram,lang)+`<span class="inequality-graph-description">${escape(optionLabel(o,lang))}</span>`:escape(optionLabel(o,lang));
 export function math(text,id='',lang='en'){
- if(/^IX0[89]$/.test(id))return radixMath(text,lang);
+ if(/^(?:IX08|IX09|IX10)$/.test(id))return radixMath(text,lang);
  if(id.startsWith('IX'))return indexMath(text);
  const surdNotation=surdMath(text);if(surdNotation)return surdNotation;
  const rootNotation=rationalMath(text);if(rootNotation)return rootNotation;
@@ -57,9 +57,9 @@ export function diagram(q,lang='en'){
 }
 
 export function radixMath(text,lang='en'){
- const parts=/^([01]+)_2$|^([0-9]+)_10$/.exec(String(text));
+ const parts=/^([01]+)_2$|^([0-9]+)_10$|^([0-9A-Fa-f]+)_16$/.exec(String(text));
  if(!parts)return indexMath(text);
- const base=parts[1]?2:10, digits=parts[1]??parts[2];
- const label=lang==='zh'?(base===2?'二進數 ':'十進數 ')+digits:digits+' (base '+base+')';
+ const base=parts[1]?2:parts[2]?10:16, digits=parts[1]??parts[2]??parts[3];
+ const label=lang==='zh'?(base===2?'二進數 ':base===10?'十進數 ':'十六進數 ')+digits:digits+' (base '+base+')';
  return '<math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="'+escape(label)+'"><msub><mn>'+digits+'</mn><mn>'+base+'</mn></msub></math>';
 }

@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=78b6464c9e2e';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=f2814134eeb7';
 import {identity} from '../src/papers/paper.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
@@ -746,6 +746,47 @@ document.querySelector('#run').addEventListener('click',async()=>{
     assert([...el('#paper-pages').querySelectorAll('.paper-footer')].every(e=>e.textContent.includes(hash.slice(0,12))),'Binary key does not match paper.');
    }
    return 'Both language editions preserved all six question snapshots, labeled bases and matching keys.';
+  });
+  await step('A59',async()=>{
+   for(const mode of ['learn','practice','check']){
+    await go('setup/'+mode,'#session-setup');
+    const x=el('#session-setup [value="IX10"]');assert(!x.checked&&/enrichment|選修增潤/i.test(x.closest('label').textContent),'Enrichment was selected or not labeled.');
+   }
+   await go('paper','#paper-setup');assert(!el('#paper-setup [value="IX10"]').checked,'Hex paper is selected by default.');
+   frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'hex mobile viewport');
+   for(const language of ['en','zh']){
+    if(appDocument().documentElement.lang!==(language==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+    await go('lesson/IX-L6','[data-lesson="IX-L6"][data-action="indices-lesson-check"]');
+    assert(el('h1').textContent===(language==='en'?'Explore hexadecimal':'探索十六進制'),'Hex lesson not localized.');
+    assert(el('.index-place-table tbody').textContent.includes('15')&&el('#main').querySelectorAll('msub').length>=6,'Missing digit legend or subscripts.');
+    assert(appDocument().documentElement.scrollWidth<=391,'Hex lesson overflows on mobile.');
+   }
+   frame.width='1120';click('[data-lesson="IX-L6"][data-action="indices-lesson-check"]');
+   await waitFor(()=>appDocument()?.querySelector('#answer-form'),'explicit hex check');
+   const s=latestSession();assert(s.mode==='check'&&s.items.every(q=>q.id==='IX10')&&s.items.map(q=>q.contract.outputBase).join(',')==='10,16,10,16','Hex check did not include both directions.');
+   input('#answer-input',s.items[0].answer);el('#answer-form').requestSubmit();click('[data-action="next"]');
+   const q=latestSession().items[1];assert(el('#answer-input').inputMode==='text','Hex answer must allow letters.');
+   input('#answer-input','0xF');el('#answer-form').requestSubmit();assert(latestSession().responses[1].attempts.length===0,'Prefix counted as an attempt.');
+   const raw='00'+q.answer.toLowerCase();input('#answer-input',raw);await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#radix-preview msub'),'hex draft reload');
+   assert(el('#answer-input').value===raw,'Hexadecimal draft lost after reload.');
+   el('#answer-form').requestSubmit();assert(latestSession().responses[1].attempts.at(-1).status==='correct','Hex equivalent digits not accepted.');
+   return 'Explicit enrichment only; 390px lesson in both languages and exact input, rejected prefixes and durable raw drafts verified.';
+  });
+  await step('A60',async()=>{
+   await go('lesson/IX-L6','[data-action="hex-paper"]');click('[data-action="hex-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('.paper-page'),'hex worksheet');
+   const p=currentProfile().paper;
+   assert(p.items.length===6&&p.items.every(x=>x.question.id==='IX10')&&new Set(p.items.map(x=>x.question.contract.inputBase)).size===2,'Both conversion directions are required.');
+   for(const language of ['en','zh']){
+    change('#paper-lang',language);const hash=await identity(currentProfile().paper);
+    await waitFor(()=>el('#paper-id').textContent===hash.slice(0,12),'hex paper identity');
+    if(appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
+    await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .paper-question').length===6&&!appDocument()?.querySelector('.solution'),'six student questions without answers');
+    assert(el('#paper-pages').querySelectorAll('msub').length===6,'Base subscripts missing from hexadecimal student paper.');
+    click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelectorAll('.solution').length===6,'six hexadecimal key answers');
+    assert([...el('#paper-pages').querySelectorAll('.paper-footer')].every(e=>e.textContent.includes(hash.slice(0,12))),'Hex paper and key do not match.');
+   }
+   return 'Six explicitly chosen questions in both directions, matching bilingual student and key fingerprints.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

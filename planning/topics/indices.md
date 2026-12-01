@@ -1,6 +1,6 @@
 # Laws of integral indices / 整數指數律
 
-Status: IX01–IX09 and IX-L1–IX-L5 are implemented as author drafts in v0.22.0. IX10 and IX-L6 remain planned. Site-wide: 82 curriculum families, 41 bilingual lessons, eleven topics and six separate development fixtures. All 237 coverage records remain planned. See the [binary checkpoint](../../site/planning/release-binary-v1.md).
+Status: IX01–IX10 and IX-L1–IX-L6 are implemented as author drafts in v0.23.0. Site-wide: 83 curriculum families, 42 bilingual lessons, eleven topics and six separate development fixtures. All 237 coverage records remain planned. See the [hexadecimal checkpoint](../../site/planning/release-hexadecimal-v1.md).
 
 ## Purpose and source boundary
 
@@ -110,4 +110,4 @@ Author tests do not complete independent review or turn the 237 planned coverage
 
 ## Scientific notation learner checkpoint
 
-IX05–IX07 and IX-L4 are implemented as Foundation author drafts. Dual-field and declared single-line input share the same bounded exact version-1 contract; equal values in a different form receive separate feedback. The lesson compares fictional lengths in one unit and does not infer significant figures. Binary now has its own Non-foundation route; hexadecimal remains forthcoming as separate Enrichment. [Release record](../../site/planning/release-scientific-notation-v1.md).
+IX05–IX07 and IX-L4 are implemented as Foundation author drafts. Dual-field and declared single-line input share the same bounded exact version-1 contract; equal values in a different form receive separate feedback. The lesson compares fictional lengths in one unit and does not infer significant figures. Binary now has its own Non-foundation route; hexadecimal has its own separate Enrichment route. [Release record](../../site/planning/release-scientific-notation-v1.md).
