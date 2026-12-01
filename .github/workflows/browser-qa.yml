@@ -27,8 +27,22 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Prepare Chinese fonts
-        run: sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk
+      - name: Clear retained reports before fresh measurements
+        run: node -e 'const fs=require("fs");for(const p of ["planning/browser-inequality-contexts-run.json","planning/inequality-contexts-print-layout.json"])fs.rmSync(p,{force:true});'
+      - name: Prepare pinned Hong Kong Chinese font
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          # The previous full 61 MB Ubuntu font pack stalled on the apt mirror.
+          # Pin the Noto CJK 2.004 Hong Kong face used for the CI-only rendering.
+          dest="$HOME/.local/share/fonts/NotoSansCJKhk-Regular.otf"
+          mkdir -p "$(dirname "$dest")"
+          curl --fail --silent --show-error --location --proto '=https' --connect-timeout 10 --max-time 65 --retry 1 \
+            'https://raw.githubusercontent.com/notofonts/noto-cjk/523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/OTF/TraditionalChineseHK/NotoSansCJKhk-Regular.otf' -o "$dest.tmp"
+          printf '%s  %s\n' '97c937514d645eae90415d30ba025e08a94d5bdffdc627404864f90aa0c7d83b' "$dest.tmp" | sha256sum --check
+          mv "$dest.tmp" "$dest"
+          fc-cache -f "$(dirname "$dest")"
+          fc-scan --format '%{family}\n' "$dest" | grep -Fx 'Noto Sans CJK HK'
       - name: Build and check JavaScript
         run: |
           node tools/build.mjs
@@ -38,8 +52,6 @@ jobs:
         run: node tools/make-inequality-context-samples.mjs
       - name: Run Node tests
         run: node --test tests/*.test.mjs
-      - name: Clear retained reports before fresh measurements
-        run: node -e 'const fs=require("fs");for(const p of ["planning/browser-inequality-contexts-run.json","planning/inequality-contexts-print-layout.json"])fs.rmSync(p,{force:true});'
       - name: Run browser workflows
         id: workflows
         continue-on-error: true
