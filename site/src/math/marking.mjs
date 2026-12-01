@@ -1,8 +1,9 @@
+import {markScientificNotation} from './scientific-notation.mjs';
 import {markIndexMonomial} from './index-monomial.mjs';
 import {mark} from './exact.mjs';
 import {markInequality} from './inequalities.mjs';
 import {markSurd} from './quadratic-surds.mjs';
 // New contracts opt in here; legacy parsers and stored snapshots remain unchanged.
 export function markAnswer(contract,input,lang='en'){
- return contract?.type==='index-monomial'?markIndexMonomial(contract,input,lang):contract?.type==='linear-inequality'?markInequality(contract,input,lang):contract?.type==='quadratic-surd'?markSurd(contract,input,lang):mark(contract,input);
+ return contract?.type==='scientific-notation'?markScientificNotation(contract,input,lang):contract?.type==='index-monomial'?markIndexMonomial(contract,input,lang):contract?.type==='linear-inequality'?markInequality(contract,input,lang):contract?.type==='quadratic-surd'?markSurd(contract,input,lang):mark(contract,input);
 }

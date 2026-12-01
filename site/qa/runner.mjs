@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=38644a4f8c8d';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=9246e7c566e4';
 import {identity} from '../src/papers/paper.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
@@ -632,6 +632,58 @@ document.querySelector('#run').addEventListener('click',async()=>{
    for(const language of ['en','zh']){change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>el('#paper-id').textContent===hash.slice(0,12),'context paper digest');if(appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>!appDocument()?.querySelector('.solution')&&appDocument()?.querySelectorAll('.paper-question').length===8,'context student paper');assert(!el('#paper-pages').querySelector('.inequality-line'),'Context count silently presented as real ray.');click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelectorAll('.solution').length===8,'context answer key');assert([...el('#paper-pages').querySelectorAll('.paper-footer')].every(e=>e.textContent.includes(hash.slice(0,12))),'Context key identity mismatch.');}
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');await go('inequalities','[data-action="inequality-unit-check"]');click('[data-action="inequality-unit-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'whole inequality unit review');assert(latestSession().items.map(q=>q.id).join(',')==='LI01,LI02,LI03,LI04,LI05,LI06,LI07,LI08','Whole-unit check omits a family.');assert(latestSession().mode==='check','Whole-unit review has wrong mode.');
    return 'Eight contextual paper snapshots survived reload; bilingual student/key fingerprints and whole-unit eight-family review passed.';
+  });
+  await step('A53',async()=>{
+   frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'scientific mobile viewport');
+   for(const language of ['en','zh']){
+    if(appDocument().documentElement.lang!==(language==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+    await go('lesson/IX-L4','[data-lesson="IX-L4"][data-action="indices-lesson-practice"]');
+    assert(el('h1').textContent===(language==='en'?'Scientific notation and scale':'科學記數法與大小'),'Scientific-notation lesson missing.');
+    assert(el('.index-place-table tbody').rows.length===2,'Place-value comparison table missing.');
+    assert(el('#main').querySelectorAll('msup').length>=5,'Powers not rendered structurally.');
+    assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Scientific lesson overflows on mobile.');
+   }
+   frame.width='1120';
+   return 'Bilingual 390px lesson and accessible place-value table.';
+  });
+  await step('A54',async()=>{
+   if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
+   await startSession(['IX05'],'practice',4);
+   const s=latestSession(),q=s.items[0],p=q.contract;
+   input('#sci-coefficient',p.coefficient);
+   await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#sci-exponent'),'partial exponent reload');
+   assert(latestSession().id===s.id&&el('#sci-coefficient').value===p.coefficient&&el('#sci-exponent').value==='','Partial draft lost.');
+   el('#answer-form').requestSubmit();
+   assert(latestSession().responses[0].attempts.length===0,'Malformed answer counted as an attempt.');
+   input('#sci-coefficient',String(Math.round(Number(p.coefficient)*10000)/1000));input('#sci-exponent',String(p.exponent-1));
+   el('#answer-form').requestSubmit();
+   assert(latestSession().responses[0].attempts.at(-1).status==='wrong-form','Equal non-normalised value not detected.');
+   click('[data-action="language"]');assert(/[㐀-鿿]/.test(el('.feedback p').textContent),'Scientific feedback not localised.');
+   input('#sci-coefficient',p.coefficient);input('#sci-exponent',String(p.exponent));el('#answer-form').requestSubmit();
+   assert(latestSession().responses[0].attempts.at(-1).status==='correct','Structured entry failed.');
+   el('#answer-input').closest('details').open=true;
+   input('#answer-input',p.coefficient+'e'+p.exponent);el('#answer-form').requestSubmit();
+   assert(latestSession().responses[0].attempts.length===2,'E notation counted as an attempt.');
+   await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'single-field draft reload');
+   assert(el('#answer-input').value===p.coefficient+'e'+p.exponent&&el('#answer-input').closest('details').open,'Single-field draft lost.');
+   return 'Structured exact grading, wrong form, invalid input and both draft modes passed.';
+  });
+  await step('A55',async()=>{
+   await go('indices','[data-action="indices-paper"]');click('[data-action="indices-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('.paper-page'),'scientific worksheet');
+   const paper=currentProfile().paper, ids=new Set(paper.items.map(x=>x.question.id));
+   assert(['IX05','IX06','IX07'].every(x=>ids.has(x))&&[...ids].every(x=>/^IX0[1-7]$/.test(x)),'Foundation worksheet routes incomplete.');
+   for(const language of ['en','zh']){
+    change('#paper-lang',language);const hash=await identity(currentProfile().paper);
+    await waitFor(()=>el('#paper-id').textContent===hash.slice(0,12),'scientific paper identity');
+    if(appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
+    await waitFor(()=>!appDocument()?.querySelector('.solution'),'scientific student no key');
+    click('[data-action="toggle-key"]');
+    await waitFor(()=>appDocument()?.querySelectorAll('.solution').length===8,'scientific key');
+    const solutions=el('#paper-pages').textContent;
+    assert(solutions.includes(paper.items.find(x=>x.question.id==='IX05').question.answer),'Scientific key missing expected answer.');
+   }
+   return 'Scientific forms appear in bilingual keys, not student answers; the Foundation route excludes other bases.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

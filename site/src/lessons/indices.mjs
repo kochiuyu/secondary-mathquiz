@@ -1,3 +1,4 @@
+import {generateScientificFamily} from '../math/scientific-families.mjs';
 import {generateIndexFamily} from '../math/index-families.mjs';
 const ixText=(en,zh)=>({en,zh});
 export const indicesLessons=[
@@ -39,14 +40,27 @@ export const indicesLessons=[
   ],
   transfer:ixText('If a ≠ 0, simplify a^2 ÷ a^2. Can you now substitute a = 0 in the original expression?','若 a ≠ 0，化簡 a^2 ÷ a^2。現在能否把 a = 0 代入原式？'),
   transferGuide:ixText('The simplified value is 1 on the original domain. At zero the original denominator is zero, so the original expression remains undefined.','在原有定義域內，化簡後的值是 1。若 a 為零，原式的分母為零，因此原式仍沒有定義。')},
+ {id:'IX-L4',families:['IX05','IX06','IX07'],title:ixText('Scientific notation and scale','科學記數法與大小'),
+  intro:ixText('A coefficient tells you the leading digits. A power of ten tells you their place value. Use both to compare positive numbers without rounding.','系數告訴你主要數字，10 的次方則指出位值。比較正數時，兩者缺一不可，而且不用捨入。'),
+  prereq:ixText('Review decimal place value and positive, zero and negative indices.', '先重溫小數位值、正整數指數、零指數和負整數指數。'),
+  cards:[
+   ['36000 = 3.6 × 10^4',ixText('In 36 000, the first nonzero digit is in the ten-thousands place. The digits 3 and 6 give a coefficient of 3.6; 10⁴ preserves the scale.','36 000 的首個非零數字在萬位。把 3 和 6 寫成系數 3.6，再乘以 10⁴，才保留原來的大小。')],
+   ['0.0042 = 4.2 × 10^-3',ixText('The first nonzero digit is in the thousandths place. The exponent is negative, but the number is positive.','首個非零數字在千分位，所以指數是 −3。指數雖然是負數，整個數仍是正數。')],
+   ['42 × 10^-4 = 4.2 × 10^-3',ixText('The value is unchanged: divide the coefficient by 10 and multiply its power-of-ten factor by 10. Only the second expression has a coefficient from 1 up to, but not including, 10.','系數除以 10，同時把 10 的次方因數乘以 10，數值不變。只有後者的系數符合大於或等於 1 而小於 10 的要求。')],
+   ['6.03 × 10^0 = 6.03',ixText('An exponent of zero gives a factor of 1. The zero between 6 and 3 is still needed.', '零指數代表乘以 1；6 和 3 中間的 0 不可省略。')],
+   ['4.8 × 10^-3 = 0.0048',ixText('This is larger than 6.2 × 10⁻⁴ = 0.00062 even though 4.8 is smaller than 6.2: the exponent −3 is greater than −4. This shortcut assumes both coefficients are normalised and the units match.','雖然 4.8 小於 6.2，但 −3 大於 −4，所以 0.0048 大於 0.00062。用這方法前，要確保兩個系數都符合要求，而且單位相同。')],
+  ],
+  transfer:ixText('Two fictional microscope readings are 7.04 × 10⁻⁵ m and 6.9 × 10⁻⁵ m. Which is longer? Rewrite both in ordinary decimal form, keeping all digits.','兩個虛構的顯微鏡讀數是 7.04 × 10⁻⁵ 米和 6.9 × 10⁻⁵ 米。哪個較長？把兩者寫成普通十進數，保留所有數字。'),
+  transferGuide:ixText('The ordinary decimals are 0.0000704 and 0.000069 m. The exponents and units are the same, so 7.04 > 6.9 determines the order. This is exact conversion, not a decision about measurement precision.','普通十進數分別是 0.0000704 和 0.000069 米。指數和單位相同，而 7.04 > 6.9，所以前者較長。這裏只作準確換算，不涉及量度精確度。')},
 ].map(l=>({...l,version:1}));
-export const indicesExamples=l=>l.families.map((id,j)=>generateIndexFamily(id,l.id+':example-'+j));
+export const indicesExamples=l=>l.families.map((id,j)=>(id>='IX05'?generateScientificFamily:generateIndexFamily)(id,l.id+':example-'+j));
 // Include worked representations and the actual generated example, but not unseen
 // concept contrasts. A changed numeral alone is not fresh conceptual evidence.
 const visibleIndexPatterns={
  'IX-L1':['IX01:same-base-product','IX01:same-base-quotient','IX01:power-of-power','IX01:same-index-product','IX01:same-index-quotient','IX02:bracket-even','IX02:leading-even'],
  'IX-L2':['IX03:zero-index','IX03:negative-index','IX03:negative-base-odd','IX03:zero-to-zero','IX03:zero-to-negative','IX03:zero-to-positive'],
  'IX-L3':['IX04:reciprocal-cancel','IX04:power-of-quotient'],
+ 'IX-L4':['IX05:large','IX05:small','IX06:small','IX06:zero-index','IX07:unlike-negative','IX07:same-index'],
 };
 export function recordedIndexExamples(studied){
  return indicesLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(l=>{
