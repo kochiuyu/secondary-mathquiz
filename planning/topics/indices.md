@@ -34,7 +34,7 @@ Exclude rational/variable exponents, logarithms, exponential equations, negative
 
 ## Readiness proposal
 
-The existing ledger gives all six objectives numerical powers, directed arithmetic and algebra as preparation. That is unnecessarily broad for binary place value and misses the specific fractions/reciprocal preparation for negative exponents. Coordinate the following proposed correction across objectives.json, prerequisites.json and the generated catalogue during implementation. This checkpoint changes none of those files, official classifications, route labels or coverage states. Readiness advice never locks access by score.
+The existing ledger gives all six objectives numerical powers, directed arithmetic and algebra as preparation. That is unnecessarily broad for binary place value and misses the specific fractions/reciprocal preparation for negative exponents. Coordinate the following proposed correction across objectives.json, prerequisites.json and the generated catalogue during implementation. The v0.20.0 learner checkpoint applies these site-authored edits without changing official classifications, route labels or coverage states. Readiness advice never locks access by score.
 
 | Objective | Proposed required preparation | Helpful / inline recap |
 | --- | --- | --- |

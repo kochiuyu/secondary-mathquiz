@@ -1,4 +1,10 @@
-# Handoff — exact integer-index core ready
+# Handoff — integral indices learner checkpoint
+
+The v0.20.0 checkpoint adds IX01–IX04 and IX-L1–IX-L3 for positive index laws, bracket/sign distinctions, zero and negative indices, and form-aware simplification to collected positive indices. It coordinates the site-authored readiness proposal across objectives, prerequisites and catalogue. There are 77 curriculum families and 39 bilingual lessons across eleven topics, plus six separate development fixtures; all 237 coverage status records remain planned. See the [local release record](../site/planning/release-indices-v1.md). This local checkpoint does not claim a public deployment.
+
+Next: implement bounded exact scientific-notation representation as IX05–IX07/IX-L4. Keep notation-form checks separate from numerical equivalence. Follow it with explicit Non-foundation binary conversion and optional Enrichment hexadecimal, neither of which should enter Foundation defaults. See the [Unit 10 brief](topics/indices.md).
+
+## Prior checkpoint: exact integer-index core
 
 Fresh hosted CI [run 46540430720](https://github.com/kochiuyu/secondary-mathquiz/actions/runs/46540430720) passed 174 Node tests, 52 existing-app browser workflows and 32 bilingual worksheet HTML pages on source head 2b1256d3ff56a06c42a8ea3cb225f499d3ea4a0f (PR merge c4ddba5c51ed2be61eeeeac42ae7e7df50c580d1). The [retained fresh reports/provenance](evidence/index-core-ci-46540430720.json) identify source hashes and scope. This is regression evidence for the unchanged app, not new index-entry integration evidence. Subsequent checkpoint edits only add this evidence/handoff documentation.
 

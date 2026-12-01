@@ -1,0 +1,56 @@
+import {generateIndexFamily} from '../math/index-families.mjs';
+const ixText=(en,zh)=>({en,zh});
+export const indicesLessons=[
+ {id:'IX-L1',families:['IX01','IX02'],title:ixText('Positive-index laws and brackets','正整數指數定律與括號'),
+  intro:ixText('Start by counting factors, not by memorising a rule. A shared base and a shared index give different operations.','先數因數，不必急着背規則。底數相同與指數相同，所用的運算並不一樣。'),
+  prereq:ixText('Read brackets and signed numbers, and recognise multiplication by repeated factors.','先懂得括號、有向數與重複相乘。'),
+  cards:[
+   ['2^3',ixText('Three factors of 2 give 8, not 6.','三個 2 相乘等於 8，不是 6。')],
+   ['a^2 × a^3 = a^5',ixText('Same base, product: join the two lists of factors.','同底數相乘：合併兩組因數，指數相加。')],
+   ['a^5 ÷ a^2 = a^3',ixText('Same base, quotient: cancel two nonzero factors. Require a ≠ 0.','同底數相除：從分子及分母各約去兩個非零因數；a ≠ 0。')],
+   ['(a^2)^3 = a^6',ixText('Power of a power: three groups of two factors.','乘方再乘方：三組因數，每組有兩個，所以指數相乘。')],
+   ['a^3 × b^3 = (a × b)^3',ixText('Same index, product: regroup pairs of factors.','同指數相乘：把每一對因數重新分組。')],
+   ['a^3 ÷ b^3 = (a ÷ b)^3',ixText('Same index, quotient: pair an a with each b. Require b ≠ 0.','同指數相除：每個 a 與一個 b 配對，且 b ≠ 0。')],
+   ['(-2)^4 = 16',ixText('The negative sign is inside the base. Without the brackets, −2^4 means the negative of 2^4, or −16.','括號內的負號屬於底數。沒有括號時，−2^4 是 2^4 的相反數，即 −16。')],
+  ],
+  transfer:ixText('Someone says (a^2)^3 and a^2 × a^3 must match. Use repeated factors to respond.','有人說 (a^2)^3 必定等於 a^2 × a^3。用重複相乘解釋。'),
+  transferGuide:ixText('The first contains three pairs of a, giving six factors; the second contains two plus three, giving five. The two expressions are not equivalent for every a.','前者是三組、每組兩個 a，合共六個因數；後者有兩個加三個 a，合共五個。兩式並非對所有 a 均等價。')},
+ {id:'IX-L2',families:['IX03'],title:ixText('Zero and negative indices','零指數與負整數指數'),
+  intro:ixText('Decrease the index by one and divide by the same nonzero base. Keep the sign of the base separate from the sign of the index.','每把指數減一，便除以同一個非零底數。底數的正負與指數的正負要分開判斷。'),
+  prereq:ixText('Review nonzero division and reciprocals of fractions.','先重溫非零數作除數及分數的倒數。'),
+  cards:[
+   ['2^2 = 4',ixText('Each step to the next row divides the value by 2.','每往下一列，就把數值除以 2。')],
+   ['2^1 = 2',ixText('The base remains 2.','底數一直是 2。')],
+   ['2^0 = 1',ixText('Divide 2 by 2. In general a^0 = 1 when a ≠ 0.','把 2 除以 2。一般來說，a ≠ 0 時，a^0 = 1。')],
+   ['2^-1 = 1/2',ixText('Divide 1 by 2. For positive integer n, a to the index −n is the reciprocal of a to the index n, if a ≠ 0.','把 1 除以 2。若 n 為正整數且 a ≠ 0，a 的 −n 次方就是 a 的 n 次方的倒數。')],
+   ['2^-2 = 1/4',ixText('Divide once more. A negative index does not make a positive base produce a negative value.','再除以 2。正底數的指數為負，並不會令結果變成負數。')],
+   ['0^0',ixText('This lesson leaves 0^0 undefined. A negative index with base 0 is undefined because it would require division by zero; a positive index with base 0 gives zero.','本課不定義 0^0。零底數的負指數乘方會涉及除以零，因此沒有定義；零的正整數次方則等於零。')],
+  ],
+  transfer:ixText('Compare (−2)^−3 and 2^−3, then explain why 0^−3 is a different situation.','比較 (−2)^−3 和 2^−3，再解釋為何 0^−3 的情況不同。'),
+  transferGuide:ixText('The first gives −1/8, the second gives 1/8. The third would require 1/0 and is undefined.','前者等於 −1/8，後者等於 1/8；第三式需要計算 1/0，因此沒有定義。')},
+ {id:'IX-L3',families:['IX04'],title:ixText('Apply integral-index laws','應用整數指數定律'),
+  intro:ixText('Keep the original domain, collect each variable separately, and only then rewrite using positive indices.','保留原來的定義域，逐個變量合併指數，最後才改寫成正整數指數。'),
+  prereq:ixText('Review same-base products, quotients and the reciprocal rule.','先重溫同底數相乘、相除及倒數定律。'),
+  cards:[
+   ['a^-2 × b^3 ÷ b',ixText('Start with a ≠ 0 and b ≠ 0. The original division by b is not defined when b is zero.','先寫明 a ≠ 0、b ≠ 0。原式含有除以 b，所以 b 為零時沒有定義。')],
+   ['a^-2 × b^2',ixText('Combine the b factors: 3 − 1 = 2. This expression has the right value but still uses a negative index.','合併 b 的因式：3 − 1 = 2。這一步的數值正確，但仍有負指數。')],
+   ['b^2/a^2',ixText('Put the reciprocal in the denominator; the assumptions still apply.','用倒數把 a 的正整數次方放在分母，原來的限制仍然適用。')],
+   ['(a/b)^-2 = b^2/a^2',ixText('A negative index on a quotient reverses numerator and denominator before squaring.','分式的指數為負，先交換分子和分母，再平方。')],
+  ],
+  transfer:ixText('If a ≠ 0, simplify a^2 ÷ a^2. Can you now substitute a = 0 in the original expression?','若 a ≠ 0，化簡 a^2 ÷ a^2。現在能否把 a = 0 代入原式？'),
+  transferGuide:ixText('The simplified value is 1 on the original domain. At zero the original denominator is zero, so the original expression remains undefined.','在原有定義域內，化簡後的值是 1。若 a 為零，原式的分母為零，因此原式仍沒有定義。')},
+].map(l=>({...l,version:1}));
+export const indicesExamples=l=>l.families.map((id,j)=>generateIndexFamily(id,l.id+':example-'+j));
+// Include worked representations and the actual generated example, but not unseen
+// concept contrasts. A changed numeral alone is not fresh conceptual evidence.
+const visibleIndexPatterns={
+ 'IX-L1':['IX01:same-base-product','IX01:same-base-quotient','IX01:power-of-power','IX01:same-index-product','IX01:same-index-quotient','IX02:bracket-even','IX02:leading-even'],
+ 'IX-L2':['IX03:zero-index','IX03:negative-index','IX03:negative-base-odd','IX03:zero-to-zero','IX03:zero-to-negative','IX03:zero-to-positive'],
+ 'IX-L3':['IX04:reciprocal-cancel','IX04:power-of-quotient'],
+};
+export function recordedIndexExamples(studied){
+ return indicesLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(l=>{
+  const keys=new Set([...visibleIndexPatterns[l.id],...indicesExamples(l).map(q=>q.exposureKey)]);
+  return [...keys].map(exposureKey=>({id:exposureKey.split(':')[0],exposureKey}));
+ });
+}
