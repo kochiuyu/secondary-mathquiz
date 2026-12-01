@@ -1,3 +1,5 @@
+import {indexMath} from './index-math.mjs';
+export {indexMath};
 import {inequalityLine} from './inequality-diagrams.mjs';
 import {constructionDiagram} from './construction.mjs';
 import {surdMath} from './surds.mjs';
@@ -12,8 +14,9 @@ import {equationDiagram} from './equation-diagrams.mjs';
 import {expressionDiagram} from './expression-diagrams.mjs';
 export const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const optionLabel=(o,lang='en')=>typeof o.label==='string'?o.label:o.label?.[lang]||'';
-export const optionContent=(o,lang='en')=>o.diagram?.type==='inequality-line'?inequalityLine(o.diagram,lang)+`<span class="inequality-graph-description">${escape(optionLabel(o,lang))}</span>`:escape(optionLabel(o,lang));
-export function math(text){
+export const optionContent=(o,lang='en')=>o.notation==='index'?indexMath(optionLabel(o,lang)):o.diagram?.type==='inequality-line'?inequalityLine(o.diagram,lang)+`<span class="inequality-graph-description">${escape(optionLabel(o,lang))}</span>`:escape(optionLabel(o,lang));
+export function math(text,id=''){
+ if(id.startsWith('IX'))return indexMath(text);
  const surdNotation=surdMath(text);if(surdNotation)return surdNotation;
  const rootNotation=rationalMath(text);if(rootNotation)return rootNotation;
  // Render our authored, bounded fixture notation with native MathML; text fallback is its aria-label.

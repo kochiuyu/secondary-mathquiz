@@ -93,3 +93,7 @@ Next: implement bounded exact power/monomial helpers with explicit domain/form c
 Exact integer-power and versioned index-monomial helpers are implemented without connecting learner tasks or changing the generated v0.19.0 application. All 174 Node tests pass locally, including 20 new tests. Independent checks cover 845 rational powers (with undefined zero cases), 2,000 monomials, 343 powers of products/quotients and all 2,401 permitted exponent pairs. Input indices now allow magnitude 24 so collected results are enterable; generated examples remain small. See the [core checkpoint](../site/planning/index-core-v1.md).
 
 Next: IX01–IX04 and IX-L1–IX-L3, coordinated readiness edits and the full contract/draft/session/backup/paper/default+portable integration gate. No new family, lesson, application version or coverage status is claimed by this core checkpoint. Scientific notation and explicit numeral-system routes follow separately.
+
+## Unit 10 integral indices learner checkpoint
+
+The v0.20.0 draft adds IX01–IX04, IX-L1–IX-L3 and coordinated readiness changes. See the [local checkpoint](../site/planning/release-indices-v1.md). Next up: scientific notation (IX05–IX07), then separately gated binary and optional hexadecimal routes. This does not alter official mappings or mark any planned objective as covered.

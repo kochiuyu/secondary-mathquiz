@@ -172,8 +172,9 @@ test('parsing returns fresh values; caller mutations do not alter future results
  assert.equal(status('b^2/a^2',c),'correct');assert.equal(JSON.stringify(c),before);assert.equal(parse('b^2/a^2').powers.a,-2);
 });
 
-test('legacy marking keeps historical syntax limits and does not opt into the new contract',()=>{
+test('legacy marking preserves historical syntax while the dispatcher accepts only the new contract',()=>{
  assert.equal(legacyMark({type:'number',answer:'1/8'},'2^-3').status,'unsupported');
  assert.equal(legacyMark({type:'expression',answer:'x*x'},'x^2').status,'correct');
- assert.equal(markAnswer(makeContract(),'b^2/a^2').status,'unsupported');
+ assert.equal(legacyMark(makeContract(),'b^2/a^2').status,'unsupported');
+ assert.equal(markAnswer(makeContract(),'b^2/a^2').status,'correct');
 });

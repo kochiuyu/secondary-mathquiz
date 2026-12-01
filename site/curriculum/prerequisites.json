@@ -384,147 +384,98 @@
       "to": "JS-10-1",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: understand the concept of power"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
       "from": "JS-2-2",
       "to": "JS-10-1",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: perform mixed arithmetic operations of directed numbers"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
       "from": "JS-7-1",
       "to": "JS-10-1",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: represent word phrases by algebraic expressions"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
-      "from": "JS-1-2",
+      "from": "JS-1-6",
       "to": "JS-10-2",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: understand the concept of power"
-    },
-    {
-      "from": "JS-2-2",
-      "to": "JS-10-2",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: perform mixed arithmetic operations of directed numbers"
-    },
-    {
-      "from": "JS-7-1",
-      "to": "JS-10-2",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: represent word phrases by algebraic expressions"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
       "from": "JS-10-1",
       "to": "JS-10-2",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: understand the laws of positive integral indices"
-    },
-    {
-      "from": "JS-1-2",
-      "to": "JS-10-3",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: understand the concept of power"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
       "from": "JS-2-2",
-      "to": "JS-10-3",
-      "type": "required",
+      "to": "JS-10-2",
+      "type": "helpful",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: perform mixed arithmetic operations of directed numbers"
+      "reason": "Helpful preparation with inline review for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
-      "from": "JS-7-1",
+      "from": "JS-10-1",
       "to": "JS-10-3",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: represent word phrases by algebraic expressions"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
       "from": "JS-10-2",
       "to": "JS-10-3",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: understand the definitions of zero exponent and negative exponents"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
-      "from": "JS-1-2",
+      "from": "JS-1-6",
+      "to": "JS-10-3",
+      "type": "helpful",
+      "basis": "site-authored",
+      "reason": "Helpful preparation with inline review for the Unit 10 teaching route; see planning/topics/indices.md."
+    },
+    {
+      "from": "JS-1-6",
       "to": "JS-10-4",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: understand the concept of power"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
-      "from": "JS-2-2",
+      "from": "JS-10-2",
       "to": "JS-10-4",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: perform mixed arithmetic operations of directed numbers"
-    },
-    {
-      "from": "JS-7-1",
-      "to": "JS-10-4",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: represent word phrases by algebraic expressions"
-    },
-    {
-      "from": "JS-10-3",
-      "to": "JS-10-4",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: understand the laws of integral indices"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
       "from": "JS-1-2",
       "to": "JS-10-5",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: understand the concept of power"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
-      "from": "JS-2-2",
+      "from": "JS-1-5",
       "to": "JS-10-5",
-      "type": "required",
+      "type": "helpful",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: perform mixed arithmetic operations of directed numbers"
+      "reason": "Helpful preparation with inline review for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
-      "from": "JS-7-1",
-      "to": "JS-10-5",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: represent word phrases by algebraic expressions"
-    },
-    {
-      "from": "JS-1-2",
+      "from": "JS-10-5",
       "to": "JS-10-6",
       "type": "required",
       "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: understand the concept of power"
-    },
-    {
-      "from": "JS-2-2",
-      "to": "JS-10-6",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: perform mixed arithmetic operations of directed numbers"
-    },
-    {
-      "from": "JS-7-1",
-      "to": "JS-10-6",
-      "type": "required",
-      "basis": "site-authored",
-      "reason": "Preparation for Laws of integral indices: represent word phrases by algebraic expressions"
+      "reason": "Recommended preparation for the Unit 10 teaching route; see planning/topics/indices.md."
     },
     {
       "from": "JS-7-1",

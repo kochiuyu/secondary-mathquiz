@@ -124,7 +124,7 @@ test('angle routes, manual proof, appearance exposure and five-answer score inte
   if(q.id==='GE06'){assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'manual');assert.equal(current().sessions.at(-1).responses[i].priorExposure,true);assert.match(root.innerHTML,/whole proof requires manual review/);}
   await click('next');
  }
- assert.match(root.innerHTML,/5 \/ 5/);assert.match(root.innerHTML,/A conclusion needs its givens/);location.hash='angles';await click('angles-paper');await waitForPaper();assert.ok(current().paper.items.every(i=>i.question.id.startsWith('GE')));assert.match(node('#paper-pages').innerHTML,/angle-geometry/);location.hash='home';assert.match(root.innerHTML,/Ten connected topics/);
+ assert.match(root.innerHTML,/5 \/ 5/);assert.match(root.innerHTML,/A conclusion needs its givens/);location.hash='angles';await click('angles-paper');await waitForPaper();assert.ok(current().paper.items.every(i=>i.question.id.startsWith('GE')));assert.match(node('#paper-pages').innerHTML,/angle-geometry/);location.hash='home';assert.match(root.innerHTML,/Eleven connected topics/);
 });
 
 test('skip navigation preserves the current route, content and answer draft',async()=>{
@@ -180,7 +180,7 @@ test('percentage lessons, exact eight-family check, reviewed reasons, bilingual 
  for(let i=0;i<8;i++){const q=current().sessions.at(-1).items[i];submit('answer-form',{answer:q.answer,reason:'Reference quantity and model'});assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'correct');await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[i].manualReview,'self');input('reason-input','reason','Revised reference');assert.equal(current().sessions.at(-1).responses[i].manualReview,null);await click('next');}
  assert.equal(current().sessions.at(-1).id,id);assert.match(root.innerHTML,/8 \/ 8/);assert.match(root.innerHTML,/Name the base and track/);
  location.hash='percentages';await click('percentages-paper');await waitForPaper();assert.equal(current().paper.items.length,8);assert.ok(current().paper.items.every(i=>i.question.id.startsWith('PC')));
- assert.match(node('#paper-pages').innerHTML,/percentage-model/);location.hash='home';assert.match(root.innerHTML,/Ten connected topics/);
+ assert.match(node('#paper-pages').innerHTML,/percentage-model/);location.hash='home';assert.match(root.innerHTML,/Eleven connected topics/);
 });
 
 
@@ -197,7 +197,7 @@ test('rate/ratio lessons, exact eight-family check, reviewed reasons, bilingual 
  for(let i=0;i<8;i++){const q=current().sessions.at(-1).items[i];submit('answer-form',{answer:q.answer,reason:'Reference quantity and model'});assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'correct');await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[i].manualReview,'self');input('reason-input','reason','Revised reference');assert.equal(current().sessions.at(-1).responses[i].manualReview,null);await click('next');}
  assert.equal(current().sessions.at(-1).id,id);assert.match(root.innerHTML,/8 \/ 8/);assert.match(root.innerHTML,/Keep the units and the fixed condition/);
  location.hash='ratios';await click('ratios-paper');await waitForPaper();assert.equal(current().paper.items.length,8);assert.ok(current().paper.items.every(i=>i.question.id.startsWith('RP')));
- assert.match(node('#paper-pages').innerHTML,/ratio-model/);location.hash='home';assert.match(root.innerHTML,/Ten connected topics/);
+ assert.match(node('#paper-pages').innerHTML,/ratio-model/);location.hash='home';assert.match(root.innerHTML,/Eleven connected topics/);
 });
 
 test('estimation core keeps optional investigation separate, enforces report precision and retains manual evidence',async()=>{
@@ -217,7 +217,7 @@ test('estimation core keeps optional investigation separate, enforces report pre
  location.hash='lesson/AP-L4';await click('estimation-lesson-check',{lesson:'AP-L4'});assert.equal(current().sessions.at(-1).items.length,1);assert.equal(current().sessions.at(-1).items[0].contract.type,'manual');
  submit('answer-form',{answer:'My justified planning estimate',reason:'I state assumptions, a rough range and a limitation.'});assert.equal(current().sessions.at(-1).responses[0].attempts.at(-1).status,'manual');await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[0].manualReview,'self');input('reason-input','reason','An updated limitation');assert.equal(current().sessions.at(-1).responses[0].manualReview,null);await click('next');assert.match(root.innerHTML,/excluded from the automatic-score denominator/);
  location.hash='paper';submit('paper-setup',{family:['AP01','AP02','AP03','AP04','AP05','AP06','AP07','AP08'],count:'8'});await waitForPaper();assert.equal(current().paper.items.length,8);await click('toggle-key');await waitForPaper();assert.match(node('#paper-pages').innerHTML,/All 4 marks require manual review/);
- location.hash='home';assert.match(root.innerHTML,/Ten connected topics/);
+ location.hash='home';assert.match(root.innerHTML,/Eleven connected topics/);
 });
 
 

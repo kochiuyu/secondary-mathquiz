@@ -4,6 +4,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 
 - [Live site](https://kochiuyu.github.io/secondary-mathquiz/)
 - [Development instructions](site/README.md)
+- [Integral indices author-draft checkpoint](site/planning/release-indices-v1.md)
 - [Contextual inequalities release](site/planning/release-inequality-contexts-v1.md)
 - [Unit 14 plan and source boundary](planning/topics/inequalities.md)
 - [Unit 10 plan: integral indices and separate numeral-system routes](planning/topics/indices.md)
@@ -11,7 +12,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Fresh index-core CI regression evidence](planning/evidence/index-core-ci-46540430720.json)
 - [Next actions](planning/next-action.md)
 
-The v0.19.0 release contains 73 curriculum families and 36 bilingual author-draft lessons across ten topics. Six development fixtures remain separate; all 237 curriculum coverage records remain planned.
+The v0.20.0 draft contains 77 curriculum families and 39 bilingual author-draft lessons across eleven topics. Six development fixtures remain separate; all 237 curriculum coverage records remain planned.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 
@@ -21,4 +22,4 @@ All 154 Node tests, both bundle syntax checks, all 52 browser workflows and all 
 
 Learner work stays in the browser; export a backup before moving devices. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. A correct answer does not certify the model explanation or sketch.
 
-The Unit 10 plan reserves ten integer-index/scientific-notation/numeral-system families and six bilingual lessons. Its standalone exact power/monomial core now passes 20 new tests, with all 174 Node tests passing locally. Foundation indices and scientific notation, Non-foundation binary conversion, and optional Enrichment hexadecimal remain separate. The core is not yet connected to learner tasks; live counts and coverage states remain unchanged. See the core checkpoint for bounds, API and evidence, and the Unit 10 plan for the remaining integration gates.
+Unit 10 now connects the exact power/monomial core to four families and three English/Traditional Chinese lessons. The added route covers positive index laws, grouped and ungrouped negative signs, zero and negative indices, and collected forms using positive indices. The scientific notation, binary and optional hexadecimal routes remain planned.

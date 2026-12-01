@@ -1,8 +1,8 @@
-# Secondary MathQuiz — contextual inequalities release v0.19.0
+# Secondary MathQuiz — integral indices checkpoint v0.20.0
 
-73 curriculum families, 36 bilingual author-draft lessons, ten topics and six separate development fixtures. All 237 mapped objectives remain planned. LI07/LI08 and LI-L4 complete implementation of the eight-family/four-lesson Unit 14 plan as author drafts.
+77 curriculum families, 39 bilingual author-draft lessons, eleven topics and six separate development fixtures. All 237 mapped objectives remain planned. LI07/LI08 and LI-L4 complete implementation of the eight-family/four-lesson Unit 14 plan as author drafts.
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#inequalities. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#indices. The portable HTML also opens directly.
 
 Development commands:
 
