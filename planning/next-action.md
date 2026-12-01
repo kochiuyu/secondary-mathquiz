@@ -1,6 +1,10 @@
-# Handoff — Unit 10 binary and denary
+# Handoff — Unit 10 hexadecimal enrichment
 
-v0.22.0 adds IX08–IX09 and IX-L5 as a separate Non-foundation route. The seven Foundation question families and four Foundation lessons are unchanged; site-wide there are 82 curriculum families and 41 bilingual lessons. [Binary release record](../site/planning/release-binary-v1.md). Next: IX10/IX-L6 optional hexadecimal only, with Foundation defaults still unchanged.
+v0.23.0 adds IX10/IX-L6 as optional hexadecimal enrichment, separate from Foundation and binary practice. See the [release record](../site/planning/release-hexadecimal-v1.md). All planned Unit 10 families and lessons now have author drafts, not certified curriculum coverage.
+
+## Prior checkpoint: binary and denary
+
+v0.22.0 adds IX08–IX09 and IX-L5 as a separate Non-foundation route. The seven Foundation question families and four Foundation lessons are unchanged; site-wide there are 82 curriculum families and 41 bilingual lessons. [Binary release record](../site/planning/release-binary-v1.md).
 
 ## Prior checkpoint: scientific notation
 
