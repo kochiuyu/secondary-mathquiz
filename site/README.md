@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Rectangular coordinates v0.25.0
+# Secondary MathQuiz · S1 Organisation of data v0.26.0
 
-100 curriculum families, 54 bilingual author-draft lessons and 13 topics. The [S1 coordinate topic](../planning/topics/coordinates.md) includes an interactive plotting grid, signed coordinate entry, area diagrams and worked transformations. Independent curriculum review is pending.
+108 curriculum families, 58 bilingual author-draft lessons and 14 topics. The [S1 data organisation topic](../planning/topics/organisation.md) includes frequency-table entry, a class-width explorer, independent checks and printable worksheets with worked keys. Independent curriculum review is pending.
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#coordinates. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#organisation. The portable HTML also opens directly.
 
 Development commands:
 
