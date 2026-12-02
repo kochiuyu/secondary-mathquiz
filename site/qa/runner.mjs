@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=94e0fd6a188c';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=1c602087e22f';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -1013,6 +1013,125 @@ document.querySelector('#run').addEventListener('click',async()=>{
     }
    }
    return 'Eight matched questions with student plotting grids and worked keys in English and Traditional Chinese. '+measured+' A4 HTML pages measured.';
+  });
+await step('A65', async () => {
+   const card='#catalogue-grid [href="#topic/js-28"]';
+   await go('year/S1',card);
+   click(card);
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#organisation"]'),'S1 Organisation of data entry');
+   click('#main a[href="#organisation"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#lesson/OD-L1"]'),'data organisation hub');
+   frame.width='390';
+   try {
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile frequency table viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(let i=1;i<=4;i++){
+      const id='OD-L'+i;
+      await go('lesson/'+id,`[data-action="organisation-check"][data-lesson="${id}"]`);
+      assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong data organisation lesson');
+      assert(lang==='zh'?/[\u3400-\u9fff]/u.test(el('h1').textContent):/[a-z]/i.test(el('h1').textContent),'Lesson title language');
+      for(const d of el('#main').querySelectorAll('details'))d.open=true;
+      assert(appDocument().documentElement.scrollWidth<=391,'Lesson overflows the mobile screen '+id);
+     }
+     for(const width of [2,3,6]){
+      change('#od-group-width',String(width));
+      const grouped=el('#od-group-result table');
+      assert(grouped.tBodies[0].rows.length===12/width&&grouped.tFoot.rows[0].cells[1].textContent==='18','Width change lost a class or observation');
+     }
+     click('[data-action="language"]');
+     assert(el('#od-group-width').value==='6'&&el('#od-group-result tbody').rows.length===2,'Changing language reset the comparison');
+     click('[data-action="language"]');
+    }
+    await go('organisation','[data-action="organisation-check"]:not([data-lesson])');
+    click('[data-action="organisation-check"]');
+    await waitFor(()=>latestSession().items[0].id==='OD01'&&appDocument()?.querySelector('#answer-form'),'new data organisation check');
+    assert(latestSession().items.map(q=>q.id).join()==='OD01,OD02,OD03,OD04,OD05,OD06,OD07,OD08','Wrong check families');
+    const reason='I checked the classes and the total.';
+    const rowSelector=i=>`[data-od-row="${i}"]`;
+    for(let i=0;i<8;i++){
+     const q=latestSession().items[i];
+     if(q.contract.type==='frequency-table'){
+      const box=el('.od-entry');
+      assert(box.querySelectorAll('input[data-od-row]').length===q.contract.counts.length,'Missing editable frequency');
+      assert([...box.querySelectorAll('input[data-od-row]')].every(field=>field.labels[0]?.textContent.trim()),'Unlabelled table cell');
+      if(i===1){
+       el('#answer-form').requestSubmit();
+       assert(el('.feedback').textContent.includes('在各行')&&!latestSession().responses[i].attempts.length,'Blank table marked as attempted');
+       input(rowSelector(0),'０');
+       el('#answer-form').requestSubmit();
+       assert(el('.feedback').textContent.includes('非負整數')&&!latestSession().responses[i].attempts.length,'Partial table recorded as a marked attempt');
+       click('[data-action="language"]');
+       await reloadApplication();
+       assert(el(rowSelector(0)).value==='０'&&el(rowSelector(1)).value===''&&el('[data-od-subtotal]').textContent==='0','Table draft lost a zero or blank');
+       q.contract.counts.forEach((n,j)=>input(rowSelector(j),String(n+(j===0?1:0))));
+       el('#answer-form').requestSubmit();
+       assert(latestSession().responses[i].attempts.at(-1).status==='incorrect'&&el('.feedback').textContent.includes('add to'),'Wrong-total feedback missing');
+       input(rowSelector(1),String(q.contract.counts[1]-1));
+       el('#answer-form').requestSubmit();
+       assert(el('.feedback').textContent.includes('Recheck the row'),'Misplaced counts with correct total were not diagnosed');
+      }
+      q.contract.counts.forEach((n,j)=>input(rowSelector(j),String(n).replace(/\d/g,d=>String.fromCharCode(0xff10+Number(d)))));
+      assert(Number(el('[data-od-subtotal]').textContent)===q.model.values.length,'Entered subtotal does not agree with observations');
+      input('#reason-input',reason);
+      el('#answer-form').requestSubmit();
+     }else checkAnswer(q.answer,reason);
+     assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rejected valid answer for '+q.id);
+     assert(appDocument().documentElement.scrollWidth<=391,'Mobile answer form overflow for '+q.id);
+     click('[data-action="next"]');
+    }
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#organisation"]')&&latestSession().completedAt,'frequency table results');
+    assert(el('.metric').textContent.includes('8 / 8'),'Incorrect final answers total');
+    assert(!el('#main').textContent.includes('["'),'Results show a serialised table response');
+   } finally {frame.width='1120';}
+   return 'Four bilingual mobile lessons, all three class widths, labelled table cells, partial drafts after reload, two types of feedback, and eight submitted answers.';
+  });
+  await step('A66', async () => {
+   await go('organisation','[data-action="organisation-paper"]:not([data-lesson])');
+   click('[data-action="organisation-paper"]');
+   await waitFor(()=>currentProfile().paper?.items[0]?.question.id==='OD01'&&appDocument()?.querySelector('#paper-lang'),'data organisation worksheet');
+   for(let i=0;i<8;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
+   assert(currentProfile().paper.items.every(item=>item.lines===6),'Maximum working lines did not persist');
+   let measured=0;
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);
+    const spec=currentProfile().paper,digest=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'worksheet identity');
+    const blanks=spec.items.reduce((n,item)=>n+(item.question.contract.counts?.length||0),0);
+    function checkSheet(doc,key){
+     const questions=doc.querySelectorAll('.paper-question');
+     assert(questions.length===8&&doc.querySelectorAll('.solution').length===(key?8:0),'Wrong worksheet questions or solutions');
+     assert(doc.querySelectorAll('.od-blank').length===(key?0:blanks)&&doc.querySelectorAll('.od-missing').length===(key?0:1),'Student/key missing counts incorrect');
+     assert(doc.querySelectorAll('.paper-work').length===(key?0:48),'Writing space does not match the selected line count');
+     assert(doc.querySelectorAll('.od-values').length===3&&!doc.querySelector('input[data-od-row]'),'Raw example records or printed answer cells incorrect');
+     for(const table of doc.querySelectorAll('.od-table'))assert(table.caption?.textContent&&table.querySelector('th[scope="row"]')&&table.querySelector('th[scope="col"]'),'Missing caption or headers');
+     for(const j of [6,7])assert(questions[j].querySelectorAll('.od-table').length===2,'Regrouping requires both tables');
+     for(const [i,question] of [...questions].entries())assert(question.textContent.includes(spec.items[i].question.prompt[lang]),'Wrong question language or seed');
+    }
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .od-table').length===7&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?8:0),'worksheet mode');
+     checkSheet(el('#paper-pages'),key);
+     const printFrame=document.createElement('iframe');
+     printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     printFrame.srcdoc=printableDocument(spec,digest,key);
+     try{
+      document.body.append(printFrame);
+      await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'printable data worksheet');
+      const doc=printFrame.contentDocument;
+      await doc.fonts.ready;
+      checkSheet(doc,key);
+      for(const page of doc.querySelectorAll('.paper-page')){
+       const rect=page.getBoundingClientRect(),footer=page.querySelector('.paper-footer');
+       assert(Math.abs(rect.height-297*96/25.4)<2&&Math.abs(rect.width-210*96/25.4)<2,'Printed page exceeds A4');
+       assert(page.scrollWidth<=page.clientWidth+1&&footer.textContent.includes(digest.slice(0,12)),'Overflow or mismatched key');
+       for(const question of page.querySelectorAll('.paper-question'))assert(footer.getBoundingClientRect().top-question.getBoundingClientRect().bottom>=3,'Frequency question touches its footer');
+       measured++;
+      }
+     } finally {printFrame.remove();}
+    }
+   }
+   return 'Eight matched questions with blank pupil tables, six working lines, complete worked keys and original records in both languages. '+measured+' A4 HTML pages measured.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

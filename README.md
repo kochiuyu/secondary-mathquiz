@@ -2,6 +2,7 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
+- [S1 Organisation of data lessons, tables and source references](planning/topics/organisation.md)
 - [S1 Rectangular coordinates lessons, practice and source references](planning/topics/coordinates.md)
 - [S1 Polygons lessons, activities and source references](planning/topics/polygons.md)
 - [Live site](https://kochiuyu.github.io/secondary-mathquiz/)
@@ -17,7 +18,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.25.0 draft contains 100 curriculum question families and 54 bilingual lessons across 13 topics. S1 Rectangular coordinates adds a point-plotting grid, axis-parallel distances, polygon areas and forward and inverse point transformations. The six lessons link to eight practice sets and printable worksheets. There are six development fixtures. All 237 curriculum records retain their planned review status.
+The v0.26.0 draft contains 108 curriculum question families and 58 bilingual lessons across 14 topics. S1 Organisation of data adds four lessons and eight practice sets. Pupils count raw observations, complete frequency tables and change the class width to see which questions each grouping can answer. Each lesson links to a printable worksheet. There are six development fixtures. All 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

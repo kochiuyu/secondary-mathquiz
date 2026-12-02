@@ -1,6 +1,6 @@
 # S1 topic sequence
 
-[Rectangular coordinates](topics/coordinates.md) follows [Polygons](topics/polygons.md) on the S1 route. Its six bilingual lessons and eight question families cover JS26.1–26.4. The next topic is **Organisation of data (Unit 28)**. Use the S1 entries in the [year route](../site/curriculum/routes.json) to scope the next draft. Measures of central tendency, errors in measurement, presentation of data and the integrated inquiry activity follow.
+[Organisation of data](topics/organisation.md) follows [Rectangular coordinates](topics/coordinates.md). Its four bilingual lessons and eight practice sets cover JS28.1–28.3. Unit 3 Estimation already has lessons. The next unfinished S1 topic is **Measures of central tendency (Unit 30)**. The suggested route assigns JS30.1, JS30.2 and JS30.4 to S1. See the [year route](../site/curriculum/routes.json) for the later topics.
 
 ## Previous handoff — Unit 10 hexadecimal enrichment
 
