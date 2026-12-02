@@ -4,6 +4,9 @@ import {Q,mark} from '../src/math/exact.mjs';
 import {QuadraticSurd,parseSurd,surdsEquivalent,markSurd} from '../src/math/quadratic-surds.mjs';
 
 const contract=(answer,form)=>({type:'quadratic-surd',version:1,answer,...(form?{form}:{})});
+test('unsupported superscripts and subscripts cannot change a surd answer into adjacent digits',()=>{
+ for(const input of ['sqrt(2²)','sqrt(2₂)'])assert.equal(markSurd(contract('sqrt(22)'),input).status,'unsupported');
+});
 // Independent reference: prime-exponent parity, with a separate fraction reducer.
 function referenceFraction(n,d=1n){
  n=BigInt(n);d=BigInt(d);if(d<0n){n=-n;d=-d;}
