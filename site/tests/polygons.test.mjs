@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {generate} from '../src/math/registry.mjs';
 import {markAnswer} from '../src/math/marking.mjs';
-import {polygonFamilies} from '../src/math/polygons.mjs';
+import {polygonFamilies, polygonFeedback} from '../src/math/polygons.mjs';
 import {polygonLessons, recordedPolygonExamples} from '../src/lessons/polygons.mjs';
 import {polygonDiagram, polygonOutline} from '../src/renderers/polygons.mjs';
 import {polygonHub, polygonLessonView} from '../src/app/polygon-views.mjs';
@@ -49,6 +49,8 @@ test('independent angle, regularity and tiling checks across 400 generator seeds
     assert.equal(regularity.answer, properties[regularity.model.shape]);
     seenShapes.add(regularity.model.shape);
     assert.equal(Number(sum.answer), 180 * sum.model.n - 360);
+    assert.match(polygonFeedback(sum, String(sum.model.n - 2)).zh, /三角形數目/);
+    if (sum.model.n !== 4) assert.match(polygonFeedback(sum, '360°').en, /exterior turns/);
     const n = one.model.n;
     const angle = (n - 2) * 180 / n;
     assert.equal(Number(one.answer), one.model.inverse ? n : angle);
@@ -58,6 +60,7 @@ test('independent angle, regularity and tiling checks across 400 generator seeds
     assert.ok(allTurns.every(t => t > 0 && t < 180));
     assert.equal(allTurns.reduce((total, t) => total + (180 - t), 0), (allTurns.length - 2) * 180);
     turns.add(allTurns.length);
+    if (Number(exterior.answer) !== 90) assert.match(polygonFeedback(exterior, String(180 - Number(exterior.answer))).en, /interior angle/);
     const allowed = {3: '6', 4: '4', 6: '3'};
     assert.equal(tile.answer, allowed[tile.model.n] || 'no-fit');
     fitCases.add(tile.model.n);

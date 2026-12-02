@@ -1,3 +1,4 @@
+import {mark} from './exact.mjs';
 import {seededRandom} from './fixtures.mjs';
 
 export const polygonText = (en, zh) => ({en, zh});
@@ -157,6 +158,24 @@ const pgTasks = {
   PG06: pick => pgDrawing(pick(['triangleTile', 'quadTile'])),
   PG07: () => pgDrawing('equilateral'), PG08: () => pgDrawing('hexagon'), PG09: () => pgDrawing('pentagon')
 };
+
+export function polygonFeedback(q, input) {
+  if (!q.id.startsWith('PG')) return null;
+  const matchesNumber = n => mark({type: 'number', answer: String(n), unit: q.contract.unit}, input).status === 'correct';
+  if (q.id === 'PG02' && matchesNumber(q.model.n - 2)) {
+    return polygonText('That is the number of triangles in a dissection. How many degrees does each triangle contribute?', '這是分割後的三角形數目。每個三角形的內角和是多少度？');
+  }
+  if (q.id === 'PG02' && q.model.n !== 4 && matchesNumber(360)) {
+    return polygonText('One full turn describes the exterior turns. For the interior sum, count the triangles inside the outline.', '一周角描述沿邊界所轉的外角。求內角和時，請數圖形內可分成多少個三角形。');
+  }
+  if (q.id === 'PG03' && !q.model.inverse && matchesNumber(360 / q.model.n)) {
+    return polygonText('You found the turn at one corner. Which angle pairs with it to make a straight angle?', '你算出了在一個頂點轉向的角度。它與哪一個角合成平角？');
+  }
+  if (q.id === 'PG04' && matchesNumber(180 - Number(q.answer))) {
+    return polygonText('That is the interior angle at the last vertex. Follow the incoming side straight ahead and find the turn to the next side.', '這是最後一個頂點的內角。把剛走過的邊向前延長，再找出轉向下一條邊的角度。');
+  }
+  return q.hint;
+}
 
 export function generatePolygon(id, seed, version = 1) {
   if (version !== 1) throw Error('This polygon family version is unavailable.');

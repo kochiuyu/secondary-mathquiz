@@ -835,7 +835,15 @@ document.querySelector('#run').addEventListener('click',async()=>{
    click('[data-action="start-topic"]');
    await waitFor(() => appDocument()?.querySelector('#answer-form'), 'polygon Foundation practice');
    assert(latestSession().items.map(q => q.id).join() === 'PG01,PG02,PG03,PG04', 'An extension entered Foundation practice');
-   return 'Six lessons in both languages at 390px, S1 entry, Foundation scope and a saved manual construction.';
+   const classify = latestSession().items[0];
+   checkAnswer(classify.answer, 'I compared both the sides and angles.');
+   click('[data-action="next"]');
+   const sum = latestSession().items[1];
+   checkAnswer(String(sum.model.n - 2), '');
+   assert(el('.feedback').textContent.includes('三角形數目'), 'Triangle count was mistaken for an angle sum');
+   checkAnswer(sum.answer, 'Each triangle contributes 180 degrees.');
+   assert(latestSession().responses[1].attempts.at(-1).status === 'correct', 'Polygon angle answer was rejected');
+   return 'Six bilingual lessons at 390px, S1 entry, Foundation angle feedback and a saved manual construction.';
   });
   await step('A62', async () => {
    await go('paper', '#paper-setup');
