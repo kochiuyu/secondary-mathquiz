@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {PREFIX} from '../src/app/storage.mjs';
+import {freshProfile,PREFIX} from '../src/app/storage.mjs';
+import {answer,createSession} from '../src/app/session.mjs';
 const data=fs.readFileSync(new URL('../curriculum/catalogue.json',import.meta.url),'utf8');
 const memory=new Map(),root={innerHTML:'',events:{},addEventListener(k,fn){this.events[k]=fn;}};
 const nodes=new Map();
@@ -241,4 +242,33 @@ test('root foundation lessons, bilingual drafts, manual review and matching pape
  location.hash='rational';await click('rational-paper');await waitForPaper();assert.deepEqual(current().paper.items.map(i=>i.question.id),['RI01','RI02','RI03','RI04']);
  assert.match(node('#paper-pages').innerHTML,/<m(?:s?q)?root|<msqrt/);
  location.hash='home';
+});
+
+test('large existing progress backups can be reviewed and restored from paste or file',async()=>{
+ if(document.documentElement.lang==='zh-Hant')await click('language');
+ const source=freshProfile('source','Source learner');
+ for(let i=0;i<55;i++){
+  const session=createSession(['LI05','LI06','LI07','LI08'],'large-backup-'+i,'practice',12);
+  session.items.forEach((question,index)=>answer(session,index,question.answer));
+  session.index=session.items.length-1;
+  session.completedAt=session.createdAt;
+  source.sessions.push(session);
+ }
+ const raw=JSON.stringify({kind:'secondary-mathquiz-progress',schema:1,profile:source},null,2);
+ assert.ok(raw.length>2_000_000);
+ for(const method of ['paste','file']){
+  submit('profile-form',{name:'Restore by '+method});
+  location.hash='progress';
+  assert.doesNotMatch(root.innerHTML,/<textarea[^>]*id="progress-import"[^>]*maxlength/);
+  const targetKey=PREFIX+JSON.parse(memory.get(PREFIX+'profiles')).active;
+  node('#progress-import').value=method==='paste'?raw:'';
+  node('#progress-import-file').files=method==='file'?[new File([raw],'backup.json')]:[];
+  await click('review-progress');
+  assert.match(node('#import-review').innerHTML,/Ready to import 55 sessions/);
+  assert.equal(JSON.parse(memory.get(targetKey)).sessions.length,0);
+  await click('confirm-progress');
+  const restored=JSON.parse(memory.get(targetKey));
+  assert.equal(restored.name,'Restore by '+method);
+  assert.deepEqual(restored.sessions,source.sessions);
+ }
 });

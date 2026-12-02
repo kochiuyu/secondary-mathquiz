@@ -128,3 +128,14 @@ test('paper snapshots keep async exports stable and discard out-of-order preview
  assert.deepEqual(result.spec,newest);assert.equal(result.fingerprint,await identity(newest));
  pending[0].resolve(await identity(pending[0].spec));assert.equal(await first,null);
 });
+
+test('leaving a backup review discards an outstanding file read',async()=>{
+ const review=progressImportReview(),profile=freshProfile();
+ let finish;
+ const file={text:()=>new Promise(resolve=>{finish=resolve;})};
+ const loading=review.reviewFile(file,profile.id);
+ review.cancel();
+ finish('{"kind":"stale read"}');
+ assert.equal(await loading,null);
+ assert.throws(()=>review.apply(profile),/Review this backup/);
+});

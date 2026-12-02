@@ -3389,15 +3389,25 @@ function validateBackup(data){
 
 // A confirmation applies only to the fully validated copy and learner that were reviewed.
 function progressImportReview(){
- let pending=null;
+ let pending=null,generation=0;
+ function cancel(){pending=null;generation++;}
+ function review(data,profileId){
+  cancel();
+  const candidate=validateBackup(structuredClone(data));
+  if(candidate.paper)validatePaper(candidate.paper);
+  pending={profileId,profile:candidate};
+  return {sessions:candidate.sessions.length};
+ }
  return {
-  cancel(){pending=null;},
-  review(data,profileId){
-   pending=null;
-   const candidate=validateBackup(structuredClone(data));
-   if(candidate.paper)validatePaper(candidate.paper);
-   pending={profileId,profile:candidate};
-   return {sessions:candidate.sessions.length};
+  cancel,review,
+  async reviewFile(file,profileId){
+   cancel();
+   const ticket=generation;
+   let text;
+   try{text=await file.text();}
+   catch(error){if(ticket!==generation)return null;throw error;}
+   if(ticket!==generation)return null;
+   return review(JSON.parse(text),profileId);
   },
   apply(current){
    const reviewed=pending;pending=null;
@@ -3473,6 +3483,10 @@ const repo=repository(storage);
 let registry=repo.registry(),profile,storageIssue='',catalogue=[],units=[],currentFeedback=null,menuOpen=false,paperKey=false;
 const preparePreview=previewCoordinator();
 const backupReview=progressImportReview();
+function clearBackupReview(){
+ backupReview.cancel();
+ document.querySelector('#import-review').innerHTML='';
+}
 try{profile=repo.load(registry.active,registry.profiles.find(p=>p.id===registry.active)?.name);}catch{profile=freshProfile(registry.active);storageIssue='version';}
 if(repo.volatile)storageIssue='unavailable';
 const queryParams=new URL(location.href).searchParams;
@@ -3584,7 +3598,7 @@ function resultView(s){
 }
 function progressView(){
  const done=profile.sessions.filter(s=>s.completedAt),ind=done.filter(s=>s.mode==='check').reduce((n,s)=>n+evidenceSummary(s).independentCorrect,0);
- return title('Your progress, with context','有脈絡的學習紀錄',t('Study, assisted practice and independent answers tell you different things.','研習、使用提示的練習與獨立作答，各自提供不同的資訊。'))+`<div class="result-grid"><div class="metric"><strong>${profile.studied.length}</strong><span>${t('Guided examples studied','已研習引導例子')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode!=='check').length}</strong><span>${t('Practice sessions completed','已完成練習')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode==='check').length}</strong><span>${t('Independent checks completed','已完成獨立檢視')}</span></div><div class="metric"><strong>${ind}</strong><span>${t('Fresh first answers correct','新題首次作答正確')}</span></div></div><section class="panel"><h2>${t('Sessions','練習紀錄')}</h2>${profile.sessions.length?profile.sessions.slice().reverse().map(s=>`<a class="session-record" href="#session/${s.id}"><div><strong>${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</strong><span>${new Date(s.createdAt).toLocaleDateString(lang==='zh'?'zh-HK':'en-GB')} · ${s.items.length} ${t('questions','題')}</span></div><span class="pill">${s.completedAt?t('Review','檢視'):t(`Resume ${s.index+1}/${s.items.length}`,`繼續 ${s.index+1}/${s.items.length}`)}</span></a>`).join(''):`<div class="empty-state"><h3>${t('A fresh start','由這裏開始')}</h3><p>${t('Your sessions will appear here when you begin.','開始練習後，紀錄便會顯示於此。')}</p><a class="primary" href="#setup/practice">${t('Start sample practice','開始示例練習')}</a></div>`}</section><div class="two-columns"><section class="panel"><h2>${t('Learners on this device','此裝置的學習者')}</h2><p>${t('Profiles separate local work; they are not password-protected accounts.','個人檔案可分開儲存本機紀錄，並非設有密碼的帳戶。')}</p><form id="profile-form"><label>${t('New learner name','新學習者名稱')}<input name="name" maxlength="40" required placeholder="${t('e.g. Learner 2','例如：學習者 2')}"></label>${button(t('Add learner','新增學習者'),'add-profile','type="submit"','true')}</form></section><section class="panel"><h2>${t('Keep a backup','保留備份')}</h2><p>${t('Export only this learner’s work. Import replaces this learner’s local work after a review step.','只匯出目前學習者的資料。匯入前可先檢視，確認後會取代目前學習者的本機紀錄。')}</p>${button(t('Export progress','匯出進度'),'export-progress','',true)}<details class="import-panel"><summary>${t('Import a backup','匯入備份')}</summary><label>${t('Paste the backup file contents','貼上備份檔內容')}<textarea id="progress-import" rows="5" maxlength="2000000"></textarea></label>${button(t('Review import','檢視匯入資料'),'review-progress','',true)}<div id="import-review"></div></details><details><summary>${t('Reset this learner','重設目前學習者')}</summary><p>${t('Other learners and other websites are unaffected. Export a backup first if needed.','不會影響其他學習者或網站；如有需要，請先匯出備份。')}</p>${button(t('Clear this learner’s work','清除此學習者紀錄'),'reset-profile','',true)}</details></section></div>`;
+ return title('Your progress, with context','有脈絡的學習紀錄',t('Study, assisted practice and independent answers tell you different things.','研習、使用提示的練習與獨立作答，各自提供不同的資訊。'))+`<div class="result-grid"><div class="metric"><strong>${profile.studied.length}</strong><span>${t('Guided examples studied','已研習引導例子')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode!=='check').length}</strong><span>${t('Practice sessions completed','已完成練習')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode==='check').length}</strong><span>${t('Independent checks completed','已完成獨立檢視')}</span></div><div class="metric"><strong>${ind}</strong><span>${t('Fresh first answers correct','新題首次作答正確')}</span></div></div><section class="panel"><h2>${t('Sessions','練習紀錄')}</h2>${profile.sessions.length?profile.sessions.slice().reverse().map(s=>`<a class="session-record" href="#session/${s.id}"><div><strong>${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</strong><span>${new Date(s.createdAt).toLocaleDateString(lang==='zh'?'zh-HK':'en-GB')} · ${s.items.length} ${t('questions','題')}</span></div><span class="pill">${s.completedAt?t('Review','檢視'):t(`Resume ${s.index+1}/${s.items.length}`,`繼續 ${s.index+1}/${s.items.length}`)}</span></a>`).join(''):`<div class="empty-state"><h3>${t('A fresh start','由這裏開始')}</h3><p>${t('Your sessions will appear here when you begin.','開始練習後，紀錄便會顯示於此。')}</p><a class="primary" href="#setup/practice">${t('Start sample practice','開始示例練習')}</a></div>`}</section><div class="two-columns"><section class="panel"><h2>${t('Learners on this device','此裝置的學習者')}</h2><p>${t('Profiles separate local work; they are not password-protected accounts.','個人檔案可分開儲存本機紀錄，並非設有密碼的帳戶。')}</p><form id="profile-form"><label>${t('New learner name','新學習者名稱')}<input name="name" maxlength="40" required placeholder="${t('e.g. Learner 2','例如：學習者 2')}"></label>${button(t('Add learner','新增學習者'),'add-profile','type="submit"','true')}</form></section><section class="panel"><h2>${t('Keep a backup','保留備份')}</h2><p>${t('Export only this learner’s work. Import replaces this learner’s local work after a review step.','只匯出目前學習者的資料。匯入前可先檢視，確認後會取代目前學習者的本機紀錄。')}</p>${button(t('Export progress','匯出進度'),'export-progress','',true)}<details class="import-panel"><summary>${t('Import a backup','匯入備份')}</summary><label>${t('Choose a progress backup file','選擇學習進度備份檔')}<input id="progress-import-file" type="file" accept=".json,application/json"></label><label>${t('Or paste the backup file contents','或貼上備份檔內容')}<textarea id="progress-import" rows="5"></textarea></label>${button(t('Review import','檢視匯入資料'),'review-progress','',true)}<div id="import-review"></div></details><details><summary>${t('Reset this learner','重設目前學習者')}</summary><p>${t('Other learners and other websites are unaffected. Export a backup first if needed.','不會影響其他學習者或網站；如有需要，請先匯出備份。')}</p>${button(t('Clear this learner’s work','清除此學習者紀錄'),'reset-profile','',true)}</details></section></div>`;
 }
 function paperView(){
  const spec=profile.paper;
@@ -3624,6 +3638,10 @@ root.addEventListener('submit',e=>{
  }catch(err){error(err.message);}
 });
 root.addEventListener('input',e=>{
+ if(e.target.id==='progress-import'){
+  document.querySelector('#progress-import-file').value='';
+  clearBackupReview();
+ }
  const s=active();
  if(s&&['sci-coefficient','sci-exponent'].includes(e.target.id)){
   const field=document.querySelector('#answer-input'), c=document.querySelector('#sci-coefficient').value, x=document.querySelector('#sci-exponent').value;
@@ -3638,6 +3656,10 @@ root.addEventListener('input',e=>{
  if(e.target.id==='paper-title'&&profile.paper){profile.paper.title=e.target.value;save();refreshPaper().catch(err=>error(err.message));}
 });
 root.addEventListener('change',e=>{
+ if(e.target.id==='progress-import-file'){
+  document.querySelector('#progress-import').value='';
+  clearBackupReview();
+ }
  try{
   if(e.target.id==='profile-select'){registry.active=e.target.value;repo.saveRegistry(registry);profile=repo.load(registry.active,registry.profiles.find(p=>p.id===registry.active).name);storageIssue=repo.volatile?'unavailable':'';currentFeedback=null;go('home');render();}
   if(e.target.id==='year-filter'){filters.year=e.target.value;saveFilters();if(location.hash.startsWith('#year/'))go(filters.year==='all'?'catalogue':'year/'+filters.year);else filterCatalogue();}
@@ -3707,12 +3729,15 @@ root.addEventListener('click',async e=>{
   if(action==='retry-session'){const s=profile.sessions.find(s=>s.id===control.dataset.session);start([...new Set(s.items.map(q=>q.id))],'check',s.items.length);}
   if(action==='export-progress')download('secondary-mathquiz-progress.json',JSON.stringify({kind:'secondary-mathquiz-progress',schema:1,profile},null,2));
   if(action==='review-progress'){
-   backupReview.cancel();document.querySelector('#import-review').innerHTML='';
-   const text=document.querySelector('#progress-import').value;if(text.length>2000000)throw Error('Backup too large.');const reviewed=backupReview.review(JSON.parse(text),profile.id);
+   clearBackupReview();
+   const file=document.querySelector('#progress-import-file').files?.[0];
+   const reviewed=file ? await backupReview.reviewFile(file,profile.id)
+     : backupReview.review(JSON.parse(document.querySelector('#progress-import').value),profile.id);
+   if(!reviewed)return;
    document.querySelector('#import-review').innerHTML=`<div class="notice"><p>${esc(t(`Ready to import ${reviewed.sessions} sessions into ${profile.name}. This replaces this profile’s current work.`,`將把 ${reviewed.sessions} 個練習紀錄匯入 ${profile.name}，並取代目前檔案的紀錄。`))}</p>${button(t('Replace this profile’s work','取代此學習者的紀錄'),'confirm-progress','',true)} ${button(t('Cancel import','取消匯入'),'cancel-progress','',true)}</div>`;
   }
   if(action==='confirm-progress'){profile=backupReview.apply(profile);save();render();}
-  if(action==='cancel-progress'){backupReview.cancel();document.querySelector('#import-review').innerHTML='';}
+  if(action==='cancel-progress')clearBackupReview();
   if(action==='reset-profile'){profile={...freshProfile(profile.id,profile.name),revision:profile.revision};save();render();}
   if(action==='import-paper'){const text=document.querySelector('#paper-import').value;if(text.length>1000000)throw Error('Paper too large.');profile.paper=validatePaper(JSON.parse(text));save();render();}
   if(action==='export-paper')download('secondary-mathquiz-paper.json',JSON.stringify(profile.paper,null,2));
