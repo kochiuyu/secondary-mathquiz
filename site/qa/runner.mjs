@@ -18,17 +18,30 @@ async function waitFor(predicate,message,timeout=7000){
  }
  throw new Error('Timed out: '+message);
 }
-function waitForAppNavigation(navigate,message,selector='.workspace'){
- const previous=appDocument();
+function waitForAppNavigation(navigate,message,selector='.workspace',retryStoppedReload=false){
+ let previous=appDocument();
  navigate();
  // A cold bundled page can take longer than a same-document UI update.
  // Require the new document so a previous successful run cannot satisfy this wait.
  return waitFor(()=>{
   const current=appDocument();
-  return current&&current!==previous&&current.readyState==='complete'&&current.querySelector(selector);
+  if(!current||current===previous||current.readyState!=='complete')return false;
+  const rendered=current.querySelector(selector);
+  if(rendered)return rendered;
+  // A stopped iframe load can report 'complete' before parsing finishes or the
+  // app module runs. Retry that specific navigation once, on a new browser task.
+  const navigation=current.defaultView.performance.getEntriesByType('navigation')[0];
+  if(retryStoppedReload&&navigation?.type==='reload'&&navigation.domComplete>0&&navigation.domInteractive===0){
+   retryStoppedReload=false;previous=current;setTimeout(navigate,0);
+  }
+  return false;
  },message,45000);
 }
-function reloadApplication(){return waitForAppNavigation(()=>frame.contentWindow.location.reload(),'application reload');}
+async function reloadApplication(){
+ // Give an immediately preceding route or language change its own browser task.
+ await new Promise(resolve=>setTimeout(resolve,0));
+ return waitForAppNavigation(()=>frame.contentWindow.location.reload(),'application reload','.workspace',true);
+}
 function el(selector){const element=appDocument()?.querySelector(selector);assert(element,'Missing application control: '+selector);return element;}
 function click(selector){const element=el(selector);assert(!element.disabled,'Disabled application control: '+selector);element.click();}
 function input(selector,value){const element=el(selector);element.value=value;element.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));}
