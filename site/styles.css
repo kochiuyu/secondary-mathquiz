@@ -42,3 +42,5 @@
 .scientific-pair label{display:block;font-size:.88rem}
 .scientific-pair .answer-input{width:100%;min-width:0}
 .scientific-symbol{padding-bottom:.65rem;white-space:nowrap;font-weight:650}
+
+.rc-plot{min-width:0;padding:0;border:0}.rc-plot legend{font-weight:700}.rc-plot-surface{border:1px solid #aabcc2;border-radius:8px;padding:0 6px}.rc-plot-surface:focus-visible{outline:3px solid #176d65;outline-offset:3px}.rc-plot-surface svg{cursor:crosshair}.rc-plot-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.rc-plot-buttons button{min-height:40px;padding:5px 10px}#rc-plot-status{font-weight:600}

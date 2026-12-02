@@ -19,7 +19,7 @@ export function markingGuide(item,lang='en'){
  const guidance=reasonGuidance(q,lang);
  if(q.contract.type==='manual')return (zh?`全題 ${m} 分需人工評閱。`:m===1?'The single mark requires manual review. ':`All ${marks(m)} require manual review. `)+guidance;
  if(q.manualReason||guidance){
-  const answer=q.contract.type==='linear-inequality'?(zh?'實數不等式':'Real inequality'):zh?(q.options?'選項':'數值'):(q.options?'Selection':'Final value');
+  const answer=q.contract.type==='ordered-pair'?(zh?'序偶':'Ordered pair'):q.contract.type==='linear-inequality'?(zh?'實數不等式':'Real inequality'):zh?(q.options?'選項':'數值'):(q.options?'Selection':'Final value');
   if(m===1)return zh?`${answer}：1 分。書面理由仍需人工評閱；本題未另設理由分。${guidance}`:`${answer}: 1 mark. The written reason still requires manual review; no separate reason mark is allocated. ${guidance}`;
   return zh?`${answer}：${Math.ceil(m/2)} 分；理由：${Math.floor(m/2)} 分（人工評閱）。${guidance}`:`${answer}: ${marks(Math.ceil(m/2))}; reason: ${marks(Math.floor(m/2))} (manual review). ${guidance}`;
  }

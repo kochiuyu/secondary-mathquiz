@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.24.0';
+export const acceptanceVersion='0.25.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -17,7 +17,9 @@ export const automaticChecks=[
  ['A56','Binary opt-in and Foundation defaults'],['A57','Bilingual binary input and draft retention'],['A58','Matching bilingual binary worksheet and key'],
  ['A59','Hexadecimal enrichment, opt-in and exact input'],['A60','Bilingual hexadecimal worksheet and key'],
  ['A61','Bilingual S1 polygon lessons, Foundation practice and manual construction'],
- ['A62','Polygon papers, answer keys, drawings and A4 layout in both languages']
+ ['A62','Polygon papers, answer keys, drawings and A4 layout in both languages'],
+ ['A63','Bilingual S1 coordinate lessons, plotting and point transformations'],
+ ['A64','Coordinate worksheets, worked answer grids and bilingual A4 layout']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

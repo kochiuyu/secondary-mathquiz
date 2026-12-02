@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=05f1660b9038';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=94e0fd6a188c';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -900,6 +900,119 @@ document.querySelector('#run').addEventListener('click',async()=>{
     }
    }
    return 'All nine families with matching student and key documents in both languages. ' + measured + ' A4 HTML pages measured.';
+  });
+  await step('A63', async () => {
+   await go('year/S3','#catalogue-grid [href="#topic/js-26"]');
+   const unitCard='#catalogue-grid [href="#topic/js-26"]';
+   await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value==='S3' && /Planned|規劃中/.test(el(unitCard+' .pill').textContent),'later coordinate objectives marked as planned');
+   assert(el(unitCard+' .topic-bottom').textContent.includes('6'),'S3 coordinate objective count');
+   await go('year/S1','#catalogue-grid [href="#topic/js-26"]');
+   await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value==='S1' && /Pilot draft|試點初稿/.test(el(unitCard+' .pill').textContent),'S1 coordinate practice available');
+   assert(el(unitCard+' .topic-bottom').textContent.includes('4'),'S1 coordinate objective count');
+   click(unitCard);
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#coordinates"]'),'S1 coordinate lessons');
+   click('#main a[href="#coordinates"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#lesson/RC-L1"]'),'coordinate topic hub');
+   frame.width='390';
+   await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile coordinate viewport');
+   for(const lang of ['en','zh']){
+    if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+    for(let i=1;i<=6;i++){
+     const id='RC-L'+i;
+     await go('lesson/'+id,`[data-action="coordinates-check"][data-lesson="${id}"]`);
+     assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong coordinate lesson');
+     assert(lang==='zh'?/[\u3400-\u9fff]/u.test(el('h1').textContent):/[a-z]/i.test(el('h1').textContent),'Untranslated coordinate title');
+     for(const d of el('#main').querySelectorAll('details'))d.open=true;
+     assert(el('#main').querySelectorAll('svg.coordinate-plane[aria-label]').length>=2,'Missing coordinate diagrams');
+     assert(appDocument().documentElement.scrollWidth<=391,'Coordinate lesson overflows at 390px: '+id);
+    }
+   }
+   await go('coordinates','[data-action="coordinates-check"]:not([data-lesson])');
+   click('[data-action="coordinates-check"]');
+   await waitFor(()=>appDocument()?.querySelector('#answer-input')&&latestSession().items[0].id==='RC01','eight coordinate families');
+   assert(latestSession().items.map(q=>q.id).join()==='RC01,RC02,RC03,RC04,RC05,RC06,RC07,RC08','S1 coordinate check has incorrect scope');
+   const reading=latestSession().items[0];
+   checkAnswer('（2，）');
+   assert(el('.feedback').textContent.includes('逗號')&&!latestSession().responses[0].attempts.length,'Invalid ordered pair counted or feedback untranslated');
+   checkAnswer(reading.answer,'先看橫坐標，再看縱坐標。');
+   click('[data-action="next"]');
+   const plot=latestSession().items[1], tick=plot.diagram.tick, field='.rc-plot [name="answer"]';
+   assert(el(field).value==='' && el('[data-rc-selection]').getAttribute('visibility')==='hidden','Point appeared before selection');
+   el('#answer-form').requestSubmit();
+   assert(!latestSession().responses[1].attempts.length,'Empty plot earned an attempt');
+   const surface=el('[data-rc-surface]');
+   surface.focus();
+   surface.dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+   assert(el(field).value===`(${-tick}, 0)`,'Left arrow did not place a point one grid interval away');
+   click('[data-rc-move="up"]');
+   assert(el(field).value===`(${-tick}, ${tick})`,'Direction button ignored grid scale');
+   click('[data-action="language"]');
+   await reloadApplication();
+   assert(el(field).value===`(${-tick}, ${tick})`&&el('#rc-plot-status').textContent.includes('P plotted'),'Plot draft did not survive language change and reload');
+   click('[data-rc-move="origin"]');
+   assert(el(field).value==='(0, 0)','Origin must be explicitly selectable');
+   const svg=el('[data-rc-surface] svg'), [x,y]=plot.contract.point;
+   const tickLabels=[...svg.querySelectorAll('.rc-ticks text')];
+   const xLabel=tickLabels.filter((_,i)=>i%2===0).find(t=>Number(t.textContent)===x);
+   const yLabel=tickLabels.filter((_,i)=>i%2===1).find(t=>Number(t.textContent)===y);
+   const local=new frame.contentWindow.DOMPoint(Number(xLabel.getAttribute('x')),Number(yLabel.getAttribute('y'))-4);
+   const screen=local.matrixTransform(svg.getScreenCTM());
+   svg.dispatchEvent(new frame.contentWindow.MouseEvent('click',{bubbles:true,clientX:screen.x,clientY:screen.y}));
+   assert(el(field).value===plot.answer,'Pointer plotted a different intersection');
+   input('#reason-input','I used the scale and moved horizontally first.');
+   el('#answer-form').requestSubmit();
+   assert(latestSession().responses[1].attempts.at(-1).status==='correct','Plotted point was rejected');
+   assert(appDocument().documentElement.scrollWidth<=391,'Plot controls overflow at 390px');
+   for(let i=2;i<8;i++){
+    click('[data-action="next"]');
+    const q=latestSession().items[i];
+    const value=q.contract.type==='ordered-pair'?q.answer.replace('(','（').replace(',','，').replace(')','）'):q.answer;
+    checkAnswer(value,'I used the labelled grid.');
+    assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rejected coordinate answer '+q.id);
+   }
+   click('[data-action="next"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#coordinates"]')&&!!latestSession().completedAt,'coordinate results');
+   assert(el('.metric').textContent.includes('8 / 8'),'Incorrect coordinate total');
+   frame.width='1120';
+   return 'Six bilingual mobile lessons and eight submitted families, including ordered-pair feedback, arrow and pointer plotting, persistence and results.';
+  });
+  await step('A64', async () => {
+   await go('coordinates','[data-action="coordinates-paper"]:not([data-lesson])');
+   click('[data-action="coordinates-paper"]');
+   await waitFor(()=>currentProfile().paper?.items[0]?.question.id==='RC01'&&!!appDocument()?.querySelector('#paper-lang'),'coordinate paper');
+   let measured=0;
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);
+    const spec=currentProfile().paper, digest=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'coordinate paper identity');
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .coordinate-figure').length===8 && appDocument().querySelectorAll('#paper-pages .solution').length===(key?8:0),'coordinate preview mode');
+     const printFrame=document.createElement('iframe');
+     printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     printFrame.srcdoc=printableDocument(spec,digest,key);
+     try{
+      document.body.append(printFrame);
+      await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'coordinate printable document');
+      const doc=printFrame.contentDocument;
+      await doc.fonts.ready;
+      assert(doc.querySelectorAll('.coordinate-figure').length===8,'Printed coordinate question missing');
+      assert(!!doc.querySelector('[data-kind="plot"] [data-rc-label="P"]')===key,'Student/key plotting grid incorrect');
+      for(const page of doc.querySelectorAll('.paper-page')){
+       const rect=page.getBoundingClientRect(), footer=page.querySelector('.paper-footer');
+       assert(Math.abs(rect.height-297*96/25.4)<2 && Math.abs(rect.width-210*96/25.4)<2,'Coordinate page grew outside A4');
+       assert(page.scrollWidth<=page.clientWidth+1 && footer.textContent.includes(digest.slice(0,12)),'Overflow or mismatched coordinate key');
+       for(const question of page.querySelectorAll('.paper-question')){
+        const grid=question.querySelector('svg.coordinate-plane').getBoundingClientRect();
+        assert(grid.width>=220 && grid.height>=220,'Printed grid too small to mark');
+        assert(footer.getBoundingClientRect().top-question.getBoundingClientRect().bottom>=3,'Coordinate question touches footer');
+       }
+       measured++;
+      }
+     } finally {printFrame.remove();}
+    }
+   }
+   return 'Eight matched questions with student plotting grids and worked keys in English and Traditional Chinese. '+measured+' A4 HTML pages measured.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}
