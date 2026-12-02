@@ -2,6 +2,7 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
+- [S1 Measures of central tendency lessons, practice and source references](planning/topics/central-tendency.md)
 - [S1 Organisation of data lessons, tables and source references](planning/topics/organisation.md)
 - [S1 Rectangular coordinates lessons, practice and source references](planning/topics/coordinates.md)
 - [S1 Polygons lessons, activities and source references](planning/topics/polygons.md)
@@ -18,7 +19,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.26.0 draft contains 108 curriculum question families and 58 bilingual lessons across 14 topics. S1 Organisation of data adds four lessons and eight practice sets. Pupils count raw observations, complete frequency tables and change the class width to see which questions each grouping can answer. Each lesson links to a printable worksheet. There are six development fixtures. All 237 curriculum records retain their planned review status.
+The v0.27.0 draft contains 116 curriculum question families and 62 bilingual lessons across 15 topics. S1 Measures of central tendency adds four lessons and eight practice sets. Pupils calculate means, medians and modes, change a waiting time to compare the three measures, and evaluate claims against the data. Each lesson links to a printable worksheet. There are six development fixtures. All 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

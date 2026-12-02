@@ -279,8 +279,8 @@ test('the English and Chinese overview counts match the linked topic and lesson 
   if(language==='zh')await click('language');
   location.hash='home';
   const home=root.innerHTML,links=home.match(/<section class="panel pilot-start">[\s\S]*?<\/section>/)[0];
-  const routes=[...links.matchAll(/href="#([a-z]+)"/g)].map(match=>match[1]);
-  assert.ok(routes.includes('indices'));
+  const routes=[...links.matchAll(/href="#([a-z][a-z0-9-]*)"/g)].map(match=>match[1]);
+  assert.ok(routes.includes('indices')&&routes.includes('central-tendency'));
   assert.equal(new Set(routes).size,routes.length);
   const lessons=new Set();
   for(const route of routes){
