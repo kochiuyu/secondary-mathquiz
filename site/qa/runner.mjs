@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=1c602087e22f';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=0f7a3b03ca2c';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -1132,6 +1132,114 @@ await step('A65', async () => {
     }
    }
    return 'Eight matched questions with blank pupil tables, six working lines, complete worked keys and original records in both languages. '+measured+' A4 HTML pages measured.';
+  });
+await step('A67',async()=>{
+   const card='#catalogue-grid [href="#topic/js-30"]';
+   for(const [year,objectiveCount] of [['S2',3],['S1',3]]){
+    await go('year/'+year,card);
+    await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value===year&&
+      (year==='S1'?/Pilot draft|試點初稿/:/Planned|規劃中/).test(el(card+' .pill').textContent),'correct Unit 30 year scope');
+    assert(el(card+' .topic-bottom').textContent.includes(String(objectiveCount)),'Unit 30 year scope includes the wrong objectives');
+   }
+   click(card);
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#central-tendency"]'),'Unit 30 topic');
+   click('#main a[href="#central-tendency"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#lesson/CT-L1"]'),'central tendency hub');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile averages viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(let i=1;i<=4;i++){
+      const id='CT-L'+i;
+      await go('lesson/'+id,`[data-action="central-tendency-check"][data-lesson="${id}"]`);
+      assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong central tendency lesson');
+      assert(lang==='zh'?/[\u3400-\u9fff]/u.test(el('h1').textContent):/[a-z]/i.test(el('h1').textContent),'Untranslated lesson heading');
+      for(const details of el('#main').querySelectorAll('details'))details.open=true;
+      assert(el('#main').querySelectorAll('.ct-material').length>=2,'Worked records missing');
+      assert(appDocument().documentElement.scrollWidth<=391,'Central tendency lesson overflows at 390px');
+     }
+     for(const [wait,mean,median] of [[37,'10','4'],[1,'2.8','3'],[3,'3.2','3']]){
+      change('#ct-last-wait',String(wait));
+      assert(el('[data-ct-stat="revised-mean"]').textContent===mean&&el('[data-ct-stat="revised-median"]').textContent===median,'Changing one observation produced wrong measures');
+      assert(el('[data-ct-stat="original-mean"]').textContent==='4','Original records changed');
+     }
+     click('[data-action="language"]');
+     assert(el('#ct-last-wait').value==='3'&&/3[,、] ?4/.test(el('[data-ct-stat="revised-modes"]').textContent),'Tied modes or selected wait lost at language switch');
+     click('[data-action="language"]');
+    }
+    await go('central-tendency','[data-action="central-tendency-check"]:not([data-lesson])');
+    click('[data-action="central-tendency-check"]');
+    await waitFor(()=>latestSession().items[0].id==='CT01'&&!!appDocument()?.querySelector('#answer-input'),'eight-family averages check');
+    assert(latestSession().items.map(q=>q.id).join()==='CT01,CT02,CT03,CT04,CT05,CT06,CT07,CT08','Unexpected S1 check scope');
+    const reason='I checked the ordered positions or frequencies.';
+    for(let i=0;i<8;i++){
+     const q=latestSession().items[i];
+     if(q.id==='CT05'){
+      el('#answer-form').requestSubmit();
+      assert(!latestSession().responses[i].attempts.length,'Blank modes counted as an attempt');
+      checkAnswer('２、２');
+      assert(!latestSession().responses[i].attempts.length&&el('.feedback').textContent.includes('列出一次'),'Duplicate modes were accepted or the feedback was untranslated');
+      click('[data-action="no-mode"]');
+      assert(el('#answer-input').value==='∅','No-mode action did not produce an explicit answer');
+      click('[data-action="language"]');
+      await reloadApplication();
+      assert(el('#answer-input').value==='∅'&&latestSession().responses[i].input==='∅','Explicit no-mode draft lost across reload or language switch');
+      const typed=[...q.contract.modes].reverse().map(n=>String(n).replace(/\d/g,d=>String.fromCharCode(0xff10+Number(d)))).join('、');
+      checkAnswer(typed||'∅',reason);
+     }else checkAnswer(q.answer,reason);
+     assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rejected correct answer for '+q.id);
+     assert(appDocument().documentElement.scrollWidth<=391,'Mobile answer form overflow for '+q.id);
+     click('[data-action="next"]');
+    }
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#central-tendency"]')&&latestSession().completedAt,'central tendency check results');
+    assert(el('.metric').textContent.includes('8 / 8'),'Unexpected checked result total');
+   }finally{frame.width='1120';}
+   return 'Four bilingual lessons at 390px, changes to one wait, explicit and tied modes, retained drafts and all eight submitted families.';
+  });
+  await step('A68',async()=>{
+   await go('central-tendency','[data-action="central-tendency-paper"]:not([data-lesson])');
+   click('[data-action="central-tendency-paper"]');
+   await waitFor(()=>currentProfile().paper?.items[0]?.question.id==='CT01'&&appDocument()?.querySelector('#paper-lang'),'central tendency worksheet');
+   for(let i=0;i<8;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
+   let measured=0;
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);
+    const spec=currentProfile().paper,digest=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'central tendency paper identity');
+    function checkSheet(doc,key){
+     const questions=doc.querySelectorAll('.paper-question');
+     assert(questions.length===8&&doc.querySelectorAll('.ct-material').length===8,'Wrong number of questions or data displays');
+     assert(doc.querySelectorAll('.solution').length===(key?8:0)&&doc.querySelectorAll('.paper-work').length===(key?0:48),'Wrong solutions or working space');
+     assert(doc.querySelectorAll('.ct-missing').length===(key?0:1),'Missing observation revealed or left unresolved');
+     assert(!!questions[2].querySelector('.ct-middle')===key,'Median positions leaked or missing');
+     assert(questions[3].querySelectorAll('thead th').length===(key?3:2),'Ungrouped rank guidance missing or leaked');
+     assert(!!questions[4].querySelector('.ct-table')===key,'Mode frequencies leaked or missing');
+     for(const [i,node] of [...questions].entries())assert(node.textContent.includes(spec.items[i].question.prompt[lang]),'Language or question snapshot mismatch');
+    }
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .ct-material').length===8&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?8:0),'central tendency preview mode');
+     checkSheet(el('#paper-pages'),key);
+     const printFrame=document.createElement('iframe');
+     printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     printFrame.srcdoc=printableDocument(spec,digest,key);
+     try{
+      document.body.append(printFrame);
+      await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'printable central tendency paper');
+      const doc=printFrame.contentDocument;await doc.fonts.ready;checkSheet(doc,key);
+      if(key)assert(doc.querySelector('.ct-middle .sr-only').getBoundingClientRect().width<=1,'Screen-reader annotation occupies printed working space');
+      for(const page of doc.querySelectorAll('.paper-page')){
+       const rect=page.getBoundingClientRect(),footer=page.querySelector('.paper-footer');
+       assert(Math.abs(rect.height-297*96/25.4)<2&&Math.abs(rect.width-210*96/25.4)<2,'Averages worksheet exceeds A4');
+       assert(page.scrollWidth<=page.clientWidth+1&&footer.textContent.includes(digest.slice(0,12)),'Worksheet overflow or wrong identity');
+       for(const question of page.querySelectorAll('.paper-question'))assert(footer.getBoundingClientRect().top-question.getBoundingClientRect().bottom>=3,'Question overlaps the footer');
+       measured++;
+      }
+     }finally{printFrame.remove();}
+    }
+   }
+   return 'Matched English and Traditional Chinese pupil sheets and worked keys, checked with six working lines. '+measured+' A4 HTML pages measured.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

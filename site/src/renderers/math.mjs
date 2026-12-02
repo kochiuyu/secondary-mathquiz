@@ -8,6 +8,7 @@ import {estimationDiagram} from './estimation-diagrams.mjs';
 import {ratioDiagram} from './ratio-diagrams.mjs';
 import {percentageDiagram} from './percentage-diagrams.mjs';
 import {basicDiagram} from './basic-diagrams.mjs';
+import {centralDiagram} from './central-tendency.mjs';
 import {organisationDiagram} from './organisation.mjs';
 import {coordinateDiagram} from './coordinates.mjs';
 import {polygonDiagram} from './polygons.mjs';
@@ -37,6 +38,7 @@ export function math(text,id='',lang='en'){
 export function diagram(q,lang='en',worked=false){
  if(!q.diagram)return '';
  const d=q.diagram;
+ if (d.type === 'central-data') return centralDiagram(q,lang,worked);
  if (d.type === 'organisation-data') return organisationDiagram(q, lang, worked);
  if (d.type === 'coordinate-grid') return coordinateDiagram(d, lang, worked);
  if (d.type === 'polygon-model') return polygonDiagram(d, lang, worked);

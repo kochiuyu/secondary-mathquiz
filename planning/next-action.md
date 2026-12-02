@@ -1,6 +1,6 @@
 # S1 topic sequence
 
-[Organisation of data](topics/organisation.md) follows [Rectangular coordinates](topics/coordinates.md). Its four bilingual lessons and eight practice sets cover JS28.1–28.3. Unit 3 Estimation already has lessons. The next unfinished S1 topic is **Measures of central tendency (Unit 30)**. The suggested route assigns JS30.1, JS30.2 and JS30.4 to S1. See the [year route](../site/curriculum/routes.json) for the later topics.
+[Measures of central tendency](topics/central-tendency.md) follows [Organisation of data](topics/organisation.md). Its four bilingual lessons and eight practice sets cover JS30.1, JS30.2 and JS30.4. The S1 percentages objectives already have lessons. The next unfinished S1 topic is **Errors in measurement (Unit 15)**, covering JS15.1–JS15.4. See the [year route](../site/curriculum/routes.json) for the later topics.
 
 ## Previous handoff — Unit 10 hexadecimal enrichment
 
