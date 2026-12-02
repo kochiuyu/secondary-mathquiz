@@ -1313,12 +1313,12 @@ const fixtureFamilies=[
  {id:'fraction',title:{en:'Exact fractions',zh:'分數的準確值'},objective:'JS-1-6',topic:'js-1',contract:'number'}
 ];
 function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
-function random(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function seededRandom(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function generateFixture(id,seed,version=FIXTURE_VERSION){
  if(![1,FIXTURE_VERSION].includes(version))throw new Error('This question version is unavailable. Keep the original prototype to reopen it.');
  if(typeof seed!=='string'||seed.length>80)throw new Error('Invalid seed.');
  const family=fixtureFamilies.find(f=>f.id===id);if(!family)throw new Error('Unknown question family.');
- const r=random(id+':'+seed),int=(a,b)=>Math.floor(r()*(b-a+1))+a;
+ const r=seededRandom(id+':'+seed),int=(a,b)=>Math.floor(r()*(b-a+1))+a;
  const q={id,seed,version,objective:family.objective,marks:2,lines:3};
  const B=(en,zh)=>({en,zh});
  if(id==='signed'){
@@ -2157,9 +2157,34 @@ const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...ine
 function generate(id,seed,version){
  return radixFamilies.some(f=>f.id===id)?generateRadixFamily(id,seed,version??1):scientificFamilies.some(f=>f.id===id)?generateScientificFamily(id,seed,version??1):indexFamilies.some(f=>f.id===id)?generateIndexFamily(id,seed,version??1):inequalityContextFamilies.some(f=>f.id===id)?generateInequalityContext(id,seed,version??1):inequalitySolvingFamilies.some(f=>f.id===id)?generateInequalitySolving(id,seed,version??1):inequalityConceptFamilies.some(f=>f.id===id)?generateInequalityConcept(id,seed,version??1):constructionFamilies.some(f=>f.id===id)?generateConstruction(id,seed,version??1):surdFamilies.some(f=>f.id===id)?generateSurd(id,seed,version??1):rationalFamilies.some(f=>f.id===id)?generateRational(id,seed,version??1):estimationFamilies.some(f=>f.id===id)?generateEstimation(id,seed,version??1):ratioFamilies.some(f=>f.id===id)?generateRatio(id,seed,version??1):percentageFamilies.some(f=>f.id===id)?generatePercentage(id,seed,version??1):basicFamilies.some(f=>f.id===id)?generateBasic(id,seed,version??1):angleFamilies.some(f=>f.id===id)?generateAngle(id,seed,version??1):equationFamilies.some(f=>f.id===id)?generateEquation(id,seed,version??1):expressionFamilies.some(f=>f.id===id)?generateExpression(id,seed,version??1):curriculumFamilies.some(f=>f.id===id)?generateCurriculum(id,seed,version??1):generateFixture(id,seed,version??FIXTURE_VERSION);
 }
+const familyById=new Map(families.map(family=>[family.id,family]));
+
+function sampleFamilyIds(ids,seed,count){
+ const random=seededRandom('topic-selection:'+seed);
+ const groups=new Map();
+ for(const id of ids){
+  const topic=familyById.get(id).topic;
+  if(!groups.has(topic))groups.set(topic,[]);
+  groups.get(topic).push(id);
+ }
+ const selected=[];
+ // Give each remaining topic one turn per round. Draw families without replacement.
+ while(selected.length<count){
+  const round=[...groups.values()].filter(group=>group.length);
+  while(round.length&&selected.length<count){
+   const [group]=round.splice(Math.floor(random()*round.length),1);
+   const [id]=group.splice(Math.floor(random()*group.length),1);
+   selected.push(id);
+  }
+ }
+ return selected;
+}
+
 function makeItems(ids,seed,count=6){
- if(!Array.isArray(ids)||!ids.length||ids.some(id=>!families.some(f=>f.id===id))||!Number.isInteger(count)||count<1||count>12)throw Error('Choose 1–12 questions and at least one available set.');
- return Array.from({length:count},(_,i)=>generate(ids[i%ids.length],`${seed}:${i}`));
+ if(!Array.isArray(ids)||!ids.length||ids.some(id=>!familyById.has(id))||!Number.isInteger(count)||count<1||count>12)throw Error('Choose 1–12 questions and at least one available set.');
+ // Keep the authored sequence when every selected family fits.
+ const order=ids.length>count?sampleFamilyIds(ids,seed,count):ids;
+ return Array.from({length:count},(_,i)=>generate(order[i%order.length],`${seed}:${i}`));
 }
 
 // src/lessons/indices.mjs
