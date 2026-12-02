@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Polygons v0.24.0
+# Secondary MathQuiz · S1 Rectangular coordinates v0.25.0
 
-92 curriculum families, 48 bilingual author-draft lessons and 12 topics. The [Polygons topic](../planning/topics/polygons.md) includes angle calculations, tiling tasks and compass constructions. Independent curriculum review is pending.
+100 curriculum families, 54 bilingual author-draft lessons and 13 topics. The [S1 coordinate topic](../planning/topics/coordinates.md) includes an interactive plotting grid, signed coordinate entry, area diagrams and worked transformations. Independent curriculum review is pending.
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#polygons. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#coordinates. The portable HTML also opens directly.
 
 Development commands:
 

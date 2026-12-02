@@ -155,7 +155,8 @@ test('short mixed selections use distinct topics, vary by seed and reproduce sav
  assert.deepEqual(reached,new Set(ids));
  const allTopics=new Set(topics.values());
  const longer=createSession(ids,'mixed-longer','check',12).items;
- assert.equal(new Set(longer.slice(0,allTopics.size).map(q=>topics.get(q.id))).size,allTopics.size);
+ const firstRoundSize=Math.min(longer.length,allTopics.size);
+ assert.equal(new Set(longer.slice(0,firstRoundSize).map(q=>topics.get(q.id))).size,firstRoundSize);
  assert.equal(new Set(longer.map(q=>q.id)).size,12);
  const lesson=['IX08','IX09'];
  assert.deepEqual(createSession(lesson,'lesson-sequence','learn',4).items.map(q=>q.id),[...lesson,...lesson]);

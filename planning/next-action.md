@@ -1,6 +1,6 @@
 # S1 topic sequence
 
-[Polygons](topics/polygons.md) adds six bilingual lessons and nine question families to the S1 route. The next topic is **Rectangular coordinates (JS26.1–26.4)**. Follow the S1 entries in the [year route](../site/curriculum/routes.json) for its scope. Later gaps in that route include organisation of data, measures of central tendency, errors in measurement, presentation of data and the integrated inquiry activity.
+[Rectangular coordinates](topics/coordinates.md) follows [Polygons](topics/polygons.md) on the S1 route. Its six bilingual lessons and eight question families cover JS26.1–26.4. The next topic is **Organisation of data (Unit 28)**. Use the S1 entries in the [year route](../site/curriculum/routes.json) to scope the next draft. Measures of central tendency, errors in measurement, presentation of data and the integrated inquiry activity follow.
 
 ## Previous handoff — Unit 10 hexadecimal enrichment
 
