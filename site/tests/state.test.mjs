@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {repository,freshProfile,PREFIX} from '../src/app/storage.mjs';
 import {createSession,answer,evidenceSummary,validateBackup,validateSession,workedExample,avoidExposedExamples,setReason,selfReviewReason} from '../src/app/session.mjs';
 import {progressImportReview} from '../src/app/imports.mjs';
+import {families} from '../src/math/registry.mjs';
 import {createPaper,identity,validatePaper,canonical,preparePaper,previewCoordinator} from '../src/papers/paper.mjs';
 import {readFile} from 'node:fs/promises';
 import {printableDocument,renderPaper,paginate} from '../src/papers/render.mjs';
@@ -127,4 +128,39 @@ test('paper snapshots keep async exports stable and discard out-of-order preview
  pending[1].resolve(await identity(pending[1].spec));const result=await second;
  assert.deepEqual(result.spec,newest);assert.equal(result.fingerprint,await identity(newest));
  pending[0].resolve(await identity(pending[0].spec));assert.equal(await first,null);
+});
+
+test('leaving a backup review discards an outstanding file read',async()=>{
+ const review=progressImportReview(),profile=freshProfile();
+ let finish;
+ const file={text:()=>new Promise(resolve=>{finish=resolve;})};
+ const loading=review.reviewFile(file,profile.id);
+ review.cancel();
+ finish('{"kind":"stale read"}');
+ assert.equal(await loading,null);
+ assert.throws(()=>review.apply(profile),/Review this backup/);
+});
+
+test('short mixed selections use distinct topics, vary by seed and reproduce saved papers',async()=>{
+ const defaults=families.filter(f=>!f.development&&!f.optional&&!['non-foundation','enrichment'].includes(f.classification));
+ const ids=defaults.map(f=>f.id),topics=new Map(defaults.map(f=>[f.id,f.topic]));
+ const reached=new Set();
+ for(let i=0;i<160;i++){
+  const seed='mixed-practice-'+i;
+  const items=createSession(ids,seed,'practice',6).items;
+  assert.equal(new Set(items.map(q=>topics.get(q.id))).size,6);
+  for(const q of items){assert.ok(topics.has(q.id));reached.add(q.id);}
+  assert.deepEqual(createPaper(ids,seed,6).items.map(row=>row.question),items);
+ }
+ assert.deepEqual(reached,new Set(ids));
+ const allTopics=new Set(topics.values());
+ const longer=createSession(ids,'mixed-longer','check',12).items;
+ assert.equal(new Set(longer.slice(0,allTopics.size).map(q=>topics.get(q.id))).size,allTopics.size);
+ assert.equal(new Set(longer.map(q=>q.id)).size,12);
+ const lesson=['IX08','IX09'];
+ assert.deepEqual(createSession(lesson,'lesson-sequence','learn',4).items.map(q=>q.id),[...lesson,...lesson]);
+ const original=createPaper(ids.slice(0,6),'before-mixed-selection',6);
+ const reopened=validatePaper(JSON.parse(JSON.stringify(original)));
+ assert.equal(await identity(reopened),await identity(original));
+ assert.deepEqual(reopened.items,original.items);
 });

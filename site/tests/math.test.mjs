@@ -2,6 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Q,scalar,parse,equivalent,mark} from '../src/math/exact.mjs';
 import {generate,families,makeItems} from '../src/math/fixtures.mjs';
+import {answer,createSession,evidenceSummary,checkedAttempt} from '../src/app/session.mjs';
+
+test('raised digits retain their mathematical value in marking and saved scores',()=>{
+ const session=createSession(['SN06'],'rise-85','check',1);
+ const question=session.items[0];
+ assert.equal(question.answer,'22');
+ assert.equal(answer(session,0,'2²').status,'incorrect');
+ const [attempt]=session.responses[0].attempts;
+ attempt.status='correct'; // A score stored by the previous marker.
+ assert.equal(checkedAttempt(question,attempt).status,'incorrect');
+ assert.equal(evidenceSummary(session).correct,0);
+ assert.equal(evidenceSummary(session).independentCorrect,0);
+ assert.equal(attempt.input,'2²');
+ assert.equal(attempt.status,'correct');
+
+ assert.equal(scalar('２²').toString(),'4');
+ assert.ok(equivalent('(x+1)²','x^2+2x+1'));
+ assert.equal(mark({type:'number',answer:'4',form:'number-literal'},'2²').status,'wrong-form');
+ assert.equal(mark({type:'number',answer:'22'},'2₂').status,'unsupported');
+ assert.equal(mark({type:'number',answer:'22'},'２２').status,'correct');
+ assert.equal(mark({type:'set',answers:['22']},'{2²}').status,'incorrect');
+});
 
 test('exact rational arithmetic preserves equality beyond floating-point precision',()=>{
  assert.equal(new Q(2,4).toString(),'1/2');assert.equal(scalar('0.1 + 0.2').toString(),'3/10');

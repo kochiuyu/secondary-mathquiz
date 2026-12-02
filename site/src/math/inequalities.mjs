@@ -1,6 +1,6 @@
 // Standalone Unit 14 foundation. Not connected to learner tasks or legacy marking.
 // Comparisons use exact real half-lines, never sampled points or decimal tolerance.
-import {Q,InputError} from './exact.mjs';
+import {Q,InputError,scriptNotation} from './exact.mjs';
 
 export const INEQUALITY_CONTRACT_VERSION=1;
 export const INEQUALITY_LIMITS=Object.freeze({characters:160,tokens:80,depth:12,literalDigits:12});
@@ -33,7 +33,7 @@ function ineqTokens(input){
  if(typeof input!=='string')ineqFail('scope');
  if(input.length>INEQUALITY_LIMITS.characters)ineqFail('size');
  // NFKC would silently turn 2² into 22; reject exponent/subscript notation first.
- if(/[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]/u.test(input))ineqFail('scope');
+ if(scriptNotation.test(input))ineqFail('scope');
  const text=input.normalize('NFKC').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/≤/g,'<=').replace(/≥/g,'>=').trim();
  if(!text)ineqFail('empty','empty');
  if(text.length>INEQUALITY_LIMITS.characters)ineqFail('size');

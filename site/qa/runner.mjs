@@ -13,9 +13,17 @@ async function waitFor(predicate,message,timeout=7000){
  while(performance.now()<end){const value=predicate();if(value)return value;await new Promise(resolve=>setTimeout(resolve,40));}
  throw new Error('Timed out: '+message);
 }
-async function reloadApplication(){
- await new Promise((resolve,reject)=>{const done=()=>{clearTimeout(timer);resolve();},timer=setTimeout(()=>{frame.removeEventListener('load',done);reject(new Error('Timed out waiting for the application reload.'));},7000);frame.addEventListener('load',done,{once:true});frame.contentWindow.location.reload();});
+function waitForAppNavigation(navigate,message,selector='.workspace'){
+ const previous=appDocument();
+ navigate();
+ // A cold bundled page can take longer than a same-document UI update.
+ // Require the new document so a previous successful run cannot satisfy this wait.
+ return waitFor(()=>{
+  const current=appDocument();
+  return current&&current!==previous&&current.readyState==='complete'&&current.querySelector(selector);
+ },message,45000);
 }
+function reloadApplication(){return waitForAppNavigation(()=>frame.contentWindow.location.reload(),'application reload');}
 function el(selector){const element=appDocument()?.querySelector(selector);assert(element,'Missing application control: '+selector);return element;}
 function click(selector){const element=el(selector);assert(!element.disabled,'Disabled application control: '+selector);element.click();}
 function input(selector,value){const element=el(selector);element.value=value;element.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));}
@@ -70,8 +78,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
   // Manual observations belong to the current run, never carry a pass into a rerun.
   for(const [id] of manualChecks){document.querySelector('#status-'+id).value='pending';document.querySelector('#notes-'+id).value='';}
   try{sourceHash=(await (await fetch('build.json',{cache:'no-store'})).json()).sourceHash||'';}catch{sourceHash='';}
-  frame.src=new URL('app.html?run='+run,location.href).href;
-  const loaded=await step('A01',async()=>{await waitFor(()=>appDocument()?.querySelector('.home-hero'),'application overview');assert(appDocument().documentElement.lang==='en','Expected English on a fresh run.');assert(appDocument().querySelectorAll('nav [aria-current="page"]').length===1,'Expected exactly one current navigation item.');return 'Application overview rendered in the isolated test frame.';});
+  const loaded=await step('A01',async()=>{await waitForAppNavigation(()=>{frame.src=new URL('app.html?run='+run,location.href).href;},'application overview','.home-hero');assert(appDocument().documentElement.lang==='en','Expected English on a fresh run.');assert(appDocument().querySelectorAll('nav [aria-current="page"]').length===1,'Expected exactly one current navigation item.');return 'Application overview rendered in the isolated test frame.';});
   if(!loaded)return;
   await step('A02',async()=>{await go('catalogue','#catalogue-search');assert(el('#catalogue-count').textContent.includes('52'),'Expected all 52 mapped topics.');input('#catalogue-search','JS8.1');assert(el('#catalogue-grid').querySelectorAll('.topic-card').length===1,'Official-reference search did not isolate one topic.');click('[data-action="clear-filters"]');assert(!new URL(frame.contentWindow.location.href).searchParams.has('q'),'Cleared search remains in the URL.');assert(el('#catalogue-grid').querySelectorAll('.topic-card').length===52,'Clear filters did not restore the topics.');});
   await step('A03',async()=>{
