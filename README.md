@@ -2,6 +2,7 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
+- [S1 Polygons lessons, activities and source references](planning/topics/polygons.md)
 - [Live site](https://kochiuyu.github.io/secondary-mathquiz/)
 - [Development instructions](site/README.md)
 - [Integral indices author-draft checkpoint](site/planning/release-indices-v1.md)
@@ -15,7 +16,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.23.0 draft contains 83 curriculum families and 42 bilingual author-draft lessons across eleven topics. Six development fixtures remain separate; all 237 curriculum coverage records remain planned.
+The v0.24.0 draft contains 92 question families and 48 bilingual lessons across 12 topics. S1 Polygons adds six lessons and nine practice sets. Four Foundation sets cover regularity, interior angles and exterior turns. Further lessons cover tessellations and geometric construction. There are six development fixtures. All 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

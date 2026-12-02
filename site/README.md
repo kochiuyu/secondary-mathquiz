@@ -1,8 +1,8 @@
-# Secondary MathQuiz — hexadecimal enrichment checkpoint v0.23.0
+# Secondary MathQuiz · S1 Polygons v0.24.0
 
-83 curriculum families, 42 bilingual author-draft lessons, eleven topics and six separate development fixtures. All 237 mapped objectives remain planned. LI07/LI08 and LI-L4 complete implementation of the eight-family/four-lesson Unit 14 plan as author drafts.
+92 curriculum families, 48 bilingual author-draft lessons and 12 topics. The [Polygons topic](../planning/topics/polygons.md) includes angle calculations, tiling tasks and compass constructions. Independent curriculum review is pending.
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#indices. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#polygons. The portable HTML also opens directly.
 
 Development commands:
 

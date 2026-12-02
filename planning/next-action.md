@@ -1,4 +1,8 @@
-# Handoff — Unit 10 hexadecimal enrichment
+# S1 topic sequence
+
+[Polygons](topics/polygons.md) adds six bilingual lessons and nine question families to the S1 route. The next topic is **Rectangular coordinates (JS26.1–26.4)**. Follow the S1 entries in the [year route](../site/curriculum/routes.json) for its scope. Later gaps in that route include organisation of data, measures of central tendency, errors in measurement, presentation of data and the integrated inquiry activity.
+
+## Previous handoff — Unit 10 hexadecimal enrichment
 
 v0.23.0 adds IX10/IX-L6 as optional hexadecimal enrichment, separate from Foundation and binary practice. See the [release record](../site/planning/release-hexadecimal-v1.md). All planned Unit 10 families and lessons now have author drafts, not certified curriculum coverage.
 

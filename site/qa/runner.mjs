@@ -1,6 +1,7 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=f2814134eeb7';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=05f1660b9038';
 import {identity} from '../src/papers/paper.mjs';
+import {printableDocument} from '../src/papers/render.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
 let run='',prefix='',sourceHash='',busy=false,automatic=automaticChecks.map(([id])=>({id,status:'pending',notes:''}));
@@ -10,20 +11,37 @@ const assert=(ok,message)=>{if(!ok)throw new Error(message);};
 function appDocument(){try{return frame.contentDocument;}catch{throw new Blocked('The application frame is not accessible from this origin. Serve the extracted folder with the included server.');}}
 async function waitFor(predicate,message,timeout=7000){
  const end=performance.now()+timeout;
- while(performance.now()<end){const value=predicate();if(value)return value;await new Promise(resolve=>setTimeout(resolve,40));}
+ while(true){
+  const value=predicate();if(value)return value;
+  if(performance.now()>=end)break;
+  await new Promise(resolve=>setTimeout(resolve,40));
+ }
  throw new Error('Timed out: '+message);
 }
-function waitForAppNavigation(navigate,message,selector='.workspace'){
- const previous=appDocument();
+function waitForAppNavigation(navigate,message,selector='.workspace',retryStoppedReload=false){
+ let previous=appDocument();
  navigate();
  // A cold bundled page can take longer than a same-document UI update.
  // Require the new document so a previous successful run cannot satisfy this wait.
  return waitFor(()=>{
   const current=appDocument();
-  return current&&current!==previous&&current.readyState==='complete'&&current.querySelector(selector);
+  if(!current||current===previous||current.readyState!=='complete')return false;
+  const rendered=current.querySelector(selector);
+  if(rendered)return rendered;
+  // A stopped iframe load can report 'complete' before parsing finishes or the
+  // app module runs. Retry that specific navigation once, on a new browser task.
+  const navigation=current.defaultView.performance.getEntriesByType('navigation')[0];
+  if(retryStoppedReload&&navigation?.type==='reload'&&navigation.domComplete>0&&navigation.domInteractive===0){
+   retryStoppedReload=false;previous=current;setTimeout(navigate,0);
+  }
+  return false;
  },message,45000);
 }
-function reloadApplication(){return waitForAppNavigation(()=>frame.contentWindow.location.reload(),'application reload');}
+async function reloadApplication(){
+ // Give an immediately preceding route or language change its own browser task.
+ await new Promise(resolve=>setTimeout(resolve,0));
+ return waitForAppNavigation(()=>frame.contentWindow.location.reload(),'application reload','.workspace',true);
+}
 function el(selector){const element=appDocument()?.querySelector(selector);assert(element,'Missing application control: '+selector);return element;}
 function click(selector){const element=el(selector);assert(!element.disabled,'Disabled application control: '+selector);element.click();}
 function input(selector,value){const element=el(selector);element.value=value;element.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));}
@@ -794,6 +812,94 @@ document.querySelector('#run').addEventListener('click',async()=>{
     assert([...el('#paper-pages').querySelectorAll('.paper-footer')].every(e=>e.textContent.includes(hash.slice(0,12))),'Hex paper and key do not match.');
    }
    return 'Six explicitly chosen questions in both directions, matching bilingual student and key fingerprints.';
+  });
+  await step('A61', async () => {
+   await go('year/S1', '#catalogue-grid [href="#topic/js-20"]');
+   click('#catalogue-grid [href="#topic/js-20"]');
+   await waitFor(() => appDocument()?.querySelector('#main a[href="#polygons"]'), 'S1 polygon lessons');
+   click('#main a[href="#polygons"]');
+   await waitFor(() => appDocument()?.querySelector('#main a[href="#lesson/PG-L1"]'), 'polygon topic hub');
+   frame.width = '390';
+   await waitFor(() => frame.contentWindow.innerWidth === 390, 'mobile polygon viewport');
+   for (const lang of ['en','zh']) {
+    if (appDocument().documentElement.lang !== (lang === 'en' ? 'en' : 'zh-Hant')) click('[data-action="language"]');
+    for (let i = 1; i <= 6; i++) {
+     const id = 'PG-L' + i;
+     await go('lesson/' + id, `[data-action="polygons-check"][data-lesson="${id}"]`);
+     const heading = el('h1').textContent;
+     assert(lang === 'zh' ? /[\u3400-\u9fff]/u.test(heading) : /[a-z]/i.test(heading), 'Untranslated lesson ' + id);
+     assert(el('.lesson-roadmap [aria-current="step"]').getAttribute('href') === '#lesson/' + id, 'Wrong lesson in roadmap');
+     for (const details of el('#main').querySelectorAll('details')) details.open = true;
+     assert(appDocument().documentElement.scrollWidth <= 391, 'Polygon lesson overflows at 390px: ' + id);
+     assert(el('#main').querySelectorAll('figure svg:not([aria-label])').length === 0, 'Unlabelled figure');
+    }
+   }
+   frame.width = '1120';
+   click('[data-action="polygons-check"][data-lesson="PG-L6"]');
+   await waitFor(() => appDocument()?.querySelector('#answer-input'), 'pentagon activity');
+   assert(latestSession().items.length === 1 && latestSession().items[0].id === 'PG09', 'Wrong enrichment activity');
+   input('#answer-input', 'See my compass drawing.');
+   input('#reason-input', 'I transferred the chord around the circle.');
+   await reloadApplication();
+   assert(el('#answer-input').value === 'See my compass drawing.', 'Construction draft lost after reload');
+   el('#answer-form').requestSubmit();
+   assert(latestSession().responses[0].attempts.at(-1).status === 'manual', 'Automatic credit for drawing');
+   await go('topic/js-20', '[data-action="start-topic"][data-topic="js-20"]');
+   click('[data-action="start-topic"]');
+   await waitFor(() => appDocument()?.querySelector('#answer-form'), 'polygon Foundation practice');
+   assert(latestSession().items.map(q => q.id).join() === 'PG01,PG02,PG03,PG04', 'An extension entered Foundation practice');
+   const classify = latestSession().items[0];
+   checkAnswer(classify.answer, 'I compared both the sides and angles.');
+   click('[data-action="next"]');
+   const sum = latestSession().items[1];
+   checkAnswer(String(sum.model.n - 2), '');
+   assert(el('.feedback').textContent.includes('三角形數目'), 'Triangle count was mistaken for an angle sum');
+   checkAnswer(sum.answer, 'Each triangle contributes 180 degrees.');
+   assert(latestSession().responses[1].attempts.at(-1).status === 'correct', 'Polygon angle answer was rejected');
+   return 'Six bilingual lessons at 390px, S1 entry, Foundation angle feedback and a saved manual construction.';
+  });
+  await step('A62', async () => {
+   await go('paper', '#paper-setup');
+   const boxes = [...el('#paper-setup').querySelectorAll('[name="family"]')];
+   for (const box of boxes.filter(b => b.value.startsWith('PG'))) {
+    assert(box.checked === ['PG01','PG02','PG03','PG04'].includes(box.value), 'Incorrect paper default for ' + box.value);
+   }
+   for (const box of boxes) box.checked = box.value.startsWith('PG');
+   change('#paper-setup [name="count"]', '9');
+   el('#paper-setup').requestSubmit();
+   await waitFor(() => currentProfile().paper?.items.length === 9 && !!appDocument().querySelector('#paper-lang'), 'nine polygon families on paper');
+   let measured = 0;
+   for (const lang of ['en','zh']) {
+    change('#paper-lang', lang);
+    const spec = currentProfile().paper, digest = await identity(spec);
+    await waitFor(() => appDocument()?.querySelector('#paper-id')?.textContent === digest.slice(0,12), 'polygon paper identity');
+    for (const key of [false,true]) {
+     if (!!appDocument().querySelector('#paper-pages .solution') !== key) click('[data-action="toggle-key"]');
+     await waitFor(() => {
+      const pages = appDocument()?.querySelector('#paper-pages');
+      return pages?.querySelectorAll('.paper-question').length === 9 && pages.querySelectorAll('.solution').length === (key ? 9 : 0);
+     }, 'polygon preview mode');
+     assert(el('#paper-pages').querySelectorAll('.polygon-drawing-space').length === (key ? 0 : 4), 'Polygon drawing spaces');
+     const pageFrame = document.createElement('iframe');
+     pageFrame.style.cssText = 'position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     pageFrame.srcdoc = printableDocument(spec, digest, key);
+     try {
+      document.body.append(pageFrame);
+      await waitFor(() => pageFrame.contentDocument?.querySelector('.paper-footer'), 'polygon printable document');
+      const doc = pageFrame.contentDocument;
+      await doc.fonts.ready;
+      assert(doc.querySelectorAll('.paper-question').length === 9, 'Missing printed question');
+      for (const page of doc.querySelectorAll('.paper-page')) {
+       const rect = page.getBoundingClientRect(), footer = page.querySelector('.paper-footer');
+       assert(Math.abs(rect.height - 297 * 96 / 25.4) < 2 && Math.abs(rect.width - 210 * 96 / 25.4) < 2, 'Polygon page grew outside A4');
+       assert(page.scrollWidth <= page.clientWidth + 1 && footer.textContent.includes(digest.slice(0,12)), 'Overflow or wrong worksheet key');
+       for (const question of page.querySelectorAll('.paper-question')) assert(footer.getBoundingClientRect().top - question.getBoundingClientRect().bottom >= 3, 'Polygon question touches the footer');
+       measured++;
+      }
+     } finally { pageFrame.remove(); }
+    }
+   }
+   return 'All nine families with matching student and key documents in both languages. ' + measured + ' A4 HTML pages measured.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

@@ -8,6 +8,7 @@ import {estimationDiagram} from './estimation-diagrams.mjs';
 import {ratioDiagram} from './ratio-diagrams.mjs';
 import {percentageDiagram} from './percentage-diagrams.mjs';
 import {basicDiagram} from './basic-diagrams.mjs';
+import {polygonDiagram} from './polygons.mjs';
 import {angleDiagram} from './angles.mjs';
 import {signedNumberLine} from './number-line.mjs';
 import {equationDiagram} from './equation-diagrams.mjs';
@@ -16,6 +17,7 @@ export const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 export const optionLabel=(o,lang='en')=>typeof o.label==='string'?o.label:o.label?.[lang]||'';
 export const optionContent=(o,lang='en')=>o.notation==='index'?indexMath(optionLabel(o,lang)):o.diagram?.type==='inequality-line'?inequalityLine(o.diagram,lang)+`<span class="inequality-graph-description">${escape(optionLabel(o,lang))}</span>`:escape(optionLabel(o,lang));
 export function math(text,id='',lang='en'){
+ if (text === '') return '';
  if(/^(?:IX08|IX09|IX10)$/.test(id))return radixMath(text,lang);
  if(id.startsWith('IX'))return indexMath(text);
  const surdNotation=surdMath(text);if(surdNotation)return surdNotation;
@@ -30,9 +32,10 @@ export function math(text,id='',lang='en'){
  const body=parts.join('');
  return `<math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="${escape(text)}"><mrow>${body}</mrow></math>`;
 }
-export function diagram(q,lang='en'){
+export function diagram(q,lang='en',worked=false){
  if(!q.diagram)return '';
  const d=q.diagram;
+ if (d.type === 'polygon-model') return polygonDiagram(d, lang, worked);
  if(d.type==='construction-model')return constructionDiagram(d,lang);
  if(d.type==='rational-model')return rationalDiagram(d,lang);
  if(d.type==='estimation-model')return estimationDiagram(d,lang);
