@@ -1,8 +1,12 @@
 # S1 topic sequence
 
+## Unit 3 review
+
+[Approximate values and numerical estimation](topics/estimation.md) now asks pupils to compare the precision of two reported path lengths and to decide when estimated shopping totals settle a budget. The nine core question sets and the optional investigation have separate worksheets. The next S1 topic in unit-number order is Unit 5, **Using percentages**. The project assigns Unit 4 to S3. [Year route](../site/curriculum/routes.json).
+
 ## Unit 2 review
 
-[Directed numbers](topics/signed.md) now gives pupils a number line on which to mark a point, two levels of signed arithmetic, and lift journeys that can be traced forwards or backwards. Each lesson and the full topic have a worksheet and worked key in both languages. The next topic in unit-number order is Unit 3, **Approximate values and numerical estimation**.
+[Directed numbers](topics/signed.md) now gives pupils a number line on which to mark a point, two levels of signed arithmetic, and lift journeys that can be traced forwards or backwards. Each lesson and the full topic have a worksheet and worked key in both languages. Unit 3 followed this review.
 
 ## Unit 1 review
 

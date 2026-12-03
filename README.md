@@ -24,7 +24,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.32.0 draft contains 148 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. Unit 2 now has nine question sets in four lessons. Pupils can plot signed fractions, calculate with nested brackets and trace two moves of a lift. Teachers can review the pupil’s reasoning alongside the final number. All 54 numbered objectives and the shared integrated statement on the suggested S1 route now have draft tasks. The 237 curriculum records retain their planned review status.
+The v0.33.0 draft contains 150 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. Unit 3 has nine core question sets and one optional investigation. Pupils compare rounded measurements and use upper and lower estimates to decide whether a budget covers a purchase. Core and optional worksheets have separate worked keys. All 54 numbered objectives and the shared integrated statement on the suggested S1 route now have draft tasks. The 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

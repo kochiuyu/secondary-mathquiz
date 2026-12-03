@@ -83,6 +83,15 @@ jobs:
           path: ${{ runner.temp }}/directed-numbers-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify the core and optional Unit 3 worksheets
+        run: node tools/proof-estimation.mjs "$RUNNER_TEMP/estimation-proofs"
+      - name: Upload the eight checked Unit 3 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: estimation-pdfs
+          path: ${{ runner.temp }}/estimation-proofs/**/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Record evidence in job log
         if: always()
         run: |
