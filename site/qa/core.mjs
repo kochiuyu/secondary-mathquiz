@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.28.0';
+export const acceptanceVersion='0.29.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -25,7 +25,9 @@ export const automaticChecks=[
  ['A67','S1 averages, changes to one observation, mode entry and bilingual lessons'],
  ['A68','Bilingual averages worksheets, ordered positions and worked A4 keys'],
  ['A69','Measurement lessons, ruler and stack experiments, Foundation and enrichment checks'],
- ['A70','Bilingual measurement worksheets, area limits and matching A4 keys']
+ ['A70','Bilingual measurement worksheets, area limits and matching A4 keys'],
+ ['A71','S1 chart lessons, chart choices, axes, retained entries and drawing review'],
+ ['A72','Bilingual chart grids and worked diagrams on matching A4 worksheets']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

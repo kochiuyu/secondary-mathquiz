@@ -14,6 +14,7 @@ import {families as fixtureFamilies,generate as generateFixture,FIXTURE_VERSION,
 import {curriculumFamilies,generateCurriculum} from './signed.mjs';
 import {expressionFamilies,generateExpression} from './expressions.mjs';
 import {equationFamilies,generateEquation} from './equations.mjs';
+import {presentationFamilies,generatePresentation} from './presentation.mjs';
 import {measurementFamilies,generateMeasurement} from './measurement.mjs';
 import {centralFamilies,generateCentral} from './central-tendency.mjs';
 import {organisationFamilies, generateOrganisation} from './organisation.mjs';
@@ -22,8 +23,9 @@ import {polygonFamilies, generatePolygon} from './polygons.mjs';
 import {angleFamilies,generateAngle} from './angles.mjs';
 import {basicFamilies,generateBasic} from './basic.mjs';
 export {FIXTURE_VERSION};
-export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...measurementFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
+export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...measurementFamilies,...presentationFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 export function generate(id,seed,version){
+ if (presentationFamilies.some(f=>f.id===id)) return generatePresentation(id,seed,version??1);
  if (measurementFamilies.some(f=>f.id===id)) return generateMeasurement(id,seed,version??1);
  if (centralFamilies.some(f=>f.id===id)) return generateCentral(id,seed,version??1);
  if (organisationFamilies.some(f => f.id === id)) return generateOrganisation(id, seed, version ?? 1);
