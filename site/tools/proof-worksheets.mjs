@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {percentageSaleSigns,percentagePeriodValues} from '../src/math/percentages.mjs';
 import {createPaper,identity,validatePaper} from '../src/papers/paper.mjs';
 import {paginate,printableDocument} from '../src/papers/render.mjs';
 
@@ -48,6 +49,19 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
       const expected=[lang==='en'?'Stationery prices (HK$)':'文具售價（港元）',...prices.map(cents=>(cents/100).toFixed(2))];
       if(key)expected.push(((prices[0]+prices[1])/100).toFixed(2));
       for(const value of expected)assert.ok(text.includes(compact(value))||raw.includes(compact(value)),name+' receipt on page '+(i+1));
+     }
+     if(item.question.diagram?.type==='percentage-offers'){
+      const {marked,paidA,offB}=item.question.model;
+      const expected=[lang==='en'?'Shop offers':'兩店的折扣優惠',percentageSaleSigns[paidA],offB+'% off'];
+      if(key)expected.push((marked*paidA/100).toFixed(2),(marked*(100-offB)/100).toFixed(2));
+      for(const value of expected)assert.ok(text.includes(compact(value))||raw.includes(compact(value)),name+' sale sign or price on page '+(i+1));
+     }
+     if(item.question.diagram?.type==='percentage-periods'){
+      const q=item.question,m=q.model,camera=m.context==='camera';
+      const caption=camera?(lang==='en'?'Camera value':'相機的價值'):(lang==='en'?'Video archive size':'影片檔案庫的容量');
+      const expected=[caption,String(m.given)];
+      if(key)expected.push(...percentagePeriodValues(m));
+      for(const value of expected)assert.ok(text.includes(compact(value))||raw.includes(compact(value)),name+' repeated-change table on page '+(i+1));
      }
      if(item.question.diagram?.type==='signed-placement'){
       const caption=lang==='en'?'Ticks A to I':'A 至 I 由左至右';
