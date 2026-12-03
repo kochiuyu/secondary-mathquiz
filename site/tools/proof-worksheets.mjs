@@ -30,19 +30,26 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
    assert.ok(size&&Math.abs(Number(size[1])-595.28)<2&&Math.abs(Number(size[2])-841.89)<2,name+' A4 dimensions');
    const extracted=execFileSync('pdftotext',['-layout','-enc','UTF-8',pdf,'-'],{encoding:'utf8'});
    const pages=extracted.trimEnd().split('\f');
+   // Content-stream order keeps heading text together when a marks column falls beside it.
+   const rawPages=execFileSync('pdftotext',['-raw','-enc','UTF-8',pdf,'-'],{encoding:'utf8'}).trimEnd().split('\f');
+   assert.equal(rawPages.length,groups.length);
    assert.equal(pages.length,groups.length);
    for(const [i,page] of pages.entries()){
-    const text=compact(page);
+    const text=compact(page),raw=compact(rawPages[i]);
     assert.ok(text.includes(fingerprint.slice(0,12))&&text.includes(key?'KEY':'PAPER')&&text.includes((i+1)+'/'+groups.length),name+' footer on page '+(i+1));
     for(const [j,item] of groups[i].items.entries()){
      const number=groups[i].start+j+1;
      // A long prompt may wrap beside the mark column. Its number and first words identify the question.
      const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
-     assert.ok(text.includes(number+'.'+prefix),name+' question '+number+' on page '+(i+1));
+     const heading=number+'.'+prefix;
+     assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
      if(item.question.diagram?.type==='signed-placement'){
       const caption=lang==='en'?'Ticks A to I':'A 至 I 由左至右';
       assert.ok(text.includes(compact(caption)),name+' placement scale on page '+(i+1));
-      if(key)assert.ok(text.includes(compact(item.question.solution[lang])),name+' worked point on page '+(i+1));
+      if(key){
+       const solution=compact(item.question.solution[lang]);
+       assert.ok(text.includes(solution)||raw.includes(solution),name+' worked point on page '+(i+1));
+      }
      }
      if(item.question.diagram?.type==='short-division'){
       const caption=key?(lang==='en'?'One short-division method':'短除法示例'):(lang==='en'?'Short-division record':'短除法記錄表');
