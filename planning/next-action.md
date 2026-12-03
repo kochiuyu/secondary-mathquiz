@@ -1,8 +1,8 @@
 # S1 topic sequence
 
-[Errors in measurement](topics/measurement.md) follows [Measures of central tendency](topics/central-tendency.md). Unit 15 has three bilingual Foundation lessons on readings, error measures and bounds, and an optional fourth lesson on designing and checking a batch measurement. Its ten sets cover JS15.1–JS15.4 as author drafts. The intervening S1 percentages and rates objectives already have lessons.
+[Presentation of data](topics/presentation.md) follows [Errors in measurement](topics/measurement.md). Unit 29 now has five S1 Foundation lessons and ten practice sets for JS29.1, JS29.2, JS29.3, JS29.6 and JS29.7. Pupils draw charts on paper, read mixed charts and judge whether a chosen display supports a claim.
 
-The next unfinished S1 topic is **Presentation of data (Unit 29)**. The suggested S1 route includes JS29.1, JS29.2, JS29.3, JS29.6 and JS29.7. [Year route](../site/curriculum/routes.json).
+The next S1 item is **Inquiry and investigation (Unit 32)**. This is the shared S1–S3 integrated statement. All numbered objectives in the suggested S1 first-teaching route now have at least one authored question family. The Unit 32 handoff is to design an S1 investigation that elicits conjectures, evidence and reasoning. [Year route](../site/curriculum/routes.json).
 
 ## Previous handoff — Unit 10 hexadecimal enrichment
 

@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=f0dfe7a5755a';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=7acc3c4ad6cc';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -18,7 +18,7 @@ async function waitFor(predicate,message,timeout=7000){
  }
  throw new Error('Timed out: '+message);
 }
-function waitForAppNavigation(navigate,message,selector='.workspace',retryStoppedReload=false){
+function waitForAppNavigation(navigate,message,selector='.workspace',retryType='navigate'){
  let previous=appDocument();
  navigate();
  // A cold bundled page can take longer than a same-document UI update.
@@ -31,8 +31,8 @@ function waitForAppNavigation(navigate,message,selector='.workspace',retryStoppe
   // A stopped iframe load can report 'complete' before parsing finishes or the
   // app module runs. Retry that specific navigation once, on a new browser task.
   const navigation=current.defaultView.performance.getEntriesByType('navigation')[0];
-  if(retryStoppedReload&&navigation?.type==='reload'&&navigation.domComplete>0&&navigation.domInteractive===0){
-   retryStoppedReload=false;previous=current;setTimeout(navigate,0);
+  if(retryType&&current.URL!=='about:blank'&&navigation?.type===retryType&&navigation.domComplete>0&&navigation.domInteractive===0){
+   retryType=null;previous=current;setTimeout(navigate,0);
   }
   return false;
  },message,45000);
@@ -40,7 +40,7 @@ function waitForAppNavigation(navigate,message,selector='.workspace',retryStoppe
 async function reloadApplication(){
  // Give an immediately preceding route or language change its own browser task.
  await new Promise(resolve=>setTimeout(resolve,0));
- return waitForAppNavigation(()=>frame.contentWindow.location.reload(),'application reload','.workspace',true);
+ return waitForAppNavigation(()=>frame.contentWindow.location.reload(),'application reload','.workspace','reload');
 }
 function el(selector){const element=appDocument()?.querySelector(selector);assert(element,'Missing application control: '+selector);return element;}
 function click(selector){const element=el(selector);assert(!element.disabled,'Disabled application control: '+selector);element.click();}
@@ -253,8 +253,17 @@ document.querySelector('#run').addEventListener('click',async()=>{
     assert(el('#answer-input').value==='-17'&&JSON.stringify(currentProfile())===before,'Skip link changed the answer draft.');
     assert(appDocument().activeElement===el('#main'),'Skip link did not focus the main content.');
    }
-   frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile viewport');
-   click('[data-action="menu"]');assert(el('.main-column').inert,'Background remains keyboard-active while the menu is open.');
+   // A synchronous width read can precede the browser's resize event. Let the
+   // mobile layout be reported before simulating a user who opens its menu.
+   const viewport=frame.contentWindow;
+   if(viewport.innerWidth!==390){
+    let reachedMobile=false;
+    const onResize=()=>{if(viewport.innerWidth===390)reachedMobile=true;};
+    viewport.addEventListener('resize',onResize);
+    try{frame.width='390';await waitFor(()=>reachedMobile,'mobile resize event');}
+    finally{viewport.removeEventListener('resize',onResize);}
+   }
+   click('.mobile-menu');assert(el('.main-column').inert,'Background remains keyboard-active while the menu is open.');
    assert(el('.sidebar').getAttribute('aria-modal')==='true','Menu lacks modal semantics.');
    const controls=[...appDocument().querySelectorAll('.sidebar a[href], .sidebar button')].filter(x=>x.getClientRects().length&&!x.disabled);
    const first=controls[0],last=controls.at(-1),key=(value,shift=false)=>appDocument().activeElement.dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown',{key:value,shiftKey:shift,bubbles:true,cancelable:true}));
@@ -262,7 +271,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    key('Tab');assert(appDocument().activeElement===first,'Forward Tab escaped the menu.');
    key('Escape');assert(!el('.main-column').inert&&!el('.sidebar').classList.contains('open'),'Escape did not restore the background.');
    assert(appDocument().activeElement===el('.mobile-menu'),'Escape did not return focus to the menu button.');
-   click('[data-action="menu"]');frame.width='1120';await waitFor(()=>!el('.main-column').inert,'desktop resize releases the menu');
+   click('.mobile-menu');frame.width='1120';await waitFor(()=>viewport.innerWidth===1120&&!el('.main-column').inert,'desktop resize releases the menu');
    return 'English/Chinese skip links preserved the route, answer form and draft; mobile focus boundaries, background isolation, Escape and desktop resize passed. Synthetic key events check handlers; native keyboard and spoken output remain separate.';
   });
   await step('A23',async()=>{
@@ -1355,6 +1364,116 @@ await step('A67',async()=>{
     }
    }
    return 'Foundation and enrichment pupil sheets and worked keys checked in both languages at six working lines. '+measured+' A4 HTML pages measured.';
+  });
+  await step('A71',async()=>{
+   const routeCard='#catalogue-grid a[href="#topic/js-29"]';
+   for(const [year,badge] of [['S3',/Planned|規劃中/],['S1',/Pilot draft|試點初稿/]]){
+    await go('year/'+year,routeCard);
+    await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value===year&&badge.test(el(routeCard+' .pill').textContent),'Unit 29 status on '+year+' route');
+   }
+   click(routeCard);await waitFor(()=>appDocument()?.querySelector('#main a[href="#presentation"]'),'Unit 29 S1 lesson link');
+   assert(el('.objective-list').textContent.includes('S1')&&el('.objective-list').textContent.includes('S3'),'Missing year labels on the mixed-year unit');
+   click('#main a[href="#presentation"]');await waitFor(()=>appDocument()?.querySelector('a[href="#lesson/PD-L1"]'),'chart hub');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile charts viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(let i=1;i<=5;i++){
+      const id='PD-L'+i;
+      await go('lesson/'+id,`[data-action="presentation-check"][data-lesson="${id}"]`);
+      assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong chart lesson');
+      for(const details of el('#main').querySelectorAll('details'))details.open=true;
+      assert(el('#main').querySelectorAll('.lesson-model .pd-material').length===2,'Missing chart examples');
+      if(i===1)assert(el('[data-chart="stem"] tbody').rows.length>=3,'Missing worked stems');
+      if(i===2)assert(el('[data-chart="hist"]').querySelectorAll('.pd-bar').length===4,'Missing adjacent classes');
+      if(i===3){
+       const chart=el('[data-chart="weather"]');
+       assert(chart.querySelectorAll('.pd-bar').length===4&&chart.querySelectorAll('.pd-point').length===4,'Missing series on mixed chart');
+       assert(el('.pd-alternative table').tBodies[0].rows.length===4,'Data alternative is incomplete');
+      }
+      if(i===4){
+       for(const choice of ['bar','pie']){
+        change('#pd-votes',choice);assert(el(`#pd-votes-result [data-chart="${choice}"]`),'Missing chart after selection');
+       }
+       assert(el('#pd-votes-result').textContent.includes('50%'),'Half-circle share missing');
+       click('[data-action="language"]');assert(el('#pd-votes').value==='pie','Chart choice lost on language change');click('[data-action="language"]');
+      }
+      if(i===5){
+       for(const [v,ratio] of [['0',50/45],['40',2]]){
+        change('#pd-baseline',v);const bars=el('#pd-baseline-result').querySelectorAll('.pd-bar');
+        assert(Math.abs(bars[1].height.baseVal.value/bars[0].height.baseVal.value-ratio)<0.00001,'Baseline has incorrect geometric effect');
+       }
+      }
+      assert(appDocument().documentElement.scrollWidth<=391,'Chart lesson overflows at 390px');
+     }
+    }
+    await go('presentation','[data-action="presentation-check"]:not([data-lesson])');click('[data-action="presentation-check"]');
+    await waitFor(()=>latestSession().items[0].id==='PD01'&&appDocument()?.querySelector('#answer-form'),'Unit 29 check');
+    const items=latestSession().items;
+    assert(items.map(q=>q.id).join()==='PD01,PD02,PD03,PD04,PD05,PD06,PD07,PD08,PD09,PD10','Unexpected chart check');
+    for(const [i,q] of items.entries()){
+     const manual=q.contract.type==='manual',value=manual?'Diagram on paper':q.answer,reason='I checked the plotted scale.';
+     if(q.id==='PD05'){
+      input('#answer-input',value);input('#reason-input',reason);click('[data-action="language"]');await reloadApplication();
+      assert(el('#answer-input').value===value&&el('#reason-input').value===reason&&el('[data-chart="weather"]'),'Redirect, chart or response lost on reload');
+     }
+     checkAnswer(value,reason);
+     assert(latestSession().responses[i].attempts.at(-1).status===(manual?'manual':'correct'),'Incorrect marking for '+q.id);
+     assert(appDocument().documentElement.scrollWidth<=391,'Chart question overflows at 390px');
+     click('[data-action="next"]');
+    }
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#presentation"]')&&latestSession().completedAt,'chart check results');
+    assert(el('.metric').textContent.includes('6 / 6'),'Paper drawings entered the automatic score');
+   }finally{frame.width='1120';}
+   return 'Five bilingual lessons at 390px, paired axes, alternate chart formats and baselines, saved response and six automatic/four manual tasks.';
+  });
+  await step('A72',async()=>{
+   await go('presentation','[data-action="presentation-paper"]:not([data-lesson])');click('[data-action="presentation-paper"]');
+   await waitFor(()=>currentProfile().paper?.items[0]?.question.id==='PD01'&&appDocument()?.querySelector('#paper-lang'),'chart worksheet');
+   for(let i=0;i<10;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
+   let measured=0;
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);const spec=currentProfile().paper,digest=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'chart worksheet identity');
+    function checkSheet(doc,key){
+     const qs=doc.querySelectorAll('.paper-question');assert(qs.length===10,'Wrong chart paper size');
+     for(const [i,q] of [...qs].entries())assert(q.textContent.includes(spec.items[i].question.prompt[lang])&&!!q.querySelector('.solution')===key,'Paper/key mismatch');
+     assert(doc.querySelectorAll('.paper-work').length===(key?0:60),'Wrong space for working');
+     assert(qs[0].querySelector(`[data-chart="${key?'stem':'stem-frame'}"]`),'Incorrect stem drawing scaffold');
+     assert(doc.querySelectorAll('[data-chart="blank"]').length===(key?0:3),'Drawing grid leaked or missing');
+     assert(qs[2].querySelectorAll('.pd-bar').length===(key?4:0),'Histogram solution leaked or missing');
+     assert(qs[4].querySelectorAll('.pd-point').length===4,'Missing temperature points');
+     assert(!!qs[7].querySelector('[data-chart="pie"]')===key&&!!qs[9].querySelector('[data-chart="icons"]')===key,'A worked redraw is missing or exposed');
+     if(key)assert(qs[2].querySelector('.solution').textContent.includes(lang==='zh'?'全題 4 分需人工評閱':'All 4 marks require manual review'),'Drawing rubric is missing');
+    }
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .pd-material').length===10&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?10:0),'chart paper mode');
+     checkSheet(el('#paper-pages'),key);
+     const printFrame=document.createElement('iframe');printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     printFrame.srcdoc=printableDocument(spec,digest,key);
+     try{
+      document.body.append(printFrame);await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'printable chart paper');
+      const doc=printFrame.contentDocument;await doc.fonts.ready;checkSheet(doc,key);
+      for(const page of doc.querySelectorAll('.paper-page')){
+       const box=page.getBoundingClientRect(),foot=page.querySelector('.paper-footer');
+       assert(Math.abs(box.height-297*96/25.4)<2&&Math.abs(box.width-210*96/25.4)<2,'Chart paper exceeds A4');
+       assert(page.scrollWidth<=page.clientWidth+1&&foot.textContent.includes(digest.slice(0,12)),'Chart paper overflow or identity mismatch');
+       for(const q of page.querySelectorAll('.paper-question'))assert(foot.getBoundingClientRect().top-q.getBoundingClientRect().bottom>=3,'Chart question overlaps footer');
+       for(const svg of page.querySelectorAll('.pd-plot')){
+        const bounds=svg.getBoundingClientRect();assert(bounds.width>=230&&bounds.height>=90,'Printed chart too small');
+        for(const label of svg.querySelectorAll('text')){
+         const b=label.getBoundingClientRect();
+         assert(b.left>=bounds.left-1&&b.right<=bounds.right+1&&b.top>=bounds.top-1&&b.bottom<=bounds.bottom+1,'A chart label lies outside the plot');
+        }
+       }
+       measured++;
+      }
+     }finally{printFrame.remove();}
+    }
+   }
+   return 'Two bilingual pupil/key pairs at six writing lines. Drawing grids, worked charts and label bounds verified across '+measured+' A4 HTML pages.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

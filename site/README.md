@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Errors in measurement v0.28.0
+# Secondary MathQuiz · S1 Presentation of data v0.29.0
 
-126 curriculum question families, 66 bilingual author-draft lessons and 16 topics. Three Foundation lessons cover instrument readings, types of error and rectangle area bounds. An optional investigation compares the precision of measuring one sheet with measuring a stack. [S1 Errors in measurement](../planning/topics/measurement.md). Independent curriculum review is pending.
+136 curriculum question families, 71 bilingual author-draft lessons and 17 topics. The five new S1 lessons cover chart construction and interpretation, dual axes, chart selection and misleading displays. Pupil worksheets and worked keys use the same data. [S1 Presentation of data](../planning/topics/presentation.md). Independent curriculum review is pending.
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#measurement. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#presentation. The portable HTML also opens directly.
 
 Development commands:
 
