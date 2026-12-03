@@ -60,6 +60,20 @@ jobs:
         id: print
         continue-on-error: true
         run: node tools/run-headless-qa.mjs --print --inequality-contexts
+      - name: Install PDF inspection tools
+        timeout-minutes: 3
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 install -y --no-install-recommends poppler-utils
+      - name: Print and verify Basic computation worksheets and keys
+        run: node tools/proof-basic.mjs "$RUNNER_TEMP/basic-computation-proofs"
+      - name: Upload the four checked Unit 1 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: basic-computation-pdfs
+          path: ${{ runner.temp }}/basic-computation-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Record evidence in job log
         if: always()
         run: |

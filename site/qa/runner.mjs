@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=046c47e9c38a';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=b133d60ab6af';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -324,38 +324,38 @@ document.querySelector('#run').addEventListener('click',async()=>{
   await step('A25',async()=>{
    for(const language of ['en','zh']){
     if(appDocument().documentElement.lang!==(language==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
-    await go('basic','[data-action="basic-check"]');assert(el('.lesson-grid').children.length===3,'Missing basic lessons.');
+    await go('basic','[data-action="basic-check"]');assert(el('.lesson-grid').children.length===4,'Missing basic lessons.');
     frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'basic mobile viewport');
-    for(const id of ['BC-L1','BC-L2','BC-L3']){
-     await go('lesson/'+id,'[data-action="basic-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('.lesson-roadmap [aria-current="step"]')?.getAttribute('href')==='#lesson/'+id,'current basic lesson '+id);assert(el('.lesson-roadmap').querySelectorAll('a').length===3,'Missing basic roadmap.');assert(el('.lesson-explanation').textContent.length>60,'Brief basic explanation.');assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Basic lesson overflows at 390px.');
+    for(const id of ['BC-L1','BC-L2','BC-L4','BC-L3']){
+     await go('lesson/'+id,'[data-action="basic-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('.lesson-roadmap [aria-current="step"]')?.getAttribute('href')==='#lesson/'+id,'current basic lesson '+id);assert(el('.lesson-roadmap').querySelectorAll('a').length===4,'Missing basic roadmap.');assert(el('.lesson-explanation').textContent.length>60,'Brief basic explanation.');assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Basic lesson overflows at 390px.');
      assert(currentProfile().studied.includes('lesson:'+id+':v1'),'Basic study exposure not retained.');
     }
    }
-   frame.width='1120';return 'Three lessons in both languages, study exposure, roadmap and 390px reflow passed.';
+   frame.width='1120';return 'Four lessons in both languages, study exposure, roadmap and 390px reflow passed.';
   });
   await step('A26',async()=>{
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
-   await go('basic','[data-action="basic-check"]');click('[data-action="basic-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eight-family basic check');
-   const s=latestSession();assert(s.items.length===8&&new Set(s.items.map(q=>q.id)).size===8,'Not all eight families present.');
+   await go('basic','[data-action="basic-check"]');click('[data-action="basic-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eleven-family basic check');
+   const s=latestSession();assert(s.items.length===11&&new Set(s.items.map(q=>q.id)).size===11,'Not all eleven families present.');
    click('input[name="answer"][value="yes"]');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('input[name="answer"][value="yes"]'),'basic draft reload');assert(el('input[name="answer"][value="yes"]').checked&&latestSession().responses[0].input==='yes'&&latestSession().id===s.id,'Basic draft changed on reload.');click('[data-action="language"]');
-   for(let i=0;i<8;i++){
+   for(let i=0;i<11;i++){
     const q=latestSession().items[i];checkAnswer(q.answer,q.manualReason?'Method and exponent choice need review.':'');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Basic answer not accepted.');
     if(q.manualReason){assert(latestSession().responses[i].manualReview===null,'Reason automatically verified.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Edited method');assert(latestSession().responses[i].manualReview===null,'Reason edit retained review.');}
     click('[data-action="next"]');
    }
-   assert(el('.result-grid').textContent.includes('8 / 8'),'Basic automatic denominator wrong.');return 'All eight families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
+   assert(el('.result-grid').textContent.includes('11 / 11'),'Basic automatic denominator wrong.');return 'All eleven families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
   });
   await step('A27',async()=>{
    await go('basic','[data-action="basic-paper"]');click('[data-action="basic-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'basic paper');
-   assert(currentProfile().paper.items.length===8,'Basic paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
+   assert(currentProfile().paper.items.length===11,'Basic paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
    await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'basic paper reopen');assert(JSON.stringify(currentProfile().paper)===snapshot,'Basic paper snapshots changed on reload.');
    if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
    for(const language of ['en','zh']){
     change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'basic paper identity');
-    assert(el('#paper-pages').querySelectorAll('.paper-question').length===8,'Basic question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===8,'Basic key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('msup').length>=1,'Power exponent not rendered as a superscript.');
+    assert(el('#paper-pages').querySelectorAll('.paper-question').length===11,'Basic question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===11,'Basic key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('msup').length>=1,'Power exponent not rendered as a superscript.');
     const reason=el('#paper-pages .paper-question .solution').textContent;assert(reason.includes(language==='en'?'manual review':'人工'),'Basic reason lost manual status.');
    }
-   return 'Eight snapshots survived reload; language-sensitive identities, MathML powers, choice labels and manual criteria passed.';
+   return 'Eleven snapshots survived reload; language-sensitive identities, MathML powers, choice labels and manual criteria passed.';
   });
   await step('A28',async()=>{
    for(const language of ['en','zh']){
@@ -1578,6 +1578,63 @@ await step('A67',async()=>{
     }
    }
    return 'Six investigations, original data, blank records and worked alternatives with manual criteria verified across '+pages+' English/Traditional Chinese A4 pupil and key pages.';
+  });
+  await step('A75',async()=>{
+   await go('lesson/BC-L4','#bc-first');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'short-division mobile viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const first of ['2','3']){
+      change('#bc-first',first);
+      const table=el('#bc-ladder-result table');
+      assert(table.tBodies[0].rows[0].cells[0].textContent===first&&el('#bc-ladder-result').textContent.includes('180'),'The first divisor or final LCM is wrong');
+      const next=[...table.tBodies[0].rows[1].cells].slice(1).map(cell=>cell.textContent).join();
+      assert(next===(first==='3'?'4,6,20':'6,9,10'),'A divided or carried entry is wrong');
+      click('[data-action="language"]');assert(el('#bc-first').value===first,'Changing language lost the selected divisor');click('[data-action="language"]');
+     }
+     assert(appDocument().documentElement.scrollWidth<=391,'The ladder overflows a phone screen');
+    }
+    click('[data-action="basic-lesson-check"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-input')&&latestSession().items[0].id==='BC09','three method questions');
+    const tasks=latestSession().items;
+    assert(tasks.map(q=>q.id).join()==='BC09,BC10,BC11','Wrong lesson questions');
+    const prime=tasks[0],raw=prime.answer.split(' × ').reverse().join(' * ');
+    checkAnswer('1 × '+prime.model.n);
+    assert(latestSession().responses[0].attempts.at(-1).status==='wrong-form','A factor of 1 was accepted');
+    input('#answer-input',raw);click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===raw,'Lost an unsubmitted prime product');
+    checkAnswer(raw);assert(latestSession().responses[0].attempts.at(-1).status==='correct','A valid prime product was rejected');click('[data-action="next"]');
+    for(const [i,q] of tasks.entries()){
+     if(i===0)continue;
+     assert(el('.question-diagram [data-ladder="record"]')&&!appDocument().querySelector('[data-ladder="worked"]'),'A completed ladder appeared before a solution');
+     const reason='My short-division rows\nMy stopping rule';
+     input('#reason-input',reason);click('[data-action="language"]');assert(el('#reason-input').value===reason,'Lost written working');
+     checkAnswer(q.answer,reason);assert(latestSession().responses[i].manualReview===null,'Automatically approved a written method');
+     click('[data-action="solution"]');assert(el('[data-ladder="worked"]'),'Solution lacks a filled ladder');click('[data-action="next"]');
+    }
+    assert(el('.result-grid').textContent.includes('3 / 3'),'Wrong numerical and product score');
+   }finally{frame.width='1120';}
+   await go('lesson/BC-L4','#bc-first');click('[data-action="basic-lesson-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items[0].question.id==='BC09','lesson worksheet');
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);const spec=currentProfile().paper,hash=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'worksheet language and identity');
+    assert(spec.items.map(i=>i.question.id).join()==='BC09,BC10,BC11','The lesson worksheet lost a method');
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     const kind=key?'worked':'record',other=key?'record':'worked';
+     await waitFor(()=>appDocument()?.querySelectorAll(`#paper-pages [data-ladder="${kind}"]`).length===2,'matching short-division paper view');
+     const pages=el('#paper-pages');
+     assert(!pages.querySelector(`[data-ladder="${other}"]`)&&pages.querySelectorAll('.solution').length===(key?3:0),'Wrong ladder or solutions in worksheet');
+     for(const [i,article] of [...pages.querySelectorAll('.paper-question')].entries()){
+      const q=spec.items[i].question;assert(article.textContent.includes(q.prompt[lang]),'Worksheet prompt differs from the saved question');
+      if(key)assert(article.textContent.includes(q.solution[lang]),'Missing worked method');
+     }
+    }
+   }
+   return 'Verified both starting primes at 390px, carried entries, typed factorisation and draft recovery, separate review of working and matched bilingual lesson worksheets.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

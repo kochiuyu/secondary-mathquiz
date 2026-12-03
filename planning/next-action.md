@@ -1,8 +1,14 @@
 # S1 topic sequence
 
+## Unit 1 review
+
+[Basic computation](topics/basic.md) now includes pupil-written prime factorisations and both short-division methods. The worked example compares two valid first divisors for the LCM of 12, 18 and 20. Each of the four bilingual lessons has a printable worksheet. The next topic for review in unit-number order is Unit 2, Directed numbers. Independent teacher and language review, pupil trials and physical print checks remain open.
+
+## First S1 authoring pass
+
 [Inquiry and investigation](topics/inquiry.md) follows [Presentation of data](topics/presentation.md). The three S1 investigations reuse algebra, geometry and data from earlier lessons. All six reports are assessed by human review.
 
-Every item in the suggested S1 route now has an author draft: 54 numbered objectives and one unnumbered integrated statement shared across S1–S3. The next S1 step is review. Check the mathematics and Traditional Chinese instructions independently, try the investigations with pupils, and test physical copies of the pupil sheets and worked keys. The S2 and S3 investigations remain future authoring work. [Year route](../site/curriculum/routes.json).
+Every item in the suggested S1 route now has an author draft: 54 numbered objectives and one unnumbered integrated statement shared across S1–S3. The S1 drafts are now under review one topic at a time. Check the mathematics and Traditional Chinese instructions independently, try the investigations with pupils, and test physical copies of the pupil sheets and worked keys. The S2 and S3 investigations remain future authoring work. [Year route](../site/curriculum/routes.json).
 
 ## Previous handoff — Unit 10 hexadecimal enrichment
 

@@ -7,6 +7,7 @@ import {rationalMath,rationalDiagram} from './rational-diagrams.mjs';
 import {estimationDiagram} from './estimation-diagrams.mjs';
 import {ratioDiagram} from './ratio-diagrams.mjs';
 import {percentageDiagram} from './percentage-diagrams.mjs';
+import {basicLadderDiagram} from './basic-ladder.mjs';
 import {basicDiagram} from './basic-diagrams.mjs';
 import {inquiryDiagram} from './inquiry.mjs';
 import {presentationDiagram} from './presentation.mjs';
@@ -53,6 +54,7 @@ export function diagram(q,lang='en',worked=false){
  if(d.type==='estimation-model')return estimationDiagram(d,lang);
  if(d.type==='ratio-model')return ratioDiagram(d,lang);
  if(d.type==='percentage-model')return percentageDiagram(d,lang);
+ if(d.type==='short-division')return basicLadderDiagram(q,lang,worked);
  if(d.type==='basic-model')return basicDiagram(q,lang);
  if(d.type==='angle-geometry')return angleDiagram(q,lang);
  if(['equation-check','equation-steps','equation-balance','fee-table'].includes(d.type))return equationDiagram(q,lang);

@@ -155,17 +155,17 @@ test('optional construction opens one manual activity, preserves drafts and keep
  location.hash='topic/js-4';await click('start-topic',{topic:'js-4'});assert.deepEqual(current().sessions.at(-1).items.map(q=>q.id),['RI01','RI02','RI03','RI04']);
 });
 
-test('basic learning routes, eight-family checks, bilingual draft resume and matching paper integrate',async()=>{
+test('basic learning routes, eleven-family checks, bilingual draft resume and matching paper integrate',async()=>{
  const current=()=>JSON.parse(memory.get(PREFIX+JSON.parse(memory.get(PREFIX+'profiles')).active));
  if(document.documentElement.lang!=='en')await click('language');
- location.hash='basic';assert.match(root.innerHTML,/Practise all eight families/);
- for(const id of ['BC-L1','BC-L2','BC-L3']){location.hash='lesson/'+id;assert.match(root.innerHTML,/basic-lesson-check/);assert.ok(current().studied.includes('lesson:'+id+':v1'));}
+ location.hash='basic';assert.match(root.innerHTML,/Practise all 11 question sets/);
+ for(const id of ['BC-L1','BC-L2','BC-L4','BC-L3']){location.hash='lesson/'+id;assert.match(root.innerHTML,/basic-lesson-check/);assert.ok(current().studied.includes('lesson:'+id+':v1'));}
  await click('basic-lesson-practice',{lesson:'BC-L3'});assert.match(location.hash,/#learn\//);assert.ok(current().sessions.at(-1).items.every(q=>['BC06','BC07','BC08'].includes(q.id)));
- location.hash='basic';await click('basic-check');const sid=current().sessions.at(-1).id;assert.equal(current().sessions.at(-1).items.length,8);
+ location.hash='basic';await click('basic-check');const sid=current().sessions.at(-1).id;assert.equal(current().sessions.at(-1).items.length,11);
  input('answer-input','answer','1/3');await click('language');assert.equal(current().sessions.at(-1).responses[0].input,'1/3');await click('language');
- for(let i=0;i<8;i++){const s=current().sessions.at(-1);submit('answer-form',{answer:s.items[i].answer,reason:s.items[i].manualReason?'Checked method':''});await click('next');}
- assert.equal(current().sessions.at(-1).id,sid);assert.match(root.innerHTML,/8 \/ 8/);assert.ok(current().sessions.at(-1).responses.filter(r=>r.reason).every(r=>r.manualReview===null));
- location.hash='basic';await click('basic-paper');await waitForPaper();assert.equal(current().paper.items.length,8);assert.equal((node('#paper-pages').innerHTML.match(/class="paper-question"/g)||[]).length,8);
+ for(let i=0;i<11;i++){const s=current().sessions.at(-1);submit('answer-form',{answer:s.items[i].answer,reason:s.items[i].manualReason?'Checked method':''});await click('next');}
+ assert.equal(current().sessions.at(-1).id,sid);assert.match(root.innerHTML,/11 \/ 11/);assert.ok(current().sessions.at(-1).responses.filter(r=>r.reason).every(r=>r.manualReview===null));
+ location.hash='basic';await click('basic-paper');await waitForPaper();assert.equal(current().paper.items.length,11);assert.equal((node('#paper-pages').innerHTML.match(/class="paper-question"/g)||[]).length,11);
  location.hash='home';
 });
 

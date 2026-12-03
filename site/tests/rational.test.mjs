@@ -38,7 +38,7 @@ test('four foundation families: 1,200 deterministic models independently checked
    assert.ok(!diagram(q).includes('<circle'),'unrevealed line must not locate the answer');
   }
  }
- assert.equal(cases.size,8);assert.equal(rootCases.size,3);assert.equal(families.filter(f=>!f.development).length,142);
+ assert.equal(cases.size,8);assert.equal(rootCases.size,3);assert.equal(families.filter(f=>!f.development).length,145);
  assert.throws(()=>generateRational('RI01','seed',2),/unavailable/);assert.throws(()=>generateRational('RI05','seed'),/Unknown/);
 });
 

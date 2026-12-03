@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Inquiry and investigation v0.30.0
+# Secondary MathQuiz · S1 Basic computation review v0.31.0
 
-142 curriculum question families, 74 bilingual author-draft lessons and 18 topics. Three S1 investigations connect algebraic expressions, area on a grid and measures of central tendency. Each lesson includes an exploration, two tasks and a printable evidence sheet with a worked key. All six reports use human review. [S1 Inquiry and investigation](../planning/topics/inquiry.md).
+145 curriculum question families, 75 bilingual author-draft lessons and 18 topics. Unit 1 has four lessons and eleven question sets. Pupils write prime products and record short division for the GCD and LCM. Each Unit 1 lesson has its own worksheet and key. [Basic computation review](../planning/topics/basic.md).
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#inquiry. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#basic. The portable HTML also opens directly.
 
 Development commands:
 
