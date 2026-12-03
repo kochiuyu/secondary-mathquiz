@@ -2,6 +2,7 @@ import {scalar,Q} from './exact.mjs';
 export function signedFeedback(q,input){
  if(!q.id.startsWith('SN'))return null;
  if(q.id==='SN02')return {en:'Compare the two positions on the same number line. Further right means greater, including for negative values.',zh:'在同一條數線上比較位置；越右的數越大，負數也一樣。'};
+ if(q.id==='SN07'&&input!==q.answer)return {en:'Find zero at E. Count equal intervals toward the signed value using the scale shown.',zh:'先找 E 點的零，再按刻度向有向數所在的一側數相同的小格。'};
  let value;try{value=scalar(input);}catch{return null;}const m=q.model;
  if(q.id==='SN01'&&value.eq(new Q(-Number(q.answer)))&&Number(q.answer)!==0)return {en:'That value uses the opposite side of the reference. Check whether the temperature is above or below 0 °C.',zh:'這個數值位於基準的另一側。請檢查氣溫是高於還是低於 0 °C。'};
  if(q.id==='SN03'&&m.operation==='subtract'&&m.b<0&&value.eq(new Q(m.a+m.b)))return {en:'This result adds the negative operand. The question subtracts it: add its opposite instead.',zh:'這個結果是加上該負數，但題目要求減去它；請改為加上它的相反數。'};

@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.31.0';
+export const acceptanceVersion='0.32.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -30,7 +30,8 @@ export const automaticChecks=[
  ['A72','Bilingual chart grids and worked diagrams on matching A4 worksheets'],
  ['A73','Integrated S1 investigations, changing cases, retained notes and whole-report manual review'],
  ['A74','Bilingual investigation records and worked evidence on matched A4 sheets'],
- ['A75','Written prime factors and short-division ladders in study, checks and bilingual worksheets']
+ ['A75','Written prime factors and short-division ladders in study, checks and bilingual worksheets'],
+ ['A76','Directed number placement, nested calculation, lift journeys and bilingual worksheets']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

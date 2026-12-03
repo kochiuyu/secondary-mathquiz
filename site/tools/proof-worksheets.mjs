@@ -1,0 +1,64 @@
+// Print the same saved question set in both languages and check the resulting physical PDF pages.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createPaper,identity,validatePaper} from '../src/papers/paper.mjs';
+import {paginate,printableDocument} from '../src/papers/render.mjs';
+
+export async function proofWorksheets({ids,seed,titles,tag},directory=process.argv[2]){
+ const chrome=process.env.MATHQUIZ_CHROME;
+ if(!directory||!chrome)throw Error('Supply an output directory and set MATHQUIZ_CHROME to the print browser.');
+ mkdirSync(directory,{recursive:true});
+ const compact=s=>s.normalize('NFKC').replace(/\s+/gu,'');
+ for(const lang of ['en','zh']){
+  const spec=createPaper(ids,seed,ids.length,lang);
+  spec.title=titles[lang];
+  for(const item of spec.items)item.lines=6;
+  validatePaper(spec);
+  const fingerprint=await identity(spec);
+  for(const key of [false,true]){
+   const name=lang+'-'+(key?'key':'pupil'),base=path.resolve(directory,name),pdf=base+'.pdf';
+   const groups=paginate(spec,key);
+   writeFileSync(base+'.html',printableDocument(spec,fingerprint,key));
+   execFileSync(chrome,['--headless=new','--no-first-run','--disable-dev-shm-usage','--no-pdf-header-footer',
+    '--user-data-dir='+path.resolve(directory,'print-profile'),'--print-to-pdf='+pdf,pathToFileURL(base+'.html').href],{timeout:45000});
+   const info=execFileSync('pdfinfo',[pdf],{encoding:'utf8'});
+   assert.equal(Number(info.match(/^Pages:\s*(\d+)/m)?.[1]),groups.length,name+' physical page count');
+   const size=info.match(/^Page size:\s*([\d.]+) x ([\d.]+) pts/m);
+   assert.ok(size&&Math.abs(Number(size[1])-595.28)<2&&Math.abs(Number(size[2])-841.89)<2,name+' A4 dimensions');
+   const extracted=execFileSync('pdftotext',['-layout','-enc','UTF-8',pdf,'-'],{encoding:'utf8'});
+   const pages=extracted.trimEnd().split('\f');
+   // Content-stream order keeps heading text together when a marks column falls beside it.
+   const rawPages=execFileSync('pdftotext',['-raw','-enc','UTF-8',pdf,'-'],{encoding:'utf8'}).trimEnd().split('\f');
+   assert.equal(rawPages.length,groups.length);
+   assert.equal(pages.length,groups.length);
+   for(const [i,page] of pages.entries()){
+    const text=compact(page),raw=compact(rawPages[i]);
+    assert.ok(text.includes(fingerprint.slice(0,12))&&text.includes(key?'KEY':'PAPER')&&text.includes((i+1)+'/'+groups.length),name+' footer on page '+(i+1));
+    for(const [j,item] of groups[i].items.entries()){
+     const number=groups[i].start+j+1;
+     // A long prompt may wrap beside the mark column. Its number and first words identify the question.
+     const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
+     const heading=number+'.'+prefix;
+     assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
+     if(item.question.diagram?.type==='signed-placement'){
+      const caption=lang==='en'?'Ticks A to I':'A 至 I 由左至右';
+      assert.ok(text.includes(compact(caption)),name+' placement scale on page '+(i+1));
+      if(key){
+       const solution=compact(item.question.solution[lang]);
+       assert.ok(text.includes(solution)||raw.includes(solution),name+' worked point on page '+(i+1));
+      }
+     }
+     if(item.question.diagram?.type==='short-division'){
+      const caption=key?(lang==='en'?'One short-division method':'短除法示例'):(lang==='en'?'Short-division record':'短除法記錄表');
+      assert.ok(text.includes(compact(caption)),name+' ladder for question '+number);
+     }
+    }
+    assert.equal(text.includes(compact(lang==='en'?'Local sample marking':'本機示例評分')),key,name+' answer-key separation');
+   }
+   console.log(tag+'_PDF '+JSON.stringify({name,pages:pages.length,questions:ids.length,workingLines:6,format:'A4',fingerprint:fingerprint.slice(0,12)}));
+  }
+ }
+}

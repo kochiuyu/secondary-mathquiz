@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Basic computation review v0.31.0
+# Secondary MathQuiz · S1 Directed numbers review v0.32.0
 
-145 curriculum question families, 75 bilingual author-draft lessons and 18 topics. Unit 1 has four lessons and eleven question sets. Pupils write prime products and record short division for the GCD and LCM. Each Unit 1 lesson has its own worksheet and key. [Basic computation review](../planning/topics/basic.md).
+148 curriculum question families, 76 bilingual author-draft lessons and 18 topics. The four Unit 2 lessons include number-line placement, nested signed calculations and two-stage lift journeys. Each lesson and the full nine-question topic have bilingual worksheets and keys. [Directed numbers review](../planning/topics/signed.md).
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#basic. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#signed. The portable HTML also opens directly.
 
 Development commands:
 
