@@ -2,6 +2,7 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
+- [S1 Inquiry and investigation activities, worksheets and source references](planning/topics/inquiry.md)
 - [S1 Presentation of data lessons, charts and source references](planning/topics/presentation.md)
 - [S1 Errors in measurement lessons, activities and source references](planning/topics/measurement.md)
 - [S1 Measures of central tendency lessons, practice and source references](planning/topics/central-tendency.md)
@@ -21,7 +22,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.29.0 draft contains 136 curriculum question families and 71 bilingual lessons across 17 topics. S1 Presentation of data adds five Foundation lessons and ten practice sets. Pupils draw stem-and-leaf diagrams and histograms, read a dual-axis weather chart, choose a display and check a headline against the data. Each lesson opens a printable worksheet and worked key. There are six development fixtures. All 237 curriculum records retain their planned review status.
+The v0.30.0 draft contains 142 curriculum question families, 74 bilingual lessons and 18 topics, plus six development fixtures. S1 Inquiry and investigation connects table arrangements, garden designs and queue data to three existing maths topics. Each activity includes a pupil record and a worked key for human review. All 54 numbered objectives and the shared integrated statement on the suggested S1 route now have draft tasks. The 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

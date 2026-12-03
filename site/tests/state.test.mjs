@@ -145,7 +145,7 @@ test('short mixed selections use distinct topics, vary by seed and reproduce sav
  const defaults=families.filter(f=>!f.development&&!f.optional&&!['non-foundation','enrichment'].includes(f.classification));
  const ids=defaults.map(f=>f.id),topics=new Map(defaults.map(f=>[f.id,f.topic]));
  const reached=new Set();
- for(let i=0;i<160;i++){
+ for(let i=0;i<ids.length*5&&reached.size<ids.length;i++){
   const seed='mixed-practice-'+i;
   const items=createSession(ids,seed,'practice',6).items;
   assert.equal(new Set(items.map(q=>topics.get(q.id))).size,6);
