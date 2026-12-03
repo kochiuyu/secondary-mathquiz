@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=7acc3c4ad6cc';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=046c47e9c38a';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -1474,6 +1474,110 @@ await step('A67',async()=>{
     }
    }
    return 'Two bilingual pupil/key pairs at six writing lines. Drawing grids, worked charts and label bounds verified across '+measured+' A4 HTML pages.';
+  });
+  await step('A73',async()=>{
+   await go('year/S1','#class-filter');
+   input('#catalogue-search','');change('#class-filter','integrated-statement');
+   await waitFor(()=>appDocument()?.querySelector('#catalogue-grid a[href="#topic/js-32"]'),'shared statement in the S1 catalogue');
+   for(const year of ['S1','S2','S3']){
+    change('#year-filter',year);
+    assert(el('#catalogue-grid a[href="#topic/js-32"] .pill').textContent.includes('S1')||el('#catalogue-grid a[href="#topic/js-32"] .pill').textContent.includes('中一'),'Wrong year on S1 draft badge');
+   }
+   change('#year-filter','S1');change('#class-filter','foundation');
+   assert(el('#catalogue-grid a[href="#topic/js-32"]'),'Integrated activity missing from the Foundation route');
+   change('#class-filter','non-foundation');
+   assert(!appDocument().querySelector('#catalogue-grid a[href="#topic/js-32"]'),'Integrated statement wrongly listed as non-foundation');
+   change('#class-filter','all');
+   await go('topic/js-32','#main a.primary[href="#inquiry"]');click('#main a.primary[href="#inquiry"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#lesson/IQ-L1"]'),'S1 investigation hub');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile investigation viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const [i,route,value] of [[1,'expressions','3'],[2,'coordinates','5'],[3,'central-tendency','26']]){
+      const id='IQ-L'+i;
+      await go(route,`#main a[href="#lesson/${id}"]`);click(`#main a[href="#lesson/${id}"]`);
+      await waitFor(()=>appDocument()?.querySelector(`#iq-case[data-iq-lesson="${id}"]`),'linked maths investigation');
+      assert(el('.iq-explorer a').hash==='#'+route,'Wrong return topic');
+      change('#iq-case',value);
+      const caseResult=el('#iq-result');
+      if(i===1)assert(caseResult.querySelector('[data-rows="3"][data-cols="4"]')&&caseResult.textContent.includes('14'),'Wrong outer-edge count');
+      if(i===2)assert(caseResult.querySelector('[data-rows="5"][data-cols="5"]')&&caseResult.textContent.includes('25'),'Wrong area with fixed fencing');
+      if(i===3)assert([...caseResult.querySelectorAll('td')].map(x=>x.textContent).join()==='9,5','Mean and median do not follow the changed observation');
+      click('[data-action="language"]');assert(el('#iq-case').value===value,'Changed case lost across languages');click('[data-action="language"]');
+      for(const details of el('#main').querySelectorAll('details'))details.open=true;
+      assert(el('#main').querySelectorAll('.lesson-model [data-iq-table="record"]').length===2&&el('#main').querySelectorAll('.lesson-model [data-iq-table="worked"]').length===2,'Evidence sheets or worked cases missing');
+      assert(appDocument().documentElement.scrollWidth<=391,'Investigation lesson overflows the mobile page');
+     }
+    }
+    click('[data-action="inquiry-practice"][data-lesson="IQ-L3"]');
+    await waitFor(()=>appDocument()?.querySelector('#reason-input')&&latestSession().items[0].id==='IQ05','lesson-level practice');
+    assert(latestSession().items.map(q=>q.id).join()==='IQ05,IQ06','Unexpected lesson tasks');
+    await go('inquiry','#main [data-action="inquiry-check"]:not([data-lesson])');click('[data-action="inquiry-check"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items[0].id==='IQ01','independent investigation');
+    const items=latestSession().items;assert(items.map(q=>q.id).join()==='IQ01,IQ02,IQ03,IQ04,IQ05,IQ06','Wrong investigation sequence');
+    for(const [i,q] of items.entries()){
+     const claim='My conjecture '+i,notes='I tested two cases.\nMy conclusion uses those conditions.';
+     if(i===0){
+      input('#answer-input',claim);input('#reason-input',notes);click('[data-action="language"]');await reloadApplication();
+      assert(el('#answer-input').value===claim&&el('#reason-input').value===notes,'Investigation notes lost after language change and reload');
+     }
+     assert(el('.question-diagram [data-iq-table="record"]')&&!appDocument().querySelector('.question-diagram [data-iq-table="worked"]'),'Worked cases exposed in independent check');
+     checkAnswer(claim,notes);
+     assert(latestSession().responses[i].attempts.at(-1).status==='manual'&&latestSession().responses[i].manualReview===null,'Automatically graded an investigation');
+     assert(appDocument().documentElement.scrollWidth<=391,'Investigation task overflows the mobile page');
+     click('[data-action="next"]');
+    }
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#inquiry"]')&&latestSession().completedAt,'investigation results');
+    assert([...el('.result-grid').querySelectorAll('.metric strong')].map(x=>x.textContent).join()==='—,—,0,6','A manual report received an automatic score');
+   }finally{frame.width='1120';}
+   return 'Three linked investigations in both languages at 390px, changed cases, two lesson tasks, retained multiline notes and six reports pending human review.';
+  });
+  await step('A74',async()=>{
+   await go('inquiry','[data-action="inquiry-paper"]:not([data-lesson])');click('[data-action="inquiry-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('#paper-lang')&&currentProfile().paper?.items[0]?.question.id==='IQ01','investigation worksheet');
+   let pages=0;
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);
+    const spec=currentProfile().paper,digest=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'investigation paper identity');
+    const inspect=(doc,key)=>{
+     const qs=[...doc.querySelectorAll('.paper-question')];
+     assert(qs.length===6&&doc.querySelectorAll('.paper-work').length===(key?0:36),'Wrong investigation count or writing space');
+     for(const [i,article] of qs.entries()){
+      const q=spec.items[i].question;
+      assert(article.textContent.includes(q.prompt[lang])&&article.textContent.includes(q.rule[lang]),'Data or conditions do not match the saved item');
+      const sheet=article.querySelector(`[data-iq-table="${key?'worked':'record'}"]`);
+      assert(sheet&&!article.querySelector(`[data-iq-table="${key?'record':'worked'}"]`),'Missing sheet or worked evidence leaked');
+      assert(sheet.textContent.includes('________')!==key,'Incorrect blank or filled evidence table');
+      assert(!!article.querySelector('.solution')===key,'Solution visibility is wrong');
+      if(key)assert(article.textContent.includes(q.solution[lang])&&article.textContent.includes(q.reasonRubric[lang])&&article.textContent.includes(lang==='en'?'All 5 marks require manual review':'全題 5 分需人工評閱'),'Missing model or human review criteria');
+      if(i>=4)assert(article.querySelector('[data-iq-table="records"]').textContent.includes(q.model.a.join(', ')),'Missing original observations');
+     }
+    };
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     await waitFor(()=>appDocument()?.querySelectorAll(`#paper-pages [data-iq-table="${key?'worked':'record'}"]`).length===6,'investigation paper mode');
+     inspect(el('#paper-pages'),key);
+     const probe=document.createElement('iframe');probe.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';probe.srcdoc=printableDocument(spec,digest,key);
+     try{
+      document.body.append(probe);await waitFor(()=>probe.contentDocument?.querySelector('.paper-footer'),'investigation printable document');
+      const doc=probe.contentDocument;await doc.fonts.ready;inspect(doc,key);
+      for(const page of doc.querySelectorAll('.paper-page')){
+       const box=page.getBoundingClientRect(),footer=page.querySelector('.paper-footer');
+       assert(Math.abs(box.height-297*96/25.4)<2&&Math.abs(box.width-210*96/25.4)<2&&page.scrollWidth<=page.clientWidth+1,'Investigation sheet exceeds A4');
+       assert(footer.textContent.includes(digest.slice(0,12)),'Wrong worksheet identity');
+       for(const q of page.querySelectorAll('.paper-question')){
+        assert(footer.getBoundingClientRect().top-q.getBoundingClientRect().bottom>=3,'Investigation report overlaps footer');
+        for(const table of q.querySelectorAll('table'))assert(table.getBoundingClientRect().right<=q.getBoundingClientRect().right+1&&table.rows[1].getBoundingClientRect().height>=18,'Evidence table clipped or too small');
+       }
+       pages++;
+      }
+     }finally{probe.remove();}
+    }
+   }
+   return 'Six investigations, original data, blank records and worked alternatives with manual criteria verified across '+pages+' English/Traditional Chinese A4 pupil and key pages.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

@@ -1,8 +1,8 @@
 # S1 topic sequence
 
-[Presentation of data](topics/presentation.md) follows [Errors in measurement](topics/measurement.md). Unit 29 now has five S1 Foundation lessons and ten practice sets for JS29.1, JS29.2, JS29.3, JS29.6 and JS29.7. Pupils draw charts on paper, read mixed charts and judge whether a chosen display supports a claim.
+[Inquiry and investigation](topics/inquiry.md) follows [Presentation of data](topics/presentation.md). The three S1 investigations reuse algebra, geometry and data from earlier lessons. All six reports are assessed by human review.
 
-The next S1 item is **Inquiry and investigation (Unit 32)**. This is the shared S1–S3 integrated statement. All numbered objectives in the suggested S1 first-teaching route now have at least one authored question family. The Unit 32 handoff is to design an S1 investigation that elicits conjectures, evidence and reasoning. [Year route](../site/curriculum/routes.json).
+Every item in the suggested S1 route now has an author draft: 54 numbered objectives and one unnumbered integrated statement shared across S1–S3. The next S1 step is review. Check the mathematics and Traditional Chinese instructions independently, try the investigations with pupils, and test physical copies of the pupil sheets and worked keys. The S2 and S3 investigations remain future authoring work. [Year route](../site/curriculum/routes.json).
 
 ## Previous handoff — Unit 10 hexadecimal enrichment
 

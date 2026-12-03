@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Presentation of data v0.29.0
+# Secondary MathQuiz · S1 Inquiry and investigation v0.30.0
 
-136 curriculum question families, 71 bilingual author-draft lessons and 17 topics. The five new S1 lessons cover chart construction and interpretation, dual axes, chart selection and misleading displays. Pupil worksheets and worked keys use the same data. [S1 Presentation of data](../planning/topics/presentation.md). Independent curriculum review is pending.
+142 curriculum question families, 74 bilingual author-draft lessons and 18 topics. Three S1 investigations connect algebraic expressions, area on a grid and measures of central tendency. Each lesson includes an exploration, two tasks and a printable evidence sheet with a worked key. All six reports use human review. [S1 Inquiry and investigation](../planning/topics/inquiry.md).
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#presentation. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#inquiry. The portable HTML also opens directly.
 
 Development commands:
 
