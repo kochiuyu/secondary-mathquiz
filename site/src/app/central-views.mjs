@@ -1,7 +1,7 @@
 import {dataText} from '../math/organisation.mjs';
 import {centralLessons,centralLessonExamples} from '../lessons/central-tendency.mjs';
 import {centralExplorer,centralWorked} from '../renderers/central-tendency.mjs';
-import {statisticsHub,statisticsLessonView} from './statistics-views.mjs';
+import {topicLessonHub,topicLessonView} from './topic-views.mjs';
 
 const centralTopic={
   route:'central-tendency',unit:30,title:dataText('Measures of central tendency','集中趨勢的度量'),
@@ -10,9 +10,9 @@ const centralTopic={
 };
 
 export function centralHub(lang,studied=[]){
-  return statisticsHub(centralTopic,lang,studied);
+  return topicLessonHub(centralTopic,lang,studied);
 }
 
 export function centralLessonView(lesson,lang,lastWait=7){
-  return statisticsLessonView(centralTopic,lesson,lang,lesson.id==='CT-L4'?centralExplorer(lang,lastWait):'');
+  return topicLessonView(centralTopic,lesson,lang,lesson.id==='CT-L4'?centralExplorer(lang,lastWait):'');
 }

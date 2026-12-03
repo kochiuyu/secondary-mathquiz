@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Measures of central tendency v0.27.0
+# Secondary MathQuiz · S1 Errors in measurement v0.28.0
 
-116 curriculum families, 62 bilingual author-draft lessons and 15 topics. The [S1 measures of central tendency topic](../planning/topics/central-tendency.md) includes an activity comparing five waiting times, tied-mode entry and printable worksheets with worked keys. Independent curriculum review is pending.
+126 curriculum question families, 66 bilingual author-draft lessons and 16 topics. Three Foundation lessons cover instrument readings, types of error and rectangle area bounds. An optional investigation compares the precision of measuring one sheet with measuring a stack. [S1 Errors in measurement](../planning/topics/measurement.md). Independent curriculum review is pending.
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#central-tendency. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#measurement. The portable HTML also opens directly.
 
 Development commands:
 

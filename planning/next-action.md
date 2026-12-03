@@ -1,6 +1,8 @@
 # S1 topic sequence
 
-[Measures of central tendency](topics/central-tendency.md) follows [Organisation of data](topics/organisation.md). Its four bilingual lessons and eight practice sets cover JS30.1, JS30.2 and JS30.4. The S1 percentages objectives already have lessons. The next unfinished S1 topic is **Errors in measurement (Unit 15)**, covering JS15.1–JS15.4. See the [year route](../site/curriculum/routes.json) for the later topics.
+[Errors in measurement](topics/measurement.md) follows [Measures of central tendency](topics/central-tendency.md). Unit 15 has three bilingual Foundation lessons on readings, error measures and bounds, and an optional fourth lesson on designing and checking a batch measurement. Its ten sets cover JS15.1–JS15.4 as author drafts. The intervening S1 percentages and rates objectives already have lessons.
+
+The next unfinished S1 topic is **Presentation of data (Unit 29)**. The suggested S1 route includes JS29.1, JS29.2, JS29.3, JS29.6 and JS29.7. [Year route](../site/curriculum/routes.json).
 
 ## Previous handoff — Unit 10 hexadecimal enrichment
 

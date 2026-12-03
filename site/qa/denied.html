@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#176d65">
   <meta name="description" content="A bilingual Hong Kong secondary mathematics prototype: curriculum, sample practice, progress and printable papers.">
   <title>Secondary MathQuiz</title>
-  <style>.ct-material,.ct-records{margin:10px 0}.ct-records figcaption{font-weight:600;margin-bottom:4px}.ct-middle,.ct-missing{background:#e4f1ee;color:#134c45}.ct-table small{font-weight:500}.ct-compare td,.ct-compare th{font-variant-numeric:tabular-nums}.ct-explorer select{display:block;margin:8px 0 14px}.paper-question .ct-material{font-size:13px;line-height:1.35}.paper-question .ct-table td,.paper-question .ct-table th{padding:4px 8px}
+  <style>.me-material,.me-ruler,.me-rectangle,.me-stack{margin:10px 0}.me-material figure{break-inside:avoid}.me-material figcaption,.me-ruler figcaption{font-weight:600}.me-ruler svg,.me-rectangle svg,.me-stack svg{display:block;width:100%;max-width:320px;height:auto;margin:4px auto}.me-ruler svg path,.me-rectangle svg path,.me-stack svg path{stroke:#334d56;stroke-width:1.6;fill:none}.me-ruler svg text,.me-rectangle svg text,.me-stack svg text{fill:#193c46;font:14px 'Segoe UI','Microsoft JhengHei',sans-serif}.me-ruler svg .me-pointer,.me-ruler svg .me-filled{fill:#12675e;stroke:#12675e}.me-ruler svg .me-interval{stroke:#12675e;stroke-width:3}.me-ruler svg .me-open{fill:white;stroke:#12675e;stroke-width:2}.me-rectangle svg rect,.me-stack svg rect{fill:#e7f4ee;stroke:#335b55;stroke-width:1.6}.me-stack svg .me-layers{stroke:#78a399;stroke-width:0.7}.me-limits,.me-rectangle p{margin:3px 0}.me-material svg .me-side-label,.me-explorer svg .me-side-label{text-anchor:start}.me-explorer label{display:block;margin-bottom:5px}.me-table{width:100%;max-width:420px}.me-table td,.me-table th{overflow-wrap:anywhere}
+.ct-material,.ct-records{margin:10px 0}.ct-records figcaption{font-weight:600;margin-bottom:4px}.ct-middle,.ct-missing{background:#e4f1ee;color:#134c45}.ct-table small{font-weight:500}.ct-compare td,.ct-compare th{font-variant-numeric:tabular-nums}.ct-explorer select{display:block;margin:8px 0 14px}.paper-question .ct-material{font-size:13px;line-height:1.35}.paper-question .ct-table td,.paper-question .ct-table th{padding:4px 8px}
 .od-material{margin:12px 0}.od-raw p,.od-quantity{margin:0 0 6px}.od-values{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0;margin:6px 0 14px}.od-values li{border:1px solid #c9d8d6;border-radius:4px;padding:2px 7px;font-variant-numeric:tabular-nums}.od-table{border-collapse:collapse;width:100%;max-width:30rem;margin:0 0 12px;font-variant-numeric:tabular-nums}.od-table caption{text-align:left;font-weight:700;padding:4px 0}.od-table th,.od-table td{text-align:left;border:1px solid #b5c6c6;padding:5px 9px}.od-table thead,.od-table tfoot{background:#edf4f2}.od-table tbody th{font-weight:500}.od-table td{text-align:center}.od-table-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));align-items:start;gap:12px}.od-proposal ol{margin:4px 0 10px;padding-left:1.6em}.od-blank{color:#627677}.paper-question .od-material{font-size:13px;line-height:1.35}.paper-question .od-table th,.paper-question .od-table td{padding:4px 8px}.paper-question .od-values li{padding:2px 5px}.paper-question .od-table-pair{grid-template-columns:1fr 1fr}
 .coordinate-figure{margin:12px 0}.coordinate-figure svg{display:block;width:100%;height:auto;max-width:320px;margin:0 auto}.coordinate-figure figcaption{font-size:0.88rem;line-height:1.45;margin-top:6px}.paper-question .coordinate-figure svg{width:278px;max-width:100%;height:263px}.paper-question .coordinate-figure figcaption{font-size:12px}
 .polygon-figure{margin:10px 0} .polygon-figure svg,.paper-question .polygon-figure svg{display:block;width:100%;max-width:310px;height:138px;margin:0 auto}.polygon-figure figcaption{font-size:12px;line-height:1.4}.polygon-drawing-space{height:145px;padding:7px;border:1px solid #aab8bb;margin:10px 0;font-size:12px}
@@ -142,6 +143,7 @@ function mark(contract,input){
     let text=normalize(input);
     if(contract.type==='number'){
       text=text.replace(/^x\s*=\s*/,'');if(contract.unit==='degree')text=text.replace(/°$/,'');
+      if(contract.unit==='percent')text=text.replace(/%$/,'').trim();
       if(!scalar(text).eq(scalar(contract.answer)))return {status:'incorrect'};
       if(contract.form==='number-literal'&&!/^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)|[+-]?\d+\s*\/\s*[+-]?\d+)$/.test(text.trim()))return {status:'wrong-form'};
       if(Number.isInteger(contract.decimalPlaces)){
@@ -3104,6 +3106,188 @@ function centralAnswerText(q,input,lang){
   return input||'—';
 }
 
+// src/math/measurement.mjs
+
+
+
+
+const measurementFamilies=[
+  ['ME01',1,'choice','Which values could give this reading?','哪些數值可能產生這個讀數？'],
+  ['ME02',1,'number','Find the actual discrepancy in a simulation','求模擬量度的實際差距'],
+  ['ME03',2,'number','Find the maximum absolute error','求最大絕對誤差'],
+  ['ME04',2,'number','Express the error relative to the reading','以相對誤差表示量度的準確度'],
+  ['ME05',2,'number','Express the error as a percentage','把誤差表示為百分數'],
+  ['ME06',3,'choice','Compare the precision of two readings','比較兩個讀數的相對準確度'],
+  ['ME07',3,'number','Recover a limit from the percentage error','由百分誤差求實際值的界限'],
+  ['ME08',3,'number','Bound the area of a rectangular panel','求長方形板面積的界限'],
+  ['ME09',4,'number','Estimate one object from a batch','由一批相同物件估算單件的量'],
+  ['ME10',4,'manual','Design a measurement and test the estimate','設計量度方法並檢驗估算']
+].map(([id,objective,contract,en,zh])=>({id,topic:'js-15',objective:`JS-15-${objective}`,contract,
+  classification:objective===4?'enrichment':'foundation',title:dataText(en,zh),state:'implemented-author-draft',version:1}));
+
+// Lengths, masses and volumes in the model are integers in thousandths of the named unit.
+function meFormat(numerator,denominator=1000){
+  const q=new Q(numerator,denominator);
+  if(q.d===1n)return q.toString();
+  const scale=1000000n;
+  if(scale%q.d)return q.toString();
+  return estimationDecimal(Number(q.n*(scale/q.d)),6).replace(/0+$/,'');
+}
+
+const meUnits={cm:dataText('cm','厘米'),g:dataText('g','克'),mL:dataText('mL','毫升'),mm:dataText('mm','毫米'),area:dataText('cm²','平方厘米')};
+
+function meReading(m){
+  return m.step<1000?estimationDecimal(m.reading/100,1):meFormat(m.reading);
+}
+
+function meBounds(m){
+  const half=m.step/2;
+  return {half,low:m.reading-half,high:m.reading+half};
+}
+
+function meScale(pick,unit,counts){
+  const step=pick([100,500,1000,2000,5000,10000]);
+  return {unit:unit||pick(['cm','g','mL']),step,reading:step*pick(counts||[7,9,12,16,20,24,30,40,50,60])};
+}
+
+function meRange(m,variable='x'){
+  const {low,high}=meBounds(m);
+  return `${meFormat(low)} ≤ ${variable} < ${meFormat(high)}`;
+}
+
+const meOpt=(id,en,zh)=>({id,label:dataText(en,zh)});
+const meRoundHint=dataText('Find the halfway point on each side. An exact tie rounds to the higher mark.','找出讀數兩旁的中點。剛好在中點時，取較大的刻度值。');
+const meRatioHint=dataText('Halve the spacing of the graduations. Divide that amount by the measured value, using the same unit for both.','先把刻度間距除以 2，再除以量度所得的值，兩者須用相同單位。');
+
+function mePossible(pick){
+  const m=meScale(pick),{low,high}=meBounds(m),u=meUnits[m.unit];
+  const left=pick([true,false]),inside=left?low:m.reading+m.step/4;
+  const values=[inside,high,low-m.step/4,high+m.step/4];
+  return {model:{kind:'reading',scale:m},variant:inside,answer:String(inside),
+    options:values.map(v=>meOpt(String(v),`${meFormat(v)} ${u.en}`,`${meFormat(v)} ${u.zh}`)),
+    prompt:dataText('The instrument rounds to its nearest mark, with halfway values rounded up. Which actual value could give the reading shown?', '量度工具把數值取至最接近的刻度，剛好在中點時向上取。哪個實際值可能得出圖中的讀數？'),
+    hint:meRoundHint,solution:dataText(`In ${u.en}, ${meRange(m)}. The lower midpoint rounds up to ${meReading(m)}. The upper midpoint rounds up to the next mark. Only ${meFormat(inside)} ${u.en} fits.`,`以${u.zh}計，${meRange(m)}。下方中點向上取至 ${meReading(m)}，上方中點向上取至下一個刻度。選項中只有 ${meFormat(inside)} ${u.zh}符合條件。`),
+    reasonRubric:dataText('Give both limits and say which midpoint belongs to this reading.','列出上限和下限，並說明哪個中點屬於此讀數。')};
+}
+
+function meDiscrepancy(pick){
+  const m=meScale(pick),offset=pick([-5,-3,-1,0,2,4])*m.step/10,actual=m.reading+offset;
+  const u=meUnits[m.unit],answer=meFormat(Math.abs(offset));
+  return {model:{kind:'reference',scale:m,actual},answer,answerUnit:u,
+    prompt:dataText('A simulation reveals the actual value after the instrument takes a reading. What is the absolute error?','模擬器在讀數後顯示實際值。這次量度的絕對誤差是多少？'),
+    hint:dataText('Find the distance between the two values. A distance can be zero.','求兩個數值之間的距離，距離可以是零。'),
+    solution:dataText(`The distance between ${meReading(m)} and ${meFormat(actual)} is ${answer} ${u.en}. This is the discrepancy in this particular reading.`,`讀數 ${meReading(m)} 和實際值 ${meFormat(actual)} 相距 ${answer} ${u.zh}。這就是這一次量度的絕對誤差。`),
+    reasonRubric:dataText('Use the two supplied values and express their distance in the measurement unit.','用題目提供的兩個數值求距離，並寫出量度單位。')};
+}
+
+function meErrorSize(pick,id){
+  const m=meScale(pick),{low,high,half}=meBounds(m),u=meUnits[m.unit],h=meFormat(half),reading=meReading(m);
+  const fromRange=id==='ME03'&&pick([false,true]),ratio=meFormat(half,m.reading);
+  const evidence=dataText(`The graduation spacing is ${meFormat(m.step)} ${u.en}, so the maximum absolute error is ${h} ${u.en}.`,`刻度間距為 ${meFormat(m.step)} ${u.zh}，最大絕對誤差為 ${h} ${u.zh}。`);
+  const common={model:{kind:fromRange?'limits':'reading',scale:m}};
+  if(id==='ME03')return {...common,answer:h,answerUnit:u,
+    prompt:dataText('Find the maximum absolute error of this rounded reading.','求這個捨入讀數的最大絕對誤差。'),
+    hint:fromRange?dataText('Find the distance from the reported value to either limit.','求讀數與上限或下限之間的距離。'):meRoundHint,
+    solution:fromRange?dataText(`The limits are ${meFormat(low)} and ${meFormat(high)} ${u.en}. Each is ${h} ${u.en} from the reading ${reading} ${u.en}.`,`上、下限分別是 ${meFormat(high)} 和 ${meFormat(low)} ${u.zh}，與讀數 ${reading} ${u.zh} 均相距 ${h} ${u.zh}。`):evidence,
+    reasonRubric:dataText('Relate the error bound to half a division or to the distance from the reading to either limit.','以半個刻度間距，或讀數至界限的距離，解釋誤差的界限。')};
+  const percent=id==='ME05',answer=percent?meFormat(100*half,m.reading):ratio;
+  return {...common,answer,...(percent?{answerUnit:dataText('%','%')}:{}),
+    prompt:percent?dataText('Find the percentage error for the precision of this reading. Give an exact value in percent.','求這個讀數的百分誤差，寫出準確的百分數。'):
+      dataText('Find the relative error for the precision of this reading. Give an exact fraction or decimal.','求這個讀數的相對誤差，以準確的分數或小數作答。'),
+    hint:meRatioHint,
+    solution:dataText(`${evidence.en} Dividing by the reading gives ${h} ÷ ${reading} = ${ratio}.${percent?` As a percentage this is (${ratio}) × 100% = ${answer}%.`: ' The units cancel.'}`,`${evidence.zh}再除以讀數，得 ${h} ÷ ${reading} = ${ratio}。${percent?`化為百分數是 (${ratio}) × 100% = ${answer}%。`:'相除後單位相消。'}`),
+    reasonRubric:dataText('Use the measured value as the denominator and distinguish the ratio from its percentage form.','以量度值作分母，並分清比值和百分數的寫法。')};
+}
+
+function meCompare(pick){
+  const k=pick([10,16,20,30,40]),j=k*pick([0.5,1,2]),a=meScale(pick,'cm',[k]),b=meScale(pick,'cm',[j]);
+  const answer=k===j?'equal':k>j?'a':'b',rA=meFormat(1,2*k),rB=meFormat(1,2*j);
+  const conclusion={a:dataText('A has the smaller relative error.','A 的相對誤差較小。'),b:dataText('B has the smaller relative error.','B 的相對誤差較小。'),equal:dataText('The relative errors are equal.','兩者的相對誤差相等。')};
+  return {model:{kind:'comparison',a,b},answer,options:[meOpt('a','Reading A','讀數 A'),meOpt('b','Reading B','讀數 B'),meOpt('equal','They are equally precise in relative terms.','兩者的相對準確度相同。')],
+    prompt:dataText('Which length measurement has the smaller relative error, or are the relative errors equal?','哪個長度讀數的相對誤差較小，還是兩者相等？'),
+    hint:meRatioHint,solution:dataText(`For A, ${meFormat(a.step/2)} ÷ ${meReading(a)} = ${rA}. For B, ${meFormat(b.step/2)} ÷ ${meReading(b)} = ${rB}. ${conclusion[answer].en}`,`A 的相對誤差為 ${meFormat(a.step/2)} ÷ ${meReading(a)} = ${rA}。B 的相對誤差為 ${meFormat(b.step/2)} ÷ ${meReading(b)} = ${rB}。${conclusion[answer].zh}`),
+    reasonRubric:dataText('Calculate both ratios in matching units and compare their sizes.','用相同單位求出兩個比值，再比較大小。')};
+}
+
+function meLimit(pick){
+  const m=meScale(pick,null,[10,20,25,40,50,100]),{half,low,high}=meBounds(m),upper=pick([true,false]);
+  const percent=meFormat(100*half,m.reading),u=meUnits[m.unit],answer=meFormat(upper?high:low);
+  return {model:{kind:'accuracy',scale:m,percent,upper},answer,answerUnit:u,
+    prompt:dataText(`The reading was rounded to the nearest mark, with ties rounded up. Use its percentage error to find the ${upper?'upper':'lower'} limit of the actual value.`,`讀數取至最接近的刻度，中點向上取。利用百分誤差求實際值的${upper?'上':'下'}限。`),
+    hint:dataText('Multiply the reading by the percentage written as a fraction. How far is the requested limit from the reading?','把百分數化為分數，再乘以讀數。所求的界限與讀數相距多少？'),
+    solution:dataText(`The maximum absolute error is ${meReading(m)} × (${percent}/100) = ${meFormat(half)} ${u.en}. Thus ${meRange(m)} in ${u.en}. The ${upper?'upper':'lower'} limit is ${answer} ${u.en}.`,`最大絕對誤差為 ${meReading(m)} × (${percent}/100) = ${meFormat(half)} ${u.zh}。以${u.zh}計，${meRange(m)}，故${upper?'上':'下'}限為 ${answer} ${u.zh}。`),
+    reasonRubric:dataText('Recover the absolute error from the percentage before adding or subtracting it.','先利用百分誤差求最大絕對誤差，再加上或減去此值。')};
+}
+
+function meArea(pick){
+  const sides=[meScale(pick,'cm',[16,20,24,30,36]),meScale(pick,'cm',[6,8,10,12])];
+  const [length,width]=sides.sort((a,b)=>b.reading-a.reading),upper=pick([false,true]);
+  const a=meBounds(length),b=meBounds(width),low=meFormat(a.low*b.low,1000000),high=meFormat(a.high*b.high,1000000);
+  return {model:{kind:'rectangle',length,width,upper},answer:upper?high:low,answerUnit:meUnits.area,
+    prompt:dataText(`Each side of a rectangular panel was rounded as shown. Find the ${upper?'upper':'lower'} limit of its area in square centimetres.`,`長方形板的兩邊按圖中所示的方法捨入。求面積的${upper?'上':'下'}限，以平方厘米作答。`),
+    hint:dataText('Work out both length limits and both width limits. With positive sides, which two limits give the requested area bound?','先求長和闊各自的上下限。兩邊均為正數，應取哪兩個界限來求所需的面積界限？'),
+    solution:dataText(`In cm, ${meRange(length,'L')} and ${meRange(width,'W')}. The lower area limit is ${meFormat(a.low)} × ${meFormat(b.low)} = ${low} cm². The upper limit is ${meFormat(a.high)} × ${meFormat(b.high)} = ${high} cm². Thus ${low} ≤ A < ${high} in cm².`,`以厘米計，${meRange(length,'L')}，${meRange(width,'W')}。面積下限為 ${meFormat(a.low)} × ${meFormat(b.low)} = ${low} 平方厘米，上限為 ${meFormat(a.high)} × ${meFormat(b.high)} = ${high} 平方厘米。因此以平方厘米計，${low} ≤ A < ${high}。`),
+    reasonRubric:dataText('Bound each side and multiply the matching endpoints. Give the area in square units.','先求兩邊的界限，再把相應的端點相乘，並寫出面積單位。')};
+}
+
+const meBatchContexts={
+  card:{unit:'mm',object:dataText('sheets of card','硬卡紙'),quantity:dataText('thickness','厚度'),range:[600,1200]},
+  disc:{unit:'g',object:dataText('counters','棋子'),quantity:dataText('mass','質量'),range:[2000,5000]}
+};
+
+function meBatch(pick,id){
+  const context=pick(['card','disc']),c=meBatchContexts[context],n=pick([10,20,25,50]),u=meUnits[c.unit];
+  const plausible=id==='ME09'||pick([true,false]);
+  const perItem=plausible?pick(context==='card'?[700,800,900,1050]:[2500,3100,3800,4400]):pick(context==='card'?[3000,4000]:[9000,10000]);
+  const total=estimationRound(n*perItem,1000)/1000;
+  const estimate=meFormat(total,n),bound=meFormat(1,2*n),lo=meFormat(c.range[0]),hi=meFormat(c.range[1]);
+  const calc=dataText(`Divide the rounded total by the count. The estimate for one item is ${total} ÷ ${n} = ${estimate} ${u.en}. The half-division allowance per item is 0.5 ÷ ${n} = ${bound} ${u.en}.`,`把總讀數除以件數，每件的${c.quantity.zh}估算為 ${total} ÷ ${n} = ${estimate} ${u.zh}。把半個刻度間距分攤至每件，每件的誤差界限為 0.5 ÷ ${n} = ${bound} ${u.zh}。`);
+  if(id==='ME09')return {model:{kind:'batch',context,n,total},answer:estimate,answerUnit:u,
+    prompt:dataText(`Use the batch reading to estimate the ${c.quantity.en} of one ${context==='card'?'sheet':'counter'}.`,`利用整批的讀數，估算${context==='card'?'一張硬卡紙的厚度':'一個棋子的質量'}。`),
+    hint:dataText('All the objects share the total equally. Keep the unit when dividing by their count.','相同的物件平均分攤總量。把總量除以件數時，保留單位。'),
+    solution:calc,reasonRubric:dataText('Use the count of equal items and explain why measuring them together reduces the rounding allowance per item.','指出相同物件的件數，並解釋一起量度如何減少每件分攤的捨入誤差。')};
+  const procedure=context==='card'?dataText('Line up equal sheets without gaps or compression and read the stack edge-on.','把相同的硬卡紙疊齊，避免空隙及擠壓，從側面平視讀數。'):
+    dataText('Zero the balance with the empty tray, then weigh equal counters together.','把空盤放在磅上歸零，再把相同的棋子一起稱量。');
+  const inRange=total*1000>=c.range[0]*n&&total*1000<=c.range[1]*n;
+  const verdict=inRange?dataText('The estimate is within the reference interval.','估算在參考範圍內。'):
+    dataText('The estimate falls outside the reference interval. Recheck the count, setup and unit before using it.','估算超出參考範圍。採用結果前，應重新核對件數、量度方法和單位。');
+  return {model:{kind:'design',context,n,total,reference:[...c.range]},answer:'',prompt:dataText(`Plan how to estimate the ${c.quantity.en} of one of these ${c.object.en} using an instrument with divisions of 1 ${u.en}. A trial gives the record below. Check it against the reference range and explain what you would repeat.`,`你只有刻度間距為 1 ${u.zh} 的工具。試設計方法估算${context==='card'?'一張硬卡紙的厚度':'一個棋子的質量'}。利用下列試測記錄，對照參考範圍，說明你會怎樣覆核。`),
+    hint:dataText('Choose how many equal items to measure together, explain your setup, and check the implied value for one item.','選擇一起量度的相同物件數目，說明量度方法，再檢查每件物件的估算。'),
+    solution:dataText(`One possible plan is to use ${n} items. ${procedure.en} ${calc.en} The reference range is ${lo}–${hi} ${u.en}. ${verdict.en} Repeat with a fresh counted batch and compare.`,`例如可用 ${n} 件。${procedure.zh}${calc.zh}參考範圍是 ${lo} 至 ${hi} ${u.zh}。${verdict.zh}另取一批，重新點算和量度，再比較結果。`),
+    reasonRubric:dataText('Review the choice of batch, equal-item assumption, method, numerical estimate, comparison with the reference range and a practical repeat check. Other justified plans can earn full credit.','評閱選取的件數、物件相同的假設、量度方法、估算、與參考範圍的比較及實際覆核方法。其他有理據的方案也可得全分。')};
+}
+
+const meTasks={
+  ME01:mePossible, ME02:meDiscrepancy, ME03:meErrorSize, ME04:meErrorSize, ME05:meErrorSize,
+  ME06:meCompare, ME07:meLimit, ME08:meArea, ME09:meBatch, ME10:meBatch
+};
+
+function generateMeasurement(id,seed,version=1){
+  const family=measurementFamilies.find(f=>f.id===id);
+  if(!family||version!==1||typeof seed!=='string'||seed.length>80)throw Error('Measurement question version unavailable.');
+  const random=seededRandom(id+':'+seed),pick=items=>items[Math.floor(random()*items.length)];
+  const {variant,...q}=meTasks[id](pick,id);
+  if(q.options)for(let i=q.options.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[q.options[i],q.options[j]]=[q.options[j],q.options[i]];}
+  const contract={type:family.contract};
+  if(contract.type!=='manual')contract.answer=q.answer;
+  if(contract.type==='number')contract.form='number-literal';
+  if(id==='ME05')contract.unit='percent';
+  return {id,seed,version,objective:family.objective,classification:family.classification,resourceState:'author-draft',contract,
+    manualReason:true,marks:id==='ME10'?4:2,lines:id==='ME10'?5:2,math:'',diagram:{type:'measurement'},
+    exposureKey:id+':'+JSON.stringify([q.model,variant??null]),...q};
+}
+
+function measurementFeedback(q,input){
+  if(!q.id.startsWith('ME'))return null;
+  if(q.id==='ME03'||q.id==='ME04'||q.id==='ME05'){
+    let value;try{value=scalar(String(input).replace(/[%％]$/,'').trim());}catch{return q.hint;}
+    const m=q.model.scale;
+    if(q.id==='ME03'&&value.eq(new Q(m.step,1000)))return dataText('That is one full division. How far is the midpoint from the reading?','這是一整個刻度間距。中點與讀數相距多少？');
+    if(q.id==='ME05'&&value.eq(new Q(m.step,2*m.reading)))return dataText('You have the relative error. How do you express that ratio as a percentage?','這是相對誤差。怎樣把這個比值化為百分數？');
+  }
+  return q.hint;
+}
+
 // src/math/registry.mjs
 
 
@@ -3128,8 +3312,10 @@ function centralAnswerText(q,input,lang){
 
 
 
-const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
+
+const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...measurementFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 function generate(id,seed,version){
+ if (measurementFamilies.some(f=>f.id===id)) return generateMeasurement(id,seed,version??1);
  if (centralFamilies.some(f=>f.id===id)) return generateCentral(id,seed,version??1);
  if (organisationFamilies.some(f => f.id === id)) return generateOrganisation(id, seed, version ?? 1);
  if (coordinateFamilies.some(f => f.id === id)) return generateCoordinate(id, seed, version ?? 1);
@@ -4180,6 +4366,65 @@ function recordedCentralExamples(studied){
   return centralLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(centralLessonExamples);
 }
 
+// src/lessons/measurement.mjs
+
+
+const measurementLessons=[
+  {
+    id:'ME-L1',classification:'foundation',families:['ME01','ME02'],
+    title:dataText('What does a reading tell you?','一個讀數能告訴你甚麼？'),
+    intro:dataText('Read the marks on a ruler and find the lengths that could produce the same reading.','觀察尺上的刻度，找出哪些長度可能產生相同的讀數。'),
+    think:dataText('A ribbon measures 18 cm to the nearest centimetre. Could it actually be 17.5 cm? What about 18.5 cm?','一條絲帶的長度取至最接近的厘米是 18 厘米。實際長度可以是 17.5 厘米嗎？18.5 厘米呢？'),
+    reveal:dataText('With halfway values rounded up, 17.5 rounds to 18 while 18.5 rounds to 19. Every length from 17.5 cm up to, but excluding, 18.5 cm gives the same reading.','剛好在中點時向上取，17.5 取至 18，18.5 則取至 19。從 17.5 厘米起至小於 18.5 厘米的每個長度，都會得出同一讀數。'),
+    steps:[
+      dataText('Record the unit and the spacing between adjacent marks. A digital display that rounds to 1 g can show 24 g for several different masses, just as a marked scale can.','記下單位和相鄰刻度之間的間距。數碼磅若取至最接近的 1 克，幾個不同的質量都可以顯示為 24 克。有刻度的工具也有同樣的情況。'),
+      dataText('Here all positive measurements round to the nearest graduation, with exact ties rounded up. The midpoint below the reading is included. The midpoint above it belongs to the next reading.','各題的正數量度值均取至最接近的刻度，剛好在中點時向上取。讀數下方的中點包括在其範圍內，上方的中點則屬於下一個讀數。'),
+      dataText('The actual error depends on the unknown actual value. In a simulation we can reveal it. If the actual length is 17.8 cm and the reading is 18 cm, their distance is 0.2 cm. That distance is the absolute error.','實際誤差取決於未知的實際值。模擬器可以顯示實際值。例如實際長度為 17.8 厘米，讀數為 18 厘米，兩者相距 0.2 厘米，這個距離就是絕對誤差。')
+    ],examples:[['ME01',0],['ME02',0]]
+  },{
+    id:'ME-L2',classification:'foundation',families:['ME03','ME04','ME05'],
+    title:dataText('Three ways to describe precision','描述量度準確度的三種方法'),
+    intro:dataText('Use half a graduation to put an error bound into units, a ratio and a percentage.','從半個刻度間距出發，用原來的單位、比值及百分數表示量度的準確度。'),
+    think:dataText('A balance rounds to the nearest 2 g. It reads 40 g for one bag and 200 g for another. How much can each reading be off by? Which has the smaller percentage error?','一個磅把讀數取至最接近的 2 克。兩袋物件的讀數分別為 40 克和 200 克。各讀數最多可與實際值相差多少？哪一袋的百分誤差較小？'),
+    reveal:dataText('Each reading has a maximum absolute error of 1 g. For 40 g, 1 ÷ 40 = 0.025, or 2.5%. For 200 g, 1 ÷ 200 = 0.005, or 0.5%. A gram is a smaller share of the heavier bag.','每個讀數的最大絕對誤差均為 1 克。40 克的相對誤差是 1 ÷ 40 = 0.025，即 2.5%。200 克的是 1 ÷ 200 = 0.005，即 0.5%。相對於較重的一袋，1 克所佔的份額較小。'),
+    steps:[
+      dataText('For rounding to the nearest graduation, the maximum absolute error is half the graduation spacing. It has the same unit as the reading. The actual error in a particular reading can be smaller or zero.','取至最接近的刻度時，最大絕對誤差是刻度間距的一半，單位與讀數相同。某一次讀數的實際絕對誤差可以較小，甚至為零。'),
+      dataText('To describe measurement precision here, divide the maximum absolute error by the positive measured value. Use the same unit for both. This ratio is the relative error and has no unit.','本單元用最大絕對誤差除以正的量度值來描述量度的準確度。兩者須用相同單位。所得比值就是相對誤差，沒有單位。'),
+      dataText('Write the relative error as a percentage by multiplying the ratio by 100%. For example, 1/40 = 2.5%. A smaller percentage error means a tighter bound relative to the measured quantity.','把相對誤差乘以 100%，便得百分誤差，例如 1/40 = 2.5%。百分誤差愈小，誤差界限佔量度值的比例就愈小。')
+    ],examples:[['ME03',4],['ME04',0],['ME05',0]]
+  },{
+    id:'ME-L3',classification:'foundation',families:['ME06','ME07','ME08'],
+    title:dataText('From readings to upper and lower limits','從讀數求取值界限'),
+    intro:dataText('Compare two measurements, recover a length limit, then find how small or large a rectangular area could be.','比較兩個量度結果、還原長度的界限，再求長方形面積的上下限。'),
+    think:dataText('A card measures 8 cm by 5 cm, with each side rounded to the nearest centimetre. Is 40 cm² the only possible area?','一張卡紙的長和闊分別量得 8 厘米和 5 厘米，兩者均取至最接近的厘米。面積是否一定為 40 平方厘米？'),
+    reveal:dataText('The length can be 7.5 cm and the width 4.5 cm, giving 33.75 cm². At the other end the sides approach 8.5 cm and 5.5 cm. The upper area limit is 46.75 cm². The rounded readings exclude that endpoint.','長可以是 7.5 厘米，闊可以是 4.5 厘米，面積便是 33.75 平方厘米。另一端，長和闊可分別接近 8.5 厘米和 5.5 厘米，面積上限為 46.75 平方厘米。按此捨入方法，上限不包括在取值範圍內。'),
+    steps:[
+      dataText('To compare measurements of different sizes, calculate each relative error. For 20 cm to the nearest 1 cm and 80 cm to the nearest 2 cm, the ratios are 0.5/20 and 1/80. The second has the smaller relative error.','比較大小不同的量度值時，可分別計算相對誤差。20 厘米取至最接近的 1 厘米，80 厘米取至最接近的 2 厘米，兩者的相對誤差分別為 0.5/20 和 1/80，後者較小。'),
+      dataText('If a 60 cm reading has a percentage error of 2.5%, its maximum absolute error is 60 × 0.025 = 1.5 cm. Subtract and add that amount. The actual length x satisfies 58.5 ≤ x < 61.5 in centimetres.','若讀數 60 厘米的百分誤差為 2.5%，則最大絕對誤差是 60 × 0.025 = 1.5 厘米。從讀數減去和加上此值，以厘米計，實際長度 x 滿足 58.5 ≤ x < 61.5。'),
+      dataText('For a rectangle with positive side lengths, increasing either side increases the area. Multiply both lower side limits for the lower area limit. Multiply both upper side limits for the upper area limit.','長方形的長和闊均為正數，增大其中一邊會令面積增大。把兩邊的下限相乘得到面積下限，把兩邊的上限相乘得到面積上限。')
+    ],examples:[['ME06',0],['ME07',0],['ME08',2]]
+  },{
+    id:'ME-L4',classification:'enrichment',families:['ME09','ME10'],
+    title:dataText('Measure a stack of identical objects','量度一疊相同的物件'),
+    intro:dataText('Plan a measurement for an object thinner than one scale division and check whether the estimate makes sense.','物件的厚度小於一個刻度間距時，試設計量度方法，並檢查估算是否合理。'),
+    think:dataText('Your ruler has millimetre marks. How could it help you estimate the thickness of one sheet of card more precisely than measuring a single sheet?','你的尺以毫米為刻度。怎樣用它估算一張硬卡紙的厚度，使結果比只量一張更準確？'),
+    reveal:dataText('Count equal sheets, line them up without gaps or squeezing, measure the whole stack, then divide by the count. A 0.5 mm rounding allowance for a stack of 50 sheets gives 0.01 mm per sheet.','點算厚度相同的硬卡紙，疊齊並避免空隙或擠壓。量度整疊的厚度，再除以張數。若有 50 張，整疊的捨入誤差界限為 0.5 毫米，則每張分攤 0.01 毫米。'),
+    steps:[
+      dataText('Choose a batch large enough to give a clear reading and small enough for the instrument. Check its zero mark and count the objects. Explain why they can be treated as equal.','選取足夠多的物件，使總讀數清楚，同時不超出工具的量度範圍。檢查零刻度並點算物件，說明為何可視各件的量為相同。'),
+      dataText('Divide the rounded total by the count to estimate one item. Divide the half-division allowance by the same count. This improvement assumes the main uncertainty comes from rounding one reading of the whole batch.','把總讀數除以件數，估算每一件的量，再把半個刻度間距除以相同件數。這個改善是假設主要的不確定性來自整批物件的一次讀數捨入。'),
+      dataText('Compare the estimate with a separate reference range. If it looks unusual, recount, check units and repeat with another batch. Unequal items, trapped air or a balance with a zero offset can affect the result.','把估算與另一個參考範圍比較。若結果不尋常，重新點算、核對單位，並用另一批物件重做。物件大小不一、紙張間有空隙或磅的零點有偏差，都會影響結果。')
+    ],examples:[['ME09',0],['ME10',0]]
+  }
+];
+
+function measurementExamples(lesson){
+  return lesson.examples.map(([id,n])=>generateMeasurement(id,`lesson-${id}-${n}`));
+}
+
+function recordedMeasurementExamples(studied){
+  return measurementLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(measurementExamples);
+}
+
 // src/renderers/polygons.mjs
 const pgLabel = (en, zh, lang) => lang === 'zh' ? zh : en;
 const pgPoint = ([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`;
@@ -4690,6 +4935,100 @@ function centralExplorer(lang,value=7){
     <div id="ct-comparison" aria-live="polite">${centralComparison(value,lang)}</div></section>`;
 }
 
+// src/renderers/measurement.mjs
+
+
+
+function meRows(caption,rows){
+  return `<table class="od-table me-table"><caption>${escape(caption)}</caption><tbody>${rows.map(([label,value])=>`<tr><th scope="row">${escape(label)}</th><td>${escape(value)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function meRuler(m,lang,worked){
+  const z=lang==='zh',u=meUnits[m.unit][lang],{low,high}=meBounds(m);
+  const caption=`${z?'讀數':'Reading'} ${meReading(m)} ${u} · ${z?'取至最接近的':'nearest'} ${meFormat(m.step)} ${u}`;
+  const ticks=[-1,0,1].map((offset,i)=>{
+    const x=44+i*116,label=offset===0?meReading(m):meFormat(m.reading+offset*m.step);
+    return `<path d="M${x} 30v18"/><text x="${x}" y="65">${escape(label)}</text>`;
+  }).join('');
+  const interval=worked?`<path class="me-interval" d="M102 22H218"/><circle class="me-filled" cx="102" cy="22" r="4"/><circle class="me-open" cx="218" cy="22" r="4"/>`:'';
+  const detail=worked?`<p class="me-limits">${escape(meRange(m))} (${escape(u)})</p>`:'';
+  return `<figure class="me-ruler"><figcaption>${escape(caption)}</figcaption>
+    <svg viewBox="0 0 320 71" width="320" height="71" role="img" aria-label="${escape(caption)}"><g text-anchor="middle">
+    <path d="M18 40H302"/>${ticks}<path class="me-pointer" d="M154 6h12l-6 12z"/>${interval}</g></svg>${detail}</figure>`;
+}
+
+function meRectangle(m,lang){
+  const z=lang==='zh',u=meUnits.cm[lang];
+  const l=`L = ${meReading(m.length)} ${u}`,w=`W = ${meReading(m.width)} ${u}`;
+  const caption=z?'長方形板（示意圖）':'Rectangular panel (sketch)';
+  return `<figure class="me-rectangle"><figcaption>${caption}</figcaption>
+    <svg viewBox="0 0 320 95" width="320" height="95" role="img" aria-label="${escape(l+', '+w)}"><rect x="25" y="30" width="150" height="52" rx="1"/><path d="M25 72h10v10"/><text x="100" y="21" text-anchor="middle">${escape(l)}</text><text class="me-side-label" x="184" y="60">${escape(w)}</text></svg>
+    <p>${z?'長和闊分別取至最接近的':'Round L and W respectively to the nearest'} ${meFormat(m.length.step)} ${u}${z?' 和 ':' and '}${meFormat(m.width.step)} ${u}${z?'，中點向上取。':', with ties rounded up.'}</p></figure>`;
+}
+
+function measurementWorked(q,lang){
+  const z=lang==='zh',m=q.model;
+  if(['reading','reference','accuracy','limits'].includes(m.kind))return meRuler(m.scale,lang,true);
+  if(m.kind==='rectangle')return meRows(z?'兩邊的取值範圍（厘米）':'Side intervals (cm)',[
+    [z?'長':'Length',meRange(m.length,'L')],[z?'闊':'Width',meRange(m.width,'W')]]);
+  return '';
+}
+
+function measurementDiagram(q,lang='en',worked=false){
+  const m=q.model,z=lang==='zh',s=m.scale,u=s?meUnits[s.unit][lang]:'';
+  let body;
+  if(m.kind==='reading')body=meRuler(s,lang,worked);
+  else if(m.kind==='reference')body=meRows(z?'模擬量度':'Simulated measurement',[
+    [z?'儀器讀數':'Instrument reading',`${meReading(s)} ${u}`],[z?'模擬器給出的實際值':'Actual value revealed',`${meFormat(m.actual)} ${u}`]]);
+  else if(m.kind==='limits'||m.kind==='accuracy')body=meRows(z?'量度記錄':'Measurement record',[
+    [z?'讀數':'Reading',`${meReading(s)} ${u}`],m.kind==='limits'?[z?'實際值的範圍':'Actual-value interval',`${meRange(s)} (${u})`]:[z?'百分誤差':'Percentage error',m.percent+'%']]);
+  else if(m.kind==='comparison'){
+    const labels=z?['量度','長度讀數','取至最接近的刻度']:['Measurement','Length reading','Rounded to nearest'];
+    body=`<table class="od-table me-table"><caption>${z?'兩次長度量度':'Two length measurements'}</caption><thead><tr>${labels.map(v=>`<th scope="col">${v}</th>`).join('')}</tr></thead><tbody>${[m.a,m.b].map((v,i)=>`<tr><th scope="row">${i?'B':'A'}</th><td>${meReading(v)} ${meUnits.cm[lang]}</td><td>${meFormat(v.step)} ${meUnits.cm[lang]}</td></tr>`).join('')}</tbody></table>`;
+  }else if(m.kind==='rectangle')body=meRectangle(m,lang);
+  else{
+    const card=m.context==='card',unit=meUnits[card?'mm':'g'][lang];
+    const rows=[[z?'件數':'Count',String(m.n)],[z?'整批讀數':'Batch reading',`${m.total} ${unit}`],[z?'取至最接近的刻度':'Rounded to nearest',`1 ${unit}`]];
+    if(m.reference)rows.push([z?'單件的獨立參考範圍':'Independent range for one item',`${meFormat(m.reference[0])}–${meFormat(m.reference[1])} ${unit}`]);
+    body=meRows(card?(z?'一疊相同的硬卡紙':'Stack of identical card sheets'):(z?'一批相同的棋子':'Batch of identical counters'),rows);
+  }
+  return `<div class="me-material" data-phase="${worked?'worked':'question'}">${body}${worked&&m.kind!=='reading'?measurementWorked(q,lang):''}</div>`;
+}
+
+const meGraduations=[100,1000,10000];
+const meStackCounts=[1,10,50];
+
+function meGraduationResult(step,lang){
+  if(!meGraduations.includes(step))throw Error('Unknown ruler graduation.');
+  const m={unit:'cm',reading:30000,step},z=lang==='zh';
+  return meRuler(m,lang,true)+`<p>${z?'最大絕對誤差':'Maximum absolute error'} <strong data-me-half>${meFormat(step/2)} ${meUnits.cm[lang]}</strong></p>`;
+}
+
+function meStackResult(n,lang){
+  if(!meStackCounts.includes(n))throw Error('Unknown stack size.');
+  const z=lang==='zh',u=meUnits.mm[lang];
+  const total=estimationRound(960*n,1000)/1000,estimate=meFormat(total,n),allowance=meFormat(1,2*n);
+  const height=2*n,top=113-height;
+  const layers=Array.from({length:n-1},(_,i)=>`M32 ${top+2*i+2}h128`).join('');
+  const description=z?`${n} 張硬卡紙，整疊讀數為 ${total} 毫米`:`${n} card sheets, stack reading ${total} mm`;
+  return `<figure class="me-stack"><svg viewBox="0 0 300 126" width="300" height="126" role="img" aria-label="${escape(description)}"><rect x="32" y="${top}" width="128" height="${height}"/>${layers?`<path class="me-layers" d="${layers}"/>`:''}<path d="M169 ${top}h11m-5 0v${height}m-6 0h12"/><text class="me-side-label" x="189" y="${Math.min(115,top+height/2+4)}">${total} ${u}</text></svg></figure>
+    ${meRows(z?'同一把尺的模擬讀數':'Simulated readings with the same ruler',[
+      [z?'張數':'Number of sheets',String(n)],[z?'整疊的讀數':'Rounded stack reading',`${total} ${u}`],
+      [z?'每張厚度的估算':'Estimated thickness per sheet',`${total} ÷ ${n} = ${estimate} ${u}`],
+      [z?'每張分攤的最大捨入誤差':'Rounding allowance per sheet',`0.5 ÷ ${n} = ${allowance} ${u}`]])}`;
+}
+
+function measurementExplorer(id,lang,settings){
+  const z=lang==='zh';
+  if(id==='ME-L1')return `<section class="panel me-explorer"><h2>${z?'同一讀數，不同刻度':'One reading, three rulers'}</h2><p>${z?'三把尺量得的讀數都是 30 厘米。改變刻度間距，找出哪把尺的取值範圍最窄。':'All three rulers give a reading of 30 cm. Change the graduation spacing and find which ruler gives the narrowest interval.'}</p>
+    <label for="me-graduation">${z?'刻度間距':'Graduation spacing'}</label><select id="me-graduation">${meGraduations.map(step=>`<option value="${step}"${step===settings.step?' selected':''}>${meFormat(step)} ${meUnits.cm[lang]}</option>`).join('')}</select>
+    <div id="me-graduation-result" aria-live="polite">${meGraduationResult(settings.step,lang)}</div></section>`;
+  if(id==='ME-L4')return `<section class="panel me-explorer"><h2>${z?'一次量多少張？':'How many sheets at once?'}</h2><p>${z?'這個模擬器把相同的硬卡紙疊齊，總厚度取至最接近的 1 毫米。比較每張分攤多少捨入誤差。':'The simulator stacks equal sheets flat, with their edges aligned, and rounds the total thickness to the nearest 1 mm. Compare how much rounding uncertainty falls on each sheet.'}</p>
+    <label for="me-stack-count">${z?'一起量度的張數':'Sheets measured together'}</label><select id="me-stack-count">${meStackCounts.map(n=>`<option${n===settings.count?' selected':''}>${n}</option>`).join('')}</select>
+    <div id="me-stack-result" aria-live="polite">${meStackResult(settings.count,lang)}</div></section>`;
+  return '';
+}
+
 // src/renderers/math.mjs
 
 
@@ -4715,6 +5054,7 @@ function math(text,id='',lang='en'){
 function diagram(q,lang='en',worked=false){
  if(!q.diagram)return '';
  const d=q.diagram;
+ if (d.type === 'measurement') return measurementDiagram(q,lang,worked);
  if (d.type === 'central-data') return centralDiagram(q,lang,worked);
  if (d.type === 'organisation-data') return organisationDiagram(q, lang, worked);
  if (d.type === 'coordinate-grid') return coordinateDiagram(d, lang, worked);
@@ -5135,36 +5475,41 @@ function coordinateLessonView(lesson,lang) {
     <section class="panel">${topicLessonActions('coordinates',lang,lesson)}${next?`<a href="#lesson/${next.id}">${z?'下一課':'Next lesson'} · ${escape(next.title[lang])}</a>`:`<a href="#coordinates">${z?'返回直角坐標課題':'Return to Rectangular coordinates'}</a>`}</section>`;
 }
 
-// src/app/statistics-views.mjs
+// src/app/topic-views.mjs
 
 
-function statisticsHub(topic,lang,studied){
+function topicLessonHub(topic,lang,studied){
   const z=lang==='zh';
+  const core=topic.lessons.filter(l=>l.classification!=='enrichment');
+  const optional=topic.lessons.filter(l=>l.classification==='enrichment');
+  const cards=(heading,lessons)=>`<section class="section"><h2>${heading}</h2><div class="lesson-grid">${lessons.map(l=>
+    `<a class="panel lesson-card" href="#lesson/${l.id}"><h3>${escape(l.title[lang])}</h3><p>${escape(l.intro[lang])}</p><span class="text-link">${studied.includes('lesson:'+l.id+':v1')?(z?'重溫課節':'Revisit lesson'):(z?'開啟課節':'Open lesson')} →</span></a>`).join('')}</div></section>`;
   return `<a class="back-link" href="#year/S1">${z?'中一學習路線':'S1 learning route'}</a>
     <div class="page-heading"><h1>${escape(topic.title[lang])}</h1><p class="lede">${escape(topic.intro[lang])}</p></div>
-    <section class="section"><h2>${z?'中一課節':'S1 lessons'}</h2><div class="lesson-grid">${topic.lessons.map(l=>
-      `<a class="panel lesson-card" href="#lesson/${l.id}"><h3>${escape(l.title[lang])}</h3><p>${escape(l.intro[lang])}</p><span class="text-link">${studied.includes('lesson:'+l.id+':v1')?(z?'重溫課節':'Revisit lesson'):(z?'開啟課節':'Open lesson')} →</span></a>`).join('')}</div></section>
-    <section class="panel"><h2>${z?'綜合練習':'Practise across the topic'}</h2>${topicLessonActions(topic.route,lang)}</section>
+    ${cards(optional.length?(z?'中一基礎課節':'S1 Foundation lessons'):(z?'中一課節':'S1 lessons'),core)}
+    <section class="panel"><h2>${optional.length?(z?'基礎綜合練習':'Practise the Foundation lessons'):(z?'綜合練習':'Practise across the topic')}</h2>${topicLessonActions(topic.route,lang)}</section>
+    ${optional.length?cards(z?'選修增潤':'Optional enrichment',optional):''}
     <a href="#topic/js-${topic.unit}">${z?`查看第 ${topic.unit} 單元的課程重點`:`View the Unit ${topic.unit} curriculum objectives`}</a>`;
 }
 
-function statisticsExample(q,lang,worked){
+function topicWorkedExample(q,lang,worked){
   const options=q.options?`<ul>${q.options.map(o=>`<li>${escape(optionLabel(o,lang))}</li>`).join('')}</ul>`:'';
   return `<article class="lesson-model"><h3>${escape(q.prompt[lang])}</h3>${diagram(q,lang)}${options}
     <details><summary>${lang==='zh'?'查看解法':'Show the worked solution'}</summary><p>${escape(q.solution[lang])}</p>${worked(q,lang)}</details></article>`;
 }
 
-function statisticsLessonView(topic,lesson,lang,activity){
+function topicLessonView(topic,lesson,lang,activity){
   const z=lang==='zh',next=topic.lessons[topic.lessons.indexOf(lesson)+1];
+  const title=l=>escape(l.title[lang])+(l.classification==='enrichment'?(z?'（選修增潤）':' (optional enrichment)'):'');
   return `<a class="back-link" href="#${topic.route}">${escape(topic.title[lang])}</a>
-    <div class="page-heading"><h1>${escape(lesson.title[lang])}</h1><p class="lede">${escape(lesson.intro[lang])}</p></div>
-    <nav class="lesson-roadmap" aria-label="${escape(topic.title[lang])}">${topic.lessons.map(l=>`<a href="#lesson/${l.id}" ${l===lesson?'aria-current="step"':''}>${escape(l.title[lang])}</a>`).join('')}</nav>
+    <div class="page-heading"><h1>${title(lesson)}</h1><p class="lede">${escape(lesson.intro[lang])}</p></div>
+    <nav class="lesson-roadmap" aria-label="${escape(topic.title[lang])}">${topic.lessons.map(l=>`<a href="#lesson/${l.id}" ${l===lesson?'aria-current="step"':''}>${title(l)}</a>`).join('')}</nav>
     <section class="panel"><h2>${z?'先想一想':'Think first'}</h2><p>${escape(lesson.think[lang])}</p>
     <details><summary>${z?'比較你的想法':'Compare your idea'}</summary><p>${escape(lesson.reveal[lang])}</p></details></section>
     <section class="panel"><h2>${escape(topic.stepsTitle[lang])}</h2><ol class="step-list">${lesson.steps.map(s=>`<li>${escape(s[lang])}</li>`).join('')}</ol></section>
     ${activity}
-    <section class="panel"><h2>${z?'試做例題':'Try a worked example'}</h2>${topic.examples(lesson).map(q=>statisticsExample(q,lang,topic.worked)).join('')}</section>
-    <section class="panel">${topicLessonActions(topic.route,lang,lesson)}${next?`<a href="#lesson/${next.id}">${z?'下一課':'Next lesson'} · ${escape(next.title[lang])}</a>`:`<a href="#${topic.route}">${z?'返回'+topic.title.zh+'課題':'Return to '+topic.title.en}</a>`}</section>`;
+    <section class="panel"><h2>${z?'試做例題':'Try a worked example'}</h2>${topic.examples(lesson).map(q=>topicWorkedExample(q,lang,topic.worked)).join('')}</section>
+    <section class="panel">${topicLessonActions(topic.route,lang,lesson)}${next?`<a href="#lesson/${next.id}">${z?'下一課':'Next lesson'} · ${title(next)}</a>`:`<a href="#${topic.route}">${z?'返回'+topic.title.zh+'課題':'Return to '+topic.title.en}</a>`}</section>`;
 }
 
 // src/app/organisation-views.mjs
@@ -5179,11 +5524,11 @@ const organisationTopic={
 };
 
 function organisationHub(lang,studied=[]){
-  return statisticsHub(organisationTopic,lang,studied);
+  return topicLessonHub(organisationTopic,lang,studied);
 }
 
 function organisationLessonView(lesson,lang,width=3){
-  return statisticsLessonView(organisationTopic,lesson,lang,lesson.id==='OD-L4'?groupingExplorer(lang,width):'');
+  return topicLessonView(organisationTopic,lesson,lang,lesson.id==='OD-L4'?groupingExplorer(lang,width):'');
 }
 
 // src/app/central-views.mjs
@@ -5198,11 +5543,30 @@ const centralTopic={
 };
 
 function centralHub(lang,studied=[]){
-  return statisticsHub(centralTopic,lang,studied);
+  return topicLessonHub(centralTopic,lang,studied);
 }
 
 function centralLessonView(lesson,lang,lastWait=7){
-  return statisticsLessonView(centralTopic,lesson,lang,lesson.id==='CT-L4'?centralExplorer(lang,lastWait):'');
+  return topicLessonView(centralTopic,lesson,lang,lesson.id==='CT-L4'?centralExplorer(lang,lastWait):'');
+}
+
+// src/app/measurement-views.mjs
+
+
+
+
+const measurementTopic={
+  route:'measurement',unit:15,title:dataText('Errors in measurement','量度的誤差'),
+  intro:dataText('A ruler reads 30 cm. How long could the object really be? Read the scale, find the limits and decide whether the measurement is precise enough for your purpose.','一把尺量得 30 厘米。物件實際可以有多長？讀取刻度、找出界限，並按用途判斷量度是否夠準確。'),
+  stepsTitle:dataText('Read the scale and reason from it','從刻度推算'),lessons:measurementLessons,examples:measurementExamples,worked:measurementWorked
+};
+
+function measurementHub(lang,studied=[]){
+  return topicLessonHub(measurementTopic,lang,studied);
+}
+
+function measurementLessonView(lesson,lang,settings={step:1000,count:1}){
+  return topicLessonView(measurementTopic,lesson,lang,measurementExplorer(lesson.id,lang,settings));
 }
 
 // src/papers/paper.mjs
@@ -5239,7 +5603,8 @@ function validatePaper(p){
 
 
 
-const paperCSS=`.ct-records .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+const paperCSS=`.me-material,.me-ruler,.me-rectangle,.me-stack{margin:10px 0}.me-material figure{break-inside:avoid}.me-material figcaption,.me-ruler figcaption{font-weight:600}.me-ruler svg,.me-rectangle svg,.me-stack svg{display:block;width:100%;max-width:320px;height:auto;margin:4px auto}.me-ruler svg path,.me-rectangle svg path,.me-stack svg path{stroke:#334d56;stroke-width:1.6;fill:none}.me-ruler svg text,.me-rectangle svg text,.me-stack svg text{fill:#193c46;font:14px 'Segoe UI','Microsoft JhengHei',sans-serif}.me-ruler svg .me-pointer,.me-ruler svg .me-filled{fill:#12675e;stroke:#12675e}.me-ruler svg .me-interval{stroke:#12675e;stroke-width:3}.me-ruler svg .me-open{fill:white;stroke:#12675e;stroke-width:2}.me-rectangle svg rect,.me-stack svg rect{fill:#e7f4ee;stroke:#335b55;stroke-width:1.6}.me-stack svg .me-layers{stroke:#78a399;stroke-width:0.7}.me-limits,.me-rectangle p{margin:3px 0}.me-material svg .me-side-label,.me-explorer svg .me-side-label{text-anchor:start}.me-explorer label{display:block;margin-bottom:5px}.me-table{width:100%;max-width:420px}.me-table td,.me-table th{overflow-wrap:anywhere}
+.ct-records .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ct-material,.ct-records{margin:10px 0}.ct-records figcaption{font-weight:600;margin-bottom:4px}.ct-middle,.ct-missing{background:#e4f1ee;color:#134c45}.ct-table small{font-weight:500}.ct-compare td,.ct-compare th{font-variant-numeric:tabular-nums}.ct-explorer select{display:block;margin:8px 0 14px}.paper-question .ct-material{font-size:13px;line-height:1.35}.paper-question .ct-table td,.paper-question .ct-table th{padding:4px 8px}
 .od-material{margin:12px 0}.od-raw p,.od-quantity{margin:0 0 6px}.od-values{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0;margin:6px 0 14px}.od-values li{border:1px solid #c9d8d6;border-radius:4px;padding:2px 7px;font-variant-numeric:tabular-nums}.od-table{border-collapse:collapse;width:100%;max-width:30rem;margin:0 0 12px;font-variant-numeric:tabular-nums}.od-table caption{text-align:left;font-weight:700;padding:4px 0}.od-table th,.od-table td{text-align:left;border:1px solid #b5c6c6;padding:5px 9px}.od-table thead,.od-table tfoot{background:#edf4f2}.od-table tbody th{font-weight:500}.od-table td{text-align:center}.od-table-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));align-items:start;gap:12px}.od-proposal ol{margin:4px 0 10px;padding-left:1.6em}.od-blank{color:#627677}.paper-question .od-material{font-size:13px;line-height:1.35}.paper-question .od-table th,.paper-question .od-table td{padding:4px 8px}.paper-question .od-values li{padding:2px 5px}.paper-question .od-table-pair{grid-template-columns:1fr 1fr}
 .coordinate-figure{margin:12px 0}.coordinate-figure svg{display:block;width:100%;height:auto;max-width:320px;margin:0 auto}.coordinate-figure figcaption{font-size:0.88rem;line-height:1.45;margin-top:6px}.paper-question .coordinate-figure svg{width:278px;max-width:100%;height:263px}.paper-question .coordinate-figure figcaption{font-size:12px}
@@ -5253,12 +5618,12 @@ function paginate(spec,key=false){
   // Conservative block budget, with the original question kept together.
   const promptLines=Math.max(1,Math.ceil(q.prompt[spec.lang].length/(spec.lang==='zh'?36:80)));
   const solutionLines=Math.max(1,Math.ceil(q.solution[spec.lang].length/(spec.lang==='zh'?32:65)));
-  const expressionTask=(q.id.startsWith('CT')||q.id.startsWith('OD')||q.id.startsWith('PG')||q.id.startsWith('IX')||q.id.startsWith('LI')||q.id.startsWith('RI')||q.id.startsWith('BC')||q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')),optionLines=q.options?q.options.reduce((n,o)=>n+Math.max(1,Math.ceil(optionLabel(o,spec.lang).length/(spec.lang==='zh'?28:60))),0):0;
+  const expressionTask=(q.id.startsWith('ME')||q.id.startsWith('CT')||q.id.startsWith('OD')||q.id.startsWith('PG')||q.id.startsWith('IX')||q.id.startsWith('LI')||q.id.startsWith('RI')||q.id.startsWith('BC')||q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')),optionLines=q.options?q.options.reduce((n,o)=>n+Math.max(1,Math.ceil(optionLabel(o,spec.lang).length/(spec.lang==='zh'?28:60))),0):0;
   const graphCost=q.options?.some(o=>o.diagram)?q.options.length*110:0;
   const solving=q.contract.type==='linear-inequality';
   const polygonDrawing = q.id.startsWith('PG') && q.contract.type === 'manual';
   const type=q.diagram?.type;
-  const diagramCost=type==='central-data'?(q.model.kind!=='raw'||(key&&q.id==='CT05')?270:150):
+  const diagramCost=type==='measurement'?(key?290:200):type==='central-data'?(q.model.kind!=='raw'||(key&&q.id==='CT05')?270:150):
     type==='organisation-data'?310:type==='coordinate-grid'?335:type==='angle-geometry'?280:type==='signed-line'?185:
     q.diagram?(expressionTask?165:90):0;
   const cost=(polygonDrawing && !key ? 180 : 0)+(q.id==='LI07'||q.id==='LI08'?200:0)+(solving?key?155:120:0)+graphCost+promptLines*23+50+diagramCost+(q.options?expressionTask?optionLines*23:28:0)+(key?Math.max(115,solutionLines*23+100):item.lines*24+28)+28;
@@ -5500,6 +5865,10 @@ const esc=escape;
 
 
 
+
+
+
+
 const allRationalLessons=[...rationalLessons,...surdLessons,...constructionLessons];
 const lessonTopics=[
  {route:'basic',en:'Basic computation',zh:'基本運算',lessons:basicLessons},
@@ -5512,6 +5881,7 @@ const lessonTopics=[
  {route:'expressions',en:'Expressions',zh:'代數式',lessons:expressionLessons},
  {route:'equations',en:'Equations',zh:'方程',lessons:equationLessons},
  {route:'inequalities',en:'Inequalities',zh:'不等式',lessons:inequalityLessons},
+ {route:'measurement',en:'Errors in measurement',zh:'量度的誤差',lessons:measurementLessons,families:measurementFamilies},
  {route:'central-tendency',en:'Measures of central tendency',zh:'集中趨勢的度量',lessons:centralLessons,families:centralFamilies},
  {route:'organisation',en:'Organisation of data',zh:'數據的組織',lessons:organisationLessons,families:organisationFamilies},
  {route:'coordinates',en:'Rectangular coordinates',zh:'直角坐標',lessons:coordinateLessons,families:coordinateFamilies},
@@ -5526,6 +5896,7 @@ const root=document.querySelector('#app');
 let lang=new URL(location.href).searchParams.get('lang')==='zh'?'zh':'en';
 let groupingWidth=3;
 let centralWait=7;
+const measurementSettings={step:1000,count:1};
 let storage;try{storage=localStorage;}catch{storage={getItem(){throw Error();},setItem(){throw Error();}};}
 storage={getItem(){throw new DOMException('Controlled storage denial','SecurityError');},setItem(){throw new DOMException('Controlled storage denial','SecurityError');}};
 const repo=repository(storage);
@@ -5569,7 +5940,7 @@ function statusLabel(c){return {foundation:t('Foundation','基礎'), 'non-founda
 function shell(content,section){
  document.documentElement.lang=lang==='zh'?'zh-Hant':'en';document.title=t('Secondary MathQuiz','中學 MathQuiz');
  const route=location.hash.slice(1).split('/'),mode=route[0]==='session'?active()?.mode:route[0]==='learn'?'learn':route[1],navActive=section==='setup'?'setup/'+(mode==='check'?'check':'practice'):section;
- const nav=[['home',t('Overview','學習總覽'),'learn'],['indices',t('Learn integral indices','學習整數指數'),'learn'],['basic',t('Learn basic computation','學習基本運算'),'learn'],['percentages',t('Learn percentages','學習百分法'),'learn'],['ratios',t('Learn rates and ratios','學習率、比及比例'),'learn'],['rational',t('Learn roots and number types','學習方根與數的分類'),'learn'],['estimation',t('Learn estimation','學習近似值與估算'),'learn'],['signed',t('Learn directed numbers','學習有向數'),'learn'],['expressions',t('Learn expressions','學習代數式'),'learn'],['equations',t('Learn equations','學習方程'),'learn'],['inequalities',t('Learn inequalities','學習不等式'),'learn'],['angles',t('Learn angles','學習角與平行線'),'learn'],['polygons',t('Learn polygons','學習多邊形'),'learn'],['coordinates',t('Learn coordinates','學習直角坐標'),'learn'],['organisation',t('Organise data','整理數據'),'learn'],['central-tendency',t('Compare averages','比較集中趨勢的度量'),'learn'],['catalogue',t('Curriculum','課程目錄'),'practice'],['setup/practice',t('Practise','練習'),'practice'],['setup/check',t('Revise & check','複習與檢視'),'revise'],['paper',t('Create a paper','製作練習紙'),'paper'],['progress',t('Your progress','學習紀錄'),'revise']];
+ const nav=[['home',t('Overview','學習總覽'),'learn'],['indices',t('Learn integral indices','學習整數指數'),'learn'],['basic',t('Learn basic computation','學習基本運算'),'learn'],['percentages',t('Learn percentages','學習百分法'),'learn'],['ratios',t('Learn rates and ratios','學習率、比及比例'),'learn'],['rational',t('Learn roots and number types','學習方根與數的分類'),'learn'],['estimation',t('Learn estimation','學習近似值與估算'),'learn'],['signed',t('Learn directed numbers','學習有向數'),'learn'],['expressions',t('Learn expressions','學習代數式'),'learn'],['equations',t('Learn equations','學習方程'),'learn'],['inequalities',t('Learn inequalities','學習不等式'),'learn'],['angles',t('Learn angles','學習角與平行線'),'learn'],['polygons',t('Learn polygons','學習多邊形'),'learn'],['coordinates',t('Learn coordinates','學習直角坐標'),'learn'],['organisation',t('Organise data','整理數據'),'learn'],['measurement',t('Measure and bound errors','量度與誤差界限'),'learn'],['central-tendency',t('Compare averages','比較集中趨勢的度量'),'learn'],['catalogue',t('Curriculum','課程目錄'),'practice'],['setup/practice',t('Practise','練習'),'practice'],['setup/check',t('Revise & check','複習與檢視'),'revise'],['paper',t('Create a paper','製作練習紙'),'paper'],['progress',t('Your progress','學習紀錄'),'revise']];
  root.innerHTML=`<div class="workspace"><aside class="sidebar ${menuOpen?'open':''}" aria-label="${t('Main navigation','主導覽')}"><div class="brand-row"><a class="brand" href="#home"><span class="brand-mark">∠</span><span>MathQuiz<small>${t('SECONDARY','中學數學')}</small></span></a><button type="button" class="icon-button sidebar-close" data-action="menu" aria-label="${t('Close navigation','關閉導覽')}">×</button></div><nav>${nav.map(([href,label,ico])=>`<a href="#${href}" ${navActive===href?'aria-current="page"':''}>${icon(ico)}<span>${label}</span></a>`).join('')}</nav><div class="sidebar-route"><p>${t('YOUR YEAR','按年級探索')}</p><div>${[1,2,3,4,5,6].map(n=>`<a href="#year/S${n}">${t('S'+n,'中'+['一','二','三','四','五','六'][n-1])}</a>`).join('')}</div></div><div class="sidebar-bottom"><span class="pill">${t('PILOT DRAFT','試點初稿')}</span><p>${t('Draft pilot. Your work stays on this device.','試點初稿。學習資料儲存於此裝置。')}</p><a href="#about">${t('About & sources','關於及資料來源')}</a></div></aside><div class="main-column"><header class="topbar"><button class="icon-button mobile-menu" data-action="menu" aria-expanded="${menuOpen}" aria-label="${t('Toggle navigation','開關導覽')}">☰</button><span class="topbar-label">${t('Hong Kong · S1–S6','香港 · 中一至中六')}</span><div class="topbar-controls"><label class="sr-only" for="profile-select">${t('Learner profile','學習者')}</label><select id="profile-select">${registry.profiles.map(p=>`<option value="${esc(p.id)}" ${p.id===profile.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class="language-button" data-action="language">${lang==='en'?'繁體中文':'English'}</button></div></header><div id="storage-notice">${notice()}</div><main id="main" tabindex="-1">${content}</main><footer class="site-footer">${t('Build understanding. Practise with purpose.','理解概念，有效練習。')}<span>${t(`${lessonTopics.length} draft topics. Independent content review pending.`,`${lessonTopics.length} 個主題的作者草稿，尚待獨立內容審閱。`)}</span></footer></div></div>`;
 }
 function home(){
@@ -5607,11 +5978,12 @@ function topicView(key){
  const hasS1Subset=['js-26','js-30'].includes(key);
  const readinessRecords=hasS1Subset?u.records.filter(r=>r.suggested_route==='S1'):u.records;
  const prereqs=[...new Set(readinessRecords.flatMap(r=>r.prerequisites.required))].slice(0,5).map(id=>catalogue.find(r=>r.id===id)).filter(Boolean);
+ const measurementLink=key==='js-15'?`<section class="panel pilot-start"><div><h2>${t('S1 errors in measurement','中一量度的誤差')}</h2><p>${t('Read a scale, find error bounds and compare precision. An optional lesson explores measuring objects in batches.','讀取刻度、求誤差界限及比較量度的準確度。選修課節探討批量量度。')}</p></div><a class="primary" href="#measurement">${t('Open S1 measurement lessons','開啟中一量度課節')}</a></section>`:'';
  const centralLink=key==='js-30'?`<section class="panel pilot-start"><div><h2>${t('S1 measures of central tendency','中一集中趨勢的度量')}</h2><p>${t('Find a mean, median or mode, interpret a reported modal class and test a claim against the records.','求平均數、中位數和眾數，解讀已知的眾數組，並用數據查證說法。')}</p></div><a class="primary" href="#central-tendency">${t('Open S1 central tendency lessons','開啟中一集中趨勢的課節')}</a></section>`:'';
  const organisationLink = key === 'js-28' ? `<section class="panel pilot-start"><div><h2>${t('S1 organisation of data','中一數據的組織')}</h2><p>${t('Classify observations, complete frequency tables and compare two ways of grouping the same records.','辨別數據類型、填寫頻數分佈表，並比較同一批記錄的兩種分組方法。')}</p></div><a class="primary" href="#organisation">${t('Open data organisation lessons','開啟數據的組織課節')}</a></section>` : '';
  const coordinateLink = key === 'js-26' ? `<section class="panel pilot-start"><div><h2>${t('S1 rectangular coordinates', '中一直角坐標')}</h2><p>${t('Read and plot points, measure lengths and areas, and transform points on a grid.', '在方格上讀坐標、標點、量距離、求面積及進行點的變換。')}</p></div><a class="primary" href="#coordinates">${t('Open S1 coordinate lessons', '開啟中一直角坐標課節')}</a></section>` : '';
  const polygonLink = key === 'js-20' ? `<section class="panel pilot-start"><h2>${t('Polygons', '多邊形')}</h2><a class="primary" href="#polygons">${t('Open polygon lessons', '開啟多邊形課節')}</a></section>` : '';
- return centralLink+organisationLink+coordinateLink+polygonLink+(key==='js-10'?'<section class="panel pilot-start"><div><h2>'+t('Learn integral indices','學習整數指數')+'</h2><p>'+t('Four Foundation lessons, a separate binary lesson and optional hexadecimal enrichment.','四課基礎教材，另設二進制換算及十六進制選修增潤。')+'</p></div><a class="primary" href="#indices">'+t('Open Unit 10 lessons','開啟第十單元課堂')+'</a></section>':'')+(key==='js-14'?`<section class="panel pilot-start"><div><h2>${t('Understand inequalities','理解不等式')}</h2><p>${t('Two bilingual concept lessons and four choice families; solving lessons follow later.','兩課雙語概念教材及四類選擇題；解不等式將在後續加入。')}</p></div><a class="primary" href="#inequalities">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-4'?`<section class="panel pilot-start"><div><h2>${t('Learn roots and number types','學習方根與數的分類')}</h2><p>${t('Two foundation lessons, two additional surd lessons and one optional, manually reviewed construction investigation.','兩節基礎課、兩節額外根式課，以及一項須人手評閱的選修構作探究。')}</p></div><a class="primary" href="#rational">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-3'?`<section class="panel pilot-start"><div><h2>${t('Learn approximation and estimation','學習近似值與估算')}</h2><p>${t('Three core bilingual lessons and an optional, wholly manual investigation.','三課雙語核心教材，以及全題人工評閱的選修探究。')}</p></div><a class="primary" href="#estimation">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-6'?`<section class="panel pilot-start"><div><h2>${t('Learn rates, ratios and proportions','學習率、比及比例')}</h2><p>${t('Four bilingual lessons and eight families, including direct/inverse proportion and scale plans.','四課雙語教材及八類題目，包括正反比例與比例尺平面圖。')}</p></div><a class="primary" href="#ratios">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-5'?`<section class="panel pilot-start"><div><h2>${t('Learn percentages','學習百分法')}</h2><p>${t('Four bilingual lessons and eight families: bases, multipliers and real-life models.','四課雙語教材與八類題目：基準量、倍數及生活模型。')}</p></div><a class="primary" href="#percentages">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-1'?`<section class="panel pilot-start"><div><h2>${t('Learn basic computation','學習基本運算')}</h2><p>${t('Three bilingual lessons and eight draft families, from divisibility to exact mixed operations.','三個雙語課堂及八類草稿題目，從整除性到準確的混合運算。')}</p></div><a class="primary" href="#basic">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-19'?`<section class="panel pilot-start"><div><h2>${t('Learn angles and parallel lines','學習角與平行線')}</h2><p>${t('Three bilingual lessons, six families and an explicitly manual proof path.','三節雙語課、六類題目，以及明確標示人工評閱的證明路線。')}</p></div><a class="primary" href="#angles">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-8'?`<section class="panel pilot-start"><div><h2>${t('Learn equations','學習方程')}</h2><p>${t('Three bilingual lessons and six draft families: one solution, equality-preserving steps and contextual models.','三節雙語課與六類初稿題目：唯一解、保持等式成立及情境模型。')}</p></div><a class="primary" href="#equations">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-7'?`<section class="panel pilot-start"><div><h2>${t('Learn expressions','學習代數式')}</h2><p>${t('Three bilingual lessons and six draft families, including explicitly manual formula and pattern responses.','三節雙語課、六類初稿題目，包括明確標示人工評閱的公式和數列解釋。')}</p></div><a class="primary" href="#expressions">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-2'?`<section class="panel pilot-start"><div><h2>${t('Learn directed numbers','學習有向數')}</h2><p>${t('Three bilingual sessions and six task families, available as an author draft.','三節雙語課與六類題目，現以作者初稿提供。')}</p></div><a class="primary" href="#signed">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+`<a class="back-link" href="#catalogue">${t('Curriculum','課程目錄')}</a>`+title(u.title.en,u.title['zh-Hant'],t('See the goals, preparation and next connections for this topic.','查看學習目標、預備知識及相關課題。'))+`<div class="topic-layout"><div><section class="panel"><div class="section-heading"><h2>${t('What you will work towards','學習目標')}</h2><span class="pill">${t('Content planned','教材規劃中')}</span></div><ul class="objective-list">${u.records.map(r=>`<li><div><strong>${esc(r.description[lang==='zh'?'zh-Hant':'en'])}</strong><small>${esc(r.official_reference||t('Integrated statement','綜合陳述'))} · ${statusLabel(r.official_classification)}${hasS1Subset?' · '+esc(r.suggested_route):''}</small>${r.classification_components?.length?`<ul>${r.classification_components.map(c=>`<li>${esc(c.description[lang==='zh'?'zh-Hant':'en'])} <small>${statusLabel(c.classification)}</small></li>`).join('')}</ul>`:''}</div></li>`).join('')}</ul></section><details class="panel scope"><summary>${t('Scope and source notes','範圍及資料來源')}</summary><p>${esc(u.records[0].scope.site_unit_boundary_summary)}</p><p>${t('The scope summary is an English planning note. Official English and Chinese objective wording is paired in the catalogue.','以上範圍摘要為英文規劃筆記；目錄中的學習重點已配對官方中英文版本。')}</p><a href="../planning/source-register.md" target="_blank" rel="noopener">${t('Source register','資料來源記錄')}</a></details></div><aside><section class="panel topic-action"><span class="activity-icon">${icon('practice')}</span><h2>${fs.length?t('Try this topic','試做這個課題'):t('On the learning map','已加入學習地圖')}</h2><p>${fs.length?t('Use a sample session to try the practice workflow.','透過示例題目，體驗練習流程。'):t('Lessons and questions will be authored after the prototype is checked.','原型檢查後，將按規劃編寫教材及題目。')}</p>${fs.length?button(t('Start sample practice','開始示例練習'),'start-topic',`data-topic="${key}"`):`<a class="secondary" href="#setup/practice">${t('Explore sample practice','查看示例練習')}</a>`}</section><section class="panel"><h3>${key==='js-30'?t('Before S1 central tendency practice','中一集中趨勢練習的預備知識'):key==='js-26'?t('Before S1 coordinate practice','中一直角坐標練習的預備知識'):t('Before this','預備知識')}</h3>${prereqs.length?`<ul class="link-list">${prereqs.map(r=>`<li><a href="#topic/${r.stage}-${r.unit}">${esc(r.unit_title[lang==='zh'?'zh-Hant':'en'])}</a></li>`).join('')}</ul>`:`<p>${t('Check arithmetic, measurement and vocabulary readiness as needed.','按需要重溫計算、度量及詞彙。')}</p>`}<p class="muted">${t('Preparation helps; it never locks a topic.','預備知識有助學習，但不會限制課題存取。')}</p></section></aside></div>`;
+ return measurementLink+centralLink+organisationLink+coordinateLink+polygonLink+(key==='js-10'?'<section class="panel pilot-start"><div><h2>'+t('Learn integral indices','學習整數指數')+'</h2><p>'+t('Four Foundation lessons, a separate binary lesson and optional hexadecimal enrichment.','四課基礎教材，另設二進制換算及十六進制選修增潤。')+'</p></div><a class="primary" href="#indices">'+t('Open Unit 10 lessons','開啟第十單元課堂')+'</a></section>':'')+(key==='js-14'?`<section class="panel pilot-start"><div><h2>${t('Understand inequalities','理解不等式')}</h2><p>${t('Two bilingual concept lessons and four choice families; solving lessons follow later.','兩課雙語概念教材及四類選擇題；解不等式將在後續加入。')}</p></div><a class="primary" href="#inequalities">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-4'?`<section class="panel pilot-start"><div><h2>${t('Learn roots and number types','學習方根與數的分類')}</h2><p>${t('Two foundation lessons, two additional surd lessons and one optional, manually reviewed construction investigation.','兩節基礎課、兩節額外根式課，以及一項須人手評閱的選修構作探究。')}</p></div><a class="primary" href="#rational">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-3'?`<section class="panel pilot-start"><div><h2>${t('Learn approximation and estimation','學習近似值與估算')}</h2><p>${t('Three core bilingual lessons and an optional, wholly manual investigation.','三課雙語核心教材，以及全題人工評閱的選修探究。')}</p></div><a class="primary" href="#estimation">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-6'?`<section class="panel pilot-start"><div><h2>${t('Learn rates, ratios and proportions','學習率、比及比例')}</h2><p>${t('Four bilingual lessons and eight families, including direct/inverse proportion and scale plans.','四課雙語教材及八類題目，包括正反比例與比例尺平面圖。')}</p></div><a class="primary" href="#ratios">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-5'?`<section class="panel pilot-start"><div><h2>${t('Learn percentages','學習百分法')}</h2><p>${t('Four bilingual lessons and eight families: bases, multipliers and real-life models.','四課雙語教材與八類題目：基準量、倍數及生活模型。')}</p></div><a class="primary" href="#percentages">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-1'?`<section class="panel pilot-start"><div><h2>${t('Learn basic computation','學習基本運算')}</h2><p>${t('Three bilingual lessons and eight draft families, from divisibility to exact mixed operations.','三個雙語課堂及八類草稿題目，從整除性到準確的混合運算。')}</p></div><a class="primary" href="#basic">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-19'?`<section class="panel pilot-start"><div><h2>${t('Learn angles and parallel lines','學習角與平行線')}</h2><p>${t('Three bilingual lessons, six families and an explicitly manual proof path.','三節雙語課、六類題目，以及明確標示人工評閱的證明路線。')}</p></div><a class="primary" href="#angles">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-8'?`<section class="panel pilot-start"><div><h2>${t('Learn equations','學習方程')}</h2><p>${t('Three bilingual lessons and six draft families: one solution, equality-preserving steps and contextual models.','三節雙語課與六類初稿題目：唯一解、保持等式成立及情境模型。')}</p></div><a class="primary" href="#equations">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-7'?`<section class="panel pilot-start"><div><h2>${t('Learn expressions','學習代數式')}</h2><p>${t('Three bilingual lessons and six draft families, including explicitly manual formula and pattern responses.','三節雙語課、六類初稿題目，包括明確標示人工評閱的公式和數列解釋。')}</p></div><a class="primary" href="#expressions">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-2'?`<section class="panel pilot-start"><div><h2>${t('Learn directed numbers','學習有向數')}</h2><p>${t('Three bilingual sessions and six task families, available as an author draft.','三節雙語課與六類題目，現以作者初稿提供。')}</p></div><a class="primary" href="#signed">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+`<a class="back-link" href="#catalogue">${t('Curriculum','課程目錄')}</a>`+title(u.title.en,u.title['zh-Hant'],t('See the goals, preparation and next connections for this topic.','查看學習目標、預備知識及相關課題。'))+`<div class="topic-layout"><div><section class="panel"><div class="section-heading"><h2>${t('What you will work towards','學習目標')}</h2><span class="pill">${t('Content planned','教材規劃中')}</span></div><ul class="objective-list">${u.records.map(r=>`<li><div><strong>${esc(r.description[lang==='zh'?'zh-Hant':'en'])}</strong><small>${esc(r.official_reference||t('Integrated statement','綜合陳述'))} · ${statusLabel(r.official_classification)}${hasS1Subset?' · '+esc(r.suggested_route):''}</small>${r.classification_components?.length?`<ul>${r.classification_components.map(c=>`<li>${esc(c.description[lang==='zh'?'zh-Hant':'en'])} <small>${statusLabel(c.classification)}</small></li>`).join('')}</ul>`:''}</div></li>`).join('')}</ul></section><details class="panel scope"><summary>${t('Scope and source notes','範圍及資料來源')}</summary><p>${esc(u.records[0].scope.site_unit_boundary_summary)}</p><p>${t('The scope summary is an English planning note. Official English and Chinese objective wording is paired in the catalogue.','以上範圍摘要為英文規劃筆記；目錄中的學習重點已配對官方中英文版本。')}</p><a href="../planning/source-register.md" target="_blank" rel="noopener">${t('Source register','資料來源記錄')}</a></details></div><aside><section class="panel topic-action"><span class="activity-icon">${icon('practice')}</span><h2>${fs.length?t('Try this topic','試做這個課題'):t('On the learning map','已加入學習地圖')}</h2><p>${fs.length?t('Use a sample session to try the practice workflow.','透過示例題目，體驗練習流程。'):t('Lessons and questions will be authored after the prototype is checked.','原型檢查後，將按規劃編寫教材及題目。')}</p>${fs.length?button(t('Start sample practice','開始示例練習'),'start-topic',`data-topic="${key}"`):`<a class="secondary" href="#setup/practice">${t('Explore sample practice','查看示例練習')}</a>`}</section><section class="panel"><h3>${key==='js-30'?t('Before S1 central tendency practice','中一集中趨勢練習的預備知識'):key==='js-26'?t('Before S1 coordinate practice','中一直角坐標練習的預備知識'):t('Before this','預備知識')}</h3>${prereqs.length?`<ul class="link-list">${prereqs.map(r=>`<li><a href="#topic/${r.stage}-${r.unit}">${esc(r.unit_title[lang==='zh'?'zh-Hant':'en'])}</a></li>`).join('')}</ul>`:`<p>${t('Check arithmetic, measurement and vocabulary readiness as needed.','按需要重溫計算、度量及詞彙。')}</p>`}<p class="muted">${t('Preparation helps; it never locks a topic.','預備知識有助學習，但不會限制課題存取。')}</p></section></aside></div>`;
 }
 function setup(mode){
  const isLearn=mode==='learn',isCheck=mode==='check';
@@ -5620,7 +5992,7 @@ function setup(mode){
 function learnView(id){
  const s=profile.sessions.find(s=>s.id===id);if(!s)return notFound();
  const q=workedExample(s);
- return title('Notice the idea. Try it yourself.','留意概念，再自己試做。',t('Read the model, then try questions whose retained exposure is checked separately.','先看引導例子，再試做題目；系統會另外檢查已儲存的例子曝光紀錄。'))+`<div class="learn-layout"><section class="question-card"><p class="eyebrow">${t('WORKED EXAMPLE','引導例子')}</p><h2>${esc(q.prompt[lang])}</h2><div class="math-display">${math(q.math,q.id,lang)}</div>${diagram(q,lang)}<div class="explanation"><h3>${t('Choose the idea','選擇方法')}</h3><p>${esc(q.hint[lang])}</p><h3>${t('Follow the working','查看步驟')}</h3><p>${esc(q.solution[lang])}</p>${q.diagram?.type==='coordinate-grid'?diagram(q,lang,true):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}</div>${button(t('Try fresh questions','試做新題目'),'begin-after-learn',`data-session="${s.id}"`)}</section><aside class="panel"><h2>${t('What to carry forward','記住這個重點')}</h2><p>${esc(q.hint[lang])}</p><p>${t('Reading a solution is study. A fresh, unrevealed check provides different evidence.','閱讀答案屬於研習；未看提示的新題目能提供不同的學習證據。')}</p></aside></div>`;
+ return title('Notice the idea. Try it yourself.','留意概念，再自己試做。',t('Read the model, then try questions whose retained exposure is checked separately.','先看引導例子，再試做題目；系統會另外檢查已儲存的例子曝光紀錄。'))+`<div class="learn-layout"><section class="question-card"><p class="eyebrow">${t('WORKED EXAMPLE','引導例子')}</p><h2>${esc(q.prompt[lang])}</h2><div class="math-display">${math(q.math,q.id,lang)}</div>${diagram(q,lang)}<div class="explanation"><h3>${t('Choose the idea','選擇方法')}</h3><p>${esc(q.hint[lang])}</p><h3>${t('Follow the working','查看步驟')}</h3><p>${esc(q.solution[lang])}</p>${q.diagram?.type==='coordinate-grid'?diagram(q,lang,true):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}</div>${button(t('Try fresh questions','試做新題目'),'begin-after-learn',`data-session="${s.id}"`)}</section><aside class="panel"><h2>${t('What to carry forward','記住這個重點')}</h2><p>${esc(q.hint[lang])}</p><p>${t('Reading a solution is study. A fresh, unrevealed check provides different evidence.','閱讀答案屬於研習；未看提示的新題目能提供不同的學習證據。')}</p></aside></div>`;
 }
 function reasonReviewText(r){return r.manualReview==='self'&&r.reason.trim()?t('Reasoning: self-reviewed, not teacher-verified.','理由：已自行評閱，並未經教師核實。'):t('Your written reason still needs review.','書面理由仍需評閱。');}
 function feedbackHTML(result,q,r){
@@ -5628,7 +6000,7 @@ function feedbackHTML(result,q,r){
  if(['mode-list','frequency-table','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type))result={...result,...markAnswer(q.contract,result.input??r.input,lang)};
  const words={correct:t('Correct answer','答案正確'),incorrect:t('Try another approach','再試一個方法'),'wrong-form':q.contract.type==='scientific-notation'?t('Right value; use the requested form','數值正確；請按要求改寫'):q.contract.type==='index-monomial'?t('Equivalent expression; use collected positive indices','算式等價；請合併因式並用正整數指數'):q.contract.type==='linear-inequality'?t('Equivalent values — isolate x','範圍相同，請把 x 獨立放在一邊'):q.contract.type==='quadratic-surd'?t('Equivalent value — simplify the form','數值相等，請化簡形式'):q.contract.type==='number'?t('Give a final number or fraction','請填寫最終數值或分數'):t('Equivalent value — expand the brackets','數值等價；請展開括號'),invalid:t('Check the input','檢查輸入'),unsupported:t('This input needs another form','請使用支援的輸入形式'),empty:t('Enter your answer','請輸入答案'),manual:t('Ready for review','待評閱')};
  const explanations={manual:t('Recorded for model/rubric review. This response has not been automatically judged correct or incorrect.','已記錄，待按參考例子及評準評閱；系統並未自動判定此作答正確或錯誤。'),correct:t('Your final answer matches.','你的最終答案相符。'),incorrect:t('Check the signs, operations and question conditions.','請檢查正負號、運算及題目條件。'),'wrong-form':q.contract.type==='scientific-notation'?t('Right value; use the requested form','數值正確；請按要求改寫'):q.contract.type==='index-monomial'?t('Equivalent expression; use collected positive indices','算式等價；請合併因式並用正整數指數'):q.contract.type==='linear-inequality'?t('Equivalent values — isolate x','範圍相同，請把 x 獨立放在一邊'):q.contract.type==='quadratic-surd'?t('Equivalent value — simplify the form','數值相等，請化簡形式'):q.contract.type==='number'?t('The calculation has the right value. Work it out and enter a final number or fraction.','此算式的值相符。請完成計算，並輸入最終數值或分數。'):t('Your expression is equivalent, but the question asks for an expanded expression.','你的代數式等價，但題目要求展開形式。'),invalid:t('Use a number, fraction or the supported expression notation.','請使用數、分數或支援的代數式格式。'),unsupported:t('Supported here: numbers, fractions, x, +, −, ×, /, brackets and powers 0–2. Variable denominators are not supported.','目前支援數、分數、x、+、−、×、/、括號及 0–2 次方；不支援含變量的分母。'),empty:t('Add an answer before checking.','請先輸入答案，再檢查。')};
- return `<div class="feedback ${result.status==='correct'?'success':'attention'}" role="status" tabindex="-1"><strong>${words[result.status]||words.invalid}</strong><p>${esc(['mode-list','frequency-table','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type)&&result.message?result.message:result.status==='wrong-form'&&Number.isInteger(q.contract.decimalPlaces)?estimationFeedback(q,r.input)?.[lang]:result.status==='incorrect'?(centralFeedback(q,r.input)?.[lang]||organisationFeedback(q,r.input)?.[lang]||coordinateFeedback(q,r.input)?.[lang]||polygonFeedback(q,r.input)?.[lang]||rationalFeedback(q,r.input)?.[lang]||estimationFeedback(q,r.input)?.[lang]||ratioFeedback(q,r.input)?.[lang]||percentageFeedback(q,r.input)?.[lang]||basicFeedback(q,r.input)?.[lang]||signedFeedback(q,r.input)?.[lang]||explanations.incorrect):(explanations[result.status]||''))}</p></div>`;
+ return `<div class="feedback ${result.status==='correct'?'success':'attention'}" role="status" tabindex="-1"><strong>${words[result.status]||words.invalid}</strong><p>${esc(['mode-list','frequency-table','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type)&&result.message?result.message:result.status==='wrong-form'&&Number.isInteger(q.contract.decimalPlaces)?estimationFeedback(q,r.input)?.[lang]:result.status==='incorrect'?(measurementFeedback(q,r.input)?.[lang]||centralFeedback(q,r.input)?.[lang]||organisationFeedback(q,r.input)?.[lang]||coordinateFeedback(q,r.input)?.[lang]||polygonFeedback(q,r.input)?.[lang]||rationalFeedback(q,r.input)?.[lang]||estimationFeedback(q,r.input)?.[lang]||ratioFeedback(q,r.input)?.[lang]||percentageFeedback(q,r.input)?.[lang]||basicFeedback(q,r.input)?.[lang]||signedFeedback(q,r.input)?.[lang]||explanations.incorrect):(explanations[result.status]||''))}</p></div>`;
 }
 function scientificFields(raw,help){
  const parts=splitSciDraft(raw),[coeff,exp]=parts||['',''];
@@ -5646,19 +6018,20 @@ function sessionView(s){
  const radix=q.contract.type==='radix-integer';
  const pairEntry=q.contract.type==='ordered-pair', plotting=q.id==='RC02';
  const modeList=q.contract.type==='mode-list';
- const help=modeList?t('List every mode, separated by commas, or select No mode (∅).','列出所有眾數，以逗號分隔，或選「沒有眾數」（∅）。'):pairEntry?t('Enter the horizontal coordinate first, then the vertical coordinate, for example (−3, 2).','先輸入橫坐標，再輸入縱坐標，例如 (−3, 2)。'):radix?(q.contract.outputBase===16?t('Use 0–9 and A–F. Lowercase letters are accepted. Enter only the digits, without a prefix.','可用 0 至 9 及 A 至 F，大小寫皆可。只輸入數字與字母，不用加前綴。'):q.contract.outputBase===2?t('Use only 0 and 1. Enter the digits, without a base label.','只可用 0 和 1。只輸入數字，不用標示進制。'):t('Enter ordinary whole-number digits, without a base label.','只輸入十進數的數字，不用標示進制。')):sciFields?t('Use a coefficient from 1 up to, but not including, 10 and a whole-number exponent. In the single field, use 4.2 × 10^-3 or 4.2*10^-3. E notation is not used.','系數須大於或等於 1 而小於 10，指數須為整數。使用單一欄位時，可輸入 4.2 × 10^-3 或 4.2*10^-3；本課不使用 E 記法。'):scientific?t('Use ordinary decimal digits and a decimal point if needed. Do not round or use a power of 10.','請用普通十進數書寫，需要時加小數點。不要捨入，也不要用 10 的次方。'):indexEntry?t('Use a and b, ^ for integer indices, and brackets for a compound denominator. Give each variable once, using positive indices. For example, b^2/(2*a^3).','使用 a、b 及 ^ 表示整數指數；分母含多個因式時加上括號。合併同一變量，只用正整數指數，例如 b^2/(2*a^3)。'):inequality?t('Enter all real x as an inequality, for example x >= -3/2 or -3/2 <= x. Isolate x and use an exact number or fraction. Draw on paper and keep the sketch separately.','請輸入所有符合條件的實數 x，例如 x >= -3/2 或 -3/2 <= x。把 x 獨立放在一邊，使用準確數值或分數；繪圖請在紙上另行保存。'):(q.id==='RI09'||(manual&&q.id.startsWith('PG')))?t('Draw on paper and keep the drawing separately. Enter a short summary here and the construction steps/justification below. The whole activity requires manual review.','請在紙上繪圖並另行保存；在此填寫摘要，在下方記錄構作步驟及論證。整項活動均須人手評閱。'):surd?t('Use sqrt(2), 2*sqrt(3), sqrt(3)/2 or sqrt(2)+sqrt(3). Give a simplest exact answer; no variables or binomial denominators.','可輸入 sqrt(2)、2*sqrt(3)、sqrt(3)/2 或 sqrt(2)+sqrt(3)。須給出最簡的準確答案；不支援變量或二項式分母。'):manual&&q.id==='GE06'?t('Record a short proof outline here and explain each step below. The whole proof requires manual review.','先記錄簡短證明提綱，再在下方逐步解釋；全題均需人工評閱。'):manual?t('Record your formula or proposed term here, then explain below. It is not automatically marked correct or incorrect.','先記錄公式或所提下一項，再在下方解釋；此題不會自動判定正確或錯誤。'):q.contract.type==='expression'?t('Use x, brackets and ordinary notation such as 3(x+2). Equivalent forms are accepted; expansion is not required unless stated.','可用 x、括號及一般格式，如 3(x+2)。接受等價式；除非題目要求，否則不必展開。'):t('Exact fractions such as 3/2 and exact decimals are accepted.','支援準確分數（如 3/2）及準確小數。');
+ const help=q.contract.unit==='percent'?t('Enter the percentage as an exact number. The % sign is optional.','請以準確的數值輸入百分數，可加上 % 號。'):modeList?t('List every mode, separated by commas, or select No mode (∅).','列出所有眾數，以逗號分隔，或選「沒有眾數」（∅）。'):pairEntry?t('Enter the horizontal coordinate first, then the vertical coordinate, for example (−3, 2).','先輸入橫坐標，再輸入縱坐標，例如 (−3, 2)。'):radix?(q.contract.outputBase===16?t('Use 0–9 and A–F. Lowercase letters are accepted. Enter only the digits, without a prefix.','可用 0 至 9 及 A 至 F，大小寫皆可。只輸入數字與字母，不用加前綴。'):q.contract.outputBase===2?t('Use only 0 and 1. Enter the digits, without a base label.','只可用 0 和 1。只輸入數字，不用標示進制。'):t('Enter ordinary whole-number digits, without a base label.','只輸入十進數的數字，不用標示進制。')):sciFields?t('Use a coefficient from 1 up to, but not including, 10 and a whole-number exponent. In the single field, use 4.2 × 10^-3 or 4.2*10^-3. E notation is not used.','系數須大於或等於 1 而小於 10，指數須為整數。使用單一欄位時，可輸入 4.2 × 10^-3 或 4.2*10^-3；本課不使用 E 記法。'):scientific?t('Use ordinary decimal digits and a decimal point if needed. Do not round or use a power of 10.','請用普通十進數書寫，需要時加小數點。不要捨入，也不要用 10 的次方。'):indexEntry?t('Use a and b, ^ for integer indices, and brackets for a compound denominator. Give each variable once, using positive indices. For example, b^2/(2*a^3).','使用 a、b 及 ^ 表示整數指數；分母含多個因式時加上括號。合併同一變量，只用正整數指數，例如 b^2/(2*a^3)。'):inequality?t('Enter all real x as an inequality, for example x >= -3/2 or -3/2 <= x. Isolate x and use an exact number or fraction. Draw on paper and keep the sketch separately.','請輸入所有符合條件的實數 x，例如 x >= -3/2 或 -3/2 <= x。把 x 獨立放在一邊，使用準確數值或分數；繪圖請在紙上另行保存。'):(q.id==='RI09'||(manual&&q.id.startsWith('PG')))?t('Draw on paper and keep the drawing separately. Enter a short summary here and the construction steps/justification below. The whole activity requires manual review.','請在紙上繪圖並另行保存；在此填寫摘要，在下方記錄構作步驟及論證。整項活動均須人手評閱。'):surd?t('Use sqrt(2), 2*sqrt(3), sqrt(3)/2 or sqrt(2)+sqrt(3). Give a simplest exact answer; no variables or binomial denominators.','可輸入 sqrt(2)、2*sqrt(3)、sqrt(3)/2 或 sqrt(2)+sqrt(3)。須給出最簡的準確答案；不支援變量或二項式分母。'):manual&&q.id==='GE06'?t('Record a short proof outline here and explain each step below. The whole proof requires manual review.','先記錄簡短證明提綱，再在下方逐步解釋；全題均需人工評閱。'):manual?t('Record your formula or proposed term here, then explain below. It is not automatically marked correct or incorrect.','先記錄公式或所提下一項，再在下方解釋；此題不會自動判定正確或錯誤。'):q.contract.type==='expression'?t('Use x, brackets and ordinary notation such as 3(x+2). Equivalent forms are accepted; expansion is not required unless stated.','可用 x、括號及一般格式，如 3(x+2)。接受等價式；除非題目要求，否則不必展開。'):t('Exact fractions such as 3/2 and exact decimals are accepted.','支援準確分數（如 3/2）及準確小數。');
  const tableEntry=q.contract.type==='frequency-table';
  const input=tableEntry?frequencyEntry(q,r.input,lang):plotting?coordinatePlotControl(q,r.input,lang):sciFields?scientificFields(r.input,help):q.options?`<fieldset class="answer-options"><legend>${t('Your answer','你的答案')}</legend>${q.options.map(o=>`<label><input type="radio" name="answer" value="${o.id}" ${r.input===o.id?'checked':''}><span>${optionContent(o,lang)}</span></label>`).join('')}</fieldset>`:`<label class="answer-label" for="answer-input">${inequality?t('All real x satisfying your answer','你的答案：所有符合下列條件的實數 x'):manual?t('Your response (manual review)','你的作答（人工評閱）'):t('Your answer','你的答案')}${q.answerUnit?' ('+esc(q.answerUnit[lang])+')':q.contract.unit==='degree'?t(' (degrees)','（度）'):''}</label><input id="answer-input" name="answer" class="answer-input" value="${esc(r.input)}" autocomplete="off" spellcheck="false" maxlength="${radix?64:manual?200:160}" inputmode="${radix&&q.contract.outputBase!==16?'numeric':'text'}" aria-describedby="input-help"><p id="input-help" class="muted">${help}</p>${modeList?button(t('No mode (∅)','沒有眾數（∅）'),'no-mode','',true):manual||radix?'':`<details class="math-pad"><summary>${t('Maths pad','數學鍵盤')}</summary><div>${(pairEntry?['−','(', ',',')']:indexEntry?['a','b','^','-','/','*','(',')']:inequality?['x','<','<=','>','>=','-','/','(',')']:surd?['-','+','*','/','(',')','sqrt(']:['−','+','×','/','(',')','x','^2']).map(v=>`<button type="button" class="key" data-action="key" data-key="${v}">${v}</button>`).join('')}</div></details>`}`;
 
- return `${r.priorExposure?`<div class="notice">${t('You have seen this example before. It counts as practice, not a fresh independent answer.','你曾看過這個例子；此題會記錄為練習，不作新題的獨立作答證據。')}</div>`:''}<div class="session-top"><a class="back-link" href="#setup/${s.mode}">${t('Session choices','練習設定')}</a><span>${t('Question','第')} ${s.index+1} ${t('of','/')} ${s.items.length}</span></div><div class="session-track" aria-label="${t('Session progress','練習進度')}"><span style="width:${(s.index+1)/s.items.length*100}%"></span></div><div class="session-layout"><section class="question-card"><div class="question-meta"><span class="pill">${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</span><span>${esc(families.find(f=>f.id===q.id).title[lang])}</span></div><h1>${esc(q.prompt[lang])}</h1><div class="math-display">${math(q.math,q.id,lang)}</div><div class="question-diagram">${plotting||tableEntry?'':diagram(q,lang)}</div><form id="answer-form">${input}${radix?'<div id="radix-preview" class="surd-preview" aria-label="'+t('Answer notation preview','答案記法預覽')+'">'+radixPreview(r.input,q.contract.outputBase)+'</div>':''}${indexEntry||scientific?'<div id="index-preview" class="surd-preview" aria-label="'+t('Your entered index expression','輸入的指數算式')+'">'+indexMath(r.input)+'</div>':''}${inequality?`<div id="inequality-preview" class="surd-preview" aria-label="${t('Your entered inequality','輸入的不等式')}">${inequalityPreview(r.input,lang)}</div>`:''}${surd?`<div id="surd-preview" class="surd-preview" aria-label="${t('Interpreted answer','輸入算式預覽')}">${surdPreview(r.input,lang)}</div>`:''}${q.manualReason?`<label class="answer-label" for="reason-input">${t('Explain your reason','解釋理由')}</label><textarea id="reason-input" name="reason" maxlength="2000" rows="3">${esc(r.reason)}</textarea><p class="muted">${esc(reasonGuidance(q,lang)||t('This written explanation uses manual review.','書面解釋需要人工評閱。'))}</p><p id="reason-review-status" class="muted" role="status">${r.attempts.length?esc(reasonReviewText(r)):''}</p>`:''}${feedbackHTML(result,q,r)}<div class="question-actions">${button(manual?t('Record for review','記錄待評閱'):t('Check answer','檢查答案'),'check','type="submit"')}${last?button(s.index===s.items.length-1?t('Finish & review','完成並檢視'):t('Next question','下一題'),'next','type="button"',true):''}</div></form></section><aside class="session-support"><section class="panel"><h2>${t('Need a little help?','需要一些提示？')}</h2><p>${t('Use a hint when it helps you move forward. Assisted work is recorded separately.','需要時可使用提示；系統會分開記錄使用提示後的作答。')}</p>${button(t('Show a hint','查看提示'),'hint','',true)}${r.hint?`<div class="hint-content">${esc(q.hint[lang])}</div>`:''}<details class="solution-disclosure" ${r.solution?'open':''}><summary data-action="solution">${t('View solution','查看答案')}</summary>${r.solution?`<p>${esc(q.solution[lang])}</p>${q.id==='RI09'?constructionDiagram({phase:'worked'},lang):''}${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||q.diagram?.type==='coordinate-grid'?diagram(q,lang,true):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}`:''}</details>${q.manualReason&&r.solution&&r.attempts.length?button(manual?t('Mark response as self-reviewed','標示作答已自行評閱'):t('Mark reason as self-reviewed','標示理由已自行評閱'),'self-review',r.reason.trim()?'':'disabled',true):''}</section><section class="panel quiet-panel"><h3>${t('Saved as you work','隨時儲存進度')}</h3><p>${t('You can leave and resume this exact question. Switching language keeps your answer.','可離開後繼續同一道題目；切換語言亦會保留答案。')}</p><a href="#progress">${t('View session records','查看練習紀錄')}</a></section></aside></div>`;
+ return `${r.priorExposure?`<div class="notice">${t('You have seen this example before. It counts as practice, not a fresh independent answer.','你曾看過這個例子；此題會記錄為練習，不作新題的獨立作答證據。')}</div>`:''}<div class="session-top"><a class="back-link" href="#setup/${s.mode}">${t('Session choices','練習設定')}</a><span>${t('Question','第')} ${s.index+1} ${t('of','/')} ${s.items.length}</span></div><div class="session-track" aria-label="${t('Session progress','練習進度')}"><span style="width:${(s.index+1)/s.items.length*100}%"></span></div><div class="session-layout"><section class="question-card"><div class="question-meta"><span class="pill">${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</span><span>${esc(families.find(f=>f.id===q.id).title[lang])}</span></div><h1>${esc(q.prompt[lang])}</h1><div class="math-display">${math(q.math,q.id,lang)}</div><div class="question-diagram">${plotting||tableEntry?'':diagram(q,lang)}</div><form id="answer-form">${input}${radix?'<div id="radix-preview" class="surd-preview" aria-label="'+t('Answer notation preview','答案記法預覽')+'">'+radixPreview(r.input,q.contract.outputBase)+'</div>':''}${indexEntry||scientific?'<div id="index-preview" class="surd-preview" aria-label="'+t('Your entered index expression','輸入的指數算式')+'">'+indexMath(r.input)+'</div>':''}${inequality?`<div id="inequality-preview" class="surd-preview" aria-label="${t('Your entered inequality','輸入的不等式')}">${inequalityPreview(r.input,lang)}</div>`:''}${surd?`<div id="surd-preview" class="surd-preview" aria-label="${t('Interpreted answer','輸入算式預覽')}">${surdPreview(r.input,lang)}</div>`:''}${q.manualReason?`<label class="answer-label" for="reason-input">${t('Explain your reason','解釋理由')}</label><textarea id="reason-input" name="reason" maxlength="2000" rows="3">${esc(r.reason)}</textarea><p class="muted">${esc(reasonGuidance(q,lang)||t('This written explanation uses manual review.','書面解釋需要人工評閱。'))}</p><p id="reason-review-status" class="muted" role="status">${r.attempts.length?esc(reasonReviewText(r)):''}</p>`:''}${feedbackHTML(result,q,r)}<div class="question-actions">${button(manual?t('Record for review','記錄待評閱'):t('Check answer','檢查答案'),'check','type="submit"')}${last?button(s.index===s.items.length-1?t('Finish & review','完成並檢視'):t('Next question','下一題'),'next','type="button"',true):''}</div></form></section><aside class="session-support"><section class="panel"><h2>${t('Need a little help?','需要一些提示？')}</h2><p>${t('Use a hint when it helps you move forward. Assisted work is recorded separately.','需要時可使用提示；系統會分開記錄使用提示後的作答。')}</p>${button(t('Show a hint','查看提示'),'hint','',true)}${r.hint?`<div class="hint-content">${esc(q.hint[lang])}</div>`:''}<details class="solution-disclosure" ${r.solution?'open':''}><summary data-action="solution">${t('View solution','查看答案')}</summary>${r.solution?`<p>${esc(q.solution[lang])}</p>${q.id==='RI09'?constructionDiagram({phase:'worked'},lang):''}${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||q.diagram?.type==='coordinate-grid'?diagram(q,lang,true):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}`:''}</details>${q.manualReason&&r.solution&&r.attempts.length?button(manual?t('Mark response as self-reviewed','標示作答已自行評閱'):t('Mark reason as self-reviewed','標示理由已自行評閱'),'self-review',r.reason.trim()?'':'disabled',true):''}</section><section class="panel quiet-panel"><h3>${t('Saved as you work','隨時儲存進度')}</h3><p>${t('You can leave and resume this exact question. Switching language keeps your answer.','可離開後繼續同一道題目；切換語言亦會保留答案。')}</p><a href="#progress">${t('View session records','查看練習紀錄')}</a></section></aside></div>`;
 }
 function resultView(s){
  const summary=evidenceSummary(s);
+ const measurementReturn=s.items.every(q=>q.id.startsWith('ME'))?`<a class="back-link" href="#measurement">${t('Return to Errors in measurement','返回量度的誤差課題')}</a>`:'';
  const centralReturn=s.items.every(q=>q.id.startsWith('CT'))?`<a class="back-link" href="#central-tendency">${t('Return to Measures of central tendency','返回集中趨勢的度量課題')}</a>`:'';
  const organisationReturn = s.items.every(q => q.id.startsWith('OD')) ? `<a class="back-link" href="#organisation">${t('Return to Organisation of data','返回數據的組織課題')}</a>` : '';
  const coordinateReturn = s.items.every(q => q.id.startsWith('RC')) ? `<a class="back-link" href="#coordinates">${t('Return to Rectangular coordinates','返回直角坐標課題')}</a>` : '';
  const polygonReturn = s.items.every(q => q.id.startsWith('PG')) ? `<a class="back-link" href="#polygons">${t('Return to Polygons', '返回多邊形課題')}</a>` : '';
- return centralReturn+organisationReturn+coordinateReturn+polygonReturn+(s.items.every(q=>q.id.startsWith('AP'))?`<section class="panel"><h2>${t('Match the precision to the purpose','準確程度配合用途')}</h2><p>${t('State the rounding rule and keep meaningful zeros. Open estimation strategies remain wholly manual; a correct value does not verify a written argument.','說清捨入規則並保留有意義的零。開放估算策略全題人工評閱；數值正確並不核實書面論證。')}</p><a href="#estimation">${t('Return to approximation and estimation','返回近似值與估算')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('RP'))?`<section class="panel"><h2>${t('Keep the units and the fixed condition','保留單位及固定條件')}</h2><p>${t('Compare in common units; use the same ratio for direct proportion and its reciprocal for inverse proportion. Correct values do not verify written explanations.','統一單位再比較；正比例用相同比，反比例用倒數比。數值正確不代表理由已獲核實。')}</p><a href="#ratios">${t('Return to rates and ratios','返回率與比例')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('PC'))?`<section class="panel"><h2>${t('Name the base and track the changes','說清基準，追蹤變化')}</h2><p>${t('Multiply forwards, divide to recover, and keep each reference quantity explicit. Correct final values do not verify written explanations.','求新值用乘法，還原用除法，並清楚標明每個基準量。最終值正確不代表理由已獲核實。')}</p><a href="#percentages">${t('Return to percentages','返回百分法')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('GE'))?`<section class="panel"><h2>${t('A conclusion needs its givens and reasons','結論需要已知條件和理由')}</h2><p>${t('Name the pair, separate a premise from a conclusion and justify each step. A recorded proof remains manually reviewed, never automatically verified.','辨認角對、分清前提與結論，並逐步給理由。已記錄的證明仍須人工評閱，不會自動獲核實。')}</p><a href="#angles">${t('Return to the angles path','返回角的學習路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EQ'))?`<section class="panel"><h2>${t('Preserve equality and interpret the result','保持等式成立並解釋結果')}</h2><p>${t('Test in the original equation, keep each operation equal on both sides, and check the situation’s units. Correct final answers do not verify written reasoning.','代入原方程、兩邊同作運算，並檢查情境單位。最終答案正確不代表書面推理已獲核實。')}</p><a href="#equations">${t('Return to the equations path','返回方程路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EX'))?`<section class="panel"><h2>${t('Keep the meaning, not just the symbols','保留意思，不只記住符號')}</h2><p>${t('Read both ways, preserve grouping, and distinguish a proposed pattern from a supplied rule. Formula and pattern explanations remain manual evidence.','要能雙向理解、保留分組，並分清提出的規律與已知規則。公式和數列解釋仍屬人工評閱證據。')}</p><a href="#expressions">${t('Return to the expressions path','返回代數式路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('SN'))?`<section class="panel"><h2>${t('Carry the idea forward','把概念帶到下一步')}</h2><p>${t('Use a reference, read the operation, and distinguish a change from a final value. Correct numbers do not verify written explanations.','先定基準、讀清運算，並分清變化與最後數值。數值正確不代表書面解釋已獲核實。')}</p><a href="#signed">${t('Return to the three-session path','返回三節課路線')}</a></section>`:'')+title('Look at what you learned','看看這次的收穫',t('Review the answers, then choose one useful next step.','檢視答案，再選擇一個有幫助的下一步。'))+`<div class="result-grid"><div class="metric"><strong>${summary.automaticTotal?summary.correct+' / '+summary.automaticTotal:'—'}</strong><span>${t('Automatically checked answers correct','自動核對的答案正確')}</span></div><div class="metric"><strong>${s.mode==='check'?summary.independentCorrect:'—'}</strong><span>${t('First independent answers correct','首次獨立作答正確')}</span></div><div class="metric"><strong>${summary.assisted}</strong><span>${t('Questions with help viewed','曾查看提示或答案')}</span></div><div class="metric"><strong>${summary.manualPending}</strong><span>${t('Manual responses/reasons awaiting review','待評閱的作答／理由')}</span></div></div>${summary.manualSubmitted?`<p class="notice">${t('Manual responses are excluded from the automatic-score denominator. A self-review is not an independent correctness judgement.','人工題目不計入自動分數的分母；自行評閱不代表已獲獨立核實。')}</p>`:''}<section class="panel"><h2>${t('Your question review','題目檢視')}</h2>${s.items.map((q,i)=>{const r=s.responses[i],last=checkedAttempt(q,r.attempts.at(-1),lang);return `<details class="review-row"><summary><span>${i+1}. ${esc(q.prompt[lang])}</span><span class="pill ${last?.status==='correct'?'success-pill':''}">${last?.status==='correct'?t('Correct','正確'):t('Review','待重溫')}</span></summary><div class="math-display">${math(q.math,q.id,lang)}</div><p>${t('Your answer','你的答案')}: ${esc(q.id.startsWith('CT')?centralAnswerText(q,last?.input ?? r.input,lang):q.id.startsWith('OD')?organisationAnswerText(q,last?.input ?? r.input,lang):(last?.input ?? r.input))}</p><p>${esc(q.solution[lang])}</p>${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||q.diagram?.type==='coordinate-grid'?diagram(q,lang,true):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}${q.manualReason?`<p>${t('Your reason','你的理由')}: ${esc(r.reason)||t('No reason entered.','未填寫理由。')}</p><p>${r.manualReview==='self'&&r.reason.trim()?t('Self-reviewed; not independently verified.','已自行評閱，未經獨立核實。'):t('Manual review pending.','待人工評閱。')}</p>`:''}<p class="muted">${r.hint||r.solution?t('Help was viewed.','曾查看提示或答案。'):t('No help was viewed before submission.','作答前未查看提示或答案。')}</p></details>`;}).join('')}</section><div class="next-step panel"><div><h2>${t('Make the next step count','選擇下一步')}</h2><p>${t('Try fresh questions on the topics you want to strengthen.','以新題目鞏固想重溫的課題。')}</p></div>${button(t('New questions on these topics','同課題的新題目'),'retry-session',`data-session="${s.id}"`)}<a class="secondary" href="#progress">${t('View progress','查看紀錄')}</a></div>`;
+ return measurementReturn+centralReturn+organisationReturn+coordinateReturn+polygonReturn+(s.items.every(q=>q.id.startsWith('AP'))?`<section class="panel"><h2>${t('Match the precision to the purpose','準確程度配合用途')}</h2><p>${t('State the rounding rule and keep meaningful zeros. Open estimation strategies remain wholly manual; a correct value does not verify a written argument.','說清捨入規則並保留有意義的零。開放估算策略全題人工評閱；數值正確並不核實書面論證。')}</p><a href="#estimation">${t('Return to approximation and estimation','返回近似值與估算')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('RP'))?`<section class="panel"><h2>${t('Keep the units and the fixed condition','保留單位及固定條件')}</h2><p>${t('Compare in common units; use the same ratio for direct proportion and its reciprocal for inverse proportion. Correct values do not verify written explanations.','統一單位再比較；正比例用相同比，反比例用倒數比。數值正確不代表理由已獲核實。')}</p><a href="#ratios">${t('Return to rates and ratios','返回率與比例')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('PC'))?`<section class="panel"><h2>${t('Name the base and track the changes','說清基準，追蹤變化')}</h2><p>${t('Multiply forwards, divide to recover, and keep each reference quantity explicit. Correct final values do not verify written explanations.','求新值用乘法，還原用除法，並清楚標明每個基準量。最終值正確不代表理由已獲核實。')}</p><a href="#percentages">${t('Return to percentages','返回百分法')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('GE'))?`<section class="panel"><h2>${t('A conclusion needs its givens and reasons','結論需要已知條件和理由')}</h2><p>${t('Name the pair, separate a premise from a conclusion and justify each step. A recorded proof remains manually reviewed, never automatically verified.','辨認角對、分清前提與結論，並逐步給理由。已記錄的證明仍須人工評閱，不會自動獲核實。')}</p><a href="#angles">${t('Return to the angles path','返回角的學習路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EQ'))?`<section class="panel"><h2>${t('Preserve equality and interpret the result','保持等式成立並解釋結果')}</h2><p>${t('Test in the original equation, keep each operation equal on both sides, and check the situation’s units. Correct final answers do not verify written reasoning.','代入原方程、兩邊同作運算，並檢查情境單位。最終答案正確不代表書面推理已獲核實。')}</p><a href="#equations">${t('Return to the equations path','返回方程路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EX'))?`<section class="panel"><h2>${t('Keep the meaning, not just the symbols','保留意思，不只記住符號')}</h2><p>${t('Read both ways, preserve grouping, and distinguish a proposed pattern from a supplied rule. Formula and pattern explanations remain manual evidence.','要能雙向理解、保留分組，並分清提出的規律與已知規則。公式和數列解釋仍屬人工評閱證據。')}</p><a href="#expressions">${t('Return to the expressions path','返回代數式路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('SN'))?`<section class="panel"><h2>${t('Carry the idea forward','把概念帶到下一步')}</h2><p>${t('Use a reference, read the operation, and distinguish a change from a final value. Correct numbers do not verify written explanations.','先定基準、讀清運算，並分清變化與最後數值。數值正確不代表書面解釋已獲核實。')}</p><a href="#signed">${t('Return to the three-session path','返回三節課路線')}</a></section>`:'')+title('Look at what you learned','看看這次的收穫',t('Review the answers, then choose one useful next step.','檢視答案，再選擇一個有幫助的下一步。'))+`<div class="result-grid"><div class="metric"><strong>${summary.automaticTotal?summary.correct+' / '+summary.automaticTotal:'—'}</strong><span>${t('Automatically checked answers correct','自動核對的答案正確')}</span></div><div class="metric"><strong>${s.mode==='check'?summary.independentCorrect:'—'}</strong><span>${t('First independent answers correct','首次獨立作答正確')}</span></div><div class="metric"><strong>${summary.assisted}</strong><span>${t('Questions with help viewed','曾查看提示或答案')}</span></div><div class="metric"><strong>${summary.manualPending}</strong><span>${t('Manual responses/reasons awaiting review','待評閱的作答／理由')}</span></div></div>${summary.manualSubmitted?`<p class="notice">${t('Manual responses are excluded from the automatic-score denominator. A self-review is not an independent correctness judgement.','人工題目不計入自動分數的分母；自行評閱不代表已獲獨立核實。')}</p>`:''}<section class="panel"><h2>${t('Your question review','題目檢視')}</h2>${s.items.map((q,i)=>{const r=s.responses[i],last=checkedAttempt(q,r.attempts.at(-1),lang);return `<details class="review-row"><summary><span>${i+1}. ${esc(q.prompt[lang])}</span><span class="pill ${last?.status==='correct'?'success-pill':''}">${last?.status==='correct'?t('Correct','正確'):t('Review','待重溫')}</span></summary><div class="math-display">${math(q.math,q.id,lang)}</div><p>${t('Your answer','你的答案')}: ${esc(q.id.startsWith('ME')&&q.options?(q.options.find(o=>o.id===(last?.input ?? r.input))?.label[lang]||'—'):q.id.startsWith('CT')?centralAnswerText(q,last?.input ?? r.input,lang):q.id.startsWith('OD')?organisationAnswerText(q,last?.input ?? r.input,lang):(last?.input ?? r.input))}</p><p>${esc(q.solution[lang])}</p>${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||q.diagram?.type==='coordinate-grid'?diagram(q,lang,true):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}${q.manualReason?`<p>${t('Your reason','你的理由')}: ${esc(r.reason)||t('No reason entered.','未填寫理由。')}</p><p>${r.manualReview==='self'&&r.reason.trim()?t('Self-reviewed; not independently verified.','已自行評閱，未經獨立核實。'):t('Manual review pending.','待人工評閱。')}</p>`:''}<p class="muted">${r.hint||r.solution?t('Help was viewed.','曾查看提示或答案。'):t('No help was viewed before submission.','作答前未查看提示或答案。')}</p></details>`;}).join('')}</section><div class="next-step panel"><div><h2>${t('Make the next step count','選擇下一步')}</h2><p>${t('Try fresh questions on the topics you want to strengthen.','以新題目鞏固想重溫的課題。')}</p></div>${button(t('New questions on these topics','同課題的新題目'),'retry-session',`data-session="${s.id}"`)}<a class="secondary" href="#progress">${t('View progress','查看紀錄')}</a></div>`;
 }
 function progressView(){
  const done=profile.sessions.filter(s=>s.completedAt),ind=done.filter(s=>s.mode==='check').reduce((n,s)=>n+evidenceSummary(s).independentCorrect,0);
@@ -5675,15 +6048,15 @@ function render(){
  backupReview.cancel();
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  let content;
- if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v1';if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
- shell(content,['session','learn','setup'].includes(page)?'setup':page==='lesson'?(parts[1]?.startsWith('CT')?'central-tendency':parts[1]?.startsWith('OD')?'organisation':parts[1]?.startsWith('RC')?'coordinates':parts[1]?.startsWith('PG')?'polygons':parts[1]?.startsWith('IX')?'indices':parts[1]?.startsWith('LI')?'inequalities':parts[1]?.startsWith('RI')?'rational':parts[1]?.startsWith('AP')?'estimation':parts[1]?.startsWith('RP')?'ratios':parts[1]?.startsWith('PC')?'percentages':parts[1]?.startsWith('BC')?'basic':parts[1]?.startsWith('GE')?'angles':parts[1]?.startsWith('EQ')?'equations':parts[1]?.startsWith('EX')?'expressions':'signed'):page==='year'?'catalogue':page);
+ if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v1';if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ shell(content,['session','learn','setup'].includes(page)?'setup':page==='lesson'?(parts[1]?.startsWith('ME')?'measurement':parts[1]?.startsWith('CT')?'central-tendency':parts[1]?.startsWith('OD')?'organisation':parts[1]?.startsWith('RC')?'coordinates':parts[1]?.startsWith('PG')?'polygons':parts[1]?.startsWith('IX')?'indices':parts[1]?.startsWith('LI')?'inequalities':parts[1]?.startsWith('RI')?'rational':parts[1]?.startsWith('AP')?'estimation':parts[1]?.startsWith('RP')?'ratios':parts[1]?.startsWith('PC')?'percentages':parts[1]?.startsWith('BC')?'basic':parts[1]?.startsWith('GE')?'angles':parts[1]?.startsWith('EQ')?'equations':parts[1]?.startsWith('EX')?'expressions':'signed'):page==='year'?'catalogue':page);
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
 }
 function download(filename,text,type='application/json'){
  const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function start(ids,mode,count){
- const s=avoidExposedExamples(createSession(ids,seed(),mode,count),profile.sessions,[...recordedCentralExamples(profile.studied),...recordedOrganisationExamples(profile.studied),...recordedCoordinateExamples(profile.studied),...recordedPolygonExamples(profile.studied),...recordedIndexExamples(profile.studied),...recordedInequalityExamples(profile.studied),...recordedConstructionExamples(profile.studied),...recordedSurdExamples(profile.studied),...recordedRationalExamples(profile.studied),...recordedEstimationExamples(profile.studied),...recordedRatioExamples(profile.studied),...recordedPercentageExamples(profile.studied),...recordedBasicExamples(profile.studied),...recordedLessonExamples(profile.studied),...recordedExpressionExamples(profile.studied),...recordedEquationExamples(profile.studied),...recordedAngleExamples(profile.studied)]);
+ const s=avoidExposedExamples(createSession(ids,seed(),mode,count),profile.sessions,[...recordedMeasurementExamples(profile.studied),...recordedCentralExamples(profile.studied),...recordedOrganisationExamples(profile.studied),...recordedCoordinateExamples(profile.studied),...recordedPolygonExamples(profile.studied),...recordedIndexExamples(profile.studied),...recordedInequalityExamples(profile.studied),...recordedConstructionExamples(profile.studied),...recordedSurdExamples(profile.studied),...recordedRationalExamples(profile.studied),...recordedEstimationExamples(profile.studied),...recordedRatioExamples(profile.studied),...recordedPercentageExamples(profile.studied),...recordedBasicExamples(profile.studied),...recordedLessonExamples(profile.studied),...recordedExpressionExamples(profile.studied),...recordedEquationExamples(profile.studied),...recordedAngleExamples(profile.studied)]);
   profile.sessions.push(s);if(profile.sessions.length>100)profile.sessions.shift();save();go((mode==='learn'?'learn/':'session/')+s.id);
 }
 function error(message){let el=document.querySelector('#action-error');if(!el){el=document.createElement('div');el.id='action-error';el.className='notice warning';el.setAttribute('role','alert');document.querySelector('#main').prepend(el);}el.textContent=message;el.scrollIntoView({block:'nearest'});}
@@ -5726,6 +6099,14 @@ root.addEventListener('change',e=>{
   clearBackupReview();
  }
  try{
+  if(e.target.id==='me-graduation'){
+   measurementSettings.step=Number(e.target.value);
+   document.querySelector('#me-graduation-result').innerHTML=meGraduationResult(measurementSettings.step,lang);
+  }
+  if(e.target.id==='me-stack-count'){
+   measurementSettings.count=Number(e.target.value);
+   document.querySelector('#me-stack-result').innerHTML=meStackResult(measurementSettings.count,lang);
+  }
   if(e.target.id==='ct-last-wait'){
    centralWait=Number(e.target.value);document.querySelector('#ct-comparison').innerHTML=centralComparison(centralWait,lang);
   }
@@ -5752,7 +6133,7 @@ root.addEventListener('click',async e=>{
   if(action==='language'){lang=lang==='en'?'zh':'en';const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();}
   if(action==='menu')setMenu(!menuOpen);
   if(action==='clear-filters'){filters={q:'',year:'all',classification:'all'};saveFilters();go('catalogue');render();}
-  if(action==='start-topic'){const fs=families.filter(f=>f.topic===control.dataset.topic&&defaultFamily(f));start((fs.some(f=>!f.development)?fs.filter(f=>!f.development):fs).map(f=>f.id),'practice',['js-14','js-26','js-28','js-30'].includes(control.dataset.topic)?8:4);}
+  if(action==='start-topic'){const fs=families.filter(f=>f.topic===control.dataset.topic&&defaultFamily(f));start((fs.some(f=>!f.development)?fs.filter(f=>!f.development):fs).map(f=>f.id),'practice',['js-14','js-15','js-26','js-28','js-30'].includes(control.dataset.topic)?8:4);}
   if(action==='indices-practice'||action==='indices-check')start([...indexFamilies,...scientificFamilies].map(f=>f.id),action==='indices-check'?'check':'practice',8);
   if(action==='indices-paper'){profile.paper=createPaper([...indexFamilies,...scientificFamilies].map(f=>f.id),seed(),8,lang);save();go('paper');}
   if(action==='hex-paper'){profile.paper=createPaper(['IX10'],seed(),6,lang);save();go('paper');}
@@ -5784,7 +6165,7 @@ root.addEventListener('click',async e=>{
   if(action==='basic-practice'||action==='basic-check')start(basicFamilies.map(f=>f.id),action==='basic-check'?'check':'practice',8);
   if(action==='basic-paper'){profile.paper=createPaper(basicFamilies.map(f=>f.id),seed(),8,lang);save();go('paper');}
   if(action==='basic-lesson-practice'||action==='basic-lesson-check'){const lesson=basicLessons.find(l=>l.id===control.dataset.lesson);if(!lesson)throw Error('Unknown lesson.');start(lesson.families,action==='basic-lesson-check'?'check':'learn',4);}
-  const topicAction = /^(coordinates|polygons|organisation|central-tendency)-(practice|check|paper)$/.exec(action);
+  const topicAction = /^(coordinates|polygons|organisation|central-tendency|measurement)-(practice|check|paper)$/.exec(action);
   if (topicAction) {
     const topic = lessonTopics.find(t => t.route === topicAction[1]);
     const lesson = topic.lessons.find(l => l.id === control.dataset.lesson);
