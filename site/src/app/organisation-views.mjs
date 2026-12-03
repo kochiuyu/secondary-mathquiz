@@ -1,7 +1,7 @@
 import {dataText} from '../math/organisation.mjs';
 import {organisationLessons,organisationLessonExamples} from '../lessons/organisation.mjs';
 import {groupingExplorer,organisationSolution} from '../renderers/organisation.mjs';
-import {statisticsHub,statisticsLessonView} from './statistics-views.mjs';
+import {topicLessonHub,topicLessonView} from './topic-views.mjs';
 
 const organisationTopic={
   route:'organisation',unit:28,title:dataText('Organisation of data','數據的組織'),
@@ -10,9 +10,9 @@ const organisationTopic={
 };
 
 export function organisationHub(lang,studied=[]){
-  return statisticsHub(organisationTopic,lang,studied);
+  return topicLessonHub(organisationTopic,lang,studied);
 }
 
 export function organisationLessonView(lesson,lang,width=3){
-  return statisticsLessonView(organisationTopic,lesson,lang,lesson.id==='OD-L4'?groupingExplorer(lang,width):'');
+  return topicLessonView(organisationTopic,lesson,lang,lesson.id==='OD-L4'?groupingExplorer(lang,width):'');
 }

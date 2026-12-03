@@ -79,6 +79,7 @@ export function mark(contract,input){
     let text=normalize(input);
     if(contract.type==='number'){
       text=text.replace(/^x\s*=\s*/,'');if(contract.unit==='degree')text=text.replace(/°$/,'');
+      if(contract.unit==='percent')text=text.replace(/%$/,'').trim();
       if(!scalar(text).eq(scalar(contract.answer)))return {status:'incorrect'};
       if(contract.form==='number-literal'&&!/^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)|[+-]?\d+\s*\/\s*[+-]?\d+)$/.test(text.trim()))return {status:'wrong-form'};
       if(Number.isInteger(contract.decimalPlaces)){

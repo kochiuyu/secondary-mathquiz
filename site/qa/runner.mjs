@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=0f7a3b03ca2c';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=f0dfe7a5755a';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -1240,6 +1240,121 @@ await step('A67',async()=>{
     }
    }
    return 'Matched English and Traditional Chinese pupil sheets and worked keys, checked with six working lines. '+measured+' A4 HTML pages measured.';
+  });
+  await step('A69',async()=>{
+   const card='#catalogue-grid a[href="#topic/js-15"]';
+   await go('year/S1',card);
+   assert(/Pilot draft|試點初稿/.test(el(card+' .pill').textContent),'Unit 15 is missing from the S1 route');
+   click(card);
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#measurement"]'),'Unit 15 lesson link');
+   click('#main a[href="#measurement"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#lesson/ME-L1"]'),'measurement hub');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile measurement viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(let i=1;i<=4;i++){
+      const id='ME-L'+i;
+      await go('lesson/'+id,`[data-action="measurement-check"][data-lesson="${id}"]`);
+      assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong measurement lesson');
+      assert(lang==='zh'?/[\u3400-\u9fff]/u.test(el('h1').textContent):/[a-z]/i.test(el('h1').textContent),'Untranslated measurement lesson');
+      for(const details of el('#main').querySelectorAll('details'))details.open=true;
+      assert(el('#main').querySelectorAll('.me-material').length>=2,'Worked measurement records missing');
+      if(i===1){
+       for(const [spacing,range] of [[100,'29.95 ≤ x < 30.05'],[1000,'29.5 ≤ x < 30.5'],[10000,'25 ≤ x < 35']]){
+        change('#me-graduation',String(spacing));assert(el('#me-graduation-result').textContent.includes(range),'Incorrect graduation interval');
+       }
+      }
+      if(i===4){
+       for(const [count,expected] of [[1,'0.5 ÷ 1 = 0.5'],[10,'0.5 ÷ 10 = 0.05'],[50,'0.5 ÷ 50 = 0.01']]){
+        change('#me-stack-count',String(count));assert(el('#me-stack-result').textContent.includes(expected),'Incorrect per-sheet allowance');
+       }
+       click('[data-action="language"]');
+       assert(el('#me-stack-count').value==='50'&&el('#me-stack-result').textContent.includes('48 ÷ 50 = 0.96'),'Stack choice lost after changing language');
+       click('[data-action="language"]');
+      }
+      assert(appDocument().documentElement.scrollWidth<=391,'Measurement lesson overflows at 390px');
+     }
+    }
+    await go('setup/check','#session-setup');
+    assert(el('input[name="family"][value="ME08"]').checked&&!el('input[name="family"][value="ME09"]').checked&&!el('input[name="family"][value="ME10"]').checked,'Enrichment entered the default selection');
+    await go('measurement','[data-action="measurement-check"]:not([data-lesson])');click('[data-action="measurement-check"]');
+    await waitFor(()=>latestSession().items[0].id==='ME01'&&appDocument()?.querySelector('#answer-form'),'measurement check launched');
+    assert(latestSession().items.map(q=>q.id).join()==='ME01,ME02,ME03,ME04,ME05,ME06,ME07,ME08','Unexpected Foundation check');
+    for(const [i,q] of latestSession().items.entries()){
+     const value=q.id==='ME05'?q.answer+'％':q.answer,reason='I used the reading and its graduation.';
+     if(q.id==='ME05'){
+      input('#answer-input',value);input('#reason-input',reason);click('[data-action="language"]');
+      await reloadApplication();
+      assert(el('#answer-input').value===value&&el('#reason-input').value===reason,'Percentage draft or reason was lost');
+     }
+     checkAnswer(value,reason);
+     assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rejected correct response for '+q.id);
+     assert(appDocument().documentElement.scrollWidth<=391,'Mobile measurement form overflow for '+q.id);
+     click('[data-action="next"]');
+    }
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#measurement"]')&&latestSession().completedAt,'measurement results');
+    assert(el('.metric').textContent.includes('8 / 8'),'Unexpected Foundation score');
+    await go('lesson/ME-L4','[data-action="measurement-check"][data-lesson="ME-L4"]');
+    click('[data-action="measurement-check"][data-lesson="ME-L4"]');
+    await waitFor(()=>latestSession().items[0].id==='ME09'&&appDocument()?.querySelector('#answer-input'),'enrichment check');
+    assert(latestSession().items.map(q=>q.id).join()==='ME09,ME10','Incorrect enrichment families');
+    checkAnswer(latestSession().items[0].answer,'Divide the total by the count.');click('[data-action="next"]');
+    checkAnswer('Measure a counted batch.', 'Compare one item with the reference range, then measure another batch.');
+    assert(latestSession().responses[1].attempts.at(-1).status==='manual','Open strategy was automatically marked');
+    click('[data-action="next"]');
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#measurement"]')&&latestSession().completedAt,'enrichment results');
+    assert(el('.metric').textContent.includes('1 / 1'),'Manual response entered the automatic score');
+   }finally{frame.width='1120';}
+   return 'Four bilingual lessons at 390px, exact ruler intervals, stack estimates, retained percentage entry and separate Foundation/enrichment scoring.';
+  });
+  await step('A70',async()=>{
+   let measured=0;
+   for(const optional of [false,true]){
+    const route=optional?'lesson/ME-L4':'measurement',selector=optional?'[data-action="measurement-paper"][data-lesson="ME-L4"]':'[data-action="measurement-paper"]:not([data-lesson])';
+    const count=optional?2:8;
+    await go(route,selector);click(selector);
+    await waitFor(()=>currentProfile().paper?.items[0]?.question.id===(optional?'ME09':'ME01')&&appDocument()?.querySelector('#paper-lang'),'measurement worksheet');
+    for(let i=0;i<count;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
+    for(const lang of ['en','zh']){
+     change('#paper-lang',lang);
+     const spec=currentProfile().paper,digest=await identity(spec);
+     await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'measurement worksheet identity');
+     function checkSheet(doc,key){
+      const questions=doc.querySelectorAll('.paper-question');
+      assert(questions.length===count&&doc.querySelectorAll('.me-material').length===count,'Wrong question or measurement count');
+      assert(doc.querySelectorAll('.solution').length===(key?count:0)&&doc.querySelectorAll('.paper-work').length===(key?0:count*6),'Wrong key or working-space mode');
+      if(!optional){
+       assert(!!questions[0].querySelector('.me-interval')===key,'Rounding interval leaked or missing');
+       assert(!!questions[7].querySelector('.me-rectangle')&&!!questions[7].querySelector('.me-table')===key,'Rectangle drawing or worked side limits are wrong');
+       const rectEdge=questions[7].querySelector('rect').getBoundingClientRect().right;
+       assert(questions[7].querySelector('.me-side-label').getBoundingClientRect().left>rectEdge,'Width label covers the rectangle');
+      }else if(key)assert(questions[1].querySelector('.solution').textContent.includes(lang==='zh'?'全題 4 分需人工評閱':'All 4 marks require manual review'),'Enrichment key missing manual marking guidance');
+      for(const [i,node] of [...questions].entries())assert(node.textContent.includes(spec.items[i].question.prompt[lang]),'Language or supplied prompt changed');
+     }
+     for(const key of [false,true]){
+      if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+      await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .me-material').length===count&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?count:0),'measurement preview mode');
+      checkSheet(el('#paper-pages'),key);
+      const printFrame=document.createElement('iframe');
+      printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+      printFrame.srcdoc=printableDocument(spec,digest,key);
+      try{
+       document.body.append(printFrame);await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'printable measurement paper');
+       const doc=printFrame.contentDocument;await doc.fonts.ready;checkSheet(doc,key);
+       for(const page of doc.querySelectorAll('.paper-page')){
+        const rect=page.getBoundingClientRect(),footer=page.querySelector('.paper-footer');
+        assert(Math.abs(rect.height-297*96/25.4)<2&&Math.abs(rect.width-210*96/25.4)<2,'Measurement worksheet exceeds A4');
+        assert(page.scrollWidth<=page.clientWidth+1&&footer.textContent.includes(digest.slice(0,12)),'Measurement paper overflow or wrong identity');
+        for(const question of page.querySelectorAll('.paper-question'))assert(footer.getBoundingClientRect().top-question.getBoundingClientRect().bottom>=3,'A measurement question overlaps the footer');
+        measured++;
+       }
+      }finally{printFrame.remove();}
+     }
+    }
+   }
+   return 'Foundation and enrichment pupil sheets and worked keys checked in both languages at six working lines. '+measured+' A4 HTML pages measured.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}
