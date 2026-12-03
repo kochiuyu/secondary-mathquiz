@@ -79,13 +79,14 @@ export function basicMethodQuestion(id,pick,shuffle,factorText){
   const {rows,bottom,factors,result}=shortDivision(numbers,operation);
   const label=gcd?'greatest common divisor':'least common multiple',zhLabel=gcd?'最大公因數':'最小公倍數';
   const factorLine=(factors.length?factors:[1]).join(' × ');
+  const productLine=factors.length>1?`${factorLine} = ${result}`:String(result);
   return {model:{kind:'short-division',operation,numbers},math:'',answer:String(result),contract:{type:'number',answer:String(result),form:'number-literal'},
     diagram:{type:'short-division'},manualReason:true,
     prompt:bcMethodText(`Use short division to find the ${label} of ${numbers.join(', ')}. Record your rows and explain where you stop.`, `用短除法求 ${numbers.join('、')} 的${zhLabel}。記下每步的除數及各欄的數，並解釋何時停止。`),
     hint:gcd?bcMethodText('Choose a prime that divides every entry in the current row. Stop when the row has no common prime divisor.','選一個能整除當行每個數的質數。該行各數沒有共同質因數時便可停止。'):
       bcMethodText('Choose a prime that divides at least two entries. Divide those entries and copy the others. Stop when no two entries share a prime factor.','選一個能整除當行至少兩個數的質數。可整除的數寫商，其餘照寫。直至任意兩個數都沒有共同質因數便可停止。'),
     solution:gcd?
-      (rows.length?bcMethodText(`The last row is ${bottom.join(', ')}. It has no prime divisor common to every entry. The product of the divisors on the left gives ${factorLine} = ${result}.`,`末行為 ${bottom.join('、')}，各數沒有共同質因數。把左欄除數相乘，得 ${factorLine} = ${result}。`):
+      (rows.length?bcMethodText(`The last row is ${bottom.join(', ')}. It has no prime divisor common to every entry. The product of the divisors on the left gives ${productLine}.`,`末行為 ${bottom.join('、')}，各數沒有共同質因數。把左欄除數相乘，得 ${productLine}。`):
         bcMethodText('There is no prime divisor shared by every starting number. The greatest common divisor is 1.','原來各數沒有共同質因數，所以最大公因數是 1。')):
       bcMethodText(`The last row is ${bottom.join(', ')}. No pair shares a prime factor. Multiply the left divisors and the bottom entries to get ${factorLine} = ${result}.`,`末行為 ${bottom.join('、')}，任意兩數均互質。把左欄除數和末行各數相乘，得 ${factorLine} = ${result}。`),
     reasonRubric:gcd?bcMethodText('Check that every chosen divisor divides every entry, each quotient is correct, and the last row has no common prime divisor. Accept any valid order.','核對每個除數能否整除當行所有數、各商是否正確，以及末行是否沒有共同質因數。接受任何正確的除數次序。'):

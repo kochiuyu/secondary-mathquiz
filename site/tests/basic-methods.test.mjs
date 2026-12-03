@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {basicFamilies,basicExposureKey,generateBasic} from '../src/math/basic.mjs';
 import {markAnswer} from '../src/math/marking.mjs';
 import {shortDivision} from '../src/math/basic-methods.mjs';
-import {basicLessons,recordedBasicExamples} from '../src/lessons/basic.mjs';
+import {basicLessons,basicLessonExamples,recordedBasicExamples} from '../src/lessons/basic.mjs';
 import {answer,createSession,evidenceSummary,setReason,validateSession} from '../src/app/session.mjs';
 import {identity,validatePaper} from '../src/papers/paper.mjs';
 import {basicLadderResult} from '../src/renderers/basic-ladder.mjs';
@@ -95,6 +95,10 @@ test('1,200 generated method questions agree with independent factors, divisors,
 });
 
 test('freshness spans prime-recognition and written tasks and both methods of finding GCD or LCM',()=>{
+ const [prime,gcd,lcm]=basicLessonExamples(basicLessons.find(l=>l.id==='BC-L4'));
+ assert.match(prime.answer,/²|³/);assert.match(prime.answer,/ × /);
+ assert.ok(shortDivision(gcd.model.numbers,'gcd').rows.length>=2);
+ assert.ok(shortDivision(lcm.model.numbers,'lcm').rows.some(r=>r.values.some(n=>n%r.divisor!==0)));
  const lessonIds=basicLessons.map(l=>'lesson:'+l.id+':v1');
  const seen=new Set(recordedBasicExamples(lessonIds).map(q=>q.exposureKey));
  for(const n of [60,72])assert.ok(seen.has(basicExposureKey('BC09',{kind:'write-primes',n})));
