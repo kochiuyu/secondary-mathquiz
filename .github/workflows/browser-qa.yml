@@ -92,6 +92,15 @@ jobs:
           path: ${{ runner.temp }}/estimation-proofs/**/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify Using Percentages worksheets and keys
+        run: node tools/proof-percentages.mjs "$RUNNER_TEMP/percentages-proofs"
+      - name: Upload the four checked Unit 5 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: percentages-pdfs
+          path: ${{ runner.temp }}/percentages-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Record evidence in job log
         if: always()
         run: |

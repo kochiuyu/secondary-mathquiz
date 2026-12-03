@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=1720f8fe9f9f';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=36f7329d7cd8';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -371,27 +371,27 @@ document.querySelector('#run').addEventListener('click',async()=>{
   });
   await step('A29',async()=>{
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
-   await go('percentages','[data-action="percentages-check"]');click('[data-action="percentages-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eight-family percentages check');
-   const s=latestSession();assert(s.items.length===8&&new Set(s.items.map(q=>q.id)).size===8,'Not all eight families present.');
+   await go('percentages','[data-action="percentages-check"]');click('[data-action="percentages-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eleven-family percentages check');
+   const s=latestSession();assert(s.items.length===11&&new Set(s.items.map(q=>q.id)).size===11,'Not all eleven families present.');
    input('#answer-input','-50/3');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'percentages draft reload');assert(el('#answer-input').value==='-50/3'&&latestSession().responses[0].input==='-50/3'&&latestSession().id===s.id,'Percentage draft changed on reload.');click('[data-action="language"]');
-   for(let i=0;i<8;i++){
+   for(let i=0;i<11;i++){
     const q=latestSession().items[i];checkAnswer(q.answer,q.manualReason?'Base quantity and interpretation need review.':'');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Percentage answer not accepted.');
     if(q.manualReason){assert(latestSession().responses[i].manualReview===null,'Reason automatically verified.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Edited method');assert(latestSession().responses[i].manualReview===null,'Reason edit retained review.');}
     click('[data-action="next"]');
    }
-   assert(el('.result-grid').textContent.includes('8 / 8'),'Percentage automatic denominator wrong.');return 'All eight families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
+   assert(el('.result-grid').textContent.includes('11 / 11'),'Percentage automatic denominator wrong.');return 'All eleven families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
   });
   await step('A30',async()=>{
    await go('percentages','[data-action="percentages-paper"]');click('[data-action="percentages-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'percentages paper');
-   assert(currentProfile().paper.items.length===8,'Percentage paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
+   assert(currentProfile().paper.items.length===11,'Percentage paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
    await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'percentages paper reopen');assert(JSON.stringify(currentProfile().paper)===snapshot,'Percentage paper snapshots changed on reload.');
    if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
    for(const language of ['en','zh']){
     change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'percentages paper identity');
-    assert(el('#paper-pages').querySelectorAll('.paper-question').length===8,'Percentage question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===8,'Percentage key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('.percentage-model').length>=1,'Percentage reference diagrams missing.');
+    assert(el('#paper-pages').querySelectorAll('.paper-question').length===11,'Percentage question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===11,'Percentage key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('.percentage-model').length>=1,'Percentage reference diagrams missing.');
     const reason=el('#paper-pages .paper-question .solution').textContent;assert(reason.includes(language==='en'?'manual review':'人工'),'Percentage reason lost manual status.');
    }
-   return 'Eight snapshots survived reload; language-sensitive identities, MathML reference diagrams, values and manual criteria passed.';
+   return 'Eleven snapshots survived reload; language-sensitive identities, MathML reference diagrams, values and manual criteria passed.';
   });
   await step('A31',async()=>{
    for(const language of ['en','zh']){
@@ -1726,6 +1726,52 @@ await step('A67',async()=>{
     assert(latestSession().items.map(q=>q.id).join()==='AP01,AP02,AP03,AP04,AP05,AP06,AP07,AP09,AP10','Catalogue practice has the wrong core topics');
    }finally{frame.width='1120';}
    return 'Compared three budgets at 390px, opened five precision exercises, checked both receipt versions in English and Chinese, and verified the separate enrichment worksheet and nine-task catalogue route.';
+  });
+  await step('A78',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
+     await go('lesson/PC-L2','[data-pc-offer-study]');
+     const signs=[...el('[data-pc-offer-study]').querySelectorAll('details')];
+     assert(signs.length===3,'Three sale signs should be available');
+     for(const sign of signs)sign.querySelector('summary').click();
+     assert(signs[1].open&&signs[1].textContent.includes('八五折')&&signs[1].textContent.includes('170'),'The middle sign should charge 85% of $200');
+     assert(appDocument().documentElement.scrollWidth<=391,'Shop activity overflows the mobile lesson');
+     for(const lesson of ['PC-L2','PC-L3']){
+      const button='[data-action="percentages-lesson-paper"][data-lesson="'+lesson+'"]';
+      await go('lesson/'+lesson,button);
+      click(button);
+      const ids=lesson==='PC-L2'?'PC04,PC05,PC10':'PC06,PC07,PC11';
+      await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.map(i=>i.question.id).join()===ids,'selected percentage lesson worksheet');
+      change('#paper-lang',lang);
+      const spec=currentProfile().paper,hash=await identity(spec),q=spec.items.at(-1).question;
+      await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'lesson worksheet identity');
+      for(const key of [false,true]){
+       if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+       const selector='#paper-pages [data-pc-table="'+(key?'worked':'pupil')+'"]';
+       await waitFor(()=>appDocument()?.querySelector(selector),'percentage working table');
+       const table=el(selector),values=[...table.tBodies[0].rows].map(row=>row.cells[row.cells.length-1].textContent);
+       if(q.id==='PC10'){
+        const m=q.model,prices=[m.marked*m.paidA,m.marked*(100-m.offB)].map(cents=>(cents/100).toFixed(2));
+        assert(values.length===2&&values.every((v,i)=>v===(key?prices[i]:'')),'Selling prices on worksheet or key are wrong');
+        assert(table.querySelector('[lang="zh-Hant"]')&&table.querySelector('[lang="en"]'),'Missing language labels on shop signs');
+       }else{
+        const m=q.model,known=m.target==='start'?m.periods:0;
+        assert(values.length===m.periods+1&&values[known]===String(m.given),'Known value missing in the time table');
+        assert(values.filter(Boolean).length===(key?values.length:1),'Worksheet discloses the missing period values');
+       }
+       assert(el('#paper-pages').textContent.includes(q.prompt[lang]),'Wrong language in percentage question');
+       if(key)assert(el('#paper-pages').textContent.includes(q.solution[lang]),'Worked explanation missing');
+      }
+     }
+    }
+    await go('topic/js-5','[data-action="start-topic"][data-topic="js-5"]');
+    click('[data-action="start-topic"][data-topic="js-5"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===11,'catalogue percentage practice');
+    assert(latestSession().items.map(q=>q.id).join()==='PC01,PC02,PC03,PC04,PC05,PC06,PC07,PC08,PC09,PC10,PC11','Catalogue practice omitted a percentage skill');
+   }finally{frame.width='1120';}
+   return 'Opened all three HK$200 offers at mobile width, checked pupil and worked tables in both languages, and started all eleven skills from the catalogue.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

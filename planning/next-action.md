@@ -1,8 +1,12 @@
 # S1 topic sequence
 
+## Unit 5 review
+
+[Using percentages](topics/percentages.md) now asks pupils to find the change needed to return to the starting value, interpret Hong Kong sale signs, and work forwards or backwards through repeated growth or depreciation. Each of the four lessons and the full topic offers an English or Traditional Chinese worksheet and a worked key. The next S1 topic in unit-number order is **Unit 6, Rates, ratios and proportions**. [Year route](../site/curriculum/routes.json)
+
 ## Unit 3 review
 
-[Approximate values and numerical estimation](topics/estimation.md) now asks pupils to compare the precision of two reported path lengths and to decide when estimated shopping totals settle a budget. The nine core question sets and the optional investigation have separate worksheets. The next S1 topic in unit-number order is Unit 5, **Using percentages**. The project assigns Unit 4 to S3. [Year route](../site/curriculum/routes.json).
+[Approximate values and numerical estimation](topics/estimation.md) now asks pupils to compare the precision of two reported path lengths and to decide when estimated shopping totals settle a budget. The nine core question sets and the optional investigation have separate worksheets. Unit 5 followed this review. The project assigns Unit 4 to S3. [Year route](../site/curriculum/routes.json).
 
 ## Unit 2 review
 

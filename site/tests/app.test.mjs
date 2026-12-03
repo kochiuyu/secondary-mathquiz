@@ -169,18 +169,18 @@ test('basic learning routes, eleven-family checks, bilingual draft resume and ma
  location.hash='home';
 });
 
-test('percentage lessons, exact eight-family check, reviewed reasons, bilingual drafts and paper integrate',async()=>{
+test('percentage lessons, exact eleven-family check, reviewed reasons, bilingual drafts and paper integrate',async()=>{
  const current=()=>JSON.parse(memory.get(PREFIX+JSON.parse(memory.get(PREFIX+'profiles')).active));
  if(document.documentElement.lang!=='en')await click('language');
  location.hash='topic/js-5';assert.match(root.innerHTML,/Learn percentages/);
  location.hash='percentages';assert.match(root.innerHTML,/Percent of what/);
  for(const id of ['PC-L1','PC-L2','PC-L3','PC-L4']){location.hash='lesson/'+id;assert.match(root.innerHTML,/percentages-lesson-check/);assert.ok(current().studied.includes('lesson:'+id+':v1'));}
- await click('percentages-lesson-practice',{lesson:'PC-L3'});assert.match(location.hash,/#learn\//);assert.ok(current().sessions.at(-1).items.every(q=>['PC06','PC07'].includes(q.id)));
- location.hash='percentages';await click('percentages-check');const id=current().sessions.at(-1).id;assert.equal(current().sessions.at(-1).items.length,8);
+ await click('percentages-lesson-practice',{lesson:'PC-L3'});assert.match(location.hash,/#learn\//);assert.ok(current().sessions.at(-1).items.every(q=>['PC06','PC07','PC11'].includes(q.id)));
+ location.hash='percentages';await click('percentages-check');const id=current().sessions.at(-1).id;assert.equal(current().sessions.at(-1).items.length,11);
  input('answer-input','answer','-50/3');await click('language');assert.ok(root.innerHTML.includes('value="-50/3"'));await click('language');
- for(let i=0;i<8;i++){const q=current().sessions.at(-1).items[i];submit('answer-form',{answer:q.answer,reason:'Reference quantity and model'});assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'correct');await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[i].manualReview,'self');input('reason-input','reason','Revised reference');assert.equal(current().sessions.at(-1).responses[i].manualReview,null);await click('next');}
- assert.equal(current().sessions.at(-1).id,id);assert.match(root.innerHTML,/8 \/ 8/);assert.match(root.innerHTML,/Name the base and track/);
- location.hash='percentages';await click('percentages-paper');await waitForPaper();assert.equal(current().paper.items.length,8);assert.ok(current().paper.items.every(i=>i.question.id.startsWith('PC')));
+ for(let i=0;i<11;i++){const q=current().sessions.at(-1).items[i];submit('answer-form',{answer:q.answer,reason:'Reference quantity and model'});assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'correct');await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[i].manualReview,'self');input('reason-input','reason','Revised reference');assert.equal(current().sessions.at(-1).responses[i].manualReview,null);await click('next');}
+ assert.equal(current().sessions.at(-1).id,id);assert.match(root.innerHTML,/11 \/ 11/);assert.match(root.innerHTML,/Name the base and track/);
+ location.hash='percentages';await click('percentages-paper');await waitForPaper();assert.equal(current().paper.items.length,11);assert.ok(current().paper.items.every(i=>i.question.id.startsWith('PC')));
  assert.match(node('#paper-pages').innerHTML,/percentage-model/);location.hash='home';assert.match(root.innerHTML,/YOUR PILOT LEARNING PATH/);
 });
 

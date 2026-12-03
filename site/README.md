@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Approximate values and numerical estimation review v0.33.0
+# Secondary MathQuiz · S1 Using percentages review v0.34.0
 
-150 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 3 has three core lessons and one optional investigation. The nine core question sets include comparing rounded distances and deciding whether estimates settle a shopping budget. Both routes have English and Traditional Chinese pupil sheets and worked keys. [Unit 3 review](../planning/topics/estimation.md).
+153 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 5 has four lessons and eleven question sets. Pupils compare Hong Kong sale signs, find the change needed to return to a starting value and track repeated growth or depreciation. Each lesson and the full topic have English and Traditional Chinese worksheets and worked keys. [Unit 5 review](../planning/topics/percentages.md).
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#estimation. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#percentages. The portable HTML also opens directly.
 
 Development commands:
 
@@ -10,6 +10,7 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
+    node tools/proof-percentages.mjs <output-directory>
     node tools/make-inequality-context-samples.mjs
     node tools/run-headless-qa.mjs --inequality-contexts
     node tools/run-headless-qa.mjs --print --inequality-contexts
