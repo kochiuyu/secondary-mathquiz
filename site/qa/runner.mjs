@@ -1648,7 +1648,7 @@ await step('A67',async()=>{
      click('[data-action="language"]');assert(el('[name="sn-study-tick"]:checked').value==='B','Study point lost during language change');click('[data-action="language"]');
      assert(appDocument().documentElement.scrollWidth<=391,'Number line overflows a mobile lesson');
     }
-    click('[data-action="lesson-check"]');await waitFor(()=>appDocument()?.querySelector('.sn-point-field')&&latestSession().items[0].id==='SN07','new placement check');
+    click('[data-action="lesson-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form .sn-point-field input[name="answer"]')&&latestSession().items[0].id==='SN07','new placement check');
     const tasks=latestSession().items;assert(tasks.map(q=>q.id).join()==='SN07,SN08,SN09','Wrong Unit 2 lesson sequence');
     const selected=tasks[0].answer,radio=el('input[name="answer"][value="'+selected+'"]');
     assert(!appDocument().querySelector('[data-sn-mark]')&&el('.sn-point-field').querySelectorAll('input[type="radio"]').length===9,'The answer is exposed or a tick is missing');
