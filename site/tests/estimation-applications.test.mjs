@@ -61,6 +61,23 @@ test('500 receipts distinguish a sufficient or insufficient budget and an inconc
  assert.deepEqual(seen,new Set(['within','over','undecided','whole','just-enough','buy','exact-budget','over-after-adding']));
 });
 
+test('new tally and decimal-place prompts preserve the original wording in saved questions',()=>{
+ const found=new Set();
+ for(let i=0;i<60;i++){
+  const tally=generateEstimation('AP01','clarity-'+i);
+  if(tally.model.report==='count'){
+   assert.ok(!tally.prompt.en.includes('exact tally')&&!tally.prompt.zh.includes('準確點算結果'));
+   assert.match(generateEstimation('AP01',tally.seed,1).prompt.en,/exact tally/);found.add('count');
+  }
+  const q=generateEstimation('AP02','clarity-'+i),old=generateEstimation(q.id,q.seed,1);
+  assert.equal(q.version,2);assert.equal(old.version,1);assert.equal(q.answer,old.answer);
+  if(q.model.dp===1){assert.match(q.prompt.en,/1 decimal place\./);assert.match(old.prompt.en,/1 decimal places/);found.add('singular');}
+  if(q.model.dp===0){assert.match(q.prompt.en,/whole number/);assert.match(q.prompt.zh,/整數/);found.add('whole');}
+  if(Number(q.math)===Number(q.answer)){assert.ok(q.solution.en.includes(' = '));found.add('same');}
+ }
+ assert.deepEqual(found,new Set(['count','singular','whole','same']));
+});
+
 test('historical bilingual estimation papers reopen and the new core and optional papers stay separate',async()=>{
  for(const lang of ['en','zh']){
   const old=JSON.parse(readFileSync(new URL('../samples/estimation/'+lang+'_Specification.json',import.meta.url),'utf8'));

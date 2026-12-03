@@ -2186,7 +2186,7 @@ const estimationFamilies=[
  ['AP08','Design and review an estimate (optional)','設計及檢視估算（選修增潤）','JS-3-4','manual'],
  ['AP09','Compare two reports of a length','比較兩個長度近似值','JS-3-1','number'],
  ['AP10','Decide whether an estimate settles a budget','用估算判斷預算是否足夠','JS-3-3','choice']
-].map(([id,en,zh,objective,contract])=>({id,title:apText(en,zh),objective,contract,topic:'js-3',version:1,state:'implemented-author-draft',optional:id==='AP08',source:'EDB JS 2017; explanatory notes 2020, Unit 3; independent review pending'}));
+].map(([id,en,zh,objective,contract])=>({id,title:apText(en,zh),objective,contract,topic:'js-3',version:['AP01','AP02'].includes(id)?2:1,state:'implemented-author-draft',optional:id==='AP08',source:'EDB JS 2017; explanatory notes 2020, Unit 3; independent review pending'}));
 const estimationCoreFamilies=estimationFamilies.filter(f=>!f.optional);
 function estimationRandom(seed){let s=2166136261;for(const c of seed)s=Math.imul(s^c.charCodeAt(0),16777619);return()=>{s+=0x6d2b79f5;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function estimationDecimal(n,places){if(!Number.isSafeInteger(n)||n<0||!Number.isInteger(places)||places<0||places>8)throw Error('Invalid bounded decimal.');if(!places)return String(n);const s=String(n).padStart(places+1,'0');return s.slice(0,-places)+'.'+s.slice(-places);}
@@ -2206,9 +2206,11 @@ function estimationSignificant(n,scale,figures){
  return {answer,places,step};
 }
 function estimationExposureKey(id,m){const semantic=id==='AP01'?{kind:m.kind,report:m.report}:id==='AP08'?{kind:m.kind,scenario:m.scenario}:m;return id+':'+JSON.stringify(semantic);}
-function generateEstimation(id,seed,version=1){
- if(version!==1)throw Error('This estimation question version is unavailable.');if(typeof seed!=='string'||seed.length>80)throw Error('Invalid seed.');
+function generateEstimation(id,seed,version){
  const f=estimationFamilies.find(f=>f.id===id);if(!f)throw Error('Unknown estimation family.');
+ version??=f.version;
+ if(version!==1&&version!==f.version)throw Error('This estimation question version is unavailable.');
+ if(typeof seed!=='string'||seed.length>80)throw Error('Invalid seed.');
  const rnd=estimationRandom(id+':'+seed),int=(a,b)=>Math.floor(rnd()*(b-a+1))+a,pick=a=>a[int(0,a.length-1)],shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=int(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
  const q={id,seed,version,objective:f.objective,marks:id==='AP08'?4:3,lines:6,resourceState:'author-draft',manualReason:true};let value,places;
  if(id==='AP09'||id==='AP10'){
@@ -2217,7 +2219,10 @@ function generateEstimation(id,seed,version=1){
  }
  if(id==='AP01'){
   const report=pick(['count','defined','measured','rounded']),n=int(12,98);q.model={kind:'report',report,n};q.math='';q.answer=['count','defined'].includes(report)?'exact':'approximate';
-  const scenario={count:apText(`Every attendee was counted once, with no omissions or duplicates. The exact tally is ${n}.`,`每名出席者均點算一次，沒有遺漏或重複，準確點算結果為 ${n} 人。`),defined:apText('By the definition of the units, 1 metre equals 100 centimetres.','按照單位的定義，1 米等於 100 厘米。'),measured:apText(`A ruler measurement is reported as ${n}.0 cm to the nearest tenth of a centimetre.`,`用尺量得的長度報作 ${n}.0 厘米，已取至最接近的十分之一厘米。`),rounded:apText(`An exact tally was rounded to the nearest ten and reported as about ${n*10} people.`,`把準確點算結果取至最接近的十位，報作「大約 ${n*10} 人」。`)}[report];
+  const counted=version===1
+   ?apText(`Every attendee was counted once, with no omissions or duplicates. The exact tally is ${n}.`,`每名出席者均點算一次，沒有遺漏或重複，準確點算結果為 ${n} 人。`)
+   :apText(`At the event, every attendee was counted once. Nobody was missed or counted twice. The tally was ${n} people.`,`活動中逐一點算所有出席者，沒有遺漏或重複，點算結果為 ${n} 人。`);
+  const scenario={count:counted,defined:apText('By the definition of the units, 1 metre equals 100 centimetres.','按照單位的定義，1 米等於 100 厘米。'),measured:apText(`A ruler measurement is reported as ${n}.0 cm to the nearest tenth of a centimetre.`,`用尺量得的長度報作 ${n}.0 厘米，已取至最接近的十分之一厘米。`),rounded:apText(`An exact tally was rounded to the nearest ten and reported as about ${n*10} people.`,`把準確點算結果取至最接近的十位，報作「大約 ${n*10} 人」。`)}[report];
   q.prompt=apText(`${scenario.en} Is the report stated to be exact or approximate? Explain why.`,`${scenario.zh} 這份報告所述的是準確值還是近似值？請說明理由。`);
   q.options=shuffle([{id:'exact',label:apText('Exact','準確值')},{id:'approximate',label:apText('Approximate','近似值')}]);q.hint=apText('Read how the number was obtained and reported. A decimal is not automatically approximate; an integer is not automatically exact.','留意數值如何得出及報告。小數未必是近似值，整數也未必是準確值。');
   q.solution=q.answer==='exact'?apText('The given complete tally or unit definition is exact under the stated assumptions. Its notation alone is not the deciding factor.','題設明言完整點算或按定義換算，因此在所列假設下是準確值；不能只憑記法判斷。'):apText('The report deliberately gives a rounded measurement or tally. It does not retain the full underlying value.','報告已把量度或點算結果取近似值，沒有保留原來數值的全部資料。');
@@ -2226,6 +2231,14 @@ function generateEstimation(id,seed,version=1){
   q.prompt=apText(`Round the displayed exact decimal to ${dp} decimal places. For these nonnegative values, a halfway value rounds upwards. Write all ${dp} digits after the decimal point (none if ${dp}=0).`,`把所示準確小數以四捨五入法取至 ${dp} 位小數。本組非負數恰在中點時向上取。須保留小數點後 ${dp} 位（${dp}=0 時不寫小數點）。`);
   q.hint=apText('Keep the requested decimal places, inspect the next digit, and round once from the original value. Keep required trailing zeros.','保留指定位數的小數，查看下一位，直接由原值捨入一次；保留所需末尾零。');
   q.solution=apText(`${q.math} ≈ ${value} to ${dp} decimal places. The result reports a precision; extra or missing decimal places change that report.`,`${q.math} ≈ ${value}（${dp} 位小數）。答案亦表達所需準確程度，多寫或少寫小數位都會改變報告方式。`);
+  if(version===2){
+   const precision=dp===1?'1 decimal place':dp+' decimal places';
+   const format=dp===0?'Give a whole number.':dp===1?'Write one digit after the decimal point.':`Write ${dp} digits after the decimal point.`;
+   const chineseFormat=dp===0?'答案寫成整數。':`答案須保留小數點後 ${dp} 位。`;
+   q.prompt=apText(`Round the displayed number to ${precision}. Round halfway values upwards. ${format}`,`把所示數值以四捨五入法取至 ${dp} 位小數，中點向上取。${chineseFormat}`);
+   const sign=rounded===n?'=':'≈';
+   q.solution=apText(`${q.math} ${sign} ${value} to ${precision}. ${format}`,`${q.math} ${sign} ${value}（${dp} 位小數）。${chineseFormat}`);
+  }
  }else if(id==='AP03'){
   const n=pick([int(1000,99999),45000,99995,10005]),scale=pick([5,6,7]),figures=pick([2,3,4]),out=estimationSignificant(n,scale,figures);places=out.places;value=out.answer;q.model={kind:'significant',n,scale,figures};q.math=estimationDecimal(n,scale);
   q.prompt=apText(`Round the displayed positive decimal to ${figures} significant figures using nearest rounding, halfway upwards. Write a decimal with its required trailing zeros; do not use a fraction or scientific notation.`,`把所示正小數以四捨五入法取至 ${figures} 位有效數字，中點向上取。請用小數並保留所需末尾零，不用分數或科學記數法。`);
@@ -3821,7 +3834,7 @@ function generate(id,seed,version){
  if (organisationFamilies.some(f => f.id === id)) return generateOrganisation(id, seed, version ?? 1);
  if (coordinateFamilies.some(f => f.id === id)) return generateCoordinate(id, seed, version ?? 1);
  if (polygonFamilies.some(f => f.id === id)) return generatePolygon(id, seed, version ?? 1);
- return radixFamilies.some(f=>f.id===id)?generateRadixFamily(id,seed,version??1):scientificFamilies.some(f=>f.id===id)?generateScientificFamily(id,seed,version??1):indexFamilies.some(f=>f.id===id)?generateIndexFamily(id,seed,version??1):inequalityContextFamilies.some(f=>f.id===id)?generateInequalityContext(id,seed,version??1):inequalitySolvingFamilies.some(f=>f.id===id)?generateInequalitySolving(id,seed,version??1):inequalityConceptFamilies.some(f=>f.id===id)?generateInequalityConcept(id,seed,version??1):constructionFamilies.some(f=>f.id===id)?generateConstruction(id,seed,version??1):surdFamilies.some(f=>f.id===id)?generateSurd(id,seed,version??1):rationalFamilies.some(f=>f.id===id)?generateRational(id,seed,version??1):estimationFamilies.some(f=>f.id===id)?generateEstimation(id,seed,version??1):ratioFamilies.some(f=>f.id===id)?generateRatio(id,seed,version??1):percentageFamilies.some(f=>f.id===id)?generatePercentage(id,seed,version??1):basicFamilies.some(f=>f.id===id)?generateBasic(id,seed,version??1):angleFamilies.some(f=>f.id===id)?generateAngle(id,seed,version??1):equationFamilies.some(f=>f.id===id)?generateEquation(id,seed,version??1):expressionFamilies.some(f=>f.id===id)?generateExpression(id,seed,version??1):curriculumFamilies.some(f=>f.id===id)?generateCurriculum(id,seed,version??1):generateFixture(id,seed,version??FIXTURE_VERSION);
+ return radixFamilies.some(f=>f.id===id)?generateRadixFamily(id,seed,version??1):scientificFamilies.some(f=>f.id===id)?generateScientificFamily(id,seed,version??1):indexFamilies.some(f=>f.id===id)?generateIndexFamily(id,seed,version??1):inequalityContextFamilies.some(f=>f.id===id)?generateInequalityContext(id,seed,version??1):inequalitySolvingFamilies.some(f=>f.id===id)?generateInequalitySolving(id,seed,version??1):inequalityConceptFamilies.some(f=>f.id===id)?generateInequalityConcept(id,seed,version??1):constructionFamilies.some(f=>f.id===id)?generateConstruction(id,seed,version??1):surdFamilies.some(f=>f.id===id)?generateSurd(id,seed,version??1):rationalFamilies.some(f=>f.id===id)?generateRational(id,seed,version??1):estimationFamilies.some(f=>f.id===id)?generateEstimation(id,seed,version):ratioFamilies.some(f=>f.id===id)?generateRatio(id,seed,version??1):percentageFamilies.some(f=>f.id===id)?generatePercentage(id,seed,version??1):basicFamilies.some(f=>f.id===id)?generateBasic(id,seed,version??1):angleFamilies.some(f=>f.id===id)?generateAngle(id,seed,version??1):equationFamilies.some(f=>f.id===id)?generateEquation(id,seed,version??1):expressionFamilies.some(f=>f.id===id)?generateExpression(id,seed,version??1):curriculumFamilies.some(f=>f.id===id)?generateCurriculum(id,seed,version??1):generateFixture(id,seed,version??FIXTURE_VERSION);
 }
 const familyById=new Map(families.map(family=>[family.id,family]));
 

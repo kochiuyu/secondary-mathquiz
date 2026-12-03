@@ -40,7 +40,7 @@ test('decimal precision, significant carries and halfway boundaries use stated r
  assert.equal(mark(c,'1.20').status,'correct');for(const text of ['1.2','1.200','6/5','1+0.20'])assert.equal(mark(c,text).status,'wrong-form');assert.equal(mark(c,'1.21').status,'incorrect');
  assert.equal(mark({type:'number',answer:'1.20',form:'number-literal'},'6/5').status,'correct');
  assert.equal(mark({type:'number',answer:'0.00450',form:'number-literal',decimalPlaces:5},'0.0045').status,'wrong-form');
- assert.throws(()=>estimationRound(-1,10));assert.throws(()=>estimationRound(1,0));assert.throws(()=>estimationRound(1,10,'unknown'));assert.throws(()=>estimationSignificant(0,5,2));assert.throws(()=>generateEstimation('AP01','x',2));assert.throws(()=>generateEstimation('AP99','x'));assert.throws(()=>generateEstimation('AP02','x'.repeat(81)));
+ assert.throws(()=>estimationRound(-1,10));assert.throws(()=>estimationRound(1,0));assert.throws(()=>estimationRound(1,10,'unknown'));assert.throws(()=>estimationSignificant(0,5,2));assert.throws(()=>generateEstimation('AP01','x',3));assert.throws(()=>generateEstimation('AP99','x'));assert.throws(()=>generateEstimation('AP02','x'.repeat(81)));
  assert.match(estimationFeedback({id:'AP02',answer:'1.20',contract:c},'1.2').en,/precision/);
  assert.match(estimationFeedback({id:'AP06',answer:'80',contract:{type:'number'},model:{a:47,b:28,op:'add'}},'75').en,/exact calculation/);
 });
