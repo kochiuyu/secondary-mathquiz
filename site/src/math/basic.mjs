@@ -1,3 +1,4 @@
+import {basicMethodQuestion} from './basic-methods.mjs';
 import {Q,scalar} from './exact.mjs';
 const bcText=(en,zh)=>({en,zh});
 export const basicFamilies=[
@@ -8,8 +9,11 @@ export const basicFamilies=[
  ['BC05','Find a least common multiple','求最小公倍數','JS-1-4','number'],
  ['BC06','Work through nested brackets','處理多重括號','JS-1-5','number'],
  ['BC07','Calculate with exact fractions','分數的準確運算','JS-1-6','number'],
- ['BC08','Connect decimals and fractions','小數與分數的混合運算','JS-1-6','number']
-].map(([id,en,zh,objective,contract])=>({id,title:bcText(en,zh),objective,contract,topic:'js-1',version:1,state:'implemented-author-draft',source:'EDB JS 2017; explanatory notes 2020, Unit 1; independent review pending'}));
+ ['BC08','Connect decimals and fractions','小數與分數的混合運算','JS-1-6','number'],
+ ['BC09','Write a prime factorisation','寫出質因數分解','JS-1-3','prime-product'],
+ ['BC10','Use short division to find a GCD','用短除法求最大公因數','JS-1-4','number'],
+ ['BC11','Use short division to find an LCM','用短除法求最小公倍數','JS-1-4','number']
+].map(([id,en,zh,objective,contract])=>({id,title:bcText(en,zh),objective,contract,topic:'js-1',classification:'foundation',version:1,state:'implemented-author-draft',source:'EDB JS 2017; explanatory notes 2020, Unit 1; independent review pending'}));
 function basicRandom(seed){let state=2166136261;for(const c of seed)state=Math.imul(state^c.charCodeAt(0),16777619);return()=>{state+=0x6d2b79f5;let t=state;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 export function basicGcd(a,b){while(b)[a,b]=[b,a%b];return a;}
 export function basicPrimePowers(n){if(!Number.isInteger(n)||n<1||n>100000)throw Error('Positive bounded integer required.');const out=[];for(let p=2;p*p<=n;p++){let e=0;while(n%p===0){e++;n/=p;}if(e)out.push([p,e]);}if(n>1)out.push([n,1]);return out;}
@@ -17,6 +21,15 @@ const bcSup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(c
 export const basicFactorText=n=>n===1?'1':basicPrimePowers(n).map(([p,e])=>String(p)+(e>1?bcSup(e):'')).join(' × ');
 export function basicDecimal(n,places){const digits=String(n).padStart(places+1,'0');return digits.slice(0,-places)+'.'+digits.slice(-places);}
 export function basicExposureKey(id,model){
+ if(id==='BC10'||id==='BC11'){
+  const kind=id==='BC10'?'gcd':'lcm';
+  return basicExposureKey(kind==='gcd'?'BC04':'BC05',{kind,numbers:model.numbers});
+ }
+ if(id==='BC09'){
+  const powers=new Map(basicPrimePowers(model.n)),e2=powers.get(2)||0,e3=powers.get(3)||0,e5=powers.get(5)||0;
+  if((e2===2||e2===3)&&e3<=2&&e5<=1&&2**e2*3**e3*5**e5===model.n)
+   return basicExposureKey('BC03',{kind:'prime-factorisation',powers:[e2,e3,e5]});
+ }
  const semantic=['BC04','BC05'].includes(id)?{kind:model.kind,numbers:[...model.numbers].sort((a,b)=>a-b)}:model;
  return id+':'+JSON.stringify(semantic);
 }
@@ -26,6 +39,10 @@ export function generateBasic(id,seed,version=1){
  const rnd=basicRandom(id+':'+seed),int=(a,b)=>Math.floor(rnd()*(b-a+1))+a,pick=a=>a[int(0,a.length-1)];
  const shuffle=items=>{for(let i=items.length-1;i>0;i--){const j=int(0,i);[items[i],items[j]]=[items[j],items[i]];}return items;};
  const q={id,seed,version,objective:family.objective,marks:id==='BC02'?1:2,lines:5,resourceState:'author-draft'};
+ if(['BC09','BC10','BC11'].includes(id)){
+  const method=basicMethodQuestion(id,pick,shuffle,basicFactorText);
+  return {...q,...method,marks:id==='BC09'?1:2,lines:id==='BC09'?3:5,exposureKey:basicExposureKey(id,method.model)};
+ }
  if(id==='BC01'){
   const divisor=pick([4,6,8,9]),n=int(1,9999),tail=n%(divisor===8?1000:100),digits=[...String(n)].map(Number),sum=digits.reduce((a,b)=>a+b,0);
   q.model={kind:'divisibility',n,divisor};q.answer=n%divisor===0?'yes':'no';q.math=String(n);
@@ -90,9 +107,10 @@ export function basicFeedback(q,input){
  if(!q.id?.startsWith('BC')||q.options)return null;let supplied;try{supplied=scalar(input);}catch{return null;}
  const m=q.model;
  if(q.id==='BC02'&&m.mode==='value'&&supplied.eq(new Q(m.base*m.exponent))&&!supplied.eq(scalar(q.answer)))return bcText('You multiplied the base by the exponent. The exponent counts repeated factors of the base.','你把底數乘以指數了；指數表示底數重複相乘的因子個數。');
- if(['BC04','BC05'].includes(q.id)){
-  const opposite=m.numbers.reduce(q.id==='BC04'?((a,b)=>a/basicGcd(a,b)*b):basicGcd);
-  if(supplied.eq(new Q(opposite))&&!supplied.eq(scalar(q.answer)))return bcText(`That is the ${q.id==='BC04'?'LCM':'GCD'}. Recheck whether the question asks for a divisor of every input or a multiple containing every input.`,`這是${q.id==='BC04'?'最小公倍數':'最大公因數'}；再看題目要求的是能整除所有輸入的因數，還是包含所有輸入的倍數。`);
+ if(['BC04','BC05','BC10','BC11'].includes(q.id)){
+  const gcdTask=q.id==='BC04'||q.id==='BC10';
+  const opposite=m.numbers.reduce(gcdTask?((a,b)=>a/basicGcd(a,b)*b):basicGcd);
+  if(supplied.eq(new Q(opposite))&&!supplied.eq(scalar(q.answer)))return bcText(`That is the ${gcdTask?'LCM':'GCD'}. Recheck whether the question asks for a divisor of every input or a multiple containing every input.`,`這是${gcdTask?'最小公倍數':'最大公因數'}；再看題目要求的是能整除所有輸入的因數，還是包含所有輸入的倍數。`);
  }
  return null;
 }

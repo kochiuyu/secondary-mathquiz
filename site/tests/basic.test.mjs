@@ -8,6 +8,7 @@ import {mark} from '../src/math/exact.mjs';
 import {createSession,answer,evidenceSummary,selfReviewReason,setReason,setAnswerDraft,avoidExposedExamples} from '../src/app/session.mjs';
 import {createPaper,validatePaper,identity} from '../src/papers/paper.mjs';
 import {renderPaper} from '../src/papers/render.mjs';
+const originalFamilies=basicFamilies.filter(f=>/^BC0[1-8]$/.test(f.id));
 // Independent tiny rational oracle; no generator arithmetic or response contract used.
 const ratio=s=>{const [n,d='1']=String(s).split('/');return [BigInt(n),BigInt(d)];};
 const addR=([a,b],[c,d])=>[a*d+c*b,b*d],mulR=([a,b],[c,d])=>[a*c,b*d],divR=([a,b],[c,d])=>[a*d,b*c],negR=([a,b])=>[-a,b];
@@ -16,7 +17,7 @@ const divisors=n=>Array.from({length:n},(_,i)=>i+1).filter(d=>n%d===0);
 const lcmOracle=ns=>{for(let v=Math.max(...ns);v<=216000;v++)if(ns.every(n=>v%n===0))return v;throw Error('Oracle limit');};
 test('eight basic families: 2,400 deterministic cases checked independently, with bounded exact operations',()=>{
  const seen={div:new Set(),mode:new Set(),count:new Set(),den15:false};
- for(const f of basicFamilies)for(let i=0;i<300;i++){
+ for(const f of originalFamilies)for(let i=0;i<300;i++){
   const q=generateBasic(f.id,'independent-'+i),m=q.model;assert.deepEqual(q,generateBasic(f.id,'independent-'+i));assert.equal(q.objective,f.objective);assert.equal(mark(q.contract,q.answer).status,'correct');
   for(const lang of ['en','zh']){assert.ok(q.prompt[lang].length>8);assert.ok(q.solution[lang].length>8);assert.ok(q.hint[lang].length>8);}
   if(q.options){assert.equal(new Set(q.options.map(o=>o.id)).size,q.options.length);assert.equal(new Set(q.options.map(o=>optionLabel(o))).size,q.options.length);}
@@ -39,16 +40,16 @@ test('prime-factor and three-input boundaries, power rendering and feedback pres
  for(const id of ['BC04','BC05']){const q={id,model:{numbers:[12,18]},answer:id==='BC04'?'6':'36'};assert.ok(basicFeedback(q,id==='BC04'?'36':'6'));}
 });
 test('basic lesson exposure includes fixed and generated models, and input order never makes a fresh GCD/LCM',()=>{
- assert.equal(basicLessons.length,3);for(const l of basicLessons){const examples=recordedBasicExamples(['lesson:'+l.id+':v1']);for(const q of basicLessonExamples(l))assert.ok(examples.some(x=>x.exposureKey===q.exposureKey));for(const lang of ['en','zh']){assert.ok(l.sections.length>=3);assert.match(basicLessonView(l.id,lang),/basic-lesson-check/);assert.ok(l.takeaway[lang].length>20);}}
- assert.match(basicHub('en'),/eight families/);assert.ok(basicLessonView('BC-L2','zh').includes('72 = 2³ × 3²'));
+ assert.equal(basicLessons.length,4);for(const l of basicLessons){const examples=recordedBasicExamples(['lesson:'+l.id+':v1']);for(const q of basicLessonExamples(l))assert.ok(examples.some(x=>x.exposureKey===q.exposureKey));for(const lang of ['en','zh']){assert.ok(l.sections.length>=3);assert.match(basicLessonView(l.id,lang),/basic-lesson-check/);assert.ok(l.takeaway[lang].length>20);}}
+ assert.match(basicHub('en'),/all 11 question sets/);assert.ok(basicLessonView('BC-L2','zh').includes('72 = 2³ × 3²'));
  for(const id of ['BC04','BC05'])assert.equal(basicExposureKey(id,{kind:id==='BC04'?'gcd':'lcm',numbers:[6,10,15]}),basicExposureKey(id,{kind:id==='BC04'?'gcd':'lcm',numbers:[15,6,10]}));
- const studied=basicLessons.map(l=>'lesson:'+l.id+':v1'),exposed=recordedBasicExamples(studied);const s=avoidExposedExamples(createSession(basicFamilies.map(f=>f.id),'fresh-basic','check',8),[],exposed);for(const q of s.items)assert.ok(!exposed.some(x=>x.exposureKey===q.exposureKey));
+ const studied=basicLessons.map(l=>'lesson:'+l.id+':v1'),exposed=recordedBasicExamples(studied);const s=avoidExposedExamples(createSession(originalFamilies.map(f=>f.id),'fresh-basic','check',8),[],exposed);for(const q of s.items)assert.ok(!exposed.some(x=>x.exposureKey===q.exposureKey));
 });
 test('basic numerical/selection scores stay separate from reviewed reasoning and exact near misses',()=>{
- const s=createSession(basicFamilies.map(f=>f.id),'score-basic','check',8);for(let i=0;i<8;i++){const q=s.items[i];assert.equal(answer(s,i,q.answer).status,'correct');if(q.manualReason){setReason(s,i,'My checked explanation');s.responses[i].solution=true;selfReviewReason(s,i);setAnswerDraft(s,i,'changed');assert.equal(s.responses[i].manualReview,null);setAnswerDraft(s,i,q.answer);}}
+ const s=createSession(originalFamilies.map(f=>f.id),'score-basic','check',8);for(let i=0;i<8;i++){const q=s.items[i];assert.equal(answer(s,i,q.answer).status,'correct');if(q.manualReason){setReason(s,i,'My checked explanation');s.responses[i].solution=true;selfReviewReason(s,i);setAnswerDraft(s,i,'changed');assert.equal(s.responses[i].manualReview,null);setAnswerDraft(s,i,q.answer);}}
  const summary=evidenceSummary(s);assert.equal(summary.automaticTotal,8);assert.equal(summary.correct,8);
  const q=generateBasic('BC07','near');const [n,d]=ratio(q.answer);assert.equal(mark(q.contract,String(n*1000n+1n)+'/'+String(d*1000n)).status,'incorrect');assert.equal(mark(q.contract,q.math).status,'wrong-form');
 });
 test('basic bilingual paper snapshots preserve eight models, non-answer diagrams and separate keys',async()=>{
- for(const lang of ['en','zh']){const p=createPaper(basicFamilies.map(f=>f.id),'basic-paper',8,lang);assert.deepEqual(validatePaper(p),p);const hash=await identity(p),student=renderPaper(p,hash),key=renderPaper(p,hash,true);assert.equal((student.match(/class="paper-question"/g)||[]).length,8);assert.ok(!student.includes('class="solution"'));assert.equal((key.match(/class="solution"/g)||[]).length,8);assert.ok(!key.includes('[object Object]'));for(const item of p.items){const d=diagram(item.question,lang);assert.ok(!d.includes('solution'));if(item.question.id==='BC02'&&item.question.model.mode==='exponent')assert.ok(!d.includes('×'));}}
+ for(const lang of ['en','zh']){const p=createPaper(originalFamilies.map(f=>f.id),'basic-paper',8,lang);assert.deepEqual(validatePaper(p),p);const hash=await identity(p),student=renderPaper(p,hash),key=renderPaper(p,hash,true);assert.equal((student.match(/class="paper-question"/g)||[]).length,8);assert.ok(!student.includes('class="solution"'));assert.equal((key.match(/class="solution"/g)||[]).length,8);assert.ok(!key.includes('[object Object]'));for(const item of p.items){const d=diagram(item.question,lang);assert.ok(!d.includes('solution'));if(item.question.id==='BC02'&&item.question.model.mode==='exponent')assert.ok(!d.includes('×'));}}
 });
