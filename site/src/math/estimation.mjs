@@ -8,7 +8,9 @@ export const estimationFamilies=[
  ['AP05','Compare rounding strategies','比較捨入策略','JS-3-2','number'],
  ['AP06','Calculate a prescribed estimate','按指定策略估算','JS-3-2','number'],
  ['AP07','Choose rounding for a context','按情境取整','JS-3-3','number'],
- ['AP08','Design and review an estimate (optional)','設計及檢視估算（選修增潤）','JS-3-4','manual']
+ ['AP08','Design and review an estimate (optional)','設計及檢視估算（選修增潤）','JS-3-4','manual'],
+ ['AP09','Compare two reports of a length','比較兩個長度近似值','JS-3-1','number'],
+ ['AP10','Decide whether an estimate settles a budget','用估算判斷預算是否足夠','JS-3-3','choice']
 ].map(([id,en,zh,objective,contract])=>({id,title:apText(en,zh),objective,contract,topic:'js-3',version:1,state:'implemented-author-draft',optional:id==='AP08',source:'EDB JS 2017; explanatory notes 2020, Unit 3; independent review pending'}));
 export const estimationCoreFamilies=estimationFamilies.filter(f=>!f.optional);
 function estimationRandom(seed){let s=2166136261;for(const c of seed)s=Math.imul(s^c.charCodeAt(0),16777619);return()=>{s+=0x6d2b79f5;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
@@ -20,9 +22,13 @@ export function estimationRound(n,step,mode='nearest'){
  return Number((whole+((mode==='up'&&remainder>0n)||(mode==='nearest'&&remainder*2n>=b)?1n:0n))*b);
 }
 export function estimationSignificant(n,scale,figures){
- if(!Number.isSafeInteger(n)||n<=0||n>=10**scale||!Number.isInteger(scale)||scale<4||scale>8||!Number.isInteger(figures)||figures<2||figures>4)throw Error('Invalid significant-figure domain.');
- const power=Math.max(0,String(n).length-figures),step=10**power,rounded=estimationRound(n,step),outPlaces=scale-Math.max(0,String(rounded).length-figures);
- return {answer:estimationDecimal(rounded/10**(scale-outPlaces),outPlaces),places:outPlaces,step};
+ if(!Number.isSafeInteger(n)||n<=0||n>999999999||!Number.isInteger(scale)||scale<4||scale>8||!Number.isInteger(figures)||figures<2||figures>4)throw Error('Invalid significant-figure domain.');
+ const step=10**Math.max(0,String(n).length-figures);
+ const rounded=estimationRound(n,step),places=Math.max(0,scale+figures-String(rounded).length);
+ const shownPlaces=Math.min(places,scale);
+ let answer=estimationDecimal(rounded/10**(scale-shownPlaces),shownPlaces);
+ if(places>scale)answer+='0'.repeat(places-scale);
+ return {answer,places,step};
 }
 export function estimationExposureKey(id,m){const semantic=id==='AP01'?{kind:m.kind,report:m.report}:id==='AP08'?{kind:m.kind,scenario:m.scenario}:m;return id+':'+JSON.stringify(semantic);}
 export function generateEstimation(id,seed,version=1){
@@ -30,6 +36,10 @@ export function generateEstimation(id,seed,version=1){
  const f=estimationFamilies.find(f=>f.id===id);if(!f)throw Error('Unknown estimation family.');
  const rnd=estimationRandom(id+':'+seed),int=(a,b)=>Math.floor(rnd()*(b-a+1))+a,pick=a=>a[int(0,a.length-1)],shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=int(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
  const q={id,seed,version,objective:f.objective,marks:id==='AP08'?4:3,lines:6,resourceState:'author-draft',manualReason:true};let value,places;
+ if(id==='AP09'||id==='AP10'){
+  const task=id==='AP09'?estimationPlanQuestion(int,pick):estimationShoppingQuestion(int,pick,shuffle);
+  return {...q,...task,exposureKey:estimationExposureKey(id,task.model)};
+ }
  if(id==='AP01'){
   const report=pick(['count','defined','measured','rounded']),n=int(12,98);q.model={kind:'report',report,n};q.math='';q.answer=['count','defined'].includes(report)?'exact':'approximate';
   const scenario={count:apText(`Every attendee was counted once, with no omissions or duplicates. The exact tally is ${n}.`,`每名出席者均點算一次，沒有遺漏或重複，準確點算結果為 ${n} 人。`),defined:apText('By the definition of the units, 1 metre equals 100 centimetres.','按照單位的定義，1 米等於 100 厘米。'),measured:apText(`A ruler measurement is reported as ${n}.0 cm to the nearest tenth of a centimetre.`,`用尺量得的長度報作 ${n}.0 厘米，已取至最接近的十分之一厘米。`),rounded:apText(`An exact tally was rounded to the nearest ten and reported as about ${n*10} people.`,`把準確點算結果取至最接近的十位，報作「大約 ${n*10} 人」。`)}[report];
@@ -79,6 +89,67 @@ export function generateEstimation(id,seed,version=1){
  if(!q.contract){if(q.options)q.contract={type:'choice',answer:q.answer};else {q.answer=String(value);q.contract={type:'number',answer:q.answer,form:'number-literal',...(places!==undefined?{decimalPlaces:places}:{})};}}
  q.reasonRubric=id==='AP08'?apText('Review the decision, assumptions, strategy, precision, plausible alternatives/range and limitations. Evaluate the whole proposal manually; the worked example is not a unique answer.','人工檢視決策需要、假設、策略、準確程度、其他合理估算／範圍及限制；示例並非唯一答案。'):apText('Review the interpretation of precision, rounding direction, replacement steps and contextual meaning as appropriate. Automatic value/choice checking does not verify the written explanation.','按題意檢視準確程度、捨入方向、替代步驟及情境意思；自動核對數值或選項不會核實書面解釋。');
  q.exposureKey=estimationExposureKey(id,q.model);return q;
+}
+function estimationPlanQuestion(int,pick){
+ const n=pick([int(10001,989999),99950,480200,340000,124950]);
+ const scale=4,figures=pick([3,4]),source=estimationDecimal(n,scale);
+ const coarse=estimationSignificant(n,scale,figures-1),fine=estimationSignificant(n,scale,figures);
+ function distance(report){
+  const [whole,decimal='']=report.split('.');
+  const ticks=Math.abs(n-Number(whole+decimal.padEnd(scale,'0')));
+  return estimationDecimal(ticks,scale).replace(/0+$/,'').replace(/\.$/,'');
+ }
+ const coarseGap=distance(coarse.answer),fineGap=distance(fine.answer);
+ const comparison=fineGap===coarseGap
+  ?apText('Both reports are equally close.','兩個近似值與原值的距離相同。')
+  :apText('The finer report is closer.','位數較多的近似值較接近原值。');
+ return {
+  model:{kind:'plan-length',n,scale,figures},math:'',answer:fine.answer,
+  contract:{type:'number',form:'number-literal',answer:fine.answer,decimalPlaces:fine.places},
+  prompt:apText(
+   `A school plan specifies a path of ${source} m. The notice gives ${coarse.answer} m to ${figures-1} significant figures. Give the plan length to ${figures} significant figures, in metres. Explain how far each report is from the plan length.`,
+   `校園平面圖標明一段小徑長 ${source} 米。告示把長度寫成 ${coarse.answer} 米（${figures-1} 位有效數字）。把圖上的長度取至 ${figures} 位有效數字，以米為單位。說明兩個近似值各與圖上的長度相差多少。`),
+  hint:apText('Round directly from the plan length. Count from its first nonzero digit and keep the zeros needed to show the requested precision. Compare each report with the same original value.','由圖上的長度直接取近似值。從第一個非零數字起數，保留表示所需準確程度的零，再分別將兩個近似值與同一原值相比。'),
+  solution:apText(
+   `To ${figures} significant figures the length is ${fine.answer} m. Its distance from ${source} m is ${fineGap} m. For ${coarse.answer} m the distance is ${coarseGap} m. ${comparison.en}`,
+   `取至 ${figures} 位有效數字得 ${fine.answer} 米，與 ${source} 米相差 ${fineGap} 米。原告示的 ${coarse.answer} 米則相差 ${coarseGap} 米。${comparison.zh}`),
+  reasonRubric:apText('Check both differences in metres and the comparison. Accept equal distances when the reports have the same numerical value.','檢查兩個相差的數值、單位和比較結果。兩個近似值數值相同時，應接納相差相同的答案。')
+ };
+}
+export function estimationReceiptTotals(prices){
+ const down=prices.map(cents=>Math.floor(cents/100));
+ const up=prices.map(cents=>Math.ceil(cents/100));
+ return {down,up,lower:down[0]+down[1],upper:up[0]+up[1],total:prices[0]+prices[1]};
+}
+function estimationShoppingQuestion(int,pick,shuffle){
+ const mode=pick(['within','over','undecided','exact']);
+ const prices=[int(5,29)*100,int(5,29)*100].map(whole=>{
+  if(mode==='exact')return whole;
+  const cents=int(1,99);
+  return whole+(mode==='undecided'?cents:pick([0,cents]));
+ });
+ const {lower,upper,total}=estimationReceiptTotals(prices);
+ let budget=upper;
+ if(mode==='within')budget+=int(0,2);
+ if(mode==='over')budget=lower-int(1,3);
+ if(mode==='undecided')budget=lower+1;
+ const answer=upper<=budget?'within':lower>budget?'over':'undecided';
+ const results={
+  within:apText(`Even HK$${upper} fits the HK$${budget} budget.`,`即使按較高的 ${upper} 港元計算，${budget} 港元的預算也足夠。`),
+  over:apText(`Even HK$${lower} exceeds HK$${budget}.`,`即使按較低的 ${lower} 港元計算，也已超出 ${budget} 港元的預算。`),
+  undecided:apText(`HK$${budget} lies between the estimates. The exact total is HK$${estimationDecimal(total,2)}, so the budget ${total<=budget*100?'is enough':'is too small'}.`,`${budget} 港元介乎兩個估算之間。按原價計算共 ${estimationDecimal(total,2)} 港元，所以預算${total<=budget*100?'足夠':'不足'}。`)
+ };
+ return {
+  model:{kind:'shopping',prices,budget},math:'',diagram:{type:'estimation-receipt',prices},
+  answer,contract:{type:'choice',answer},
+  prompt:apText(
+   `Buy one of each item in the table, with a budget of HK$${budget}. Round each price down and up to whole dollars. What do those two estimated totals alone tell you? Show both sums. If they do not settle it, use the exact prices to decide.`,
+   `打算購買表內兩款貨品各一件，預算為 ${budget} 港元。把每項售價分別下捨入和上捨入至整元。單憑這兩個估算總額，可以得出甚麼結論？列出兩條算式。若未能判斷，再用原價計算。`),
+  options:shuffle([{id:'within',label:apText('The budget is enough.','預算一定足夠。')},{id:'over',label:apText('The total exceeds the budget.','總額一定超出預算。')},{id:'undecided',label:apText('The estimates leave the decision open.','單憑估算仍未能判斷。')}]),
+  hint:apText('Compare the higher estimate with the budget. If needed, try the lower estimate. Spending exactly the budget is allowed.','先比較較高的估算總額與預算，有需要時再比較較低的估算總額。剛好用盡預算也是足夠的。'),
+  solution:apText(`Rounding down gives HK$${lower} in total. Rounding up gives HK$${upper}. ${results[answer].en}`,`下捨入的總額為 ${lower} 港元，上捨入的總額為 ${upper} 港元。${results[answer].zh}`),
+  reasonRubric:apText('Check the two rounded sums and the comparison with the budget. For an inconclusive estimate, check the exact total and purchase decision.','檢查兩個捨入後的算式及與預算的比較。若估算未能判斷，還要檢查原價總額及購買決定。')
+ };
 }
 export function estimationFeedback(q,input){
  if(!q.id?.startsWith('AP')||q.options||q.contract.type==='manual')return null;let supplied;try{supplied=scalar(input);}catch{return null;}

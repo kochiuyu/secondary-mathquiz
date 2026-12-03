@@ -4,7 +4,7 @@ import {inequalityLine} from './inequality-diagrams.mjs';
 import {constructionDiagram} from './construction.mjs';
 import {surdMath} from './surds.mjs';
 import {rationalMath,rationalDiagram} from './rational-diagrams.mjs';
-import {estimationDiagram} from './estimation-diagrams.mjs';
+import {estimationDiagram,estimationReceipt} from './estimation-diagrams.mjs';
 import {ratioDiagram} from './ratio-diagrams.mjs';
 import {percentageDiagram} from './percentage-diagrams.mjs';
 import {basicLadderDiagram} from './basic-ladder.mjs';
@@ -52,6 +52,7 @@ export function diagram(q,lang='en',worked=false){
  if (d.type === 'polygon-model') return polygonDiagram(d, lang, worked);
  if(d.type==='construction-model')return constructionDiagram(d,lang);
  if(d.type==='rational-model')return rationalDiagram(d,lang);
+ if(d.type==='estimation-receipt')return estimationReceipt(d,lang,worked);
  if(d.type==='estimation-model')return estimationDiagram(d,lang);
  if(d.type==='ratio-model')return ratioDiagram(d,lang);
  if(d.type==='percentage-model')return percentageDiagram(d,lang);

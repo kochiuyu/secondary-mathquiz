@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=8cc7175be8d5';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=1720f8fe9f9f';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -444,26 +444,26 @@ document.querySelector('#run').addEventListener('click',async()=>{
 
   await step('A35',async()=>{
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
-   await go('estimation','[data-action="estimation-check"]');click('[data-action="estimation-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'seven core estimation questions');
-   const core=latestSession();assert(core.items.length===7&&core.items.every(q=>q.id!=='AP08'),'Optional enrichment forced into core check.');
+   await go('estimation','[data-action="estimation-check"]');click('[data-action="estimation-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'nine core estimation questions');
+   const core=latestSession();assert(core.items.length===9&&core.items.every(q=>q.id!=='AP08'),'Optional enrichment forced into core check.');
    assert(core.responses[0].priorExposure,'Studied report type became fresh after number renaming.');
    checkAnswer(core.items[0].answer,'The report type determines exactness.');click('[data-action="next"]');
    const q=latestSession().items[1],draft=q.answer;input('#answer-input',draft);click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'rounding draft reload');assert(el('#answer-input').value===draft&&latestSession().id===core.id,'Precision zeros lost in draft reload.');click('[data-action="language"]');
    const extraZero=draft.includes('.')?draft+'0':draft+'.0';checkAnswer(extraZero,'Report precision');assert(latestSession().responses[1].attempts.at(-1).status==='wrong-form','Extra decimal place was accepted.');assert(el('.feedback').textContent.includes('precision'),'Precision feedback missing.');
-   for(let i=1;i<7;i++){const item=latestSession().items[i];checkAnswer(item.answer,'Rounding direction, purpose and units');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Core estimate rejected.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Edited interpretation');assert(latestSession().responses[i].manualReview===null,'Edited explanation stayed reviewed.');click('[data-action="next"]');}
-   assert(el('.result-grid').textContent.includes('7 / 7'),'Core score denominator wrong.');
+   for(let i=1;i<9;i++){const item=latestSession().items[i];checkAnswer(item.answer,'Rounding direction, purpose and units');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Core estimate rejected.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Edited interpretation');assert(latestSession().responses[i].manualReview===null,'Edited explanation stayed reviewed.');click('[data-action="next"]');}
+   assert(el('.result-grid').textContent.includes('9 / 9'),'Core score denominator wrong.');
    await go('lesson/AP-L4','[data-action="estimation-lesson-check"]');click('[data-action="estimation-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'manual optional investigation');assert(latestSession().items.length===1&&latestSession().items[0].contract.type==='manual','Optional task is not one manual investigation.');
    checkAnswer('I choose a justified planning estimate.','State purpose, assumptions, alternative range and limitations.');assert(latestSession().responses[0].attempts.at(-1).status==='manual','Open strategy automatically judged.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','A revised limitation');assert(latestSession().responses[0].manualReview===null,'Edited investigation stayed reviewed.');click('[data-action="next"]');
    assert(el('.result-grid').textContent.includes('excluded')||el('#main').textContent.includes('excluded from'),'Manual-score exclusion missing.');
-   return 'Seven core answers, precision-specific wrong form, trailing-zero draft reload, edited reasons and wholly manual optional investigation passed.';
+   return 'Nine core answers, precision-specific wrong form, trailing-zero draft reload, edited reasons and wholly manual optional investigation passed.';
   });
   await step('A36',async()=>{
-   await go('estimation','[data-action="estimation-paper"]');click('[data-action="estimation-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'core estimation paper');assert(currentProfile().paper.items.length===7&&currentProfile().paper.items.every(i=>i.question.id!=='AP08'),'Optional task forced into core paper.');
+   await go('estimation','[data-action="estimation-paper"]');click('[data-action="estimation-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'core estimation paper');assert(currentProfile().paper.items.length===9&&currentProfile().paper.items.every(i=>i.question.id!=='AP08'),'Optional task forced into core paper.');
    const snapshot=JSON.stringify(currentProfile().paper);await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'estimation paper reload');assert(JSON.stringify(currentProfile().paper)===snapshot,'Rounding snapshots changed on reload.');
    const mixed=structuredClone(currentProfile().paper);mixed.title='Core and optional estimation review';mixed.items.push({question:latestSession().items[0],marks:4,lines:6});
-   input('#paper-import',JSON.stringify(mixed));click('[data-action="import-paper"]');await waitFor(()=>currentProfile().paper.items.length===8,'explicit optional paper import');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
-   for(const language of ['en','zh']){change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'estimation bilingual identity');assert(el('#paper-pages').querySelectorAll('.solution').length===8,'Estimation key incomplete.');assert(el('#paper-pages').textContent.includes(language==='en'?'All 4 marks require manual review':'全題 4 分需人工評閱'),'Optional key lost wholly manual marking.');assert(el('#paper-pages').querySelector('.estimation-model'),'Rounding model missing.');}
-   return 'Seven-question core paper survived reload; optional investigation added explicitly; both languages kept all eight keys and wholly manual marking.';
+   input('#paper-import',JSON.stringify(mixed));click('[data-action="import-paper"]');await waitFor(()=>currentProfile().paper.items.length===10,'explicit optional paper import');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
+   for(const language of ['en','zh']){change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'estimation bilingual identity');assert(el('#paper-pages').querySelectorAll('.solution').length===10,'Estimation key incomplete.');assert(el('#paper-pages').textContent.includes(language==='en'?'All 4 marks require manual review':'全題 4 分需人工評閱'),'Optional key lost wholly manual marking.');assert(el('#paper-pages').querySelector('.estimation-model'),'Rounding model missing.');}
+   return 'Nine-question core paper survived reload; optional investigation added explicitly; both languages kept all ten keys and wholly manual marking.';
   });
 
   await step('A37',async()=>{
@@ -1684,6 +1684,48 @@ await step('A67',async()=>{
     }
    }
    return 'Checked bilingual interactive plotting at 390px, saved radio selection, nested arithmetic, a lift explanation, and matched three-task and nine-task worksheets.';
+  });
+  await step('A77',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
+     await go('lesson/AP-L3','[data-ap-budgets]');
+     const budgets=[...el('[data-ap-budgets]').querySelectorAll('details')];
+     assert(budgets.length===3,'A budget comparison is missing');
+     budgets[1].querySelector('summary').click();
+     assert(budgets[1].open&&budgets[1].textContent.includes('28.70'),'Exact total is missing for the middle budget');
+     assert(appDocument().documentElement.scrollWidth<=391,'Budget activity overflows the mobile lesson');
+     click('[data-action="estimation-lesson-paper"][data-lesson="AP-L3"]');
+     await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.map(i=>i.question.id).join()==='AP07,AP10','budget lesson worksheet');
+     change('#paper-lang',lang);
+     const spec=currentProfile().paper,hash=await identity(spec),q=spec.items[1].question;
+     await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'budget paper identity');
+     for(const key of [false,true]){
+      if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+      const mode=key?'worked':'pupil';
+      await waitFor(()=>appDocument()?.querySelector('#paper-pages [data-ap-receipt="'+mode+'"]'),'receipt presentation');
+      const receipt=el('#paper-pages .ap-receipt');
+      const cells=[...receipt.querySelectorAll('tfoot td')].map(td=>td.textContent);
+      assert(cells.length===3&&cells.every(value=>key?value!=='':value===''),'Incorrect disclosure of receipt totals');
+      assert(el('#paper-pages').textContent.includes(q.prompt[lang]),'Budget prompt has the wrong language');
+      if(key)assert(el('#paper-pages').textContent.includes(q.solution[lang]),'Worked budget explanation missing');
+     }
+    }
+    await go('lesson/AP-L1','[data-action="estimation-lesson-check"][data-lesson="AP-L1"]');
+    click('[data-action="estimation-lesson-check"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===5,'five precision exercises');
+    assert(latestSession().items.at(-1).id==='AP09','Precision lesson omitted the school plan');
+    await go('lesson/AP-L4','[data-action="estimation-lesson-paper"][data-lesson="AP-L4"]');
+    click('[data-action="estimation-lesson-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.length===1,'optional investigation worksheet');
+    assert(currentProfile().paper.items[0].question.id==='AP08','Optional worksheet has a core task');
+    await go('topic/js-3','[data-action="start-topic"][data-topic="js-3"]');
+    click('[data-action="start-topic"][data-topic="js-3"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===9,'catalogue estimation practice');
+    assert(latestSession().items.map(q=>q.id).join()==='AP01,AP02,AP03,AP04,AP05,AP06,AP07,AP09,AP10','Catalogue practice has the wrong core topics');
+   }finally{frame.width='1120';}
+   return 'Compared three budgets at 390px, opened five precision exercises, checked both receipt versions in English and Chinese, and verified the separate enrichment worksheet and nine-task catalogue route.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

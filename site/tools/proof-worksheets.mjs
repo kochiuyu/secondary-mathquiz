@@ -43,6 +43,12 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
      const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
      const heading=number+'.'+prefix;
      assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
+     if(item.question.diagram?.type==='estimation-receipt'){
+      const prices=item.question.model.prices;
+      const expected=[lang==='en'?'Stationery prices (HK$)':'文具售價（港元）',...prices.map(cents=>(cents/100).toFixed(2))];
+      if(key)expected.push(((prices[0]+prices[1])/100).toFixed(2));
+      for(const value of expected)assert.ok(text.includes(compact(value))||raw.includes(compact(value)),name+' receipt on page '+(i+1));
+     }
      if(item.question.diagram?.type==='signed-placement'){
       const caption=lang==='en'?'Ticks A to I':'A 至 I 由左至右';
       assert.ok(text.includes(compact(caption)),name+' placement scale on page '+(i+1));
