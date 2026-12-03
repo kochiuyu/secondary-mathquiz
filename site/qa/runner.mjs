@@ -253,8 +253,17 @@ document.querySelector('#run').addEventListener('click',async()=>{
     assert(el('#answer-input').value==='-17'&&JSON.stringify(currentProfile())===before,'Skip link changed the answer draft.');
     assert(appDocument().activeElement===el('#main'),'Skip link did not focus the main content.');
    }
-   frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile viewport');
-   click('[data-action="menu"]');assert(el('.main-column').inert,'Background remains keyboard-active while the menu is open.');
+   // A synchronous width read can precede the browser's resize event. Let the
+   // mobile layout be reported before simulating a user who opens its menu.
+   const viewport=frame.contentWindow;
+   if(viewport.innerWidth!==390){
+    let reachedMobile=false;
+    const onResize=()=>{if(viewport.innerWidth===390)reachedMobile=true;};
+    viewport.addEventListener('resize',onResize);
+    try{frame.width='390';await waitFor(()=>reachedMobile,'mobile resize event');}
+    finally{viewport.removeEventListener('resize',onResize);}
+   }
+   click('.mobile-menu');assert(el('.main-column').inert,'Background remains keyboard-active while the menu is open.');
    assert(el('.sidebar').getAttribute('aria-modal')==='true','Menu lacks modal semantics.');
    const controls=[...appDocument().querySelectorAll('.sidebar a[href], .sidebar button')].filter(x=>x.getClientRects().length&&!x.disabled);
    const first=controls[0],last=controls.at(-1),key=(value,shift=false)=>appDocument().activeElement.dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown',{key:value,shiftKey:shift,bubbles:true,cancelable:true}));
@@ -262,7 +271,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    key('Tab');assert(appDocument().activeElement===first,'Forward Tab escaped the menu.');
    key('Escape');assert(!el('.main-column').inert&&!el('.sidebar').classList.contains('open'),'Escape did not restore the background.');
    assert(appDocument().activeElement===el('.mobile-menu'),'Escape did not return focus to the menu button.');
-   click('[data-action="menu"]');frame.width='1120';await waitFor(()=>!el('.main-column').inert,'desktop resize releases the menu');
+   click('.mobile-menu');frame.width='1120';await waitFor(()=>viewport.innerWidth===1120&&!el('.main-column').inert,'desktop resize releases the menu');
    return 'English/Chinese skip links preserved the route, answer form and draft; mobile focus boundaries, background isolation, Escape and desktop resize passed. Synthetic key events check handlers; native keyboard and spoken output remain separate.';
   });
   await step('A23',async()=>{
