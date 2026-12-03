@@ -14,7 +14,8 @@ mkdirSync(directory,{recursive:true});
 const compact=s=>s.normalize('NFKC').replace(/\s+/gu,'');
 const ids=basicFamilies.map(f=>f.id);
 for(const lang of ['en','zh']){
- const spec=createPaper(ids,'basic-review-paper-v1',ids.length,lang);
+ // This paper includes 28 = 2² × 7, a two-step GCD, and a three-column LCM with carried entries.
+ const spec=createPaper(ids,'basic-review-1604',ids.length,lang);
  spec.title=lang==='en'?'Basic computation':'基礎計算';
  for(const item of spec.items)item.lines=6;
  validatePaper(spec);
