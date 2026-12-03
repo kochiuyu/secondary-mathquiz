@@ -14,7 +14,7 @@ import {escape} from '../src/renderers/math.mjs';
 
 test('six curriculum families: 1,800 deterministic variants, independent model arithmetic and negative answers',()=>{
  const seen={zero:false,negative:false,fraction:false,subtractNegative:false,divide:false};
- for(const f of curriculumFamilies)for(let i=0;i<300;i++){
+ for(const f of curriculumFamilies.slice(0,6))for(let i=0;i<300;i++){
   const q=generateCurriculum(f.id,'signed-review-'+i),m=q.model;
   assert.deepEqual(q,generate(f.id,'signed-review-'+i));assert.equal(q.version,1);
   assert.equal(mark(q.contract,q.answer).status,'correct');
@@ -51,7 +51,7 @@ test('number lines preserve exact scales, valid bounds, movement direction and n
 });
 test('lesson exposure includes generated and static models before independent checks; exhausted examples stay practice evidence',()=>{
  const studied=signedLessons.map(l=>'lesson:'+l.id+':v1'),exposed=recordedLessonExamples(studied),keys=new Set(exposed.map(q=>q.exposureKey));
- assert.equal(signedLessons.length,3);assert.equal(lessonExamples(signedLessons[0]).length,2);
+ assert.equal(signedLessons.length,4);assert.equal(lessonExamples(signedLessons[0]).length,2);
  assert.ok(keys.has('SN03:'+JSON.stringify({kind:'movement',a:-4,b:-7,operation:'subtract'})));
  const s=createSession(['SN01','SN02','SN03','SN04','SN05','SN06'],'exposure-check','check',12);
  avoidExposedExamples(s,[],exposed);for(const [i,q] of s.items.entries())assert.ok(!keys.has(q.exposureKey)||s.responses[i].priorExposure);
@@ -60,9 +60,9 @@ test('lesson exposure includes generated and static models before independent ch
  all.push(repeated.items[0]);for(let i=1;i<=40;i++)all.push(generate('SN01',`repeated:0:retry-${i}`));
  avoidExposedExamples(repeated,[],all);assert.equal(repeated.responses[0].priorExposure,true);answer(repeated,0,repeated.items[0].answer);assert.equal(evidenceSummary(repeated).independentCorrect,0);
 });
-test('all three bilingual lessons have overview, readiness, explanation, models, takeaways and separate practice/check routes',()=>{
+test('all four bilingual lessons have overview, readiness, explanation, models, takeaways and separate practice/check routes',()=>{
  for(const lang of ['en','zh']){
-  const hub=signedHub(lang,[]);for(const l of signedLessons){assert.ok(hub.includes('#lesson/'+l.id));const html=signedLessonView(l.id,lang);assert.ok(html.includes(l.title[lang]));assert.ok(html.includes(l.takeaway[lang]));assert.match(html,/data-action="lesson-practice"/);assert.match(html,/data-action="lesson-check"/);assert.equal((html.match(/class="lesson-model"/g)||[]).length,2);assert.equal((html.match(/aria-current="step"/g)||[]).length,1);}
+  const hub=signedHub(lang,[]);for(const l of signedLessons){assert.ok(hub.includes('#lesson/'+l.id));const html=signedLessonView(l.id,lang);assert.ok(html.includes(l.title[lang]));assert.ok(html.includes(l.takeaway[lang]));assert.match(html,/data-action="lesson-practice"/);assert.match(html,/data-action="lesson-check"/);assert.equal((html.match(/class="lesson-model"/g)||[]).length,l.families.length);assert.equal((html.match(/aria-current="step"/g)||[]).length,1);}
  }
  assert.equal(signedLessonView('unknown','en'),'');
 });
@@ -75,7 +75,7 @@ test('specific feedback only describes checked answer patterns; contextual reaso
 });
 test('curriculum paper snapshots and backups retain versioned models and matching bilingual keys',async()=>{
  for(const lang of ['en','zh']){
-  const p=createPaper(curriculumFamilies.map(f=>f.id),'signed-paper',6,lang);p.items.forEach(i=>i.lines=6);validatePaper(p);
+  const p=createPaper(curriculumFamilies.slice(0,6).map(f=>f.id),'signed-paper',6,lang);p.items.forEach(i=>i.lines=6);validatePaper(p);
   const original=await identity(p);assert.equal(await identity(validatePaper(structuredClone(p))),original);
   const student=renderPaper(p,original),key=renderPaper(p,original,true);assert.equal((student.match(/paper-question/g)||[]).length,6);assert.equal((key.match(/paper-question/g)||[]).length,6);
   assert.equal(p.items.map(i=>i.question.id).join(','),'SN01,SN02,SN03,SN04,SN05,SN06');

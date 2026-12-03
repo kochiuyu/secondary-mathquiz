@@ -1,3 +1,4 @@
+import {directedMethodQuestion,directedExposureKey,snTickNames} from './signed-applications.mjs';
 import {Q,scalar} from './exact.mjs';
 export const curriculumFamilies=[
  {id:'SN01',title:{en:'Signed quantities and zero',zh:'有向數與零'},objective:'JS-2-1',topic:'js-2',contract:'number'},
@@ -5,8 +6,11 @@ export const curriculumFamilies=[
  {id:'SN03',title:{en:'Movement, addition and subtraction',zh:'移動、加法與減法'},objective:'JS-2-2',topic:'js-2',contract:'number'},
  {id:'SN04',title:{en:'Multiplication and division signs',zh:'乘除的符號規律'},objective:'JS-2-2',topic:'js-2',contract:'number'},
  {id:'SN05',title:{en:'Mixed operations with rational values',zh:'有理數的混合運算'},objective:'JS-2-2',topic:'js-2',contract:'number'},
- {id:'SN06',title:{en:'Find the directed change',zh:'求有向變化'},objective:'JS-2-3',topic:'js-2',contract:'number'}
-].map(f=>({...f,version:1,state:'implemented-author-draft',source:'EDB JS 2017; explanatory notes 2020; independent review pending'}));
+ {id:'SN06',title:{en:'Find the directed change',zh:'求有向變化'},objective:'JS-2-3',topic:'js-2',contract:'number'},
+ {id:'SN07',title:{en:'Plot a directed number',zh:'在數線上標示有向數'},objective:'JS-2-1',topic:'js-2',contract:'choice'},
+ {id:'SN08',title:{en:'Evaluate nested signed operations',zh:'含多重括號的有向數運算'},objective:'JS-2-2',topic:'js-2',contract:'number'},
+ {id:'SN09',title:{en:'Trace a lift journey',zh:'追蹤升降機的行程'},objective:'JS-2-3',topic:'js-2',contract:'number'}
+].map(f=>({...f,classification:'foundation',version:1,state:'implemented-author-draft',source:'EDB JS 2017; explanatory notes 2020; independent review pending'}));
 const sb=(en,zh)=>({en,zh});
 function signedRandom(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6d2b79f5;let v=h;v=Math.imul(v^v>>>15,v|1);v^=v+Math.imul(v^v>>>7,v|61);return((v^v>>>14)>>>0)/4294967296;};}
 export function generateCurriculum(id,seed,version=1){
@@ -15,6 +19,10 @@ export function generateCurriculum(id,seed,version=1){
  const family=curriculumFamilies.find(f=>f.id===id);if(!family)throw Error('Unknown curriculum family.');
  const rnd=signedRandom(id+':'+seed),int=(a,b)=>Math.floor(rnd()*(b-a+1))+a,pick=a=>a[int(0,a.length-1)];
  const q={id,seed,version,objective:family.objective,marks:id==='SN05'||id==='SN06'?2:1,lines:id==='SN05'||id==='SN06'?4:3,resourceState:'author-draft'};
+ if(['SN07','SN08','SN09'].includes(id)){
+  const task=directedMethodQuestion(id,int,pick);
+  return validateSigned({...q,...task,marks:id==='SN07'?1:2,lines:id==='SN07'?2:4,exposureKey:directedExposureKey(id,task.model)});
+ }
  let answer;
  if(id==='SN01'){
   const magnitude=int(0,20),direction=magnitude?pick([-1,1]):0;answer=String(magnitude*direction);q.model={kind:'reference',magnitude,direction};
@@ -67,5 +75,17 @@ export function validateSigned(q){
  if(q.id==='SN04'){if(m.operation==='divide'&&m.b===0)throw Error('Zero divisor.');expected=m.operation==='divide'?new Q(m.a,m.b).toString():String(m.a*m.b);}
  if(q.id==='SN05'){if(m.d===0)throw Error('Zero divisor.');expected=new Q(m.a+m.b*m.c,m.d).toString();}
  if(q.id==='SN06')expected=String(m.final-m.initial);
+ if(q.id==='SN07'){
+  if(![1,2,4].includes(m.denominator)||!Number.isInteger(m.offset)||Math.abs(m.offset)>4)throw Error('Invalid number-line scale or position.');
+  expected=snTickNames[m.offset+4];
+ }
+ if(q.id==='SN08'){
+  const a=scalar(m.a),b=new Q(m.b),c=scalar(m.c),d=scalar(m.d);
+  expected=(m.form==='subtract-product'?a.add(b.mul(c.add(d)).neg()):a.add(c).add(d.neg()).div(b)).toString();
+ }
+ if(q.id==='SN09'){
+  const sum=m.first+m.second;
+  expected=String({final:m.initial+sum,initial:m.initial,change:sum}[m.asked]);
+ }
  if(q.answer!==expected||q.contract.answer!==expected)throw Error('Signed-number answer mismatch.');return q;
 }

@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=b133d60ab6af';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=8cc7175be8d5';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -1635,6 +1635,55 @@ await step('A67',async()=>{
     }
    }
    return 'Verified both starting primes at 390px, carried entries, typed factorisation and draft recovery, separate review of working and matched bilingual lesson worksheets.';
+  });
+  await step('A76',async()=>{
+   await go('lesson/SN-L4','input[name="sn-study-tick"]');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile directed-number lesson');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     click('[name="sn-study-tick"][value="F"]');assert(el('#sn-study-result').textContent.includes('1/2'),'Wrong feedback for half a unit right');
+     click('[name="sn-study-tick"][value="B"]');assert(el('#sn-study-result').textContent.includes('-3/2'),'Wrong negative half-unit feedback');
+     click('[data-action="language"]');assert(el('[name="sn-study-tick"]:checked').value==='B','Study point lost during language change');click('[data-action="language"]');
+     assert(appDocument().documentElement.scrollWidth<=391,'Number line overflows a mobile lesson');
+    }
+    click('[data-action="lesson-check"]');await waitFor(()=>appDocument()?.querySelector('.sn-point-field')&&latestSession().items[0].id==='SN07','new placement check');
+    const tasks=latestSession().items;assert(tasks.map(q=>q.id).join()==='SN07,SN08,SN09','Wrong Unit 2 lesson sequence');
+    const selected=tasks[0].answer,radio=el('input[name="answer"][value="'+selected+'"]');
+    assert(!appDocument().querySelector('[data-sn-mark]')&&el('.sn-point-field').querySelectorAll('input[type="radio"]').length===9,'The answer is exposed or a tick is missing');
+    radio.focus();assert(appDocument().activeElement===radio&&radio.getBoundingClientRect().width>=26,'Tick lacks a usable keyboard or pointer target');
+    radio.click();click('[data-action="language"]');await reloadApplication();
+    assert(el('input[name="answer"]:checked').value===selected&&latestSession().responses[0].input===selected,'The plotted point did not survive a reload');
+    el('#answer-form').requestSubmit();assert(latestSession().responses[0].attempts.at(-1).status==='correct','Correct point missed');
+    click('[data-action="solution"]');assert(el('[data-sn-mark]').dataset.snMark===selected,'Worked point does not match the tick');
+    click('[data-action="next"]');checkAnswer(tasks[1].answer);assert(latestSession().responses[1].attempts.at(-1).status==='correct','Correct nested expression missed');
+    click('[data-action="next"]');const notes='My signed moves\nMy inverse check';input('#reason-input',notes);click('[data-action="language"]');assert(el('#reason-input').value===notes,'Lift explanation lost');
+    checkAnswer(tasks[2].answer,notes);assert(latestSession().responses[2].manualReview===null,'Automatically approved a lift explanation');
+    click('[data-action="next"]');assert(el('.result-grid').textContent.includes('3 / 3'),'Wrong Unit 2 lesson score');
+   }finally{frame.width='1120';}
+   await go('lesson/SN-L4','[data-action="signed-lesson-paper"]');click('[data-action="signed-lesson-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items[0].question.id==='SN07','lesson worksheet');
+   assert(currentProfile().paper.items.length===3,'Lesson worksheet includes unrelated items');
+   await go('signed','[data-action="signed-paper"]');click('[data-action="signed-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.length===9,'full directed-numbers paper');
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);
+    const spec=currentProfile().paper,hash=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Unit 2 paper identity');
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     const mode=key?'worked':'blank';
+     await waitFor(()=>appDocument()?.querySelector(`#paper-pages [data-sn-axis="${mode}"]`),'number-line paper mode');
+     const pages=el('#paper-pages');
+     assert(!!pages.querySelector('[data-sn-mark]')===key&&pages.querySelectorAll('.solution').length===(key?9:0),'Wrong printed point or key visibility');
+     for(const [i,article] of [...pages.querySelectorAll('.paper-question')].entries()){
+      const q=spec.items[i].question;assert(article.textContent.includes(q.prompt[lang]),'Directed Numbers prompt differs from the saved paper');
+      if(key)assert(article.textContent.includes(q.solution[lang]),'Missing bilingual solution');
+     }
+    }
+   }
+   return 'Checked bilingual interactive plotting at 390px, saved radio selection, nested arithmetic, a lift explanation, and matched three-task and nine-task worksheets.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

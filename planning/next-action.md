@@ -1,8 +1,12 @@
 # S1 topic sequence
 
+## Unit 2 review
+
+[Directed numbers](topics/signed.md) now gives pupils a number line on which to mark a point, two levels of signed arithmetic, and lift journeys that can be traced forwards or backwards. Each lesson and the full topic have a worksheet and worked key in both languages. The next topic in unit-number order is Unit 3, **Approximate values and numerical estimation**.
+
 ## Unit 1 review
 
-[Basic computation](topics/basic.md) now includes pupil-written prime factorisations and both short-division methods. The worked example compares two valid first divisors for the LCM of 12, 18 and 20. Each of the four bilingual lessons has a printable worksheet. The next topic for review in unit-number order is Unit 2, Directed numbers. Independent teacher and language review, pupil trials and physical print checks remain open.
+[Basic computation](topics/basic.md) now includes pupil-written prime factorisations and both short-division methods. The worked example compares two valid first divisors for the LCM of 12, 18 and 20. Each of the four bilingual lessons has a printable worksheet. Unit 2 followed this review. Independent teacher and language review, pupil trials and physical print checks remain open.
 
 ## First S1 authoring pass
 

@@ -17,6 +17,7 @@ import {organisationDiagram} from './organisation.mjs';
 import {coordinateDiagram} from './coordinates.mjs';
 import {polygonDiagram} from './polygons.mjs';
 import {angleDiagram} from './angles.mjs';
+import {signedPlacementDiagram} from './signed-placement.mjs';
 import {signedNumberLine} from './number-line.mjs';
 import {equationDiagram} from './equation-diagrams.mjs';
 import {expressionDiagram} from './expression-diagrams.mjs';
@@ -59,7 +60,8 @@ export function diagram(q,lang='en',worked=false){
  if(d.type==='angle-geometry')return angleDiagram(q,lang);
  if(['equation-check','equation-steps','equation-balance','fee-table'].includes(d.type))return equationDiagram(q,lang);
  if(['area-formula','sequence-cards','term-table','input-output'].includes(d.type))return expressionDiagram(q,lang);
- if(d.type==='signed-line')return signedNumberLine(q,lang);
+ if(d.type==='signed-placement')return signedPlacementDiagram(q,lang,worked);
+ if(d.type==='signed-line')return signedNumberLine(q,lang,worked);
  if(d.type==='line'){
   const min=Math.min(-15,d.a,d.a+d.b)-2,max=Math.max(15,d.a,d.a+d.b)+2,pos=n=>30+(n-min)/(max-min)*420;
   const ticks=Array.from({length:max-min+1},(_,i)=>min+i).filter(n=>n%5===0).map(n=>`<path d="M${pos(n)} 43v14"/><text x="${pos(n)}" y="78">${n}</text>`).join('');
