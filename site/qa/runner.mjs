@@ -2004,6 +2004,14 @@ await step('A67',async()=>{
       for(const [index,svg] of [...probe.contentDocument.querySelectorAll('.angle-geometry')].entries()){
        const labels=[...svg.querySelectorAll('text')].map(text=>({text:text.textContent,box:text.getBBox()}));
        const desc=lang+' Q'+(index+1)+(key?' key':' pupil');
+       if(spec.items[index].question.id==='GE06'){
+        const [A,B,C]=[...svg.querySelectorAll('.geometry-line')].slice(0,3).map(side=>side.getPointAtLength(0));
+        const owners={'α':A,p:A,q:A,'β':B,'γ':C,E:C};
+        for(const {text,box} of labels.filter(l=>Object.hasOwn(owners,l.text))){
+         const distance=p=>Math.hypot(box.x+box.width/2-p.x,box.y+box.height/2-p.y);
+         assert(distance(owners[text])<=Math.min(...[A,B,C].map(distance))+1,desc+' angle label moved away from its vertex: '+text);
+        }
+       }
        for(const [i,{text,box}] of labels.entries()){
         for(const other of labels.slice(i+1)){
          const b=other.box;

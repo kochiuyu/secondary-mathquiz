@@ -17,7 +17,7 @@ function crossesSegment(from,to,[a,b]){
 }
 function geometryLabels(lines,strokes){
  const placed=[];
- return (value,cls,candidates,vertex)=>{
+ return (value,cls,candidates,vertex,vertices=[])=>{
   const w=2+Array.from(value).reduce((width,ch)=>width+(ch==='°'?9:/[il]/.test(ch)?6:/[mQ]/.test(ch)?18:14),0)/2;
   let best,penalty=Infinity;
   for(const [x,y] of candidates){
@@ -25,7 +25,9 @@ function geometryLabels(lines,strokes){
    if(vertex&&lines.some(line=>crossesSegment(vertex,[x,y],line)))continue;
    const box={x,y,w,h:15.5};
    const conflict=placed.filter(p=>Math.abs(x-p.x)<w+p.w&&Math.abs(y-p.y)<box.h+p.h).length;
-   const score=conflict*30+strokes.reduce((n,line)=>n+Number(touchesBox(line,box)),0);
+   // Keep a sector label associated with its own vertex when two arcs are close.
+   const misplaced=vertex&&vertices.some(p=>Math.hypot(x-p[0],y-p[1])+1<Math.hypot(x-vertex[0],y-vertex[1]));
+   const score=conflict*30+(misplaced?20:0)+strokes.reduce((n,line)=>n+Number(touchesBox(line,box)),0);
    if(score<penalty){best=box;penalty=score;}
    if(!score)break;
   }
@@ -57,12 +59,13 @@ export function angleDiagram(question,lang='en',worked=false){
  }).join('')).join('');
  const right=s.markers.map(points=>{addStroke(points);return `<path d="M${points.map(pos).join('L')}" class="geometry-arc"/>`;}).join('');
  const place=geometryLabels(lines,strokes);
+ const vertices=s.arcs.map(a=>project(a.center));
  const angleText=s.arcs.map(a=>{
   const mid=(a.start+a.end)/2,step=Math.min(14,(a.end-a.start)/6),candidates=[];
-  for(const gap of [18,26,34,11,43,54,68,82]){
+  for(const gap of [18,11,25,-17,34,-23,43,54,68,82]){
    for(const offset of [0,-step,step])candidates.push(project(polar(a.center,mid+offset,a.radius+gap/scale)));
   }
-  return place(a.label,'geometry-angle-label',candidates,project(a.center));
+  return place(a.label,'geometry-angle-label',candidates,project(a.center),vertices);
  }).join('');
  const pointText=s.labels.map(l=>{
   const anchor=project(l.point),candidates=[anchor];
