@@ -3149,7 +3149,10 @@ const coordinateFamilies = [
   ['RC05', 3, 'number', 'Find an area by filling a missing piece', '用填補法求面積'],
   ['RC06', 4, 'ordered-pair', 'Translate a point or trace it back', '平移一點或找回原來的點'],
   ['RC07', 4, 'ordered-pair', 'Reflect a point in a horizontal or vertical line', '把點對水平線或鉛垂線作反射'],
-  ['RC08', 4, 'ordered-pair', 'Turn a point about the origin', '把點繞原點旋轉']
+  ['RC08', 4, 'ordered-pair', 'Turn a point about the origin', '把點繞原點旋轉'],
+  ['RC09', 2, 'ordered-pair', 'Plot the other end of a measured segment', '按已知長度和方向標示另一端點'],
+  ['RC10', 3, 'number', 'Find the area of a triangle with three sloping sides', '求三邊均傾斜的三角形面積'],
+  ['RC11', 4, 'ordered-pair', 'Infer a translation and apply it to another point', '由一對對應點推算另一點的平移']
 ].map(([id, objective, contract, en, zh]) => ({
   id, topic: 'js-26', objective: `JS-26-${objective}`, contract, title: coordinateText(en, zh),
   classification: 'foundation', version: 1, state: 'implemented-author-draft'
@@ -3297,6 +3300,82 @@ function rcTransformTask(id, pick) {
   };
 }
 
+function rcEndpointTask(pick) {
+  const tick = pick([0.5, 1, 2]), vertical = pick([false, true]), axis = vertical ? 1 : 0;
+  const grid = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+  const start = pick(grid), finish = pick(grid.filter(n => Math.abs(n - start) >= 2)), fixed = pick(grid);
+  const at = n => vertical ? [fixed * tick, n * tick] : [n * tick, fixed * tick];
+  const a = at(start), b = at(finish), distance = Math.abs(finish - start) * tick;
+  const direction = vertical ? (finish > start ? ['above','上方'] : ['below','下方'])
+    : (finish > start ? ['to the right of','右方'] : ['to the left of','左方']);
+  const moving = vertical ? 'y' : 'x', unchanged = vertical ? 'x' : 'y';
+  const calculation = `${a[axis]} ${finish > start ? '+' : '−'} ${distance} = ${b[axis]}`;
+  return {
+    model: {a, b, tick, vertical, distance}, diagram: {type:'coordinate-grid', kind:'endpoint', tick, a, b},
+    target: b, exposureKey: `RC09:${tick}:${a}:${b}`,
+    prompt: coordinateText(`A is at ${coordinatePair(a)}. B is ${distance} ${distance === 1 ? 'unit' : 'units'} ${direction[0]} A on the same ${vertical ? 'column' : 'row'}. Plot B and explain how you used the grid scale.`,
+      `A 的坐標是 ${coordinatePair(a)}。B 與 A 在同一${vertical ? '鉛垂線' : '水平線'}上，並在 A 的${direction[1]} ${distance} 個單位處。標示 B，並說明你怎樣運用方格的刻度。`),
+    hint: coordinateText('Start at A. Divide the given distance by the units per grid interval, then move in the stated direction.', '從 A 出發。把已知距離除以每格代表的單位數，再沿指定方向數格。'),
+    solution: coordinateText(`Each interval is ${tick} ${tick === 1 ? 'unit' : 'units'}, so move ${distance} ÷ ${tick} = ${Math.abs(finish-start)} intervals. The ${unchanged}-coordinate stays at ${a[1-axis]}. The new ${moving}-coordinate is ${calculation}, so B is at ${coordinatePair(b)}.`,
+      `每格代表 ${tick} 個單位，因此要移動 ${distance} ÷ ${tick} = ${Math.abs(finish-start)} 格。${unchanged} 坐標維持 ${a[1-axis]}，新的 ${moving} 坐標為 ${calculation}，所以 B 的坐標是 ${coordinatePair(b)}。`),
+    reasonRubric: coordinateText('Show the conversion from distance to intervals and keep the other coordinate fixed.', '列出把距離換算成格數的算式，並指出不變的坐標。')
+  };
+}
+
+function rcEnclosedTriangle(pick) {
+  const w = pick([4,5,6,7]), h = pick([4,5,6,7]);
+  const inside = size => Array.from({length:size-3}, (_,i) => i+2);
+  const i = pick(inside(w)), j = pick(inside(h));
+  const x0 = pick(Array.from({length:9-w}, (_,k) => k-4)), y0 = pick(Array.from({length:9-h}, (_,k) => k-4));
+  const flipX = pick([false,true]), flipY = pick([false,true]), swap = pick([false,true]);
+  const at = ([x,y]) => {
+    const a = x0 + (flipX ? w-x : x), b = y0 + (flipY ? h-y : y);
+    return swap ? [b,a] : [a,b];
+  };
+  const points = [[0,0],[w,j],[i,h]].map(at), corners = [[w,0],[w,h],[0,h]].map(at);
+  const [p,q,r] = [w*j/2,(w-i)*(h-j)/2,i*h/2], area = w*h - p - q - r;
+  const vertices = points.map((point,k) => 'ABC'[k]+coordinatePair(point)).join(', ');
+  const dimensions = [`${w},${h},${i},${j}`,`${h},${w},${j},${i}`].sort()[0];
+  return {
+    model:{points,corners}, diagram:{type:'coordinate-grid',kind:'enclosed-area',points,corners},
+    answer:String(area), answerUnit:coordinateText('square units','平方單位'), exposureKey:'RC10:'+dimensions,
+    prompt:coordinateText(`A triangular garden has vertices ${vertices}. All three sides are sloping. Find its area in square units using horizontal and vertical lengths. Show how you split or complete the diagram.`,
+      `三角形花圃的頂點為 ${vertices}，三條邊均傾斜。利用水平和鉛垂長度求花圃的面積，以平方單位作答，並畫出分割或填補的方法。`),
+    hint:coordinateText('Draw the smallest rectangle with horizontal and vertical sides that contains the triangle. Find the area outside the garden at each of its three unused corners.', '畫出剛好包圍三角形、各邊水平或鉛垂的最小長方形。求花圃外三個角落的面積。'),
+    solution:coordinateText(`Complete rectangle AKLM. Its area is ${w} × ${h} = ${w*h}. The three right triangles outside the garden have areas AKB = ${w} × ${j} ÷ 2 = ${p}, BLC = ${w-i} × ${h-j} ÷ 2 = ${q}, and CMA = ${i} × ${h} ÷ 2 = ${r}. The garden covers ${w*h} − ${p} − ${q} − ${r} = ${area} square units.`,
+      `把圖形補成長方形 AKLM，其面積為 ${w} × ${h} = ${w*h}。花圃外三個直角三角形的面積分別為：AKB 是 ${w} × ${j} ÷ 2 = ${p}，BLC 是 ${w-i} × ${h-j} ÷ 2 = ${q}，CMA 是 ${i} × ${h} ÷ 2 = ${r}。花圃的面積為 ${w*h} − ${p} − ${q} − ${r} = ${area} 平方單位。`),
+    reasonRubric:coordinateText('Show the rectangle and all three corner areas, or a valid dissection. Use perpendicular lengths for each triangle.', '畫出外接長方形並計算三個角落的面積，或採用其他正確的分割法。各三角形的底和高須互相垂直。')
+  };
+}
+
+function rcInferredTranslation(pick) {
+  const delta = pick([[2,0],[-2,0],[0,2],[0,-3],[2,-1],[-1,3],[1,2],[-2,-2],[-3,1],[1,-2]]);
+  const [dx,dy] = delta, possible = [];
+  for (let x=-4; x<=4; x++) for (let y=-4; y<=4; y++) {
+    if (Math.abs(x+dx)<=4 && Math.abs(y+dy)<=4) possible.push([x,y]);
+  }
+  const reference = pick(possible), [ax,ay] = reference;
+  // Keep the parallel paths apart so every labelled point is legible on paper.
+  const original = pick(possible.filter(([x,y]) => Math.abs(dx*(y-ay)-dy*(x-ax)) >= 2*Math.hypot(dx,dy)));
+  const translate = ([x,y]) => [x+dx,y+dy], referenceImage = translate(reference), image = translate(original);
+  const inverse = pick([false,true]), given = inverse ? image : original, target = inverse ? original : image;
+  const known = inverse ? 'B′' : 'B', unknown = inverse ? 'B' : 'B′';
+  const model = {reference,referenceImage,original,image,inverse,delta};
+  const subtraction = (after,before) => `${after} − ${before < 0 ? '('+before+')' : before}`;
+  const change = (before,amount) => `${before} ${amount < 0 ? '−' : '+'} ${Math.abs(amount)}`;
+  const sign = inverse ? -1 : 1;
+  return {
+    model, diagram:{type:'coordinate-grid',kind:'infer-translation',...model}, target,
+    exposureKey:`RC11:${delta}:${given}:${inverse}`,
+    prompt:coordinateText(`A translation moves A${coordinatePair(reference)} to A′${coordinatePair(referenceImage)}. The same translation moves B to B′. Given ${known}${coordinatePair(given)}, find ${unknown} and explain your two coordinate changes.`,
+      `平移把 A${coordinatePair(reference)} 移至 A′${coordinatePair(referenceImage)}，並把 B 移至 B′。已知 ${known}${coordinatePair(given)}，求 ${unknown} 的坐標，並說明兩個坐標的變化。`),
+    hint:coordinateText('Compare the x-coordinates of A and A′, then their y-coordinates. Decide whether to apply those changes or reverse them.', '先比較 A 和 A′ 的 x 坐標，再比較 y 坐標。判斷應沿相同方向平移還是反向還原。'),
+    solution:coordinateText(`From A to A′ the horizontal change is ${subtraction(referenceImage[0],ax)} = ${dx} and the vertical change is ${subtraction(referenceImage[1],ay)} = ${dy}. ${inverse ? 'Reverse both changes from B′' : 'Apply the same changes to B'}. This gives ${unknown} = (${change(given[0],sign*dx)}, ${change(given[1],sign*dy)}) = ${coordinatePair(target)}.`,
+      `由 A 至 A′，橫向位移為 ${subtraction(referenceImage[0],ax)} = ${dx}，鉛垂位移為 ${subtraction(referenceImage[1],ay)} = ${dy}。${inverse ? '從 B′ 把兩個位移反向還原' : '從 B 作相同的平移'}，得到 ${unknown} = (${change(given[0],sign*dx)}, ${change(given[1],sign*dy)}) = ${coordinatePair(target)}。`),
+    reasonRubric:coordinateText('Find both signed changes from the reference pair and apply them in the direction required.', '由一對已知對應點找出兩個有向位移，再按題目所需的方向運用。')
+  };
+}
+
 function generateCoordinate(id, seed, version = 1) {
   const family = coordinateFamilies.find(f => f.id === id);
   if (version !== 1 || !family || typeof seed !== 'string' || seed.length > 80) throw Error('Coordinate question or version unavailable.');
@@ -3305,6 +3384,9 @@ function generateCoordinate(id, seed, version = 1) {
   if (id === 'RC01' || id === 'RC02') fields = rcPointTask(id, pick);
   else if (id === 'RC03') fields = rcLengthTask(pick);
   else if (id === 'RC04' || id === 'RC05') fields = rcAreaTask(id, pick);
+  else if (id === 'RC09') fields = rcEndpointTask(pick);
+  else if (id === 'RC10') fields = rcEnclosedTriangle(pick);
+  else if (id === 'RC11') fields = rcInferredTranslation(pick);
   else fields = rcTransformTask(id, pick);
   const {target, ...question} = fields;
   const contract = target ? {type:'ordered-pair', point:target} : {type:'number', answer:question.answer, form:'number-literal'};
@@ -3314,6 +3396,18 @@ function generateCoordinate(id, seed, version = 1) {
 
 function coordinateFeedback(q, input) {
   if (!q.id.startsWith('RC')) return null;
+  if (q.id === 'RC09') {
+    const {a,b} = q.model, opposite = a.map((n,i) => 2*n-b[i]);
+    if (markCoordinatePair({point:opposite},input).status === 'correct') return coordinateText('That endpoint is the right distance from A on the other side. Check the direction given for B.', '這個端點與 A 的距離正確，但在 A 的另一側。再看 B 的指定方向。');
+  }
+  if (q.id === 'RC10') {
+    const [a] = q.model.points, l = q.model.corners[1], whole = Math.abs((l[0]-a[0])*(l[1]-a[1]));
+    if (Number(input) === whole) return coordinateText('That is the area of the enclosing rectangle. Which three corner regions lie outside ABC?', '這是整個外接長方形的面積。哪三個角落在三角形 ABC 外？');
+  }
+  if (q.id === 'RC11') {
+    const m = q.model, wrong = (m.inverse ? m.image : m.original).map((n,i) => n + (m.inverse ? 1 : -1)*m.delta[i]);
+    if (markCoordinatePair({point:wrong},input).status === 'correct') return coordinateText('You followed the translation in the opposite direction. Check whether the question gives B or its image B′.', '你的平移方向相反。先看已知的是 B 還是它的像 B′。');
+  }
   if (q.contract.type === 'ordered-pair') {
     const [x,y] = q.contract.point;
     if (x !== y && markCoordinatePair({point:[y,x]},input).status === 'correct') return coordinateText('The coordinates are in reverse order. Read the horizontal position first, then the vertical position.', '兩個坐標的次序相反。先看橫向位置，再看鉛垂位置。');
@@ -5404,6 +5498,16 @@ function recordedPolygonExamples(studied) {
 
 // src/lessons/coordinates.mjs
 
+const coordinateUnitTitle = coordinateText('Rectangular coordinates','直角坐標');
+const coordinateMirrors = [-2,-1,0,1];
+
+function coordinateMirrorExample(k) {
+  if (!coordinateMirrors.includes(k)) throw Error('Unknown mirror line.');
+  const original = [-2,1], image = [2*k-original[0],1];
+  return {diagram:{type:'coordinate-grid',kind:'reflect',original,image,mirror:{axis:'x',k},inverse:false},
+    exposureKey:`RC-transform:reflect:${original}:${image}:x${k}`};
+}
+
 const coordinateLessons = [
   {
     id:'RC-L1', families:['RC01','RC02'],
@@ -5418,7 +5522,7 @@ const coordinateLessons = [
     ]
   },
   {
-    id:'RC-L2', families:['RC03'],
+    id:'RC-L2', studyVersion:2, families:['RC03','RC09'],
     title:coordinateText('Measure along a row or column', '沿同一行或同一列量距離'),
     intro:coordinateText('Use the coordinate that changes to measure a horizontal or vertical segment.', '找出改變了的坐標，量度水平或鉛垂線段的長度。'),
     think:coordinateText('Walk from one grid point to another on the same row, then walk back. Which changes when you turn around, the direction or the distance?', '沿同一行從一個格點走到另一個，再沿原路折返。改變的是方向還是距離？'),
@@ -5426,11 +5530,12 @@ const coordinateLessons = [
     steps:[
       coordinateText('On a horizontal line the y-coordinates agree. Read the two x-coordinates and subtract the smaller from the larger.', '在水平線上，兩點的 y 坐標相同。讀出兩個 x 坐標，用較大的減去較小的。'),
       coordinateText('On a vertical line the x-coordinates agree. Compare the y-coordinates in the same way. For a segment that crosses an axis, count the distance on both sides of it.', '在鉛垂線上，兩點的 x 坐標相同。用相同方法比較 y 坐標。線段若跨過一條軸，軸兩旁的距離都要計算。'),
-      coordinateText('Check by counting intervals on the grid. Counting both endpoint dots gives one too many. Read the scale before converting intervals to units.', '數一數方格的間隔以核對答案。若把兩端的點都算入，會多算一個。把間隔數換算成長度前，先看刻度。')
+      coordinateText('Check by counting intervals on the grid. Counting both endpoint dots gives one too many. Read the scale before converting intervals to units.', '數一數方格的間隔以核對答案。若把兩端的點都算入，會多算一個。把間隔數換算成長度前，先看刻度。'),
+      coordinateText('To place a missing endpoint, start at the given point. Divide the distance by the units per interval, count that many intervals in the stated direction, and keep the other coordinate fixed.', '要標示另一個端點，先從已知的點出發。把距離除以每格的單位數，沿指定方向移動所得的格數，另一個坐標保持不變。')
     ]
   },
   {
-    id:'RC-L3', families:['RC04','RC05'],
+    id:'RC-L3', studyVersion:2, families:['RC04','RC05','RC10'],
     title:coordinateText('Build an area from simpler shapes', '把圖形分拆或填補來求面積'),
     intro:coordinateText('Use horizontal and vertical distances to measure a base and its perpendicular height. Fill a missing corner to handle a more complex outline.', '利用水平與鉛垂距離量出底和相應的垂直高度。遇到較複雜的輪廓，可先補上缺角。'),
     think:coordinateText('A tent-shaped triangle sits on a horizontal base. If its top slides sideways along a horizontal line, what happens to its height and its area?', '一個帳篷形的三角形以水平線段為底。若頂點沿水平線向旁邊移動，高和面積有甚麼變化？'),
@@ -5438,11 +5543,12 @@ const coordinateLessons = [
     steps:[
       coordinateText('For a rectangle, find its horizontal and vertical lengths from coordinate differences. Their product counts unit squares.', '對於長方形，利用坐標之差求水平及鉛垂長度。兩者相乘，就是單位正方形的數目。'),
       coordinateText('For a triangle on a horizontal base, take the vertical gap to the opposite vertex. For a vertical base, use the horizontal gap. The area is half the base times its perpendicular height.', '三角形的底若是水平的，便量度對頂點與底之間的鉛垂距離。底若是鉛垂的，就量度水平距離。面積等於底乘相應的高，再除以二。'),
-      coordinateText('For a cut-out corner, complete an outer rectangle and subtract the missing rectangle or right triangle. Alternatively, split the shaded region into pieces that meet along their edges and add their areas.', '遇到缺角時，可先補成外接長方形，再減去缺角處的長方形或直角三角形面積。也可把陰影部分分成沿邊相接的小塊，將各塊面積相加。')
+      coordinateText('For a cut-out corner, complete an outer rectangle and subtract the missing rectangle or right triangle. Alternatively, split the shaded region into pieces that meet along their edges and add their areas.', '遇到缺角時，可先補成外接長方形，再減去缺角處的長方形或直角三角形面積。也可把陰影部分分成沿邊相接的小塊，將各塊面積相加。'),
+      coordinateText('When all three sides of a triangle slope, draw the smallest rectangle around it with sides along grid lines. Label the outside pieces and subtract each of their areas once.', '若三角形的三條邊都是斜的，沿格線畫出剛好包圍它的最小長方形。標示外面的各塊，逐一減去它們的面積。')
     ]
   },
   {
-    id:'RC-L4', families:['RC06'],
+    id:'RC-L4', studyVersion:2, families:['RC06','RC11'],
     title:coordinateText('Move a point and retrace its steps', '平移一點，再沿原路返回'),
     intro:coordinateText('Describe a translation by its horizontal and vertical moves. Use the image to work backwards to the original.', '以橫向和鉛垂位移描述平移，並由像逆推原來的點。'),
     think:coordinateText('A map marker slides west, then north. Which move changes its x-coordinate? How would you retrace the journey?', '地圖上的標記先向西、再向北移。哪一步改變 x 坐標？怎樣沿原路返回？'),
@@ -5450,11 +5556,12 @@ const coordinateLessons = [
     steps:[
       coordinateText('Call the starting point P and its image P′. A right or upward move adds to the relevant coordinate. A left or downward move subtracts.', '把原來的點記為 P，像記為 P′。向右或向上移會增加相應坐標，向左或向下移會令它減少。'),
       coordinateText('Track the two moves separately. Moving only horizontally leaves y fixed, and moving only vertically leaves x fixed.', '分別記錄兩個方向的位移。只橫向移動時，y 坐標不變；只沿鉛垂方向移動時，x 坐標不變。'),
-      coordinateText('When P′ is given, reverse each move before reading P. Check by applying the stated translation to your proposed original point.', '若已知 P′，把每段位移反向，找出 P，再把題目所述的平移施於所得的點來核對。')
+      coordinateText('When P′ is given, reverse each move before reading P. Check by applying the stated translation to your proposed original point.', '若已知 P′，把每段位移反向，找出 P，再把題目所述的平移施於所得的點來核對。'),
+      coordinateText('If a pair A and A′ shows the translation, subtract each coordinate of A from the corresponding coordinate of A′. Apply both signed changes to any other original point, or reverse them from its image.', '若以 A 和 A′ 表示平移，把 A′ 的兩個坐標分別減去 A 的相應坐標。對其他原來的點施以這兩個有向位移，若由像出發，則反向還原。')
     ]
   },
   {
-    id:'RC-L5', families:['RC07'],
+    id:'RC-L5', studyVersion:2, families:['RC07'],
     title:coordinateText('Reflect across a grid line', '對一條格線作反射'),
     intro:coordinateText('Use the mirror line as your reference. The image is the same perpendicular distance on the other side.', '以反射軸為基準，在另一側取相同的垂直距離，找出像。'),
     think:coordinateText('Fold graph paper along a vertical line away from the y-axis. How could you find the mirror image of a dot without folding?', '沿一條與 y 軸相隔幾格的鉛垂線對摺方格紙。若不摺紙，可以怎樣找出一點的像？'),
@@ -5479,15 +5586,17 @@ const coordinateLessons = [
   }
 ];
 
-function coordinateLessonExamples(lesson) {
+function coordinateLessonExamples(lesson, version = lesson.studyVersion || 1) {
   // Choose contrasting worked diagrams, including a forward and inverse case for each transformation.
   const seeds = {RC01:[2], RC02:[3], RC03:[3,4], RC04:[0,8], RC05:[1,2], RC06:[3,0], RC07:[3,7], RC08:[3,1]};
-  return lesson.families.flatMap(id=>seeds[id].map(n=>generateCoordinate(id,`${lesson.id}-example-${id}-${n}`)));
+  if (version >= 2) Object.assign(seeds,{RC09:[1,2], RC10:[4], RC11:[0,5]});
+  return lesson.families.flatMap(id=>(seeds[id] || []).map(n=>generateCoordinate(id,`${lesson.id}-example-${id}-${n}`)));
 }
 
 function recordedCoordinateExamples(studied) {
-  const visited=coordinateLessons.filter(l=>studied.includes('lesson:'+l.id+':v1'));
-  const examples=visited.flatMap(coordinateLessonExamples);
+  const visited = coordinateLessons.filter(l => studied.includes('lesson:'+l.id+':v1') || studied.includes('lesson:'+l.id+':v'+(l.studyVersion || 1)));
+  const examples = visited.flatMap(l => coordinateLessonExamples(l, studied.includes('lesson:'+l.id+':v2') ? 2 : 1));
+  if (studied.includes('lesson:RC-L5:v2')) examples.push(...coordinateMirrors.map(coordinateMirrorExample));
   if (visited.some(l=>l.id==='RC-L1')) {
     for (const tick of [1,2]) examples.push({exposureKey:`RC-location:${tick}:0,0`});
   }
@@ -6081,7 +6190,46 @@ function rcAltPosition(point,tick,z) {
   return z ? `由原點起，${h}，${v}。` : `From the origin, ${h}, ${v}.`;
 }
 
+function rcDirectedSegment(from, to, tick) {
+  const middle = from.map((n,i) => (n+to[i])/2);
+  return rcPath([from,to],tick,'rc-guide') + rcArrowHead(rcX(middle[0],tick),rcY(middle[1],tick),to[0]-from[0],from[1]-to[1]);
+}
+
+function rcSegmentLabels(a, b, names, tick, firstImage = false, secondImage = false) {
+  const dx = b[0]-a[0], dy = b[1]-a[1];
+  const offset = sign => [dx === 0 ? 10 : 10*Math.sign(dx)*sign, dy === 0 ? -8 : dy*sign > 0 ? -7 : 15];
+  return rcMarker(a,names[0],tick,offset(-1),firstImage) + rcMarker(b,names[1],tick,offset(1),secondImage);
+}
+
+function rcTriangleBox(d, tick, worked) {
+  const [a] = d.points, [k,l,m] = d.corners;
+  const xmin = Math.min(a[0],l[0]), xmax = Math.max(a[0],l[0]), ymax = Math.max(a[1],l[1]);
+  let ink = `<polygon points="${d.points.map(p=>rcPixel(p,tick)).join(' ')}" class="rc-shape"/>`;
+  if (worked) ink += rcPath([a,k,l,m,a],tick,'rc-guide');
+  const vertices = worked ? [...d.points,k,l,m] : d.points;
+  return ink + vertices.map((p,i) => {
+    const dx = p[0]===xmin ? -10 : p[0]===xmax ? 10 : p[0]===0 ? 8 : 0;
+    const dy = p[1]===ymax ? -7 : p[1]===Math.min(a[1],l[1]) ? 15 : -6;
+    return rcMarker(p,'ABCKLM'[i],tick,[dx,dy]);
+  }).join('');
+}
+
+function rcReferenceMove(d,tick,worked) {
+  const {reference,referenceImage,original,image,inverse} = d;
+  let ink = rcDirectedSegment(reference,referenceImage,tick);
+  if (worked) ink += inverse ? rcDirectedSegment(image,original,tick) : rcDirectedSegment(original,image,tick);
+  ink += rcSegmentLabels(reference,referenceImage,['A','A′'],tick,false,true);
+  return ink + (worked ? rcSegmentLabels(original,image,['B','B′'],tick,false,true)
+    : rcMarker(inverse ? image : original,inverse ? 'B′' : 'B',tick,[10,-8],inverse));
+}
+
 function rcFigureContent(d,tick,worked) {
+  if (d.kind==='enclosed-area') return rcTriangleBox(d,tick,worked);
+  if (d.kind==='infer-translation') return rcReferenceMove(d,tick,worked);
+  if (d.kind==='endpoint') {
+    if (!worked) return rcMarker(d.a,'A',tick);
+    return rcPath([d.a,d.b],tick,'rc-segment') + rcSegmentLabels(d.a,d.b,['A','B'],tick);
+  }
   const p=d.point;
   if (d.kind==='plot' || d.kind==='read') {
     if (d.kind==='plot' && !worked) return '';
@@ -6113,6 +6261,9 @@ function coordinateDiagram(d,lang='en',worked=false) {
   const z=lang==='zh', tick=d.tick || 1;
   const scale = z ? `每格代表 ${tick} 個單位。` : `Each grid interval is ${tick} ${tick===1?'unit':'units'}.`;
   const captions = {
+    endpoint: worked ? (z?'線段連接起點 A 和所求端點 B。':'The segment joins the given A to the required endpoint B.') : (z?'A 是已知端點。從 A 出發標示 B。':'A is the given endpoint. Start at A to plot B.'),
+    'enclosed-area': worked ? (z?'虛線顯示外接長方形 AKLM。三角形 ABC 外有三個直角三角形。':'The dashed rectangle AKLM encloses ABC and three right triangles outside it.') : (z?'陰影部分是三角形 ABC。可在圖上加輔助線。':'The shaded garden is triangle ABC. You can add construction lines to the grid.'),
+    'infer-translation': worked ? (d.inverse ? (z?'沿箭咀由 A 至 A′，再由 B′ 反向還原至 B。':'The arrows show A to A′ and the reverse move from B′ to B.') : (z?'兩個箭咀表示由 A 至 A′ 和由 B 至 B′ 的相同位移。':'The two arrows show the same displacement from A to A′ and from B to B′.')) : (z?'箭咀表示由 A 至 A′ 的已知位移。':'The arrow shows the given displacement from A to A′.'),
     read: z?'找出 P 的橫向和鉛垂位置。':'Locate P horizontally and vertically.',
     plot: z?'在格線交點標示 P。':'Mark P at a grid intersection.',
     length: z?'線段連接 A 和 B。':'The segment joins A and B.',
@@ -6123,12 +6274,20 @@ function coordinateDiagram(d,lang='en',worked=false) {
   };
   const caption = scale + ' ' + captions[d.kind];
   const readAlt = d.kind==='read' ? ' P: '+rcAltPosition(d.point,tick,z) : '';
+  const named = (names,points) => ' ' + points.map((p,i)=>names[i]+coordinatePair(p)).join(', ') + '.';
+  let description = '';
+  if (d.kind==='endpoint') description = worked ? named(['A','B'],[d.a,d.b]) : named(['A'],[d.a]);
+  if (d.kind==='enclosed-area') description = named('ABC',d.points) + (worked ? named('KLM',d.corners) : '');
+  if (d.kind==='infer-translation') {
+    description = named(['A','A′'],[d.reference,d.referenceImage]) + (worked ? named(['B','B′'],[d.original,d.image])
+      : named([d.inverse?'B′':'B'],[d.inverse?d.image:d.original]));
+  }
   const workedAlt = worked && ['translate','reflect','rotate'].includes(d.kind) ? ` P${coordinatePair(d.original)}, P′${coordinatePair(d.image)}.` : '';
-  return `<figure class="coordinate-figure" data-kind="${d.kind}" data-phase="${worked?'worked':'question'}"><svg class="coordinate-plane" viewBox="0 0 285 270" role="img" aria-label="${caption}${readAlt}${workedAlt}" xmlns="http://www.w3.org/2000/svg">${rcSVGStyles}${rcGridMarks(tick)}${d.kind==='rotate' ? `<text x="${rcGrid.cx-10}" y="${rcGrid.cy+14}" class="rc-name">O</text>` : ''}${rcFigureContent(d,tick,worked)}</svg><figcaption>${caption}</figcaption></figure>`;
+  return `<figure class="coordinate-figure" data-kind="${d.kind}" data-phase="${worked?'worked':'question'}"><svg class="coordinate-plane" viewBox="0 0 285 270" role="img" aria-label="${caption}${readAlt}${workedAlt}${description}" xmlns="http://www.w3.org/2000/svg">${rcSVGStyles}${rcGridMarks(tick)}${d.kind==='rotate' ? `<text x="${rcGrid.cx-10}" y="${rcGrid.cy+14}" class="rc-name">O</text>` : ''}${rcFigureContent(d,tick,worked)}</svg><figcaption>${caption}</figcaption></figure>`;
 }
 
 function rcDraftPoint(raw,tick) {
-  const m = /^\((-?\d+), (-?\d+)\)$/.exec(raw);
+  const m = /^\((-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)\)$/.exec(raw);
   if (!m) return null;
   const point = m.slice(1).map(Number);
   return point.every(n=>Number.isInteger(n/tick) && Math.abs(n/tick)<=rcGrid.limit) ? point : null;
@@ -6136,17 +6295,18 @@ function rcDraftPoint(raw,tick) {
 
 function coordinatePlotControl(q,raw,lang) {
   const z=lang==='zh', tick=q.diagram.tick, point=rcDraftPoint(raw,tick);
-  const place = z?'已標示 P':'P plotted at';
+  const label = q.diagram.kind==='endpoint' ? 'B' : 'P';
+  const place = z ? '已標示 '+label : label+' plotted at';
   const status = point ? `${place} ${coordinatePair(point)}` : (z?'尚未標點。方向鍵從原點開始。':'No point placed. Arrow keys start at the origin.');
-  const [dx,dy]=rcLabelOffset(point || [0,0],tick,[9,-8]);
-  const marker = `<g data-rc-selection ${point?'':'visibility="hidden"'} transform="translate(${rcPixel(point || [0,0],tick)})"><circle r="5" class="rc-selection"/><text x="${dx}" y="${dy}" class="rc-name">P</text></g>`;
+  const [dx,dy]=rcLabelOffset(point || [0,0],tick,label==='B'?[-9,14]:[9,-8]);
+  const marker = `<g data-rc-selection ${point?'':'visibility="hidden"'} transform="translate(${rcPixel(point || [0,0],tick)})"><circle r="5" class="rc-selection"/><text x="${dx}" y="${dy}" class="rc-name">${label}</text></g>`;
   const figure = coordinateDiagram(q.diagram,lang).replace('</svg>',marker+'</svg>');
   const controls = [
     ['left','←',z?'向左':'Left'], ['right','→',z?'向右':'Right'], ['up','↑',z?'向上':'Up'], ['down','↓',z?'向下':'Down'],
     ['origin','O',z?'標示原點':'Place at origin']
   ];
-  return `<fieldset class="rc-plot" data-tick="${tick}"><legend>${z?'在方格上作答':'Plot your answer'}</legend>
-    <p id="rc-plot-help">${z?'點選交點，或把焦點移到方格後用方向鍵逐格移動。Home 鍵可標示原點。':'Choose an intersection, or focus the grid and use arrow keys to move one interval. Home places P at the origin.'}</p>
+  return `<fieldset class="rc-plot" data-tick="${tick}" data-label="${label}"><legend>${z?'在方格上作答':'Plot your answer'}</legend>
+    <p id="rc-plot-help">${z?'點選交點，或把焦點移到方格後用方向鍵逐格移動。Home 鍵可標示原點。':`Choose an intersection, or focus the grid and use arrow keys to move one interval. Home places ${label} at the origin.`}</p>
     <div class="rc-plot-surface" data-rc-surface tabindex="0" role="group" aria-label="${z?'標點方格':'Point plotting grid'}" aria-describedby="rc-plot-help rc-plot-status">${figure}</div>
     <div class="rc-plot-buttons">${controls.map(([action,icon,label])=>`<button type="button" class="secondary" data-rc-move="${action}"><span aria-hidden="true">${icon}</span> ${label}</button>`).join('')}</div>
     <p id="rc-plot-status" aria-live="polite" data-prefix="${place}">${status}</p><input type="hidden" name="answer" value="${point?coordinatePair(point):''}"></fieldset>`;
@@ -6181,7 +6341,7 @@ function handleCoordinatePlot(event) {
   const marker=svg.querySelector('[data-rc-selection]'), status=box.querySelector('#rc-plot-status');
   marker.removeAttribute('visibility');
   marker.setAttribute('transform',`translate(${rcPixel(point,tick)})`);
-  const [dx,dy]=rcLabelOffset(point,tick,[9,-8]);
+  const [dx,dy]=rcLabelOffset(point,tick,box.dataset.label==='B'?[-9,14]:[9,-8]);
   marker.querySelector('text').setAttribute('x',dx);
   marker.querySelector('text').setAttribute('y',dy);
   field.value=coordinatePair(point);
@@ -7479,12 +7639,29 @@ function coordinateHub(lang,studied=[]) {
   return `<a class="back-link" href="#year/S1">${z?'中一學習路線':'S1 learning route'}</a>
     <div class="page-heading"><h1>${z?'直角坐標':'Rectangular coordinates'}</h1><p class="lede">${z?'從地圖上的一個集合點開始。用方格量距離、求面積，再追蹤點在平移、反射和旋轉後的位置。':'Start with a meeting point on a map. Measure distances and areas on the grid, then follow a point through translations, reflections and rotations.'}</p>
     <a href="#signed">${z?'重溫有向數與方向':'Revisit directed numbers and direction'}</a></div>
-    <section class="section"><h2>${z?'中一課節':'S1 lessons'}</h2><div class="lesson-grid">${coordinateLessons.map(l=>`<a class="panel lesson-card" href="#lesson/${l.id}"><h3>${escape(l.title[lang])}</h3><p>${escape(l.intro[lang])}</p><span class="text-link">${studied.includes('lesson:'+l.id+':v1')?(z?'重溫課節':'Revisit lesson'):(z?'開啟課節':'Open lesson')} →</span></a>`).join('')}</div></section>
+    <section class="section"><h2>${z?'中一課節':'S1 lessons'}</h2><div class="lesson-grid">${coordinateLessons.map(l=>`<a class="panel lesson-card" href="#lesson/${l.id}"><h3>${escape(l.title[lang])}</h3><p>${escape(l.intro[lang])}</p><span class="text-link">${(studied.includes('lesson:'+l.id+':v1')||studied.includes('lesson:'+l.id+':v'+(l.studyVersion || 1)))?(z?'重溫課節':'Revisit lesson'):(z?'開啟課節':'Open lesson')} →</span></a>`).join('')}</div></section>
     <section class="panel"><h2>${z?'綜合練習':'Practise across the topic'}</h2>${topicLessonActions('coordinates',lang)}</section>
-    <a href="#topic/js-26">${z?'查看第 26 單元的課程重點':'View the Unit 26 curriculum objectives'}</a>`;
+    <a href="#topic/js-26">${z?'查看第 26 單元的課程重點':'View the Unit 26 curriculum objectives'}</a>
+    <p><a href="#organisation">${z?'下一個中一課題：整理數據':'Next S1 topic · Organisation of data'} →</a></p>`;
 }
 
-function coordinateLessonView(lesson,lang) {
+function coordinateMirrorResult(k,lang) {
+  const example = coordinateMirrorExample(k), x = example.diagram.image[0], gap = Math.abs(k+2);
+  const description = gap === 0
+    ? (lang==='zh'?'P 位於反射軸上，故 P′ 與 P 重合。':'P lies on the mirror, so its image P′ coincides with it.')
+    : (lang==='zh'?`P 與 P′ 分別在反射軸兩側，各距反射軸 ${gap} 格。`:`P and P′ are on opposite sides of the mirror, each ${gap} grid ${gap===1?'interval':'intervals'} from it.`);
+  return `<p>${description} P′ = (${x}, 1).</p>${diagram(example,lang,true)}`;
+}
+
+function coordinateMirrorExplorer(k,lang) {
+  const z = lang==='zh';
+  return `<section class="panel"><h2>${z?'移動反射軸':'Move the mirror line'}</h2><p>${z?'固定點 P(−2, 1)。選擇反射軸，先預測 P′ 的位置，再展開解答。':'Keep P at (−2, 1). Choose a mirror line and predict where P′ will land before revealing it.'}</p>
+    <label for="rc-mirror">${z?'反射軸':'Mirror line'}</label> <select id="rc-mirror">${coordinateMirrors.map(v=>`<option value="${v}" ${v===k?'selected':''}>x = ${v}</option>`).join('')}</select>
+    <div id="rc-mirror-prompt">${diagram(coordinateMirrorExample(k),lang)}</div>
+    <details><summary>${z?'查看反射後的點':'Reveal the reflected point'}</summary><div id="rc-mirror-result" aria-live="polite">${coordinateMirrorResult(k,lang)}</div></details></section>`;
+}
+
+function coordinateLessonView(lesson,lang,mirror=-1) {
   const z=lang==='zh', next=coordinateLessons[coordinateLessons.indexOf(lesson)+1];
   const examples=coordinateLessonExamples(lesson).map(q=>`<article class="lesson-model"><h3>${escape(q.prompt[lang])}</h3>
     ${diagram(q,lang)}<details><summary>${z?'查看解法':'Show the worked solution'}</summary><p>${escape(q.solution[lang])}</p>${q.diagram.kind==='length' || q.model.shape==='rectangle' ? '' : diagram(q,lang,true)}</details></article>`).join('');
@@ -7494,6 +7671,7 @@ function coordinateLessonView(lesson,lang) {
     <section class="panel"><h2>${z?'先想一想':'Think first'}</h2><p>${escape(lesson.think[lang])}</p>
     <details><summary>${z?'比較你的想法':'Compare your idea'}</summary><p>${escape(lesson.reveal[lang])}</p></details></section>
     <section class="panel"><h2>${z?'跟着方格思考':'Reason with the grid'}</h2><ol class="step-list">${lesson.steps.map(step=>`<li>${escape(step[lang])}</li>`).join('')}</ol></section>
+    ${lesson.id==='RC-L5'?coordinateMirrorExplorer(mirror,lang):''}
     <section class="panel"><h2>${z?'試做例題':'Try a worked example'}</h2>${examples}</section>
     <section class="panel">${topicLessonActions('coordinates',lang,lesson)}${next?`<a href="#lesson/${next.id}">${z?'下一課':'Next lesson'} · ${escape(next.title[lang])}</a>`:`<a href="#coordinates">${z?'返回直角坐標課題':'Return to Rectangular coordinates'}</a>`}</section>`;
 }
@@ -7983,6 +8161,7 @@ const L={en:'English',zh:'繁體中文'};
 const root=document.querySelector('#app');
 let lang=new URL(location.href).searchParams.get('lang')==='zh'?'zh':'en';
 let polygonTurn=45;
+let coordinateMirror=-1;
 let groupingWidth=3;
 let centralWait=7;
 let basicFirstDivisor=2;
@@ -8111,7 +8290,7 @@ function sessionView(s){
  const result=currentFeedback||last;
  const manual=q.contract.type==='manual',surd=q.contract.type==='quadratic-surd',inequality=q.contract.type==='linear-inequality',indexEntry=q.contract.type==='index-monomial',scientific=q.contract.type==='scientific-notation',sciFields=scientific&&q.contract.form==='scientific';
  const radix=q.contract.type==='radix-integer';
- const pairEntry=q.contract.type==='ordered-pair', plotting=q.id==='RC02';
+ const pairEntry=q.contract.type==='ordered-pair', plotting=q.id==='RC02'||q.id==='RC09';
  const modeList=q.contract.type==='mode-list';
  const investigation=q.diagram?.type==='inquiry';
  const primeProduct=q.contract.type==='prime-product';
@@ -8149,7 +8328,7 @@ function render(){
  backupReview.cancel();
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  let content;
- if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id]):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id]):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
  content+=linkedInquiryActivity(page,lang);
  shell(content,['session','learn','setup'].includes(page)?'setup':page==='lesson'?(parts[1]?.startsWith('IQ')?'inquiry':parts[1]?.startsWith('PD')?'presentation':parts[1]?.startsWith('ME')?'measurement':parts[1]?.startsWith('CT')?'central-tendency':parts[1]?.startsWith('OD')?'organisation':parts[1]?.startsWith('RC')?'coordinates':parts[1]?.startsWith('PG')?'polygons':parts[1]?.startsWith('IX')?'indices':parts[1]?.startsWith('LI')?'inequalities':parts[1]?.startsWith('RI')?'rational':parts[1]?.startsWith('AP')?'estimation':parts[1]?.startsWith('RP')?'ratios':parts[1]?.startsWith('PC')?'percentages':parts[1]?.startsWith('BC')?'basic':parts[1]?.startsWith('GE')?'angles':parts[1]?.startsWith('EQ')?'equations':parts[1]?.startsWith('EX')?'expressions':'signed'):page==='year'?'catalogue':page);
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
@@ -8235,6 +8414,11 @@ root.addEventListener('change',e=>{
    groupingWidth=Number(e.target.value);
    document.querySelector('#od-group-result').innerHTML=groupingExplorerTable(groupingWidth,lang);
   }
+  if(e.target.id==='rc-mirror' && coordinateMirrors.includes(Number(e.target.value))){
+   coordinateMirror=Number(e.target.value);
+   document.querySelector('#rc-mirror-prompt').innerHTML=diagram(coordinateMirrorExample(coordinateMirror),lang);
+   document.querySelector('#rc-mirror-result').innerHTML=coordinateMirrorResult(coordinateMirror,lang);
+  }
   if(e.target.id==='pg-turn' && polygonLessonTurns.includes(Number(e.target.value))){
    polygonTurn=Number(e.target.value);
    document.querySelector('#pg-turn-result').textContent=polygonTurnResult(polygonTurn,lang);
@@ -8250,7 +8434,9 @@ root.addEventListener('change',e=>{
      ?localizedPaperTitle(paper,e.target.value,'GE',[angleUnitTitle,...angleLessons.map(lesson=>lesson.title)])
      :paper.items[0]?.question.id.startsWith('PG')
        ?localizedPaperTitle(paper,e.target.value,'PG',[...Object.values(polygonPaperTitles),...polygonLessons.map(lesson=>lesson.title)])
-       :expressionPaperTitle(paper,e.target.value);
+       :paper.items[0]?.question.id.startsWith('RC')
+         ?localizedPaperTitle(paper,e.target.value,'RC',[coordinateUnitTitle,...coordinateLessons.map(lesson=>lesson.title)])
+         :expressionPaperTitle(paper,e.target.value);
    if(titleInput)titleInput.value=paper.title;
    paper.lang=e.target.value;save();refreshPaper().catch(err=>error(err.message));
   }
@@ -8274,8 +8460,8 @@ root.addEventListener('click',async e=>{
    const available=families.filter(f=>f.topic===topic&&defaultFamily(f));
    const authored=available.filter(f=>!f.development);
    const ids=(authored.length?authored:available).map(f=>f.id);
-   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-19','js-20','js-29','js-32'].includes(topic);
-   const count=fullTopic?ids.length:['js-14','js-15','js-26','js-28','js-30'].includes(topic)?8:4;
+   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-19','js-20','js-26','js-29','js-32'].includes(topic);
+   const count=fullTopic?ids.length:['js-14','js-15','js-28','js-30'].includes(topic)?8:4;
    start(ids,'practice',count);
   }
   if(action==='indices-practice'||action==='indices-check')start([...indexFamilies,...scientificFamilies].map(f=>f.id),action==='indices-check'?'check':'practice',8);
@@ -8345,7 +8531,8 @@ root.addEventListener('click',async e=>{
     const ids = lesson ? lesson.families : topic.families.filter(defaultFamily).map(f => f.id);
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
-      profile.paper = createPaper(ids, seed(), topic.route === 'polygons' ? ids.length : count, lang);
+      profile.paper = createPaper(ids, seed(), ['coordinates','polygons'].includes(topic.route) ? ids.length : count, lang);
+      if (topic.route === 'coordinates') profile.paper.title = (lesson?.title || coordinateUnitTitle)[lang];
       if (topic.route === 'polygons') profile.paper.title = (lesson?.title || polygonPaperTitles.foundation)[lang];
       save(); go('paper');
     } else {

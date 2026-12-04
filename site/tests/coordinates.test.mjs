@@ -4,11 +4,11 @@ import {readFileSync} from 'node:fs';
 import {generate} from '../src/math/registry.mjs';
 import {markAnswer} from '../src/math/marking.mjs';
 import {coordinateFamilies, coordinateFeedback} from '../src/math/coordinates.mjs';
-import {coordinateLessons, coordinateLessonExamples, recordedCoordinateExamples} from '../src/lessons/coordinates.mjs';
+import {coordinateLessons, coordinateLessonExamples, recordedCoordinateExamples, coordinateMirrorExample, coordinateMirrors, coordinateUnitTitle} from '../src/lessons/coordinates.mjs';
 import {coordinateHub, coordinateLessonView} from '../src/app/coordinate-views.mjs';
 import {coordinatePlotControl, coordinateDiagram} from '../src/renderers/coordinates.mjs';
 import {answer, createSession, avoidExposedExamples, evidenceSummary, setReason, validateBackup} from '../src/app/session.mjs';
-import {createPaper, validatePaper, questionSnapshotMatches} from '../src/papers/paper.mjs';
+import {createPaper, validatePaper, questionSnapshotMatches, identity, localizedPaperTitle} from '../src/papers/paper.mjs';
 import {renderPaper, printableDocument} from '../src/papers/render.mjs';
 
 const ids=coordinateFamilies.map(f=>f.id);
@@ -21,7 +21,8 @@ test('only the four S1 Unit 26 objectives enter the coordinate hub, lessons and 
   assert.equal(s1.length,4);
   assert.deepEqual(new Set(coordinateFamilies.map(f=>f.objective)),new Set(s1.map(r=>r.id)));
   assert.ok(coordinateFamilies.every(f=>f.classification==='foundation' && s1.find(r=>r.id===f.objective).official_classification===f.classification));
-  assert.deepEqual(coordinateLessons.flatMap(l=>l.families),ids);
+  assert.deepEqual(coordinateLessons.flatMap(l=>l.families).sort(),ids);
+  assert.equal(ids.length,11);
   assert.equal(coordinateLessons.length,6);
   assert.throws(()=>generate('RC01','test',2),/unavailable/);
   for(const lang of ['en','zh']){
@@ -31,7 +32,7 @@ test('only the four S1 Unit 26 objectives enter the coordinate hub, lessons and 
       assert.ok(view.includes(l.title[lang])&&view.includes(l.reveal[lang])&&view.includes('coordinates-paper'));
       assert.doesNotMatch(view,/undefined|NaN|\[object Object\]/);
       const examples=coordinateLessonExamples(l);
-      if(['RC-L4','RC-L5','RC-L6'].includes(l.id))assert.deepEqual(examples.map(q=>q.model.inverse),[false,true]);
+      if(['RC-L4','RC-L5','RC-L6'].includes(l.id))assert.deepEqual(examples.filter(q=>q.id===l.families[0]).map(q=>q.model.inverse),[false,true]);
     }
   }
 });
@@ -129,18 +130,127 @@ test('a plotted answer, lesson exposure, manual reasons and bilingual papers sur
     assert.equal(answer(session,i,q.answer).status,'correct');
     setReason(session,i,'I counted grid intervals.');
   }
-  const summary=evidenceSummary(session);assert.equal(summary.independentCorrect,8);assert.equal(summary.manualPending,8);
+  const summary=evidenceSummary(session);assert.equal(summary.independentCorrect,11);assert.equal(summary.manualPending,11);
   const backup={schema:1,kind:'secondary-mathquiz-progress',profile:{name:'Grid',studied,sessions:[session]}};
   assert.deepEqual(validateBackup(JSON.parse(JSON.stringify(backup))),backup.profile);
   for(const lang of ['en','zh']){
-    const spec=createPaper(ids,'coordinate-sheet',8,lang);
+    const spec=createPaper(ids,'coordinate-sheet',ids.length,lang);
     assert.deepEqual(validatePaper(JSON.parse(JSON.stringify(spec))),spec);
     const student=renderPaper(spec,'1234567890abcdef'),key=renderPaper(spec,'1234567890abcdef',true);
-    assert.equal((student.match(/data-phase="question"/g)||[]).length,8);
-    assert.equal((key.match(/data-phase="worked"/g)||[]).length,8);
-    assert.equal((key.match(/class="solution"/g)||[]).length,8);
+    assert.equal((student.match(/data-phase="question"/g)||[]).length,11);
+    assert.equal((key.match(/data-phase="worked"/g)||[]).length,11);
+    assert.equal((key.match(/class="solution"/g)||[]).length,11);
     for(const {question:q} of spec.items){assert.ok(key.includes(q.solution[lang]));assert.ok(!student.includes(q.solution[lang]));}
     assert.doesNotMatch(student,/class="solution"|rc-plot-buttons|data-rc-selection/);
     assert.match(printableDocument(spec,'1234567890abcdef',true),/coordinate-plane/);
+  }
+});
+
+const labelNames = html => [...html.matchAll(/data-rc-label="([^"]+)"/g)].map(m=>m[1]);
+const distance = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
+
+test('missing endpoints keep one coordinate fixed and distinguish a distance from a direction',()=>{
+  const scales=new Set(), directions=new Set(), signs=new Set();
+  for(let i=0;i<500;i++){
+    const q=make('RC09',i),{a,b,tick,vertical}=q.model,axis=vertical?1:0;
+    const difference=b[axis]-a[axis],direction=vertical?(difference>0?'above':'below'):(difference>0?'to the right of':'to the left of');
+    assert.equal(b[1-axis],a[1-axis]);
+    assert.ok([...a,...b].every(n=>Number.isInteger(n/tick) && Math.abs(n/tick)<=4));
+    assert.equal(distance(a,b),q.model.distance);
+    assert.ok(Math.abs(difference/tick)>=2);
+    assert.ok(q.prompt.en.includes(q.model.distance+' ') && q.prompt.en.includes(direction+' A'));
+    assert.deepEqual(q.contract.point,b);
+    assert.equal(markAnswer(q.contract,q.answer).status,'correct');
+    const opposite=a.map((n,j)=>2*n-b[j]);
+    assert.equal(markAnswer(q.contract,opposite.join(',')).status,'incorrect');
+    assert.match(coordinateFeedback(q,opposite.join(',')).en,/other side/);
+    assert.deepEqual(labelNames(coordinateDiagram(q.diagram)),['A']);
+    assert.deepEqual(labelNames(coordinateDiagram(q.diagram,'zh',true)),['A','B']);
+    scales.add(tick);directions.add(direction);signs.add(Math.sign(a[axis]*b[axis]));
+  }
+  assert.deepEqual([...scales].sort(),[0.5,1,2]);assert.equal(directions.size,4);assert.equal(signs.size,3);
+  const q=generate('RC09','coordinates-26-187:8');
+  assert.equal(q.diagram.tick,0.5);assert.deepEqual(q.contract.point,[2,-1.5]);
+  for(const lang of ['en','zh']){
+    const html=coordinatePlotControl(q,q.answer,lang);
+    assert.ok(html.includes('value="(2, -1.5)"') && html.includes(lang==='zh'?'已標示 B':'B plotted at'));
+    assert.match(coordinatePlotControl(q,'(1.25, 0)',lang),/data-rc-selection visibility="hidden"/);
+  }
+});
+
+test('the enclosing rectangle partitions exactly into the sloping garden and three right triangles',()=>{
+  const area=(a,b,c)=>Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;
+  const orientations=new Set(),fractions=new Set();
+  for(let i=0;i<500;i++){
+    const q=make('RC10',i),[a,b,c]=q.model.points,[k,l,m]=q.model.corners;
+    for(const [p,r] of [[a,b],[b,c],[c,a]])assert.ok(p[0]!==r[0] && p[1]!==r[1]);
+    assert.ok([...q.model.points,...q.model.corners].flat().every(n=>Math.abs(n)<=4));
+    const box=distance(a,k)*distance(a,m);
+    const pieces=[[a,k,b],[b,l,c],[c,m,a]].map(([p,v,r])=>{
+      const dot=(p[0]-v[0])*(r[0]-v[0])+(p[1]-v[1])*(r[1]-v[1]);
+      assert.ok(dot===0);
+      return area(p,v,r);
+    });
+    assert.equal(Number(q.answer),area(a,b,c));assert.equal(Number(q.answer)+pieces.reduce((x,y)=>x+y),box);
+    assert.equal(markAnswer(q.contract,String(area(a,b,c))).status,'correct');
+    assert.match(coordinateFeedback(q,String(box)).en,/enclosing rectangle/);
+    assert.match(q.solution.zh,/AKB.*BLC.*CMA/);
+    assert.deepEqual(labelNames(coordinateDiagram(q.diagram)),['A','B','C']);
+    assert.deepEqual(labelNames(coordinateDiagram(q.diagram,'zh',true)),['A','B','C','K','L','M']);
+    orientations.add([Math.sign(l[0]-a[0]),Math.sign(l[1]-a[1]),k[0]===a[0]].join());fractions.add(Number(q.answer)%1);
+  }
+  assert.equal(orientations.size,8);assert.equal(fractions.size,2);
+});
+
+test('a reference pair determines the same translation for B in either question direction',()=>{
+  const variants=new Set();
+  for(let i=0;i<500;i++){
+    const q=make('RC11',i),m=q.model;
+    const delta=m.referenceImage.map((n,j)=>n-m.reference[j]);
+    assert.deepEqual(m.image.map((n,j)=>n-m.original[j]),delta);
+    const given=m.inverse?m.image:m.original;
+    const expected=given.map((n,j)=>n+(m.inverse?-1:1)*delta[j]);
+    assert.deepEqual(q.contract.point,expected);
+    assert.equal(markAnswer(q.contract,expected.join(',')).status,'correct');
+    assert.match(coordinateFeedback(q,given.map((n,j)=>2*n-expected[j]).join(',')).zh,/方向相反/);
+    assert.equal(new Set([m.reference,m.referenceImage,m.original,m.image].map(p=>p.join())).size,4);
+    assert.ok([m.reference,m.referenceImage,m.original,m.image].flat().every(n=>Math.abs(n)<=4));
+    const pupil=coordinateDiagram(q.diagram),key=coordinateDiagram(q.diagram,'zh',true);
+    assert.deepEqual(labelNames(pupil),['A','A′',m.inverse?'B′':'B']);assert.deepEqual(labelNames(key),['A','A′','B','B′']);
+    assert.equal((pupil.match(/class="rc-arrow"/g)||[]).length,1);assert.equal((key.match(/class="rc-arrow"/g)||[]).length,2);
+    variants.add([m.inverse,delta[0]===0?'vertical':delta[1]===0?'horizontal':'diagonal'].join());
+  }
+  assert.equal(variants.size,6);
+});
+
+test('saved eight-family worksheets keep their identities and old visits only expose original examples',async()=>{
+  const hashes={en:'7f87172481295b93c11fd3a0250e240a025538d21695ba98c769a19b3e759955',zh:'91c98d739c924d81a54d649191de8570ec7bd3ed7ce39a7978d639c3ae81c5af'};
+  for(const lang of ['en','zh']){
+    const paper=createPaper(ids.slice(0,8),'coordinate-sheet',8,lang);
+    assert.equal(await identity(validatePaper(paper)),hashes[lang]);
+  }
+  for(const lesson of coordinateLessons){
+    const visit='lesson:'+lesson.id+':v';
+    const old=recordedCoordinateExamples([visit+'1']),current=recordedCoordinateExamples([visit+(lesson.studyVersion||1)]);
+    assert.ok(old.every(q=>!['RC09','RC10','RC11'].includes(q.id)));
+    for(const q of old)assert.ok(current.some(v=>v.exposureKey===q.exposureKey));
+    for(const q of coordinateLessonExamples(lesson))assert.ok(current.some(v=>v.exposureKey===q.exposureKey));
+  }
+  const mirrorKeys=recordedCoordinateExamples(['lesson:RC-L5:v2']).map(q=>q.exposureKey);
+  for(const k of coordinateMirrors){
+    const q=coordinateMirrorExample(k),[x,y]=q.diagram.image;
+    assert.equal((x+q.diagram.original[0])/2,k);assert.equal(y,1);
+    assert.ok(mirrorKeys.includes(q.exposureKey));
+  }
+  assert.throws(()=>coordinateMirrorExample(3),/mirror line/);
+});
+
+test('bilingual coordinate paper titles follow the lesson and preserve teacher edits',()=>{
+  const titles=[coordinateUnitTitle,...coordinateLessons.map(l=>l.title)];
+  for(const {families:subset,title} of [...coordinateLessons,{families:ids,title:coordinateUnitTitle}]){
+    const p=createPaper(subset,'lesson-paper',subset.length,'en');p.title=title.en;
+    assert.equal(localizedPaperTitle(p,'zh','RC',titles),title.zh);
+    assert.deepEqual(p.items.map(i=>i.question.id),subset);
+    p.title='Class 1A';assert.equal(localizedPaperTitle(p,'zh','RC',titles),'Class 1A');
   }
 });

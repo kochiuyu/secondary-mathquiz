@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Polygons review v0.39.0
+# Secondary MathQuiz · S1 Rectangular coordinates review v0.40.0
 
-The app contains 168 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 20 has six lessons and twelve question types. Pupils test the regularity of tiles, find a reflex interior angle and decide whether repeated turns form a convex regular polygon. The Foundation, mixed and lesson worksheets have worked keys in English and Traditional Chinese. [Unit 20 review](../planning/topics/polygons.md).
+The app contains 171 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 26 has six lessons and eleven question types. Pupils plot missing endpoints on scaled grids, find the area of a triangle with three sloping sides, and infer a translation from corresponding points. Each lesson and the full topic have English and Traditional Chinese pupil sheets and worked keys. [Unit 26 review](../planning/topics/coordinates.md).
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#polygons. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#coordinates. The portable HTML also opens directly.
 
 Development commands:
 
@@ -10,6 +10,7 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
+    node tools/proof-coordinates.mjs <output-directory>
     node tools/proof-polygons.mjs <output-directory>
     node tools/proof-angles.mjs <output-directory>
     node tools/proof-equations.mjs <output-directory>
@@ -26,6 +27,6 @@ The earlier inequality checkpoint passed 154 Node tests, both bundle syntax chec
 
 LI07 uses direct model-selection choices; LI08 uses the existing exact number-literal answer contract. A nonnegative whole count is not a real half-line. Written modelling/neighbor checks require manual review. Historical family versions, snapshots, backup schema 1 and paper schema 1 remain supported. All official classifications, source wording, prerequisites and coverage states are unchanged.
 
-The geometry worksheet checks print the Unit 19 and Unit 20 samples in both languages and check the A4 pages, headings and worked solutions. Physical printing, native keyboard/zoom, spoken output and independent content/classroom review remain pending.
+The geometry worksheet checks print the Unit 19, Unit 20 and Unit 26 samples in both languages and check the A4 pages, headings and worked solutions. Physical printing, native keyboard/zoom, spoken output and independent content/classroom review remain pending.
 
 Foundation Unit 10 now includes [scientific notation and scale](planning/release-scientific-notation-v1.md): exact ordinary/scientific conversions, same-unit comparisons, retained language-independent drafts and form-aware feedback. The [binary and denary lesson](planning/release-binary-v1.md) is a separate Non-foundation route. [Hexadecimal](planning/release-hexadecimal-v1.md) is available as separate optional Enrichment. Neither is part of default Foundation practice.

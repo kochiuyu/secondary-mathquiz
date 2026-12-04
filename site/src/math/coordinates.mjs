@@ -12,7 +12,10 @@ export const coordinateFamilies = [
   ['RC05', 3, 'number', 'Find an area by filling a missing piece', '用填補法求面積'],
   ['RC06', 4, 'ordered-pair', 'Translate a point or trace it back', '平移一點或找回原來的點'],
   ['RC07', 4, 'ordered-pair', 'Reflect a point in a horizontal or vertical line', '把點對水平線或鉛垂線作反射'],
-  ['RC08', 4, 'ordered-pair', 'Turn a point about the origin', '把點繞原點旋轉']
+  ['RC08', 4, 'ordered-pair', 'Turn a point about the origin', '把點繞原點旋轉'],
+  ['RC09', 2, 'ordered-pair', 'Plot the other end of a measured segment', '按已知長度和方向標示另一端點'],
+  ['RC10', 3, 'number', 'Find the area of a triangle with three sloping sides', '求三邊均傾斜的三角形面積'],
+  ['RC11', 4, 'ordered-pair', 'Infer a translation and apply it to another point', '由一對對應點推算另一點的平移']
 ].map(([id, objective, contract, en, zh]) => ({
   id, topic: 'js-26', objective: `JS-26-${objective}`, contract, title: coordinateText(en, zh),
   classification: 'foundation', version: 1, state: 'implemented-author-draft'
@@ -160,6 +163,82 @@ function rcTransformTask(id, pick) {
   };
 }
 
+function rcEndpointTask(pick) {
+  const tick = pick([0.5, 1, 2]), vertical = pick([false, true]), axis = vertical ? 1 : 0;
+  const grid = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+  const start = pick(grid), finish = pick(grid.filter(n => Math.abs(n - start) >= 2)), fixed = pick(grid);
+  const at = n => vertical ? [fixed * tick, n * tick] : [n * tick, fixed * tick];
+  const a = at(start), b = at(finish), distance = Math.abs(finish - start) * tick;
+  const direction = vertical ? (finish > start ? ['above','上方'] : ['below','下方'])
+    : (finish > start ? ['to the right of','右方'] : ['to the left of','左方']);
+  const moving = vertical ? 'y' : 'x', unchanged = vertical ? 'x' : 'y';
+  const calculation = `${a[axis]} ${finish > start ? '+' : '−'} ${distance} = ${b[axis]}`;
+  return {
+    model: {a, b, tick, vertical, distance}, diagram: {type:'coordinate-grid', kind:'endpoint', tick, a, b},
+    target: b, exposureKey: `RC09:${tick}:${a}:${b}`,
+    prompt: coordinateText(`A is at ${coordinatePair(a)}. B is ${distance} ${distance === 1 ? 'unit' : 'units'} ${direction[0]} A on the same ${vertical ? 'column' : 'row'}. Plot B and explain how you used the grid scale.`,
+      `A 的坐標是 ${coordinatePair(a)}。B 與 A 在同一${vertical ? '鉛垂線' : '水平線'}上，並在 A 的${direction[1]} ${distance} 個單位處。標示 B，並說明你怎樣運用方格的刻度。`),
+    hint: coordinateText('Start at A. Divide the given distance by the units per grid interval, then move in the stated direction.', '從 A 出發。把已知距離除以每格代表的單位數，再沿指定方向數格。'),
+    solution: coordinateText(`Each interval is ${tick} ${tick === 1 ? 'unit' : 'units'}, so move ${distance} ÷ ${tick} = ${Math.abs(finish-start)} intervals. The ${unchanged}-coordinate stays at ${a[1-axis]}. The new ${moving}-coordinate is ${calculation}, so B is at ${coordinatePair(b)}.`,
+      `每格代表 ${tick} 個單位，因此要移動 ${distance} ÷ ${tick} = ${Math.abs(finish-start)} 格。${unchanged} 坐標維持 ${a[1-axis]}，新的 ${moving} 坐標為 ${calculation}，所以 B 的坐標是 ${coordinatePair(b)}。`),
+    reasonRubric: coordinateText('Show the conversion from distance to intervals and keep the other coordinate fixed.', '列出把距離換算成格數的算式，並指出不變的坐標。')
+  };
+}
+
+function rcEnclosedTriangle(pick) {
+  const w = pick([4,5,6,7]), h = pick([4,5,6,7]);
+  const inside = size => Array.from({length:size-3}, (_,i) => i+2);
+  const i = pick(inside(w)), j = pick(inside(h));
+  const x0 = pick(Array.from({length:9-w}, (_,k) => k-4)), y0 = pick(Array.from({length:9-h}, (_,k) => k-4));
+  const flipX = pick([false,true]), flipY = pick([false,true]), swap = pick([false,true]);
+  const at = ([x,y]) => {
+    const a = x0 + (flipX ? w-x : x), b = y0 + (flipY ? h-y : y);
+    return swap ? [b,a] : [a,b];
+  };
+  const points = [[0,0],[w,j],[i,h]].map(at), corners = [[w,0],[w,h],[0,h]].map(at);
+  const [p,q,r] = [w*j/2,(w-i)*(h-j)/2,i*h/2], area = w*h - p - q - r;
+  const vertices = points.map((point,k) => 'ABC'[k]+coordinatePair(point)).join(', ');
+  const dimensions = [`${w},${h},${i},${j}`,`${h},${w},${j},${i}`].sort()[0];
+  return {
+    model:{points,corners}, diagram:{type:'coordinate-grid',kind:'enclosed-area',points,corners},
+    answer:String(area), answerUnit:coordinateText('square units','平方單位'), exposureKey:'RC10:'+dimensions,
+    prompt:coordinateText(`A triangular garden has vertices ${vertices}. All three sides are sloping. Find its area in square units using horizontal and vertical lengths. Show how you split or complete the diagram.`,
+      `三角形花圃的頂點為 ${vertices}，三條邊均傾斜。利用水平和鉛垂長度求花圃的面積，以平方單位作答，並畫出分割或填補的方法。`),
+    hint:coordinateText('Draw the smallest rectangle with horizontal and vertical sides that contains the triangle. Find the area outside the garden at each of its three unused corners.', '畫出剛好包圍三角形、各邊水平或鉛垂的最小長方形。求花圃外三個角落的面積。'),
+    solution:coordinateText(`Complete rectangle AKLM. Its area is ${w} × ${h} = ${w*h}. The three right triangles outside the garden have areas AKB = ${w} × ${j} ÷ 2 = ${p}, BLC = ${w-i} × ${h-j} ÷ 2 = ${q}, and CMA = ${i} × ${h} ÷ 2 = ${r}. The garden covers ${w*h} − ${p} − ${q} − ${r} = ${area} square units.`,
+      `把圖形補成長方形 AKLM，其面積為 ${w} × ${h} = ${w*h}。花圃外三個直角三角形的面積分別為：AKB 是 ${w} × ${j} ÷ 2 = ${p}，BLC 是 ${w-i} × ${h-j} ÷ 2 = ${q}，CMA 是 ${i} × ${h} ÷ 2 = ${r}。花圃的面積為 ${w*h} − ${p} − ${q} − ${r} = ${area} 平方單位。`),
+    reasonRubric:coordinateText('Show the rectangle and all three corner areas, or a valid dissection. Use perpendicular lengths for each triangle.', '畫出外接長方形並計算三個角落的面積，或採用其他正確的分割法。各三角形的底和高須互相垂直。')
+  };
+}
+
+function rcInferredTranslation(pick) {
+  const delta = pick([[2,0],[-2,0],[0,2],[0,-3],[2,-1],[-1,3],[1,2],[-2,-2],[-3,1],[1,-2]]);
+  const [dx,dy] = delta, possible = [];
+  for (let x=-4; x<=4; x++) for (let y=-4; y<=4; y++) {
+    if (Math.abs(x+dx)<=4 && Math.abs(y+dy)<=4) possible.push([x,y]);
+  }
+  const reference = pick(possible), [ax,ay] = reference;
+  // Keep the parallel paths apart so every labelled point is legible on paper.
+  const original = pick(possible.filter(([x,y]) => Math.abs(dx*(y-ay)-dy*(x-ax)) >= 2*Math.hypot(dx,dy)));
+  const translate = ([x,y]) => [x+dx,y+dy], referenceImage = translate(reference), image = translate(original);
+  const inverse = pick([false,true]), given = inverse ? image : original, target = inverse ? original : image;
+  const known = inverse ? 'B′' : 'B', unknown = inverse ? 'B' : 'B′';
+  const model = {reference,referenceImage,original,image,inverse,delta};
+  const subtraction = (after,before) => `${after} − ${before < 0 ? '('+before+')' : before}`;
+  const change = (before,amount) => `${before} ${amount < 0 ? '−' : '+'} ${Math.abs(amount)}`;
+  const sign = inverse ? -1 : 1;
+  return {
+    model, diagram:{type:'coordinate-grid',kind:'infer-translation',...model}, target,
+    exposureKey:`RC11:${delta}:${given}:${inverse}`,
+    prompt:coordinateText(`A translation moves A${coordinatePair(reference)} to A′${coordinatePair(referenceImage)}. The same translation moves B to B′. Given ${known}${coordinatePair(given)}, find ${unknown} and explain your two coordinate changes.`,
+      `平移把 A${coordinatePair(reference)} 移至 A′${coordinatePair(referenceImage)}，並把 B 移至 B′。已知 ${known}${coordinatePair(given)}，求 ${unknown} 的坐標，並說明兩個坐標的變化。`),
+    hint:coordinateText('Compare the x-coordinates of A and A′, then their y-coordinates. Decide whether to apply those changes or reverse them.', '先比較 A 和 A′ 的 x 坐標，再比較 y 坐標。判斷應沿相同方向平移還是反向還原。'),
+    solution:coordinateText(`From A to A′ the horizontal change is ${subtraction(referenceImage[0],ax)} = ${dx} and the vertical change is ${subtraction(referenceImage[1],ay)} = ${dy}. ${inverse ? 'Reverse both changes from B′' : 'Apply the same changes to B'}. This gives ${unknown} = (${change(given[0],sign*dx)}, ${change(given[1],sign*dy)}) = ${coordinatePair(target)}.`,
+      `由 A 至 A′，橫向位移為 ${subtraction(referenceImage[0],ax)} = ${dx}，鉛垂位移為 ${subtraction(referenceImage[1],ay)} = ${dy}。${inverse ? '從 B′ 把兩個位移反向還原' : '從 B 作相同的平移'}，得到 ${unknown} = (${change(given[0],sign*dx)}, ${change(given[1],sign*dy)}) = ${coordinatePair(target)}。`),
+    reasonRubric:coordinateText('Find both signed changes from the reference pair and apply them in the direction required.', '由一對已知對應點找出兩個有向位移，再按題目所需的方向運用。')
+  };
+}
+
 export function generateCoordinate(id, seed, version = 1) {
   const family = coordinateFamilies.find(f => f.id === id);
   if (version !== 1 || !family || typeof seed !== 'string' || seed.length > 80) throw Error('Coordinate question or version unavailable.');
@@ -168,6 +247,9 @@ export function generateCoordinate(id, seed, version = 1) {
   if (id === 'RC01' || id === 'RC02') fields = rcPointTask(id, pick);
   else if (id === 'RC03') fields = rcLengthTask(pick);
   else if (id === 'RC04' || id === 'RC05') fields = rcAreaTask(id, pick);
+  else if (id === 'RC09') fields = rcEndpointTask(pick);
+  else if (id === 'RC10') fields = rcEnclosedTriangle(pick);
+  else if (id === 'RC11') fields = rcInferredTranslation(pick);
   else fields = rcTransformTask(id, pick);
   const {target, ...question} = fields;
   const contract = target ? {type:'ordered-pair', point:target} : {type:'number', answer:question.answer, form:'number-literal'};
@@ -177,6 +259,18 @@ export function generateCoordinate(id, seed, version = 1) {
 
 export function coordinateFeedback(q, input) {
   if (!q.id.startsWith('RC')) return null;
+  if (q.id === 'RC09') {
+    const {a,b} = q.model, opposite = a.map((n,i) => 2*n-b[i]);
+    if (markCoordinatePair({point:opposite},input).status === 'correct') return coordinateText('That endpoint is the right distance from A on the other side. Check the direction given for B.', '這個端點與 A 的距離正確，但在 A 的另一側。再看 B 的指定方向。');
+  }
+  if (q.id === 'RC10') {
+    const [a] = q.model.points, l = q.model.corners[1], whole = Math.abs((l[0]-a[0])*(l[1]-a[1]));
+    if (Number(input) === whole) return coordinateText('That is the area of the enclosing rectangle. Which three corner regions lie outside ABC?', '這是整個外接長方形的面積。哪三個角落在三角形 ABC 外？');
+  }
+  if (q.id === 'RC11') {
+    const m = q.model, wrong = (m.inverse ? m.image : m.original).map((n,i) => n + (m.inverse ? 1 : -1)*m.delta[i]);
+    if (markCoordinatePair({point:wrong},input).status === 'correct') return coordinateText('You followed the translation in the opposite direction. Check whether the question gives B or its image B′.', '你的平移方向相反。先看已知的是 B 還是它的像 B′。');
+  }
   if (q.contract.type === 'ordered-pair') {
     const [x,y] = q.contract.point;
     if (x !== y && markCoordinatePair({point:[y,x]},input).status === 'correct') return coordinateText('The coordinates are in reverse order. Read the horizontal position first, then the vertical position.', '兩個坐標的次序相反。先看橫向位置，再看鉛垂位置。');

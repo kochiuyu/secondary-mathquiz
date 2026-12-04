@@ -1,8 +1,9 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=ca054f9c923a';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=6589fb60fc71';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
+import {coordinateLessons, coordinateUnitTitle} from '../src/lessons/coordinates.mjs';
 import {polygonLessons, polygonPaperTitles} from '../src/lessons/polygons.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -960,8 +961,8 @@ document.querySelector('#run').addEventListener('click',async()=>{
    }
    await go('coordinates','[data-action="coordinates-check"]:not([data-lesson])');
    click('[data-action="coordinates-check"]');
-   await waitFor(()=>appDocument()?.querySelector('#answer-input')&&latestSession().items[0].id==='RC01','eight coordinate families');
-   assert(latestSession().items.map(q=>q.id).join()==='RC01,RC02,RC03,RC04,RC05,RC06,RC07,RC08','S1 coordinate check has incorrect scope');
+   await waitFor(()=>appDocument()?.querySelector('#answer-input')&&latestSession().items[0].id==='RC01','eleven coordinate families');
+   assert(latestSession().items.map(q=>q.id).join()==='RC01,RC02,RC03,RC04,RC05,RC06,RC07,RC08,RC09,RC10,RC11','S1 coordinate check has incorrect scope');
    const reading=latestSession().items[0];
    checkAnswer('（2，）');
    assert(el('.feedback').textContent.includes('逗號')&&!latestSession().responses[0].attempts.length,'Invalid ordered pair counted or feedback untranslated');
@@ -994,18 +995,34 @@ document.querySelector('#run').addEventListener('click',async()=>{
    el('#answer-form').requestSubmit();
    assert(latestSession().responses[1].attempts.at(-1).status==='correct','Plotted point was rejected');
    assert(appDocument().documentElement.scrollWidth<=391,'Plot controls overflow at 390px');
-   for(let i=2;i<8;i++){
+   for(let i=2;i<11;i++){
     click('[data-action="next"]');
     const q=latestSession().items[i];
+    if(q.id==='RC09'){
+     assert(el(field).value==='' && el('[data-rc-label="A"]'), 'Given endpoint or blank answer missing');
+     click('[data-rc-move="origin"]');
+     for(const [axis,value] of q.contract.point.entries()){
+      const direction=axis===0?(value<0?'left':'right'):(value<0?'down':'up');
+      for(let j=0;j<Math.abs(value/q.diagram.tick);j++)click('[data-rc-move="'+direction+'"]');
+     }
+     click('[data-action="language"]');
+     await reloadApplication();
+     assert(el(field).value===q.answer && el('#rc-plot-status').textContent.includes('已標示 B'), 'Endpoint draft lost its scale or label');
+     click('[data-action="language"]');
+     input('#reason-input','I converted the distance to grid intervals.');
+     el('#answer-form').requestSubmit();
+     assert(latestSession().responses[i].attempts.at(-1).status==='correct','Plotted endpoint was rejected');
+     continue;
+    }
     const value=q.contract.type==='ordered-pair'?q.answer.replace('(','（').replace(',','，').replace(')','）'):q.answer;
     checkAnswer(value,'I used the labelled grid.');
     assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rejected coordinate answer '+q.id);
    }
    click('[data-action="next"]');
    await waitFor(()=>appDocument()?.querySelector('#main a[href="#coordinates"]')&&!!latestSession().completedAt,'coordinate results');
-   assert(el('.metric').textContent.includes('8 / 8'),'Incorrect coordinate total');
+   assert(el('.metric').textContent.includes('11 / 11'),'Incorrect coordinate total');
    frame.width='1120';
-   return 'Six bilingual mobile lessons and eight submitted families, including ordered-pair feedback, arrow and pointer plotting, persistence and results.';
+   return 'Six bilingual mobile lessons and eleven submitted families, including ordered-pair feedback, arrow and pointer plotting, persistence and results.';
   });
   await step('A64', async () => {
    await go('coordinates','[data-action="coordinates-paper"]:not([data-lesson])');
@@ -1018,7 +1035,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
     await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'coordinate paper identity');
     for(const key of [false,true]){
      if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
-     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .coordinate-figure').length===8 && appDocument().querySelectorAll('#paper-pages .solution').length===(key?8:0),'coordinate preview mode');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .coordinate-figure').length===11 && appDocument().querySelectorAll('#paper-pages .solution').length===(key?11:0),'coordinate preview mode');
      const printFrame=document.createElement('iframe');
      printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
      printFrame.srcdoc=printableDocument(spec,digest,key);
@@ -1027,8 +1044,13 @@ document.querySelector('#run').addEventListener('click',async()=>{
       await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'coordinate printable document');
       const doc=printFrame.contentDocument;
       await doc.fonts.ready;
-      assert(doc.querySelectorAll('.coordinate-figure').length===8,'Printed coordinate question missing');
+      assert(doc.querySelectorAll('.coordinate-figure').length===11,'Printed coordinate question missing');
       assert(!!doc.querySelector('[data-kind="plot"] [data-rc-label="P"]')===key,'Student/key plotting grid incorrect');
+      const labels = kind => [...doc.querySelectorAll('[data-kind="'+kind+'"] [data-rc-label]')].map(e=>e.dataset.rcLabel).join(',');
+      assert(labels('endpoint')===(key?'A,B':'A'),'Endpoint B appears on the wrong sheet');
+      assert(labels('enclosed-area')===(key?'A,B,C,K,L,M':'A,B,C'),'Enclosing rectangle appears on the wrong sheet');
+      const translation=spec.items.find(i=>i.question.id==='RC11').question.model;
+      assert(labels('infer-translation')===(key?'A,A′,B,B′':translation.inverse?'A,A′,B′':'A,A′,B'),'Inferred translation gives away or omits a point');
       for(const page of doc.querySelectorAll('.paper-page')){
        const rect=page.getBoundingClientRect(), footer=page.querySelector('.paper-footer');
        assert(Math.abs(rect.height-297*96/25.4)<2 && Math.abs(rect.width-210*96/25.4)<2,'Coordinate page grew outside A4');
@@ -1043,7 +1065,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
      } finally {printFrame.remove();}
     }
    }
-   return 'Eight matched questions with student plotting grids and worked keys in English and Traditional Chinese. '+measured+' A4 HTML pages measured.';
+   return 'Eleven matched questions with student plotting grids and worked keys in English and Traditional Chinese. '+measured+' A4 HTML pages measured.';
   });
 await step('A65', async () => {
    const card='#catalogue-grid [href="#topic/js-28"]';
@@ -2119,6 +2141,45 @@ await step('A67',async()=>{
     assert(el('#answer-input').value === q.answer && el('#reason-input').value.includes('540°'), 'Reflex answer or reason lost on reload');
    } finally { frame.width = '1120'; }
    return 'Seven Foundation and twelve mixed families, six bilingual lesson papers, exact compass arcs, closing turns, saved reasons and custom titles checked.';
+  });
+  await step('A85', async () => {
+   frame.width='390';
+   try {
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const lesson of coordinateLessons){
+      const button='[data-action="coordinates-paper"][data-lesson="'+lesson.id+'"]';
+      await go('lesson/'+lesson.id,button);
+      if(lesson.id==='RC-L2'){
+       assert(el('[data-kind="endpoint"]').textContent.includes('0.5'),'Missing worked half-unit example');
+      }
+      if(lesson.id==='RC-L5'){
+       el('#rc-mirror-result').closest('details').open=true;
+       for(const [line,x] of [[-2,-2],[-1,0],[0,2],[1,4]]){
+        change('#rc-mirror',String(line));
+        assert(el('#rc-mirror-result p').textContent.includes('P′ = ('+x+', 1)'), 'Incorrect mirror image');
+        assert(el('#rc-mirror-result svg').querySelectorAll('[data-rc-label]').length===(line===-2?1:2),'Coincident mirror points mislabelled');
+        assert(!el('#rc-mirror-prompt').querySelector('[data-rc-label="P′"]'),'Prompt reveals reflected point');
+       }
+       click('[data-action="language"]');
+       assert(el('#rc-mirror').value==='1','Mirror line lost on language switch');
+       click('[data-action="language"]');
+      }
+      click(button);
+      await waitFor(()=>currentProfile().paper?.title===lesson.title[lang] && appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang], 'coordinate lesson paper title');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong lesson worksheet contents');
+      change('#paper-lang', lang==='zh'?'en':'zh');
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang==='zh'?'en':'zh'],'translated lesson title');
+     }
+    }
+    await go('coordinates','[data-action="coordinates-paper"]');click('[data-action="coordinates-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===coordinateUnitTitle.zh,'Unit 26 worksheet title');
+    input('#paper-title','Class 1B');change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Class 1B','preserved teacher title');
+    await go('topic/js-26','[data-action="start-topic"][data-topic="js-26"]');click('[data-action="start-topic"][data-topic="js-26"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form') && latestSession().items.length===11,'complete Unit 26 catalogue practice');
+   } finally {frame.width='1120';}
+   return 'Both languages, six lesson worksheets, teacher-entered titles, four movable mirrors and the full catalogue practice.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

@@ -44,6 +44,16 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
      const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
      const heading=number+'.'+prefix;
      assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
+     if(item.question.id.startsWith('RC')){
+      const q=item.question, printed=value=>raw.includes(compact(value))||text.includes(compact(value));
+      assert.equal(printed(q.solution[lang]),key,name+' worked coordinate solution for '+q.id);
+      const captions={
+       RC09:lang==='en'?['Start at A to plot B.','the required endpoint B.']:['從 A 出發標示 B。','所求端點 B。'],
+       RC10:lang==='en'?['The shaded garden is triangle ABC.','The dashed rectangle AKLM']:['陰影部分是三角形 ABC。','虛線顯示外接長方形 AKLM。'],
+       RC11:lang==='en'?['The arrow shows the given displacement',q.model.inverse?'the reverse move from B′ to B.':'The two arrows show the same displacement']:['箭咀表示由 A 至 A′ 的已知位移。',q.model.inverse?'由 B′ 反向還原至 B。':'兩個箭咀表示由 A 至 A′']
+      };
+      if(captions[q.id])assert.ok(printed(captions[q.id][key?1:0]),name+' figure caption for '+q.id);
+     }
      if(item.question.id.startsWith('PG')){
       const q=item.question, printed=value=>raw.includes(compact(value))||text.includes(compact(value));
       if(key)assert.ok(printed(q.solution[lang]),name+' worked polygon solution for '+q.id);
