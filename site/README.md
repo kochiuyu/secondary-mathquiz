@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Using percentages review v0.34.0
+# Secondary MathQuiz · S1 Rates, ratios and proportions review v0.35.0
 
-153 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 5 has four lessons and eleven question sets. Pupils compare Hong Kong sale signs, find the change needed to return to a starting value and track repeated growth or depreciation. Each lesson and the full topic have English and Traditional Chinese worksheets and worked keys. [Unit 5 review](../planning/topics/percentages.md).
+156 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 6 has four lessons and eleven question sets. Pupils enter a simplest three-term ratio, solve a one-unknown proportion, and use a reference length to work out a map scale. Each lesson and the full topic have English and Traditional Chinese worksheets and worked keys. [Unit 6 review](../planning/topics/ratios.md).
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#percentages. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#ratios. The portable HTML also opens directly.
 
 Development commands:
 
@@ -10,6 +10,7 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
+    node tools/proof-ratios.mjs <output-directory>
     node tools/proof-percentages.mjs <output-directory>
     node tools/make-inequality-context-samples.mjs
     node tools/run-headless-qa.mjs --inequality-contexts

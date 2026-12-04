@@ -186,18 +186,18 @@ test('percentage lessons, exact eleven-family check, reviewed reasons, bilingual
 
 
 
-test('rate/ratio lessons, exact eight-family check, reviewed reasons, bilingual drafts and paper integrate',async()=>{
+test('rate/ratio lessons, exact eleven-family check, reviewed reasons, bilingual drafts and paper integrate',async()=>{
  const current=()=>JSON.parse(memory.get(PREFIX+JSON.parse(memory.get(PREFIX+'profiles')).active));
  if(document.documentElement.lang!=='en')await click('language');
  location.hash='topic/js-6';assert.match(root.innerHTML,/Learn rates, ratios and proportions/);
  location.hash='ratios';assert.match(root.innerHTML,/What are you comparing/);
  for(const id of ['RP-L1','RP-L2','RP-L3','RP-L4']){location.hash='lesson/'+id;assert.match(root.innerHTML,/ratios-lesson-check/);assert.ok(current().studied.includes('lesson:'+id+':v1'));}
- await click('ratios-lesson-practice',{lesson:'RP-L3'});assert.match(location.hash,/#learn\//);assert.ok(current().sessions.at(-1).items.every(q=>['RP05','RP06','RP07'].includes(q.id)));
- location.hash='ratios';await click('ratios-check');const id=current().sessions.at(-1).id;assert.equal(current().sessions.at(-1).items.length,8);
+ await click('ratios-lesson-practice',{lesson:'RP-L3'});assert.match(location.hash,/#learn\//);assert.ok(current().sessions.at(-1).items.every(q=>['RP05','RP06','RP07','RP10'].includes(q.id)));
+ location.hash='ratios';await click('ratios-check');const id=current().sessions.at(-1).id;assert.equal(current().sessions.at(-1).items.length,11);
  input('answer-input','answer','simplest');await click('language');assert.match(root.innerHTML,/value="simplest" checked/);await click('language');
- for(let i=0;i<8;i++){const q=current().sessions.at(-1).items[i];submit('answer-form',{answer:q.answer,reason:'Reference quantity and model'});assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'correct');await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[i].manualReview,'self');input('reason-input','reason','Revised reference');assert.equal(current().sessions.at(-1).responses[i].manualReview,null);await click('next');}
- assert.equal(current().sessions.at(-1).id,id);assert.match(root.innerHTML,/8 \/ 8/);assert.match(root.innerHTML,/Keep the units and the fixed condition/);
- location.hash='ratios';await click('ratios-paper');await waitForPaper();assert.equal(current().paper.items.length,8);assert.ok(current().paper.items.every(i=>i.question.id.startsWith('RP')));
+ for(let i=0;i<11;i++){const q=current().sessions.at(-1).items[i];submit('answer-form',{answer:q.answer,reason:'Reference quantity and model'});assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'correct');await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[i].manualReview,'self');input('reason-input','reason','Revised reference');assert.equal(current().sessions.at(-1).responses[i].manualReview,null);await click('next');}
+ assert.equal(current().sessions.at(-1).id,id);assert.match(root.innerHTML,/11 \/ 11/);assert.match(root.innerHTML,/Keep the units and the fixed condition/);
+ location.hash='ratios';await click('ratios-paper');await waitForPaper();assert.equal(current().paper.items.length,11);assert.ok(current().paper.items.every(i=>i.question.id.startsWith('RP')));
  assert.match(node('#paper-pages').innerHTML,/ratio-model/);location.hash='home';assert.match(root.innerHTML,/YOUR PILOT LEARNING PATH/);
 });
 

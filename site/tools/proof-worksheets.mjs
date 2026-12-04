@@ -50,6 +50,20 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
       if(key)expected.push(((prices[0]+prices[1])/100).toFixed(2));
       for(const value of expected)assert.ok(text.includes(compact(value))||raw.includes(compact(value)),name+' receipt on page '+(i+1));
      }
+     if(item.question.diagram?.type==='ratio-link'){
+      const q=item.question,m=q.model;
+      const expected=[lang==='en'?'Match the two B terms':'統一 B 的份數','A:B'+m.left.join(''),'B:C—'+m.right.join('')];
+      if(key)expected.push('A:B:C'+q.answer.split(':').join(''));
+      for(const value of expected)assert.ok(raw.includes(compact(value))||text.includes(compact(value)),name+' linked ratio row '+value);
+     }
+     if(item.question.diagram?.type==='ratio-plan-key'){
+      const q=item.question,m=q.model;
+      const expected=[lang==='en'?'Lengths on the park plan':'公園平面圖的長度',(lang==='en'?'Reference line':'參考線')+m.referenceCm+m.referenceMetres];
+      const pathValues=m.mode==='ground'?[String(m.given),key?q.answer:'']:[key?q.answer:'',String(m.given)];
+      expected.push((lang==='en'?'Path':'小徑')+pathValues.join(''));
+      if(key)expected.push('1:'+100*m.referenceMetres/m.referenceCm);
+      for(const value of expected)assert.ok(raw.includes(compact(value))||text.includes(compact(value)),name+' labelled plan '+value);
+     }
      if(item.question.diagram?.type==='percentage-offers'){
       const {marked,paidA,offB}=item.question.model;
       const expected=[lang==='en'?'Shop offers':'兩店的折扣優惠',percentageSaleSigns[paidA],offB+'% off'];
