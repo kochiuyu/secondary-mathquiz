@@ -1,5 +1,11 @@
 # S1 topic sequence
 
+## Unit 1 classroom trial
+
+The first [Basic computation classroom trial](topics/basic.md#classroom-trial-a) is prepared in English and Traditional Chinese. Its two pupil pages and teacher record address prime factorisation and the difference between the GCD and LCM stopping rules. The final example checks whether a pupil includes non-unit entries from the last row in the LCM.
+
+The next classroom step is to try these pages with a group, record first attempts and any prompted responses, then use the actual findings to decide what to revise or retest. Independent mathematics review, Traditional Chinese review and a physical A4 print can be recorded separately on the same form. All observations are pending.
+
 ## Unit 15 worksheet review
 
 [Errors in measurement](topics/measurement.md) now has eight checked PDFs, covering Foundation and optional enrichment in English and Traditional Chinese. The pupil sheets show the units, and the keys give the calculation, reasoning and marking guidance. The optional trial asks pupils to compare a batch estimate with an independent reference range and explain how they would repeat the measurement.
