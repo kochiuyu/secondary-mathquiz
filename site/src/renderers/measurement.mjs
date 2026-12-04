@@ -26,7 +26,7 @@ function meRectangle(m,lang){
   const caption=z?'長方形板（示意圖）':'Rectangular panel (sketch)';
   return `<figure class="me-rectangle"><figcaption>${caption}</figcaption>
     <svg viewBox="0 0 320 95" width="320" height="95" role="img" aria-label="${escape(l+', '+w)}"><rect x="25" y="30" width="150" height="52" rx="1"/><path d="M25 72h10v10"/><text x="100" y="21" text-anchor="middle">${escape(l)}</text><text class="me-side-label" x="184" y="60">${escape(w)}</text></svg>
-    <p>${z?'長和闊分別取至最接近的':'Round L and W respectively to the nearest'} ${meFormat(m.length.step)} ${u}${z?' 和 ':' and '}${meFormat(m.width.step)} ${u}${z?'，中點向上取。':', with ties rounded up.'}</p></figure>`;
+    <p>${z?'長和闊分別取至最接近的':'L and W were rounded respectively to the nearest'} ${meFormat(m.length.step)} ${u}${z?' 和 ':' and '}${meFormat(m.width.step)} ${u}${z?'，中點向上取。':', with ties rounded up.'}</p></figure>`;
 }
 
 export function measurementWorked(q,lang){
@@ -54,6 +54,7 @@ export function measurementDiagram(q,lang='en',worked=false){
     const rows=[[z?'件數':'Count',String(m.n)],[z?'整批讀數':'Batch reading',`${m.total} ${unit}`],[z?'取至最接近的刻度':'Rounded to nearest',`1 ${unit}`]];
     if(m.reference)rows.push([z?'單件的獨立參考範圍':'Independent range for one item',`${meFormat(m.reference[0])}–${meFormat(m.reference[1])} ${unit}`]);
     body=meRows(card?(z?'一疊相同的硬卡紙':'Stack of identical card sheets'):(z?'一批相同的棋子':'Batch of identical counters'),rows);
+    if(m.kind==='batch')body+=`<p>${z?'說明整批量度對每件物件分攤的捨入誤差有甚麼影響。':'Explain how measuring the whole batch affects the rounding allowance for one item.'}</p>`;
   }
   return `<div class="me-material" data-phase="${worked?'worked':'question'}">${body}${worked&&m.kind!=='reading'?measurementWorked(q,lang):''}</div>`;
 }

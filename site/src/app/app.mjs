@@ -40,7 +40,7 @@ import {presentationUnitTitle, presentationLessons,recordedPresentationExamples}
 import {presentationFamilies,presentationFeedback} from '../math/presentation.mjs';
 import {presentationWorked,pdExploreResult} from '../renderers/presentation.mjs';
 import {presentationHub,presentationLessonView} from './presentation-views.mjs';
-import {measurementLessons,recordedMeasurementExamples} from '../lessons/measurement.mjs';
+import {measurementFoundationTitle,measurementLessons,recordedMeasurementExamples} from '../lessons/measurement.mjs';
 import {measurementFamilies,measurementFeedback} from '../math/measurement.mjs';
 import {measurementWorked,meGraduationResult,meStackResult} from '../renderers/measurement.mjs';
 import {measurementHub,measurementLessonView} from './measurement-views.mjs';
@@ -65,7 +65,7 @@ import {angleHub,angleLessonView} from './angle-views.mjs';
 import {equationLessons,recordedEquationExamples,equationUnitTitle} from '../lessons/equations.mjs';
 import {equationFamilies} from '../math/equations.mjs';
 import {equationHub,equationLessonView} from './equation-views.mjs';
-import {expressionLessons,recordedExpressionExamples,expressionPaperTitle,expressionUnitTitle} from '../lessons/expressions.mjs';
+import {expressionLessons,recordedExpressionExamples,expressionUnitTitle} from '../lessons/expressions.mjs';
 import {expressionFamilies} from '../math/expressions.mjs';
 import {expressionHub,expressionLessonView} from './expression-views.mjs';
 import {signedFeedback} from '../math/signed-feedback.mjs';
@@ -102,6 +102,16 @@ const lessonTopics=[
  {route:'polygons',en:'Polygons',zh:'多邊形',lessons:polygonLessons,families:polygonFamilies},
  {route:'angles',en:'Angles and parallel lines',zh:'角與平行線',lessons:angleLessons},
 ];
+const worksheetTitles={};
+for(const [prefix,unitTitles,lessons] of [
+ ['EX',[expressionUnitTitle],expressionLessons], ['EQ',[equationUnitTitle],equationLessons],
+ ['GE',[angleUnitTitle],angleLessons], ['PG',Object.values(polygonPaperTitles),polygonLessons],
+ ['RC',[coordinateUnitTitle],coordinateLessons], ['OD',[organisationUnitTitle],organisationLessons],
+ ['PD',[presentationUnitTitle],presentationLessons], ['CT',[centralUnitTitle],centralLessons],
+ ['IQ',[inquiryUnitTitle],inquiryLessons], ['ME',[measurementFoundationTitle],measurementLessons]
+]){
+ worksheetTitles[prefix]=[...unitTitles,...lessons.map(lesson=>lesson.paperTitle||lesson.title)];
+}
 const authoredLessons=lessonTopics.flatMap(topic=>topic.lessons);
 const authoredFamilies=families.filter(family=>!family.development);
 const t=(en,zh)=>lang==='zh'?zh:en;
@@ -387,23 +397,9 @@ root.addEventListener('change',e=>{
   if(e.target.id==='class-filter'){filters.classification=e.target.value;saveFilters();filterCatalogue();}
   if(e.target.id==='paper-lang'){
    const paper=profile.paper,titleInput=document.querySelector('#paper-title');
-   paper.title=paper.items[0]?.question.id.startsWith('EQ')
-    ?localizedPaperTitle(paper,e.target.value,'EQ',[equationUnitTitle,...equationLessons.map(lesson=>lesson.title)])
-    :paper.items[0]?.question.id.startsWith('GE')
-     ?localizedPaperTitle(paper,e.target.value,'GE',[angleUnitTitle,...angleLessons.map(lesson=>lesson.title)])
-     :paper.items[0]?.question.id.startsWith('PG')
-       ?localizedPaperTitle(paper,e.target.value,'PG',[...Object.values(polygonPaperTitles),...polygonLessons.map(lesson=>lesson.title)])
-       :paper.items[0]?.question.id.startsWith('RC')
-         ?localizedPaperTitle(paper,e.target.value,'RC',[coordinateUnitTitle,...coordinateLessons.map(lesson=>lesson.title)])
-         :paper.items[0]?.question.id.startsWith('OD')
-           ?localizedPaperTitle(paper,e.target.value,'OD',[organisationUnitTitle,...organisationLessons.map(lesson=>lesson.title)])
-           :paper.items[0]?.question.id.startsWith('PD')
-             ?localizedPaperTitle(paper,e.target.value,'PD',[presentationUnitTitle,...presentationLessons.map(lesson=>lesson.title)])
-             :paper.items[0]?.question.id.startsWith('CT')
-               ?localizedPaperTitle(paper,e.target.value,'CT',[centralUnitTitle,...centralLessons.map(lesson=>lesson.title)])
-               :paper.items[0]?.question.id.startsWith('IQ')
-                 ?localizedPaperTitle(paper,e.target.value,'IQ',[inquiryUnitTitle,...inquiryLessons.map(lesson=>lesson.title)])
-                 :expressionPaperTitle(paper,e.target.value);
+   const prefix=paper.items[0].question.id.slice(0,2);
+   const titles=worksheetTitles[prefix];
+   if(titles)paper.title=localizedPaperTitle(paper,e.target.value,prefix,titles);
    if(titleInput)titleInput.value=paper.title;
    paper.lang=e.target.value;save();refreshPaper().catch(err=>error(err.message));
   }
@@ -498,7 +494,8 @@ root.addEventListener('click',async e=>{
     const ids = lesson ? lesson.families : topic.families.filter(defaultFamily).map(f => f.id);
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
-      profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation','presentation','central-tendency'].includes(topic.route) ? ids.length : count, lang);
+      profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation','presentation','central-tendency','measurement'].includes(topic.route) ? ids.length : count, lang);
+      if (topic.route === 'measurement') profile.paper.title = (lesson?.paperTitle || lesson?.title || measurementFoundationTitle)[lang];
       if (topic.route === 'inquiry') profile.paper.title = (lesson?.title || inquiryUnitTitle)[lang];
       if (topic.route === 'central-tendency') profile.paper.title = (lesson?.title || centralUnitTitle)[lang];
       if (topic.route === 'presentation') profile.paper.title = (lesson?.title || presentationUnitTitle)[lang];

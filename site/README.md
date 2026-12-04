@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Inquiry and investigation review v0.44.0
+# Secondary MathQuiz · S1 Errors in measurement worksheet review v0.44.1
 
-The app contains 183 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 32 has three S1 investigations and nine reports. Pupils can add a table at different positions, search for all the best gardens beside a wall, and compare queues during matching arrival periods. Each lesson and the full unit have English and Traditional Chinese pupil sheets and worked keys. A teacher reviews the reports. [Unit 32 review](../planning/topics/inquiry.md)
+The app contains 183 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 15 has four lessons. Its eight Foundation question types cover rounded readings, errors and area limits. The two optional tasks use batch measurements. Each lesson has a worksheet in both languages. The `measurement-pdfs` artifact contains eight A4 PDFs, including the pupil papers and worked keys for both routes. [Unit 15 review](../planning/topics/measurement.md)
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#inquiry. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#measurement. The portable HTML also opens directly.
 
 Development commands:
 
@@ -10,6 +10,7 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
+    node tools/proof-measurement.mjs <output-directory>
     node tools/proof-inquiry.mjs <output-directory>
     node tools/proof-organisation.mjs <output-directory>
     node tools/proof-coordinates.mjs <output-directory>

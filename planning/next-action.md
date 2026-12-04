@@ -1,5 +1,11 @@
 # S1 topic sequence
 
+## Unit 15 worksheet review
+
+[Errors in measurement](topics/measurement.md) now has eight checked PDFs, covering Foundation and optional enrichment in English and Traditional Chinese. The pupil sheets show the units, and the keys give the calculation, reasoning and marking guidance. The optional trial asks pupils to compare a batch estimate with an independent reference range and explain how they would repeat the measurement.
+
+All 15 units on the suggested S1 route now have bilingual pupil and teacher PDF checks. The next review step is to try the materials with teachers and pupils, starting with [Unit 1, Basic computation](topics/basic.md). Independent maths and Traditional Chinese review, classroom use and physical prints still require review by people.
+
 ## Unit 32 review
 
 The three S1 investigations now include adding one table where several sides touch, designing a three-sided fence beside a wall, and comparing arrival periods before recommending a queue. Each lesson offers three reports. English and Traditional Chinese pupil sheets and keys cover all nine. [Inquiry and investigation](topics/inquiry.md)

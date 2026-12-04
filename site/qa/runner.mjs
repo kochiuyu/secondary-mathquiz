@@ -1,9 +1,10 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=f231d169eed5';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=4454a89667da';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
 import {inquiryLessons,inquiryUnitTitle} from '../src/lessons/inquiry.mjs';
+import {measurementFoundationTitle,measurementLessons} from '../src/lessons/measurement.mjs';
 import {centralLessons,centralUnitTitle} from '../src/lessons/central-tendency.mjs';
 import {presentationLessons,presentationUnitTitle} from '../src/lessons/presentation.mjs';
 import {organisationLessons, organisationUnitTitle} from '../src/lessons/organisation.mjs';
@@ -1408,9 +1409,12 @@ await step('A67',async()=>{
     for(const lang of ['en','zh']){
      change('#paper-lang',lang);
      const spec=currentProfile().paper,digest=await identity(spec);
+     const title=(optional?measurementLessons[3].paperTitle:measurementFoundationTitle)[lang];
+     assert(spec.title===title&&el('#paper-title').value===title,'Wrong measurement worksheet title');
      await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'measurement worksheet identity');
      function checkSheet(doc,key){
       const questions=doc.querySelectorAll('.paper-question');
+      assert([...doc.querySelectorAll('.paper-header h1')].every(h=>h.textContent===title),'Wrong printed measurement title');
       assert(questions.length===count&&doc.querySelectorAll('.me-material').length===count,'Wrong question or measurement count');
       assert(doc.querySelectorAll('.solution').length===(key?count:0)&&doc.querySelectorAll('.paper-work').length===(key?0:count*6),'Wrong key or working-space mode');
       if(!optional){
@@ -1419,7 +1423,17 @@ await step('A67',async()=>{
        const rectEdge=questions[7].querySelector('rect').getBoundingClientRect().right;
        assert(questions[7].querySelector('.me-side-label').getBoundingClientRect().left>rectEdge,'Width label covers the rectangle');
       }else if(key)assert(questions[1].querySelector('.solution').textContent.includes(lang==='zh'?'全題 4 分需人工評閱':'All 4 marks require manual review'),'Enrichment key missing manual marking guidance');
-      for(const [i,node] of [...questions].entries())assert(node.textContent.includes(spec.items[i].question.prompt[lang]),'Language or supplied prompt changed');
+      for(const [i,node] of [...questions].entries()){
+       const q=spec.items[i].question;
+       assert(node.textContent.includes(q.prompt[lang]),'Language or supplied prompt changed');
+       if(q.options){
+        assert(node.querySelector('ol[type="1"]')?.children.length===q.options.length,'Missing numbered measurement choices');
+        const index=q.options.findIndex(option=>option.id===q.answer);
+        if(key)assert(node.querySelector('.solution').textContent.includes((index+1)+' · '+q.options[index].label[lang]),'Wrong measurement choice in the key');
+       }
+       if(!key&&q.answerUnit)assert(node.querySelector('.paper-answer').textContent.includes('____ '+q.answerUnit[lang]),'Missing answer unit');
+       if(!key&&q.contract.type==='manual')assert(node.querySelector('.paper-answer').textContent.includes(lang==='zh'?'覆核方法':'repeat check'),'Missing investigation conclusion');
+      }
      }
      for(const key of [false,true]){
       if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
@@ -1442,7 +1456,21 @@ await step('A67',async()=>{
      }
     }
    }
-   return 'Foundation and enrichment pupil sheets and worked keys checked in both languages at six working lines. '+measured+' A4 HTML pages measured.';
+   for(const lesson of measurementLessons){
+    const button=`[data-action="measurement-paper"][data-lesson="${lesson.id}"]`;
+    await go('lesson/'+lesson.id,button);click(button);
+    await waitFor(()=>currentProfile().paper?.items[0]?.question.id===lesson.families[0]&&appDocument()?.querySelector('#paper-title'),'measurement lesson worksheet');
+    const authoredTitle=lesson.paperTitle||lesson.title;
+    for(const lang of ['en','zh']){
+     change('#paper-lang',lang);
+     await waitFor(()=>appDocument()?.querySelector('.paper-header h1')?.textContent===authoredTitle[lang],'translated measurement lesson title');
+     assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Repeated or missing measurement lesson question');
+    }
+   }
+   input('#paper-title','Class 1 • measurement');
+   change('#paper-lang','en');
+   await waitFor(()=>appDocument()?.querySelector('.paper-header h1')?.textContent==='Class 1 • measurement','retained custom measurement title');
+   return 'Four lesson worksheets, translated and teacher-edited titles, and separate Foundation and enrichment pupil sheets and keys. '+measured+' A4 HTML pages measured.';
   });
   await step('A71',async()=>{
    const routeCard='#catalogue-grid a[href="#topic/js-29"]';

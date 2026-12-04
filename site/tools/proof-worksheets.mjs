@@ -8,7 +8,7 @@ import {percentageSaleSigns,percentagePeriodValues} from '../src/math/percentage
 import {createPaper,identity,validatePaper} from '../src/papers/paper.mjs';
 import {paginate,printableDocument} from '../src/papers/render.mjs';
 
-export async function proofWorksheets({ids,seed,titles,tag},directory=process.argv[2]){
+export async function proofWorksheets({ids,seed,titles,tag,checkQuestion},directory=process.argv[2]){
  const chrome=process.env.MATHQUIZ_CHROME;
  if(!directory||!chrome)throw Error('Supply an output directory and set MATHQUIZ_CHROME to the print browser.');
  mkdirSync(directory,{recursive:true});
@@ -44,6 +44,10 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
      const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
      const heading=number+'.'+prefix;
      assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
+     if(checkQuestion){
+      const printed=value=>text.includes(compact(value))||raw.includes(compact(value));
+      checkQuestion({question:item.question,lang,key,page,compact,printed});
+     }
      if(item.question.id.startsWith('PD')){
       const q=item.question,printed=value=>raw.includes(compact(value))||text.includes(compact(value));
       assert.equal(printed(q.solution[lang]),key,name+' worked chart solution for '+q.id);
