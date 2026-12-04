@@ -44,6 +44,12 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
      const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
      const heading=number+'.'+prefix;
      assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
+     if(item.question.id.startsWith('EQ')){
+      const q=item.question,printed=value=>raw.includes(compact(value))||text.includes(compact(value));
+      if(q.id==='EQ08')assert.ok(printed(lang==='en'?'Books on the two shelves':'兩層書架的書本數目'),name+' transfer table');
+      if(q.id==='EQ09')assert.ok(printed(lang==='en'?'Diagram for reference.':'示意圖。'),name+' perimeter figure');
+      if(key)assert.ok(printed(q.solution[lang]),name+' worked solution for '+q.id);
+     }
      if(item.question.id.startsWith('EX')){
       const q=item.question;
       const printed=value=>raw.includes(compact(value))||text.includes(compact(value));

@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Algebraic expressions review v0.36.0
+# Secondary MathQuiz · S1 Linear equations in one unknown review v0.37.0
 
-159 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 7 has three lessons and nine question types. Pupils interpret fraction bars and powers, write a rule for a bead design and decide which inputs a square-number sequence or a square area can accept. Each lesson and the full topic have English and Traditional Chinese worksheets and worked keys. [Unit 7 review](../planning/topics/expressions.md).
+162 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 8 has three lessons and nine question types. Pupils solve equations with constant denominators, write their own book-transfer equation and use a rectangle’s perimeter to find a requested length. Each lesson and the full topic have English and Traditional Chinese worksheets and worked keys. [Unit 8 review](../planning/topics/equations.md).
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#expressions. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#equations. The portable HTML also opens directly.
 
 Development commands:
 
@@ -10,6 +10,7 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
+    node tools/proof-equations.mjs <output-directory>
     node tools/proof-expressions.mjs <output-directory>
     node tools/proof-ratios.mjs <output-directory>
     node tools/proof-percentages.mjs <output-directory>

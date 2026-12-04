@@ -19,7 +19,7 @@ import {polygonDiagram} from './polygons.mjs';
 import {angleDiagram} from './angles.mjs';
 import {signedPlacementDiagram} from './signed-placement.mjs';
 import {signedNumberLine} from './number-line.mjs';
-import {equationDiagram} from './equation-diagrams.mjs';
+import {equationDiagram,equationFractionMath} from './equation-diagrams.mjs';
 import {expressionDiagram,expressionNotation} from './expression-diagrams.mjs';
 export const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const optionLabel=(o,lang='en')=>typeof o.label==='string'?o.label:o.label?.[lang]||'';
@@ -29,6 +29,9 @@ export function math(text,id='',lang='en'){
  if(id==='EX05'||id==='EX07'){
   const notation=expressionNotation(text,id);
   if(notation)return notation;
+ }
+ if(id==='EQ07'){
+  const fraction=equationFractionMath(text);if(fraction)return fraction;
  }
  if(id==='RP06'){
   const workers=/^(\d+) workers → (\d+) h; (\d+) workers → \?$/.exec(text);
@@ -73,7 +76,7 @@ export function diagram(q,lang='en',worked=false){
  if(d.type==='short-division')return basicLadderDiagram(q,lang,worked);
  if(d.type==='basic-model')return basicDiagram(q,lang);
  if(d.type==='angle-geometry')return angleDiagram(q,lang);
- if(['equation-check','equation-steps','equation-balance','fee-table'].includes(d.type))return equationDiagram(q,lang);
+ if(['equation-check','equation-steps','equation-balance','fee-table','shelf-transfer','perimeter-length'].includes(d.type))return equationDiagram(q,lang,worked);
  if(['area-formula','sequence-cards','term-table','input-output','bead-pattern'].includes(d.type))return expressionDiagram(q,lang,worked);
  if(d.type==='signed-placement')return signedPlacementDiagram(q,lang,worked);
  if(d.type==='signed-line')return signedNumberLine(q,lang,worked);
