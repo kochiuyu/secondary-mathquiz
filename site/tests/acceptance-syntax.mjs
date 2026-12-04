@@ -5792,7 +5792,8 @@ const pgPoint = ([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`;
 const pgLine = (a, b, extra = '') => `<path d="M${pgPoint(a)} L${pgPoint(b)}" ${extra}/>`;
 const pgShape = (points, extra = '') => `<polygon points="${points.map(pgPoint).join(' ')}" ${extra}/>`;
 const pgCircle = ([x, y], r, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" ${extra}/>`;
-const pgMark = ([x, y], text, dx = 0, dy = 0) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#173349"/><text fill="#173349" stroke="none" font-size="13" text-anchor="middle" x="${x + dx}" y="${y + dy}">${text}</text>`;
+const pgLetter = (x, y, text, size = 13) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#173349" stroke="none" style="font:${size}px Arial,sans-serif">${text}</text>`;
+const pgMark = ([x, y], text, dx = 0, dy = 0) => pgCircle([x, y], 2.4, 'fill="#173349"') + pgLetter(x + dx, y + dy, text);
 
 function pgCycle(n, r, cx = 124, cy = 74, start = -Math.PI / 2) {
   return Array.from({length: n}, (_, i) => {
@@ -5858,7 +5859,7 @@ function pgCounterexampleFigure(d, lang, worked) {
       const midX = (Math.min(...xs) + Math.max(...xs)) / 2, midY = (Math.min(...ys) + Math.max(...ys)) / 2;
       vertices = points.map(([x, y]) => [cx + x - midX, 66 + y - midY]);
     }
-    return pgShape(vertices, worked && !regular ? 'stroke-width="3.5"' : '') + `<text x="${cx}" y="129" text-anchor="middle" stroke="none" fill="#173349" font-size="15">${label}</text>`;
+    return pgShape(vertices, worked && !regular ? 'stroke-width="3.5"' : '') + pgLetter(cx, 129, label, 15);
   });
   const en = d.equalSides ? 'Two five-sided tiles. Compare the stated angles of A and B.' : 'Two six-sided tiles. Compare the stated side lengths of A and B.';
   const zh = d.equalSides ? '兩塊五邊形磚。比較題目所給磚 A 和 B 的角度。' : '兩塊六邊形磚。比較題目所給磚 A 和 B 的邊長。';
@@ -5881,7 +5882,7 @@ function pgReflexFigure(d, lang, worked) {
   // Screen y increases downwards. The large, anticlockwise arc runs inside the garden.
   ink += `<path d="M${pgPoint(arcPoint(C))} A12,12 0 1,0 ${pgPoint(arcPoint(E))}" fill="none" stroke="#a34c1a"/>`;
   ink += pgMark(A, 'A', -10, -3) + pgMark(B, 'B', 11, -3) + pgMark(C, 'C', 11, 7)
-    + pgMark(D, 'D', 0, 18) + pgMark(E, 'E', -10, 7);
+    + pgMark(D, 'D', 0, 27) + pgMark(E, 'E', -10, 7);
   const caption = worked
     ? pgLabel('The dashed diagonals from D divide the garden into three triangles. The marked arc lies inside the garden.', '從 D 畫出的兩條虛線對角線把花園分成三個三角形。弧線所標示的角位於花園內。', lang)
     : pgLabel('The shaded pentagon is the garden. The marked arc runs inside it at D, the inward corner.', '有陰影的五邊形是花園，弧線標示凹頂點 D 處位於花園內的角。', lang);
@@ -5923,7 +5924,7 @@ function pgTilingFigure(kind, lang, worked) {
       return [dx / len, dy / len];
     });
     const dx = directions[0][0] + directions[1][0], dy = directions[0][1] + directions[1][1], len = Math.hypot(dx, dy);
-    ink += `<text x="${x + 15 * dx / len}" y="${y + 15 * dy / len + 4}" text-anchor="middle" font-size="11" stroke="none" fill="#173349">${'ABCD'[i]}</text>`;
+    ink += pgLetter(x + 15 * dx / len, y + 15 * dy / len + 4, 'ABCD'[i], 11);
   }
   return [ink, pgLabel('A, B, C and D label the four corners of the original tile where four copies meet.', 'A、B、C、D 標示原來一塊磚的四個角。四個複本把這四個角拼於同一頂點。', lang)];
 }
@@ -5943,7 +5944,7 @@ function pgConstructionFigure(kind, lang, worked) {
       ink += pgCompassArc(A, C, 0.27) + pgCompassArc(B, C, 0.27);
       ink += pgShape([A, B, C], 'fill="none"') + pgMark(C, 'C', 0, -8);
     }
-    ink += pgMark(A, 'A', -7, 16) + pgMark(B, 'B', 8, 16);
+    ink += pgMark(A, 'A', -12, 20) + pgMark(B, 'B', 12, 20);
     return [ink, pgLabel(worked ? 'C is the intersection of equal-radius arcs centred at A and B.' : 'Starting segment AB. Choose its length on your own paper.', worked ? '以 A、B 為圓心的等半徑圓弧交於 C。' : '起始線段 AB。可在自己的紙上選取長度。', lang)];
   }
   const O = [124, 75], r = 52, A = [176, 75], T = [124, 23];
@@ -5958,7 +5959,7 @@ function pgConstructionFigure(kind, lang, worked) {
     ink += pgLine([72, 75], A, 'stroke="#306a72" stroke-dasharray="4 3" fill="none"') + pgLine(O, T, 'stroke="#306a72" stroke-dasharray="4 3" fill="none"');
     ink += `<path stroke="#306a72" stroke-dasharray="4 3" fill="none" d="M${pgPoint(T)} A${Math.hypot(r / 2, r)},${Math.hypot(r / 2, r)} 0 0,0 ${pgPoint(X)}"/>`;
     ink += pgLine(T, X, 'stroke="#a34c1a" stroke-width="2.8"') + pgShape(pgCycle(5, r, ...O), 'fill="none"');
-    ink += pgMark(M, 'M', 0, 16) + pgMark(X, 'X', 10, 17) + pgMark(T, 'T', -7, -7);
+    ink += pgMark(M, 'M', 0, 22) + pgMark(X, 'X', 10, 20) + pgMark(T, 'T', -10, -5);
   }
   ink += pgMark(O, 'O', kind === 'pentagon' && worked ? -10 : 0, -6) + pgMark(A, 'A', 12, 4);
   const caption = !worked ? pgLabel('Starting circle, with centre O and point A on the circumference.', '起始圓的圓心為 O，A 在圓周上。', lang)

@@ -907,6 +907,19 @@ document.querySelector('#run').addEventListener('click',async()=>{
        const spaces = [...doc.querySelectorAll('.polygon-drawing-space')];
        assert(spaces.length === 4 && spaces.every(box => Math.abs(box.getBoundingClientRect().height * 25.4 / 96 - 72) < 0.5), 'Polygon construction space must be 72 mm high');
       }
+      for (const svg of doc.querySelectorAll('.polygon-figure svg')) {
+       for (const letter of svg.querySelectorAll('text')) {
+        const box = letter.getBBox(), view = svg.viewBox.baseVal;
+        assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height, 'Clipped polygon label ' + letter.textContent);
+        for (const edge of svg.querySelectorAll('path,polygon,circle')) {
+         const length = edge.getTotalLength();
+         for (let d = 0; d <= length; d += 1) {
+          const p = edge.getPointAtLength(d);
+          assert(!(p.x > box.x + 0.7 && p.x < box.x + box.width - 0.7 && p.y > box.y + 1 && p.y < box.y + box.height - 1), 'Construction crosses polygon label ' + letter.textContent);
+         }
+        }
+       }
+      }
       for (const page of doc.querySelectorAll('.paper-page')) {
        const rect = page.getBoundingClientRect(), footer = page.querySelector('.paper-footer');
        assert(Math.abs(rect.height - 297 * 96 / 25.4) < 2 && Math.abs(rect.width - 210 * 96 / 25.4) < 2, 'Polygon page grew outside A4');
@@ -2085,6 +2098,10 @@ await step('A67',async()=>{
     await go('polygons', '[data-action="polygons-mixed-paper"]');
     click('[data-action="polygons-mixed-paper"]');
     await waitFor(() => currentProfile().paper?.items.length === 12 && appDocument()?.querySelectorAll('.paper-question').length === 12, 'mixed polygon worksheet');
+    if (appDocument().querySelector('#paper-pages .solution')) click('[data-action="toggle-key"]');
+    await waitFor(() => appDocument()?.querySelectorAll('.polygon-drawing-space').length === 4, 'mixed worksheet drawing areas');
+    const spaces = [...el('#paper-pages').querySelectorAll('.polygon-drawing-space')];
+    assert(spaces.every(box => Math.abs(parseFloat(frame.contentWindow.getComputedStyle(box).height) * 25.4 / 96 - 72) < 0.5), 'Preview and print drawing spaces differ');
     change('#paper-lang', 'en');
     await waitFor(() => appDocument()?.querySelector('.paper-page h1')?.textContent === polygonPaperTitles.all.en, 'mixed worksheet English title');
     input('#paper-title', 'Class 1B polygons'); change('#paper-lang', 'zh');
