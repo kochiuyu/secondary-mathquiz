@@ -56,14 +56,25 @@ test('previous measurement papers keep their original identities and acquire the
   const oldIds={en:'b82640c5f55dbf74dda1564c0908c8c22face2686c4486fa893ebad6196552a3',zh:'e276a6fca1c8766c22e788f615c5e69cac460cf721044fb306049f57d5b81b74'};
   const core=measurementFamilies.filter(f=>f.classification==='foundation').map(f=>f.id);
   for(const [lang,digest] of Object.entries(oldIds)){
-    const saved=JSON.parse(JSON.stringify(createPaper(core,'measurement-legacy',8,lang)));
+    const fresh=createPaper(core,'measurement-legacy',8,lang);
+    assert.equal(fresh.layout.measurementChoices,'numbered');
+    assert.equal((renderPaper(fresh,'current').match(/type="1" class="paper-reading-choices"/g)||[]).length,2);
+    const saved=JSON.parse(JSON.stringify(fresh));
+    delete saved.layout.measurementChoices;
     assert.equal(await identity(validatePaper(saved)),digest);
     const paper=renderPaper(saved,digest);
     for(const {question:q} of saved.items){
       if(q.answerUnit)assert.ok(paper.includes('____________________ '+q.answerUnit[lang]));
     }
-    assert.equal((paper.match(/type="1" class="paper-reading-choices"/g)||[]).length,2);
+    assert.equal((paper.match(/type="A" class="paper-reading-choices"/g)||[]).length,2);
+    const key=renderPaper(saved,digest,true);
+    for(const {question:q} of saved.items.filter(i=>i.question.options)){
+      const letter=String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer));
+      assert.ok(key.includes((lang==='en'?'Correct option':'正確選項')+': '+letter+'</p>'));
+    }
     assert.equal(await identity(saved),digest);
+    saved.layout.measurementChoices='unknown';
+    assert.throws(()=>validatePaper(saved),/choice labels/);
   }
 });
 
