@@ -74,6 +74,15 @@ jobs:
           path: ${{ runner.temp }}/basic-computation-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify the bilingual Unit 1 classroom trial
+        run: node tools/proof-basic-trial.mjs "$RUNNER_TEMP/basic-trial"
+      - name: Upload the pupil and teacher trial packs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: basic-computation-classroom-trial
+          path: ${{ runner.temp }}/basic-trial/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify Directed Numbers worksheets and keys
         run: node tools/proof-directed.mjs "$RUNNER_TEMP/directed-numbers-proofs"
       - name: Upload the four checked Unit 2 PDFs

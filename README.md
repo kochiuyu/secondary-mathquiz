@@ -16,6 +16,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [S1 Using percentages lessons, Hong Kong shop signs and repeated changes](planning/topics/percentages.md)
 - [S1 Directed Numbers lessons, number-line placement and lift problems](planning/topics/signed.md)
 - [S1 Basic computation lessons, prime factorisation and short-division practice](planning/topics/basic.md)
+- [S1 Unit 1 classroom trial, printable pupil sheets, worked keys and observation records](planning/topics/basic.md#classroom-trial-a)
 - [Live site](https://kochiuyu.github.io/secondary-mathquiz/)
 - [Development instructions](site/README.md)
 - [Integral indices author-draft checkpoint](site/planning/release-indices-v1.md)
