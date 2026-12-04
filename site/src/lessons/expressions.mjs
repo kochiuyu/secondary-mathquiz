@@ -1,4 +1,5 @@
 import {generateExpression,expressionExposureKey} from '../math/expressions.mjs';
+import {localizedPaperTitle} from '../papers/paper.mjs';
 export const expressionLessons=[
  {id:'EX-L1',families:['EX01','EX02','EX03','EX07'],title:{en:'Say it, group it, write it',zh:'說清、分組、寫成式'},why:{en:'Symbols help you describe a relationship precisely, provided the order and grouping keep their meaning.',zh:'符號能準確表達關係，但運算次序和分組必須保留原意。'},
   before:{en:'Use directed arithmetic, read a letter as a quantity and recall basic area formulas. Revisit signed numbers whenever useful.',zh:'能進行有向數運算、以字母表示量，並重溫基本面積公式；需要時可返回有向數課題。'},
@@ -47,9 +48,7 @@ const expressionStaticModels={
 };
 export const expressionUnitTitle={en:'Algebraic expressions',zh:'代數式'};
 export function expressionPaperTitle(paper,lang){
- if(!paper.items.every(item=>item.question.id.startsWith('EX')))return paper.title;
- const titles=[expressionUnitTitle,...expressionLessons.map(lesson=>lesson.title)];
- return titles.find(title=>title[paper.lang]===paper.title)?.[lang]??paper.title;
+ return localizedPaperTitle(paper,lang,'EX',[expressionUnitTitle,...expressionLessons.map(lesson=>lesson.title)]);
 }
 export const squareStudyInputs=[6,3,0,-4];
 const expressionReviewModels={

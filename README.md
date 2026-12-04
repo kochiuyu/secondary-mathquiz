@@ -2,6 +2,7 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
+- [S1 Linear equations in one unknown, book transfers and perimeter problems](planning/topics/equations.md)
 - [S1 Algebraic expressions, growing designs and square-number inputs](planning/topics/expressions.md)
 - [S1 Rates, ratios and proportions, linked ratios and scale plans](planning/topics/ratios.md)
 - [S1 Using percentages lessons, Hong Kong shop signs and repeated changes](planning/topics/percentages.md)
@@ -27,7 +28,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.36.0 draft contains 159 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. In Unit 7, pupils read and write expressions, count a growing bead design and use a square rule in two settings. The three lessons and the full nine-question topic each have a pupil worksheet and worked answer key in English and Traditional Chinese. All 54 numbered objectives and the shared integrated statement on the suggested S1 route now have draft tasks. The 237 curriculum records retain their planned review status.
+The v0.37.0 draft contains 162 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. In Unit 8, pupils solve equations with constant denominators, write equations for changing quantities and interpret a solution in a geometry problem. The three lessons and the full nine-question topic each have a pupil worksheet and worked answer key in English and Traditional Chinese. All 54 numbered objectives and the shared integrated statement on the suggested S1 route now have draft tasks. The 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

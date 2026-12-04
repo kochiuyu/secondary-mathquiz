@@ -1,3 +1,19 @@
+# S1 Unit 8 · Linear equations in one unknown
+
+The three Foundation objectives cover solving an equation, formulating one from a situation, and using the solution to answer the question asked. The explanatory notes build on the primary balance principle and limit this unit to equations with exactly one solution. The Traditional Chinese curriculum also gives 一元線性方程 as another name for 一元一次方程. See PDF page 14 of the [English curriculum](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/jsmc2017_e.pdf#page=14), page 12 of the [Traditional Chinese curriculum](https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/jsmc2017_tc.pdf#page=12), and the [English](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/EN_KS3_e.pdf#page=24) and [Traditional Chinese](https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/EN_KS3_tc.pdf#page=19) explanatory notes.
+
+| Lesson | Question types | What pupils do |
+| --- | --- | --- |
+| What counts as a solution? | EQ01, EQ02 | Compare three proposed values in the original equation, use inverse operations and check a solution by substitution. |
+| Keep every step equal | EQ03, EQ04, EQ07 | Correct a distribution error, collect the unknown from both sides and multiply through by a common denominator. |
+| Model, solve, interpret | EQ05, EQ06, EQ08, EQ09 | Model a fee, interpret a rental time, write a book-transfer equation, and use a width to find the requested length of a rectangle. |
+
+For a lower shelf starting with 10 books, moving three books down from the upper shelf leads to x − 3 = 10 + 3. Either side may be written first. A teacher reviews the pupil’s equation and explanation together. In a rectangle with perimeter 26 cm and length 3 cm greater than width, the equation gives a width of 5 cm. The requested length is 8 cm.
+
+Each lesson and the full topic have English and Traditional Chinese worksheets and worked keys. Earlier six-question papers and their saved answers remain readable. The digital materials are author drafts awaiting independent mathematics, language and classroom review.
+
+## Earlier six-family design
+
 > Implemented in `site` v0.8.0: EQ01–EQ06 and EQ-L1–EQ-L3. The design below is historical; see `../../site/planning/release-equations-v1.md` for current scope, mark allocation and review limits.
 
 # Linear equations in one unknown / 一元一次方程

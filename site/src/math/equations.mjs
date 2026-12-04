@@ -1,23 +1,31 @@
 import {Q,scalar} from './exact.mjs';
+import {bothSidesQuestion,fractionEquation,shelfEquation,perimeterEquation} from './equation-models.mjs';
 export const equationFamilies=[
  {id:'EQ01',title:{en:'Test a proposed solution',zh:'檢驗所提的解'},objective:'JS-8-1',contract:'choice'},
  {id:'EQ02',title:{en:'Undo an operation chain',zh:'逆轉運算鏈'},objective:'JS-8-1',contract:'number'},
  {id:'EQ03',title:{en:'Repair an invalid bracket step',zh:'修正錯誤的括號步驟'},objective:'JS-8-1',contract:'choice'},
  {id:'EQ04',title:{en:'Unknowns on both sides',zh:'兩邊均有未知數'},objective:'JS-8-1',contract:'number'},
  {id:'EQ05',title:{en:'Form a contextual equation',zh:'從情境建立方程'},objective:'JS-8-2',contract:'choice'},
- {id:'EQ06',title:{en:'Solve and interpret a model',zh:'解模型並解釋結果'},objective:'JS-8-3',contract:'number'}
-].map(f=>({...f,topic:'js-8',version:1,state:'implemented-author-draft',source:'EDB JS 2017; explanatory notes 2020; independent review pending'}));
+ {id:'EQ06',title:{en:'Solve and interpret a model',zh:'解模型並解釋結果'},objective:'JS-8-3',contract:'number'},
+ {id:'EQ07',title:{en:'Clear constant denominators',zh:'消去常數分母'},objective:'JS-8-1',contract:'number'},
+ {id:'EQ08',title:{en:'Write a book-transfer equation',zh:'為書本調動列方程'},objective:'JS-8-2',contract:'manual'},
+ {id:'EQ09',title:{en:'From perimeter to length',zh:'由周界求長'},objective:'JS-8-3',contract:'number'}
+].map(f=>({...f,topic:'js-8',version:f.id==='EQ04'?2:1,state:'implemented-author-draft',source:'EDB JS 2017; explanatory notes 2020; independent review pending'}));
 const qb=(en,zh)=>({en,zh});
 function equationRandom(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6d2b79f5;let v=h;v=Math.imul(v^v>>>15,v|1);v^=v+Math.imul(v^v>>>7,v|61);return((v^v>>>14)>>>0)/4294967296;};}
 export const affineText=(a,b)=>`(${a})x ${b<0?'−':'+'} ${Math.abs(b)}`;
-export function generateEquation(id,seed,version=1){
- if(version!==1)throw Error('This equation question version is unavailable.');
+export function generateEquation(id,seed,version=id==='EQ04'?2:1){
+ if(version!==1&&!(id==='EQ04'&&version===2))throw Error('This equation question version is unavailable.');
  if(typeof seed!=='string'||seed.length>80)throw Error('Invalid seed.');
  const family=equationFamilies.find(f=>f.id===id);if(!family)throw Error('Unknown equation family.');
  const rnd=equationRandom(id+':'+seed),int=(a,b)=>Math.floor(rnd()*(b-a+1))+a,pick=a=>a[int(0,a.length-1)],nonzero=()=>pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);
- const q={id,seed,version,objective:family.objective,marks:[2,2,3,2,2,3][Number(id.slice(2))-1],lines:5,resourceState:'author-draft'};
+ const q={id,seed,version,objective:family.objective,marks:[2,2,3,2,2,3,2,3,3][Number(id.slice(2))-1],lines:5,resourceState:'author-draft'};
  const shuffle=options=>{for(let i=options.length-1;i>0;i--){const j=int(0,i);[options[i],options[j]]=[options[j],options[i]];}return options;};
- if(id==='EQ01'||id==='EQ02'){
+ if(id==='EQ04'&&version===2)bothSidesQuestion(q,int,pick);
+ else if(id==='EQ07')fractionEquation(q,pick);
+ else if(id==='EQ08')shelfEquation(q,int);
+ else if(id==='EQ09')perimeterEquation(q,int);
+ else if(id==='EQ01'||id==='EQ02'){
   const a=nonzero(),b=int(-12,12),root=new Q(int(-20,20),pick([1,2,3,4])),c=new Q(a).mul(root).add(new Q(b)).toString();
   q.math=`${affineText(a,b)} = ${c}`;
   if(id==='EQ01'){
@@ -72,6 +80,6 @@ export function generateEquation(id,seed,version=1){
   }
   q.manualReason=true;
  }
- q.contract=q.options?{type:'choice',answer:q.answer}:{type:'number',answer:q.answer,form:'number-literal'};
+ q.contract??=q.options?{type:'choice',answer:q.answer}:{type:'number',answer:q.answer,form:'number-literal'};
  q.exposureKey=id+':'+JSON.stringify(q.model);return q;
 }

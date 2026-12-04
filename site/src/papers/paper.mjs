@@ -15,6 +15,10 @@ export async function identity(spec){const bytes=new TextEncoder().encode(canoni
 // A digest and its displayed/exported paper must come from the same immutable snapshot.
 export async function preparePaper(spec,compute=identity){const snapshot=structuredClone(spec);return {spec:snapshot,fingerprint:await compute(snapshot)};}
 export function previewCoordinator(compute=identity){let revision=0;return async spec=>{const ticket=++revision,result=await preparePaper(spec,compute);return ticket===revision?result:null;};}
+export function localizedPaperTitle(paper,lang,prefix,titles){
+ if(!paper.items.every(item=>item.question.id.startsWith(prefix)))return paper.title;
+ return titles.find(title=>title[paper.lang]===paper.title)?.[lang]??paper.title;
+}
 export function createPaper(ids,seed,count=6,lang='en'){
  return {kind:'secondary-mathquiz-paper',schema:1,generatorVersion:FIXTURE_VERSION,title:'Secondary MathQuiz',seed,lang,layout:{format:'A4',perPage:3},items:makeItems(ids,seed,count).map(question=>({question,marks:question.marks,lines:question.lines}))};
 }

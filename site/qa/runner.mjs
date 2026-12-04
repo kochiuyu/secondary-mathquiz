@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=29a138618238';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=fbeb86cdb450';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -191,17 +191,17 @@ document.querySelector('#run').addEventListener('click',async()=>{
    for(const language of ['en','zh-Hant']){
     if(appDocument().documentElement.lang!==language)click('[data-action="language"]');
     for(let i=0;i<3;i++){
-     await go('lesson/EQ-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'equation lesson title '+language+' '+i);assert(el('h1').textContent===names[language][i],'Equation lesson title mismatch.');assert(appDocument().querySelectorAll('.lesson-model').length===2,'Expected two equation models.');
+     await go('lesson/EQ-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'equation lesson title '+language+' '+i);assert(el('h1').textContent===names[language][i],'Equation lesson title mismatch.');assert(appDocument().querySelectorAll('.lesson-model').length===[2,3,4][i],'Unexpected equation lesson model count.');
      frame.width='390';await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(resolve)));const doc=appDocument();assert(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)-doc.documentElement.clientWidth<=2,'Equation lesson horizontal overflow.');
     }
    }
-   assert(['EQ-L1','EQ-L2','EQ-L3'].every(id=>currentProfile().studied.includes('lesson:'+id+':v1')),'Equation study exposure missing.');
-   click('[data-action="language"]');frame.width='1120';return 'Three equation lessons, two models each, English/Traditional Chinese titles and 390px reflow checked; study exposure retained.';
+   assert(['EQ-L1','EQ-L2','EQ-L3'].every(id=>currentProfile().studied.includes('lesson:'+id+':v2')),'Equation study exposure missing.');
+   click('[data-action="language"]');frame.width='1120';return 'Three equation lessons, all nine models, English/Traditional Chinese titles and 390px reflow checked; study exposure retained.';
   });
   await step('A17',async()=>{
    const ids=['EQ01','EQ02','EQ03','EQ04','EQ05','EQ06'];await startSession(ids,'check',6);
    for(let i=0;i<6;i++){
-    const q=latestSession().items[i];assert(q.id===ids[i]&&q.version===1,'Wrong equation identity/version.');
+    const q=latestSession().items[i];assert(q.id===ids[i]&&q.version===(q.id==='EQ04'?2:1),'Wrong equation identity/version.');
     if(i===1){input('#answer-input','-3/2');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'equation numeric draft reload');assert(el('#answer-input').value==='-3/2','Equation draft lost.');click('[data-action="language"]');}
     const reason='Substitute in the original, preserve equality and interpret the given units.';
     if(q.options){el('input[name="answer"][value="'+q.answer+'"]').click();if(q.manualReason)input('#reason-input',reason);el('#answer-form').requestSubmit();}else checkAnswer(q.answer,q.manualReason?reason:'');
@@ -213,7 +213,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
   });
   await step('A18',async()=>{
    await go('equations','[data-action="equations-paper"]');click('[data-action="equations-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'equations paper');assert(currentProfile().paper.items.every(i=>i.question.id.startsWith('EQ')),'Non-equation family in paper.');
-   change('#paper-lang','zh');const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Chinese equation paper identity');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('.solution'),'equation key');assert(el('#paper-pages').textContent.includes('人工評閱'),'Equation reasoning rubric missing.');assert(appDocument().querySelector('.equation-panels'),'Equation panels absent.');assert(appDocument().querySelector('.expression-table'),'Context cost table absent.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Untranslated equation choice object.');return 'Six retained equation snapshots, Chinese paper/key hash, substitution panels, fee tables and separate reasoning rubrics rendered; actual PDF remains pending.';
+   change('#paper-lang','zh');const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Chinese equation paper identity');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('.solution'),'equation key');assert(el('#paper-pages').textContent.includes('人工評閱'),'Equation reasoning rubric missing.');assert(appDocument().querySelector('.equation-panels'),'Equation panels absent.');assert(appDocument().querySelector('.expression-table'),'Context cost table absent.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Untranslated equation choice object.');return 'Nine equation snapshots, Chinese paper/key hash, substitution panels, fee tables and separate reasoning rubrics rendered; actual PDF remains pending.';
   });
 
   await step('A19',async()=>{
@@ -1882,6 +1882,56 @@ await step('A67',async()=>{
     await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Algebraic expressions','translated topic worksheet title');
    }finally{frame.width='1120';}
    return 'Verified nine catalogue tasks, three bilingual lesson worksheets, both square-input settings, bead counts, equivalent marking and worked tables.';
+  });
+  await step('A81',async()=>{
+   const groups={'EQ-L1':'EQ01,EQ02','EQ-L2':'EQ03,EQ04,EQ07','EQ-L3':'EQ05,EQ06,EQ08,EQ09'};
+   const all='EQ01,EQ02,EQ03,EQ04,EQ05,EQ06,EQ07,EQ08,EQ09';
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('lesson/EQ-L1','[data-equation-candidates]');
+     const sample=el('[data-equation-candidates]').querySelectorAll('details')[1];sample.querySelector('summary').click();
+     assert(sample.open&&sample.querySelector('math[aria-label="11 = 11"]'),'Missing equality for x = 4');
+     for(const [id,expected] of Object.entries(groups)){
+      const button='[data-action="equation-lesson-paper"][data-lesson="'+id+'"]';
+      await go('lesson/'+id,button);const title=el('h1').textContent;
+      assert(appDocument().documentElement.scrollWidth<=391,'Equation lesson overflows at mobile width');
+      click(button);
+      await waitFor(()=>currentProfile().paper?.title===title&&currentProfile().paper?.items.map(i=>i.question.id).join()===expected,'selected equation lesson paper');
+      const spec=currentProfile().paper,hash=await identity(spec);
+      for(const worked of [false,true]){
+       await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12)&&appDocument()?.querySelectorAll('#paper-pages .paper-question')?.length===spec.items.length,'equation paper identity');
+       if(!!appDocument().querySelector('#paper-pages .solution')!==worked)click('[data-action="toggle-key"]');
+       await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12)&&appDocument()?.querySelectorAll('#paper-pages .paper-question')?.length===spec.items.length&&!!appDocument()?.querySelector('#paper-pages .solution')===worked,'rendered equation worksheet');
+       const tasks=el('#paper-pages').querySelectorAll('.paper-question');
+       for(const [i,item] of spec.items.entries()){
+        const q=item.question,task=tasks[i];
+        if(worked)assert(task.querySelector('.solution').textContent.includes(q.solution[lang]),'Missing equation solution');
+        if(q.id==='EQ07')assert(task.querySelectorAll('math > mrow > mfrac').length===2,'Fraction numerator grouping lost');
+        if(q.id==='EQ08')assert(task.querySelector('[data-shelf-transfer]').dataset.shelfTransfer===(worked?'worked':'pupil'),'Missing transfer table');
+        if(q.id==='EQ09')assert(task.querySelector('svg').textContent.includes((worked?q.answer:'?')+' cm'),'Rectangle length is wrong');
+       }
+      }
+     }
+    }
+    await go('topic/js-8','[data-action="start-topic"][data-topic="js-8"]');click('[data-action="start-topic"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.map(q=>q.id).join()===all,'complete equation catalogue practice');
+    await startSession(['EQ08','EQ09'],'check',4);
+    const book=latestSession().items[0],m=book.model,variant=(m.lower+m.moved)+' = x - '+m.moved;
+    checkAnswer(variant,'The two sides count books after the move.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='manual','A written equation was graded automatically');
+    click('[data-action="language"]');await reloadApplication();
+    await waitFor(()=>appDocument()?.querySelector('#answer-input')?.value===variant,'retained written equation');
+    click('[data-action="next"]');
+    const rect=latestSession().items[1];checkAnswer(String((Number(rect.model.perimeter)-2*rect.model.extra)/4));
+    assert(latestSession().responses[1].attempts.at(-1).status==='incorrect','Width accepted as the length');
+    checkAnswer(rect.answer,'Checked the four sides.');assert(latestSession().responses[1].attempts.at(-1).status==='correct','Correct measured length rejected');
+    await go('equations','[data-action="equations-paper"]');click('[data-action="equations-paper"]');
+    await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .paper-question').length===9&&currentProfile().paper?.items.length===9,'nine-question equation worksheet');
+    change('#paper-lang','zh');await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='一元一次方程','localized equation title');
+   }finally{frame.width='1120';}
+   return 'All nine question types, retained written equations, length marking and three bilingual lesson papers with worked keys passed.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}
