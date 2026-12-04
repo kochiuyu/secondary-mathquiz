@@ -56,9 +56,9 @@ import {coordinateLessons, recordedCoordinateExamples} from '../lessons/coordina
 import {coordinateFamilies, coordinateFeedback} from '../math/coordinates.mjs';
 import {coordinatePlotControl, handleCoordinatePlot} from '../renderers/coordinates.mjs';
 import {coordinateHub, coordinateLessonView} from './coordinate-views.mjs';
-import {polygonLessons, recordedPolygonExamples} from '../lessons/polygons.mjs';
+import {polygonLessons, recordedPolygonExamples, polygonPaperTitles, polygonLessonTurns} from '../lessons/polygons.mjs';
 import {polygonFamilies, polygonFeedback} from '../math/polygons.mjs';
-import {polygonHub, polygonLessonView} from './polygon-views.mjs';
+import {polygonHub, polygonLessonView, polygonTurnResult} from './polygon-views.mjs';
 import {angleLessons,recordedAngleExamples,angleUnitTitle} from '../lessons/angles.mjs';
 import {angleFamilies} from '../math/angles.mjs';
 import {angleHub,angleLessonView} from './angle-views.mjs';
@@ -108,6 +108,7 @@ const t=(en,zh)=>lang==='zh'?zh:en;
 const L={en:'English',zh:'繁體中文'};
 const root=document.querySelector('#app');
 let lang=new URL(location.href).searchParams.get('lang')==='zh'?'zh':'en';
+let polygonTurn=45;
 let groupingWidth=3;
 let centralWait=7;
 let basicFirstDivisor=2;
@@ -274,7 +275,7 @@ function render(){
  backupReview.cancel();
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  let content;
- if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id]):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id]):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
  content+=linkedInquiryActivity(page,lang);
  shell(content,['session','learn','setup'].includes(page)?'setup':page==='lesson'?(parts[1]?.startsWith('IQ')?'inquiry':parts[1]?.startsWith('PD')?'presentation':parts[1]?.startsWith('ME')?'measurement':parts[1]?.startsWith('CT')?'central-tendency':parts[1]?.startsWith('OD')?'organisation':parts[1]?.startsWith('RC')?'coordinates':parts[1]?.startsWith('PG')?'polygons':parts[1]?.startsWith('IX')?'indices':parts[1]?.startsWith('LI')?'inequalities':parts[1]?.startsWith('RI')?'rational':parts[1]?.startsWith('AP')?'estimation':parts[1]?.startsWith('RP')?'ratios':parts[1]?.startsWith('PC')?'percentages':parts[1]?.startsWith('BC')?'basic':parts[1]?.startsWith('GE')?'angles':parts[1]?.startsWith('EQ')?'equations':parts[1]?.startsWith('EX')?'expressions':'signed'):page==='year'?'catalogue':page);
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
@@ -360,6 +361,10 @@ root.addEventListener('change',e=>{
    groupingWidth=Number(e.target.value);
    document.querySelector('#od-group-result').innerHTML=groupingExplorerTable(groupingWidth,lang);
   }
+  if(e.target.id==='pg-turn' && polygonLessonTurns.includes(Number(e.target.value))){
+   polygonTurn=Number(e.target.value);
+   document.querySelector('#pg-turn-result').textContent=polygonTurnResult(polygonTurn,lang);
+  }
   if(e.target.id==='profile-select'){registry.active=e.target.value;repo.saveRegistry(registry);profile=repo.load(registry.active,registry.profiles.find(p=>p.id===registry.active).name);storageIssue=repo.volatile?'unavailable':'';currentFeedback=null;go('home');render();}
   if(e.target.id==='year-filter'){filters.year=e.target.value;saveFilters();if(location.hash.startsWith('#year/'))go(filters.year==='all'?'catalogue':'year/'+filters.year);else filterCatalogue();}
   if(e.target.id==='class-filter'){filters.classification=e.target.value;saveFilters();filterCatalogue();}
@@ -369,7 +374,9 @@ root.addEventListener('change',e=>{
     ?localizedPaperTitle(paper,e.target.value,'EQ',[equationUnitTitle,...equationLessons.map(lesson=>lesson.title)])
     :paper.items[0]?.question.id.startsWith('GE')
      ?localizedPaperTitle(paper,e.target.value,'GE',[angleUnitTitle,...angleLessons.map(lesson=>lesson.title)])
-     :expressionPaperTitle(paper,e.target.value);
+     :paper.items[0]?.question.id.startsWith('PG')
+       ?localizedPaperTitle(paper,e.target.value,'PG',[...Object.values(polygonPaperTitles),...polygonLessons.map(lesson=>lesson.title)])
+       :expressionPaperTitle(paper,e.target.value);
    if(titleInput)titleInput.value=paper.title;
    paper.lang=e.target.value;save();refreshPaper().catch(err=>error(err.message));
   }
@@ -393,7 +400,7 @@ root.addEventListener('click',async e=>{
    const available=families.filter(f=>f.topic===topic&&defaultFamily(f));
    const authored=available.filter(f=>!f.development);
    const ids=(authored.length?authored:available).map(f=>f.id);
-   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-19','js-29','js-32'].includes(topic);
+   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-19','js-20','js-29','js-32'].includes(topic);
    const count=fullTopic?ids.length:['js-14','js-15','js-26','js-28','js-30'].includes(topic)?8:4;
    start(ids,'practice',count);
   }
@@ -450,6 +457,12 @@ root.addEventListener('click',async e=>{
   if(action==='basic-paper'){profile.paper=createPaper(basicFamilies.map(f=>f.id),seed(),basicFamilies.length,lang);save();go('paper');}
   if(action==='basic-lesson-paper'){const lesson=basicLessons.find(l=>l.id===control.dataset.lesson);if(!lesson)throw Error('Unknown lesson.');profile.paper=createPaper(lesson.families,seed(),lesson.families.length,lang);save();go('paper');}
   if(action==='basic-lesson-practice'||action==='basic-lesson-check'){const lesson=basicLessons.find(l=>l.id===control.dataset.lesson);if(!lesson)throw Error('Unknown lesson.');start(lesson.families,action==='basic-lesson-check'?'check':'learn',lesson.id==='BC-L4'?lesson.families.length:4);}
+  if (action === 'polygons-mixed-paper') {
+    const ids = polygonFamilies.map(f => f.id);
+    profile.paper = createPaper(ids, seed(), ids.length, lang);
+    profile.paper.title = polygonPaperTitles.all[lang];
+    save(); go('paper');
+  }
   const topicAction = /^(coordinates|polygons|organisation|central-tendency|measurement|presentation|inquiry)-(practice|check|paper)$/.exec(action);
   if (topicAction) {
     const topic = lessonTopics.find(t => t.route === topicAction[1]);
@@ -458,7 +471,8 @@ root.addEventListener('click',async e=>{
     const ids = lesson ? lesson.families : topic.families.filter(defaultFamily).map(f => f.id);
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
-      profile.paper = createPaper(ids, seed(), count, lang);
+      profile.paper = createPaper(ids, seed(), topic.route === 'polygons' ? ids.length : count, lang);
+      if (topic.route === 'polygons') profile.paper.title = (lesson?.title || polygonPaperTitles.foundation)[lang];
       save(); go('paper');
     } else {
       start(ids, topicAction[2], count);

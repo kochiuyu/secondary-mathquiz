@@ -1,8 +1,9 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=ae86e1914280';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=ca054f9c923a';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
+import {polygonLessons, polygonPaperTitles} from '../src/lessons/polygons.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
@@ -860,7 +861,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    await go('topic/js-20', '[data-action="start-topic"][data-topic="js-20"]');
    click('[data-action="start-topic"]');
    await waitFor(() => appDocument()?.querySelector('#answer-form'), 'polygon Foundation practice');
-   assert(latestSession().items.map(q => q.id).join() === 'PG01,PG02,PG03,PG04', 'An extension entered Foundation practice');
+   assert(latestSession().items.map(q => q.id).join() === 'PG01,PG02,PG03,PG04,PG10,PG11,PG12', 'An extension entered Foundation practice');
    const classify = latestSession().items[0];
    checkAnswer(classify.answer, 'I compared both the sides and angles.');
    click('[data-action="next"]');
@@ -875,12 +876,12 @@ document.querySelector('#run').addEventListener('click',async()=>{
    await go('paper', '#paper-setup');
    const boxes = [...el('#paper-setup').querySelectorAll('[name="family"]')];
    for (const box of boxes.filter(b => b.value.startsWith('PG'))) {
-    assert(box.checked === ['PG01','PG02','PG03','PG04'].includes(box.value), 'Incorrect paper default for ' + box.value);
+    assert(box.checked === ['PG01','PG02','PG03','PG04','PG10','PG11','PG12'].includes(box.value), 'Incorrect paper default for ' + box.value);
    }
    for (const box of boxes) box.checked = box.value.startsWith('PG');
-   change('#paper-setup [name="count"]', '9');
+   change('#paper-setup [name="count"]', '12');
    el('#paper-setup').requestSubmit();
-   await waitFor(() => currentProfile().paper?.items.length === 9 && !!appDocument().querySelector('#paper-lang'), 'nine polygon families on paper');
+   await waitFor(() => currentProfile().paper?.items.length === 12 && !!appDocument().querySelector('#paper-lang'), 'twelve polygon families on paper');
    let measured = 0;
    for (const lang of ['en','zh']) {
     change('#paper-lang', lang);
@@ -890,7 +891,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
      if (!!appDocument().querySelector('#paper-pages .solution') !== key) click('[data-action="toggle-key"]');
      await waitFor(() => {
       const pages = appDocument()?.querySelector('#paper-pages');
-      return pages?.querySelectorAll('.paper-question').length === 9 && pages.querySelectorAll('.solution').length === (key ? 9 : 0);
+      return pages?.querySelectorAll('.paper-question').length === 12 && pages.querySelectorAll('.solution').length === (key ? 12 : 0);
      }, 'polygon preview mode');
      assert(el('#paper-pages').querySelectorAll('.polygon-drawing-space').length === (key ? 0 : 4), 'Polygon drawing spaces');
      const pageFrame = document.createElement('iframe');
@@ -901,7 +902,24 @@ document.querySelector('#run').addEventListener('click',async()=>{
       await waitFor(() => pageFrame.contentDocument?.querySelector('.paper-footer'), 'polygon printable document');
       const doc = pageFrame.contentDocument;
       await doc.fonts.ready;
-      assert(doc.querySelectorAll('.paper-question').length === 9, 'Missing printed question');
+      assert(doc.querySelectorAll('.paper-question').length === 12, 'Missing printed question');
+      if (!key) {
+       const spaces = [...doc.querySelectorAll('.polygon-drawing-space')];
+       assert(spaces.length === 4 && spaces.every(box => Math.abs(box.getBoundingClientRect().height * 25.4 / 96 - 72) < 0.5), 'Polygon construction space must be 72 mm high');
+      }
+      for (const svg of doc.querySelectorAll('.polygon-figure svg')) {
+       for (const letter of svg.querySelectorAll('text')) {
+        const box = letter.getBBox(), view = svg.viewBox.baseVal;
+        assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height, 'Clipped polygon label ' + letter.textContent);
+        for (const edge of svg.querySelectorAll('path,polygon,circle')) {
+         const length = edge.getTotalLength();
+         for (let d = 0; d <= length; d += 1) {
+          const p = edge.getPointAtLength(d);
+          assert(!(p.x > box.x + 0.7 && p.x < box.x + box.width - 0.7 && p.y > box.y + 1 && p.y < box.y + box.height - 1), 'Construction crosses polygon label ' + letter.textContent);
+         }
+        }
+       }
+      }
       for (const page of doc.querySelectorAll('.paper-page')) {
        const rect = page.getBoundingClientRect(), footer = page.querySelector('.paper-footer');
        assert(Math.abs(rect.height - 297 * 96 / 25.4) < 2 && Math.abs(rect.width - 210 * 96 / 25.4) < 2, 'Polygon page grew outside A4');
@@ -912,7 +930,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
      } finally { pageFrame.remove(); }
     }
    }
-   return 'All nine families with matching student and key documents in both languages. ' + measured + ' A4 HTML pages measured.';
+   return 'All twelve families with matching student and key documents in both languages. ' + measured + ' A4 HTML pages measured.';
   });
   await step('A63', async () => {
    await go('year/S3','#catalogue-grid [href="#topic/js-26"]');
@@ -2033,6 +2051,74 @@ await step('A67',async()=>{
     }
    }
    return 'All 36 printable geometry figures checked for overlapping labels and strokes on the pupil sheets and keys.';
+  });
+  await step('A84', async () => {
+   frame.width = '390';
+   try {
+    for (const lang of ['en', 'zh']) {
+     if (appDocument().documentElement.lang !== (lang === 'en' ? 'en' : 'zh-Hant')) click('[data-action="language"]');
+     for (const lesson of polygonLessons) {
+      const button = '[data-action="polygons-paper"][data-lesson="' + lesson.id + '"]';
+      await go('lesson/' + lesson.id, button);
+      if (lesson.id === 'PG-L3') {
+       for (const [turn, evidence] of [[44, '352°'], [45, '8 × 45° = 360°'], [46, '368°']]) {
+        change('#pg-turn', String(turn));
+        assert(el('#pg-turn-result').textContent.includes(evidence), 'Missing full-turn comparison in ' + lang);
+       }
+       click('[data-action="language"]');
+       assert(el('#pg-turn').value === '46' && el('#pg-turn-result').textContent.includes('368°'), 'Turn changed on language switch');
+       click('[data-action="language"]');
+      }
+      click(button);
+      const title = lesson.title[lang], expected = lesson.families.join();
+      await waitFor(() => currentProfile().paper?.title === title && appDocument()?.querySelector('.paper-page h1')?.textContent === title, 'localized polygon lesson title');
+      const spec = currentProfile().paper, hash = await identity(spec);
+      assert(spec.items.map(item => item.question.id).join() === expected, 'Wrong polygon lesson worksheet');
+      for (const key of [false, true]) {
+       if (!!appDocument().querySelector('#paper-pages .solution') !== key) click('[data-action="toggle-key"]');
+       await waitFor(() => appDocument()?.querySelector('#paper-id')?.textContent === hash.slice(0,12) &&
+        !!appDocument().querySelector('#paper-pages .solution') === key, 'pupil or key version');
+       const parts = el('#paper-pages').querySelectorAll('.paper-question');
+       for (const [i, {question: q}] of spec.items.entries()) {
+        const part = parts[i];
+        assert(part.querySelector('h2').textContent.includes(q.prompt[lang]), 'Missing polygon wording');
+        if (key) assert(part.querySelector('.solution').textContent.includes(q.solution[lang]), 'Missing worked solution ' + q.id);
+        if (q.options) assert(part.querySelectorAll('ol li').length === q.options.length, 'Missing lettered choices');
+        if (q.id === 'PG10') assert(!!part.querySelector('polygon[stroke-width]') === key, 'Counterexample revealed on the wrong sheet');
+        if (q.id === 'PG11') assert(part.querySelectorAll('path[stroke-dasharray]').length === (key ? 2 : 0), 'Wrong triangulation on reflex question');
+        if (q.id === 'PG07' || q.id === 'PG08') assert(part.querySelectorAll('.compass-arc').length === (key ? (q.id === 'PG07' ? 2 : 6) : 0), 'Incorrect compass arcs');
+       }
+      }
+     }
+    }
+    await go('polygons', '[data-action="polygons-paper"]');
+    click('[data-action="polygons-paper"]');
+    await waitFor(() => appDocument()?.querySelector('.paper-page h1')?.textContent === polygonPaperTitles.foundation.zh, 'Foundation worksheet');
+    assert(currentProfile().paper.items.map(i => i.question.id).join() === 'PG01,PG02,PG03,PG04,PG10,PG11,PG12', 'Foundation worksheet scope');
+    await go('polygons', '[data-action="polygons-mixed-paper"]');
+    click('[data-action="polygons-mixed-paper"]');
+    await waitFor(() => currentProfile().paper?.items.length === 12 && appDocument()?.querySelectorAll('.paper-question').length === 12, 'mixed polygon worksheet');
+    if (appDocument().querySelector('#paper-pages .solution')) click('[data-action="toggle-key"]');
+    await waitFor(() => appDocument()?.querySelectorAll('.polygon-drawing-space').length === 4, 'mixed worksheet drawing areas');
+    const spaces = [...el('#paper-pages').querySelectorAll('.polygon-drawing-space')];
+    assert(spaces.every(box => Math.abs(parseFloat(frame.contentWindow.getComputedStyle(box).height) * 25.4 / 96 - 72) < 0.5), 'Preview and print drawing spaces differ');
+    change('#paper-lang', 'en');
+    await waitFor(() => appDocument()?.querySelector('.paper-page h1')?.textContent === polygonPaperTitles.all.en, 'mixed worksheet English title');
+    input('#paper-title', 'Class 1B polygons'); change('#paper-lang', 'zh');
+    await waitFor(() => appDocument()?.querySelector('.paper-page h1')?.textContent === 'Class 1B polygons', 'teacher-edited worksheet title');
+    await go('lesson/PG-L2', '[data-action="polygons-check"][data-lesson="PG-L2"]');
+    click('[data-action="polygons-check"][data-lesson="PG-L2"]');
+    await waitFor(() => appDocument()?.querySelector('#answer-form') && latestSession().items[0]?.id === 'PG02', 'interior-angle check');
+    for (let i = 0; i < 2; i++) { checkAnswer(latestSession().items[i].answer); click('[data-action="next"]'); }
+    const q = latestSession().items[2];
+    assert(q.id === 'PG11', 'Missing inward-corner question');
+    checkAnswer(String(360 - Number(q.answer)));
+    assert(el('.feedback').textContent.includes('缺口'), 'Missing smaller-angle feedback');
+    checkAnswer(q.answer, '540° minus the four known angles.');
+    await reloadApplication();
+    assert(el('#answer-input').value === q.answer && el('#reason-input').value.includes('540°'), 'Reflex answer or reason lost on reload');
+   } finally { frame.width = '1120'; }
+   return 'Seven Foundation and twelve mixed families, six bilingual lesson papers, exact compass arcs, closing turns, saved reasons and custom titles checked.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

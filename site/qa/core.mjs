@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.38.0';
+export const acceptanceVersion='0.39.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -38,7 +38,8 @@ export const automaticChecks=[
  ['A80','Expression notation, growing bead designs, square inputs and bilingual Unit 7 worksheets'],
  ['A81','Equation models, fractional solutions and bilingual Unit 8 worksheets'],
  ['A82','Angle deductions, auxiliary parallels and bilingual Unit 19 worksheets'],
- ['A83','Printed Unit 19 diagram labels and lines in both languages']
+ ['A83','Printed Unit 19 diagram labels and lines in both languages'],
+ ['A84','Unit 20 counterexamples, reflex angles, equal turns and lesson worksheets']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],
