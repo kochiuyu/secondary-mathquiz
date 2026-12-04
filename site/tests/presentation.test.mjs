@@ -172,6 +172,7 @@ test('checks, backups and bilingual pupil/key papers preserve the same versioned
     assert.deepEqual(validatePaper(JSON.parse(JSON.stringify(p))),p);
     assert.equal((pupil.match(/data-chart="blank"/g)||[]).length,4);assert.match(pupil,/data-chart="stem-frame"/);
     assert.doesNotMatch(pupil,/data-chart="icons"|class="solution"/);
+    for(const html of [pupil,key])assert.equal((html.match(/<ol type="A" class="paper-reading-choices">/g)||[]).length,3);
     assert.doesNotMatch(key,/<(?:svg|table) class="[^"]+" data-chart="(?:blank|stem-frame)"/);assert.match(key,/data-chart="icons"/);
     for(const {question:q} of p.items){assert.ok(key.includes(escape(q.solution[lang])));assert.ok(!pupil.includes(escape(q.solution[lang])));}
     p.items[0].question.model.values[0]++;assert.throws(()=>validatePaper(p),/snapshot/);

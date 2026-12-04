@@ -47,7 +47,13 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
      if(item.question.id.startsWith('PD')){
       const q=item.question,printed=value=>raw.includes(compact(value))||text.includes(compact(value));
       assert.equal(printed(q.solution[lang]),key,name+' worked chart solution for '+q.id);
-      if(q.options)for(const option of q.options)assert.ok(printed(option.label[lang]),name+' option for '+q.id);
+      if(q.options){
+       const rows=page.split('\n').map(compact);
+       for(const [index,option] of q.options.entries()){
+        const choice=String.fromCharCode(65+index)+'.'+compact(option.label[lang]);
+        assert.ok(rows.includes(choice),name+' separate printed choice '+choice+' for '+q.id);
+       }
+      }
       if(q.id==='PD11'){
        assert.ok(printed(lang==='en'?'Individual waiting times (minutes)':'輪候時間原始記錄（分鐘）'),name+' raw waits');
        assert.equal(printed(lang==='en'?'Distribution of waiting times':'輪候時間分佈'),key,name+' worked tally');
