@@ -7,7 +7,10 @@ export const inquiryFamilies=[
   ['IQ03','Design a garden with a fixed length of fence','用固定長度的圍欄設計花圃'],
   ['IQ04','Test a claim about gardens of equal area','檢驗關於等面積花圃的猜想'],
   ['IQ05','Recommend a desk using waiting times','用輪候時間比較服務櫃位'],
-  ['IQ06','Revise a recommendation when a record changes','更正記錄後重新檢視建議']
+  ['IQ06','Revise a recommendation when a record changes','更正記錄後重新檢視建議'],
+  ['IQ07','Can adding a table reduce the number of seats?','加一張桌子，座位反而會減少嗎？'],
+  ['IQ08','Fence a garden beside a wall','沿牆設計花圃'],
+  ['IQ09','Compare queues at similar times','比較相同時段的人龍']
 ].map(([id,en,zh])=>({id,topic:'js-32',objective:'JS-UNIT32-STATEMENT',classification:'integrated-statement',
   contract:'manual',title:dataText(en,zh),state:'implemented-author-draft',version:1}));
 
@@ -84,7 +87,83 @@ function iqQueues(id,pick){
     reasonRubric:dataText('Look for a prediction, the two before-and-after comparisons, an additional value the pupil tested and a conditional recommendation. Credit a sound comparison made with totals, ordered lists or a table.','評閱預測、更正前後兩項度量的比較、自選數值的測試和附帶條件的建議。以總和、排序或表格作出合理比較均可。')};
 }
 
-const inquiryTasks=[iqSeats,iqSeats,iqGardens,iqGardens,iqQueues,iqQueues];
+export function iqTableBoard(m){
+  const top=Array(m.width).fill('T').concat(m.labels[0]);
+  const bottom=Array(m.width+1).fill('');
+  bottom[0]='T';bottom[1]=m.labels[2];bottom[2]='T';bottom[3]=m.labels[1];
+  return m.flipped?[top.reverse(),bottom.reverse()]:[top,bottom];
+}
+
+export function iqTableChanges(m){
+  const board=iqTableBoard(m),trials=[];
+  let boundary=0;
+  for(const [r,row] of board.entries())for(const [c,cell] of row.entries()){
+    if(!cell)continue;
+    const neighbours=[board[r-1]?.[c],board[r+1]?.[c],row[c-1],row[c+1]].filter(v=>v==='T').length;
+    if(cell==='T')boundary+=4-neighbours;
+    else trials.push({position:cell,shared:neighbours,change:(4-2*neighbours)*m.k});
+  }
+  return {before:boundary*m.k,trials:trials.sort((a,b)=>a.position.localeCompare(b.position))};
+}
+
+function iqExtraTable(id,pick){
+  const m={kind:'extra-table',k:pick([1,2,3]),width:pick([4,5,6]),flipped:pick([false,true]),labels:pick(['PQR','PRQ','QPR','QRP','RPQ','RQP'])};
+  const {before,trials}=iqTableChanges(m);
+  const values=(lang)=>trials.map(t=>`${t.position} ${lang==='zh'?'有':'gives'} ${before+t.change}`).join(lang==='zh'?'、':', ');
+  return {model:m,
+    rule:dataText(`Each T is a square table. P, Q and R are alternative positions for one extra table. Empty squares are unused. Each exposed edge seats ${m.k} ${m.k===1?'person':'people'}. Shared edges and corners have no seats.`,`T 代表一張正方形桌子。P、Q、R 是加一張桌子時可選的位置，每次只選一個。其餘空格不放桌子。每條外露桌邊可設 ${m.k} 個座位，相接的桌邊和桌角均不設座位。`),
+    prompt:dataText('The organiser expects an extra table to give more seats. Predict what happens at P, Q and R. Check your predictions by counting seats before and after. Explain how the number of shared sides lets you predict the change for another position.','主辦人預期加一張桌子就會增加座位。預測把它放在 P、Q、R 各會怎樣，再點算加桌前後的座位數目。解釋如何利用新桌與原有桌子相接的邊數，預測把它放在另一位置時座位數會怎樣改變。'),
+    hint:dataText('Trace the boundary before placing the new table. At a shared side, an old seating edge disappears and the new table cannot use that side either.','先沿原有排列的外圍點算。在相接處，原有的一條外露邊會消失，而新桌的該邊也不能設座位。'),
+    solution:dataText(`I counted ${before} seats before adding a table. Afterwards, ${values('en')} seats. If the new table shares j sides, it covers j old seating edges and adds 4 − j exposed edges. The change in seats is (4 − 2j) × ${m.k}. Sharing one side gains seats, two keeps the count, and three loses seats.`,`加桌前共有 ${before} 個座位。加桌後，${values('zh')} 個座位。假設新桌有 j 條邊與舊桌相接，原有的外露邊減少 j 條，新桌則增加 4 − j 條外露邊。座位數的變化是 (4 − 2j) × ${m.k}。一邊相接時座位增加，兩邊相接時不變，三邊相接時減少。`),
+    reasonRubric:dataText('Show the original boundary, evidence from the three placements and how both the old and the new edges affect the seat count. A labelled sketch or a verbal rule can explain the change.','標示原來的外圍，記錄三種放法的結果，說明舊邊和新邊如何影響座位數。可以有標示的草圖或文字說明規律。')};
+}
+
+export function iqWallPlans(fence,wall){
+  const plans=[];
+  for(let depth=1;2*depth<fence;depth++){
+    const along=fence-2*depth;
+    if(along<=wall)plans.push({depth,along,area:depth*along});
+  }
+  return plans;
+}
+
+function iqBestPlans(plans){
+  const area=Math.max(...plans.map(p=>p.area));
+  return plans.filter(p=>p.area===area);
+}
+
+function iqWallGarden(id,pick){
+  const fence=pick([14,15,16,17,18,19,20,21,22,23,24]),wall=Math.floor(fence/2)+pick([-3,-2,-1,0,1]);
+  const all=iqWallPlans(fence,wall+2),first=iqBestPlans(all.filter(p=>p.along<=wall)),next=iqBestPlans(all);
+  const names=(plans,lang)=>plans.map(p=>`${p.depth} × ${p.along}`).join(lang==='zh'?' 和 ':' and ');
+  return {model:{kind:'wall-garden',fence,wall},
+    rule:dataText('One side of a rectangular garden runs along a straight wall. Fence the two depths and the side parallel to the wall. Use all the fence and positive whole-metre lengths. The side on the wall can use any part of its clear length.','長方形花圃的一邊靠直牆。兩條垂直於牆的邊及對面與牆平行的一邊都須設圍欄。須用盡圍欄，邊長均為正整數米。靠牆的一邊可使用牆上任何一段可用長度。'),
+    prompt:dataText(`The club has ${fence} m of fence and ${wall} m of clear wall. Predict the best garden. Find every design giving the greatest area and justify where your search stops. If 2 m more wall becomes available, which designs now give the greatest area? Keep the fence length fixed.`,`園藝學會有 ${fence} 米圍欄，牆上有 ${wall} 米可用。先預測最佳設計，再找出所有面積最大的尺寸，說明為何搜尋至此已足夠。如果可用的牆身增加 2 米，而圍欄長度不變，哪些設計的面積最大？`),
+    hint:dataText('Choose a depth. Subtract twice that depth from the fence length to find the length along the wall. Check that it fits before comparing areas.','先選一個垂直於牆的邊長，把圍欄長度減去這邊長的兩倍，便得平行於牆的邊長。先檢查是否放得下，再比較面積。'),
+    solution:dataText(`For depth d the side along the wall is ${fence} − 2d metres. I tried each positive whole depth while that side stayed positive, keeping only lengths that fitted the wall. With ${wall} m of wall, the maximum is ${first[0].area} m². The best dimensions (depth × length along wall, in metres) are ${names(first,'en')}. With ${wall+2} m available, the best dimensions are ${names(next,'en')} and the maximum is ${next[0].area} m².`,`若垂直於牆的邊長為 d 米，沿牆邊長就是 ${fence} − 2d 米。我從 1 米起逐一嘗試整數 d，直至沿牆邊長不再是正數，並只保留牆身足夠長的設計。可用牆長 ${wall} 米時，最佳尺寸為 ${names(first,'zh')}（垂直邊長 × 沿牆邊長，單位為米），最大面積為 ${first[0].area} 平方米。可用牆長 ${wall+2} 米時，最佳尺寸為 ${names(next,'zh')}，最大面積為 ${next[0].area} 平方米。`),
+    reasonRubric:dataText('State which side touches the wall, account for all three fenced sides and record every maximum for both wall lengths. Explain why every permitted whole-metre depth has been covered.','指出哪一邊靠牆，計算需要圍欄的三條邊，並列出兩種可用牆長下所有達最大面積的設計。說明為何已涵蓋每個可行的整數垂直邊長。')};
+}
+
+export function iqPeriodMeans(desk){
+  const mean=values=>values.reduce((sum,x)=>sum+x,0)/values.length;
+  return {quiet:mean(desk.quiet),busy:mean(desk.busy),all:mean([...desk.quiet,...desk.busy])};
+}
+
+function iqComparePeriods(id,pick){
+  const base=pick([3,4,5,6,7]),delay=pick([1,2]),gap=3*delay+pick([3,6]),fastA=pick([true,false]);
+  const pair=v=>[v+1,v-1],four=v=>[v,v+1,v-1,v];
+  const fast={quiet:pair(base),busy:four(base+gap)},slow={quiet:four(base+delay),busy:pair(base+gap+delay)};
+  const a=fastA?fast:slow,b=fastA?slow:fast,fastName=fastA?'A':'B',slowName=fastA?'B':'A',fastZh=fastA?'甲':'乙',slowZh=fastA?'乙':'甲';
+  const af=iqPeriodMeans(fast),bs=iqPeriodMeans(slow);
+  return {model:{kind:'queue-periods',a,b},
+    rule:dataText('These simulated waits are in minutes. Each number represents one visitor. Both desks use the same quiet and busy periods. Six visitors were recorded at each desk.','這是模擬輪候時間，每個數字代表一名訪客的輪候分鐘數。兩個櫃位採用相同的清閒及繁忙時段，每個櫃位各記錄了六名訪客。'),
+    prompt:dataText('A poster recommends the desk with the shorter mean across all six visitors. Test whether its advice holds in each arrival period. Frame a question for a visitor who knows when they will arrive, use the records to answer it and propose a fair way to collect more evidence.','海報建議訪客選擇六人整體平均輪候時間較短的櫃位。檢驗這個建議在兩個到達時段是否都成立。為知道自己到達時段的訪客擬定一個問題，用記錄作答，並提出公平收集更多數據的方法。'),
+    hint:dataText('Group each desk’s waits by arrival period, then combine its six records. Count how many visitors at each desk were recorded in the busy period.','先按到達時段分開比較兩個櫃位，再合併各櫃位的六項記錄。數一數每個櫃位有多少項來自繁忙時段。'),
+    solution:dataText(`Across all six visitors, desk ${slowName} has the shorter mean (${bs.all} min against ${af.all} min). My question is “Which desk had the shorter mean during the busy period?” Desk ${fastName} did (${af.busy} min against ${bs.busy} min). It also had the shorter quiet-period mean (${af.quiet} min against ${bs.quiet} min). Four of its six records came from the busy period, compared with two at ${slowName}. I would record the same number at each desk in each matching period on several days before advising future visitors.`,`合併六項記錄後，${slowZh}櫃位的平均較短（${bs.all} 分鐘，另一櫃位為 ${af.all} 分鐘）。我的問題是「繁忙時段哪個櫃位的平均輪候時間較短？」答案是${fastZh}櫃位（${af.busy} 分鐘，另一櫃位為 ${bs.busy} 分鐘）。清閒時段也是${fastZh}櫃位較短（${af.quiet} 分鐘，另一櫃位為 ${bs.quiet} 分鐘）。${fastZh}櫃位有四項繁忙時段記錄，${slowZh}櫃位只有兩項。我會一連數天在兩個櫃位的相同時段各記錄相同數目的訪客，再向日後的訪客提出建議。`),
+    reasonRubric:dataText('Give a question with a stated period, compare both desks using the same measure and explain how the mix of visitors affects the overall result. Describe a practical plan to sample comparable periods.','寫明問題所指的時段，以相同度量比較兩個櫃位，並解釋來自不同時段的訪客比例如何影響整體結果。說明怎樣在相若時段抽取可比較的樣本。')};
+}
+
+const inquiryTasks=[iqSeats,iqSeats,iqGardens,iqGardens,iqQueues,iqQueues,iqExtraTable,iqWallGarden,iqComparePeriods];
 export function generateInquiry(id,seed,version=1){
   const i=inquiryFamilies.findIndex(f=>f.id===id);
   if(i<0||version!==1||typeof seed!=='string'||seed.length>80)throw Error('Inquiry activity version unavailable.');

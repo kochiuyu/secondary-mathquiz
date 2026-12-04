@@ -32,9 +32,9 @@ import {basicFamilies,basicFeedback} from '../math/basic.mjs';
 import {basicLessons,recordedBasicExamples} from '../lessons/basic.mjs';
 import {basicHub,basicLessonView} from './basic-views.mjs';
 import {reasonGuidance} from '../renderers/review.mjs';
-import {inquiryLessons,recordedInquiryExamples} from '../lessons/inquiry.mjs';
+import {inquiryUnitTitle,inquiryLessons,recordedInquiryExamples} from '../lessons/inquiry.mjs';
 import {inquiryFamilies} from '../math/inquiry.mjs';
-import {inquiryWorked,inquiryExploreResult} from '../renderers/inquiry.mjs';
+import {inquiryWorked,inquiryExploreResult,iqPeriodResult} from '../renderers/inquiry.mjs';
 import {inquiryHub,inquiryLessonView,linkedInquiryActivity} from './inquiry-views.mjs';
 import {presentationUnitTitle, presentationLessons,recordedPresentationExamples} from '../lessons/presentation.mjs';
 import {presentationFamilies,presentationFeedback} from '../math/presentation.mjs';
@@ -114,6 +114,7 @@ let groupingWidth=3;
 let centralWait=7,centralCandidate=5;
 let basicFirstDivisor=2;
 let signedStudyPoint='';
+let inquiryPeriod='all';
 const inquirySettings={'IQ-L1':1,'IQ-L2':1,'IQ-L3':6};
 const presentationSettings={votes:'bar',baseline:'0',weather:'rain'};
 const measurementSettings={step:1000,count:1};
@@ -278,7 +279,7 @@ function render(){
  backupReview.cancel();
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  let content;
- if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id]):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id],inquiryPeriod):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
  content+=linkedInquiryActivity(page,lang);
  shell(content,['session','learn','setup'].includes(page)?'setup':page==='lesson'?(parts[1]?.startsWith('IQ')?'inquiry':parts[1]?.startsWith('PD')?'presentation':parts[1]?.startsWith('ME')?'measurement':parts[1]?.startsWith('CT')?'central-tendency':parts[1]?.startsWith('OD')?'organisation':parts[1]?.startsWith('RC')?'coordinates':parts[1]?.startsWith('PG')?'polygons':parts[1]?.startsWith('IX')?'indices':parts[1]?.startsWith('LI')?'inequalities':parts[1]?.startsWith('RI')?'rational':parts[1]?.startsWith('AP')?'estimation':parts[1]?.startsWith('RP')?'ratios':parts[1]?.startsWith('PC')?'percentages':parts[1]?.startsWith('BC')?'basic':parts[1]?.startsWith('GE')?'angles':parts[1]?.startsWith('EQ')?'equations':parts[1]?.startsWith('EX')?'expressions':'signed'):page==='year'?'catalogue':page);
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
@@ -346,6 +347,10 @@ root.addEventListener('change',e=>{
    basicFirstDivisor=Number(e.target.value);
    document.querySelector('#bc-ladder-result').innerHTML=basicLadderResult(basicFirstDivisor,lang);
   }
+  if(e.target.id==='iq-period'){
+   inquiryPeriod=e.target.value;
+   document.querySelector('#iq-period-result').innerHTML=iqPeriodResult(inquiryPeriod,lang);
+  }
   if(e.target.dataset.iqLesson){
    const id=e.target.dataset.iqLesson,value=Number(e.target.value);
    document.querySelector('#iq-result').innerHTML=inquiryExploreResult(id,value,lang);
@@ -396,7 +401,9 @@ root.addEventListener('change',e=>{
              ?localizedPaperTitle(paper,e.target.value,'PD',[presentationUnitTitle,...presentationLessons.map(lesson=>lesson.title)])
              :paper.items[0]?.question.id.startsWith('CT')
                ?localizedPaperTitle(paper,e.target.value,'CT',[centralUnitTitle,...centralLessons.map(lesson=>lesson.title)])
-               :expressionPaperTitle(paper,e.target.value);
+               :paper.items[0]?.question.id.startsWith('IQ')
+                 ?localizedPaperTitle(paper,e.target.value,'IQ',[inquiryUnitTitle,...inquiryLessons.map(lesson=>lesson.title)])
+                 :expressionPaperTitle(paper,e.target.value);
    if(titleInput)titleInput.value=paper.title;
    paper.lang=e.target.value;save();refreshPaper().catch(err=>error(err.message));
   }
@@ -492,6 +499,7 @@ root.addEventListener('click',async e=>{
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
       profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation','presentation','central-tendency'].includes(topic.route) ? ids.length : count, lang);
+      if (topic.route === 'inquiry') profile.paper.title = (lesson?.title || inquiryUnitTitle)[lang];
       if (topic.route === 'central-tendency') profile.paper.title = (lesson?.title || centralUnitTitle)[lang];
       if (topic.route === 'presentation') profile.paper.title = (lesson?.title || presentationUnitTitle)[lang];
       if (topic.route === 'organisation') profile.paper.title = (lesson?.title || organisationUnitTitle)[lang];

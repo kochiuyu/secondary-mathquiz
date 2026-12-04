@@ -66,6 +66,25 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
        assert.equal(printed(lang==='en'?'Percentage of survey respondents choosing each club':'選擇各學會的受訪學生百分比'),key,name+' corrected bar chart');
       }
      }
+     if(item.question.diagram?.type==='inquiry'){
+      const q=item.question,m=q.model,zh=lang==='zh',printed=value=>raw.includes(compact(value))||text.includes(compact(value));
+      assert.ok(printed(q.rule[lang]),name+' supplied conditions for '+q.id);
+      assert.equal(printed(q.solution[lang]),key,name+' possible investigation solution for '+q.id);
+      assert.equal(printed(q.reasonRubric[lang]),key,name+' review criteria for '+q.id);
+      assert.equal(printed(zh?'猜想或結論':'Conjecture or conclusion'),!key,name+' conclusion space for '+q.id);
+      if(q.id==='IQ07'){
+       assert.ok(printed(zh?'原有桌子及三個可選位置':'Existing tables and three possible positions'),name+' seating diagram');
+       assert.ok(printed(zh?'相接邊數':'Shared sides'),name+' contact record');
+      }
+      if(q.id==='IQ08'){
+       assert.ok(printed(zh?'垂直邊長':'Depth')&&printed(zh?'沿牆邊長':'Length along wall'),name+' garden dimensions');
+       assert.equal(printed(zh?`可用牆長最多 ${m.wall+2} 米的所有設計`:`All designs fitting up to ${m.wall+2} m of wall`),key,name+' complete designs table');
+      }
+      if(q.id==='IQ09'){
+       assert.ok(printed(zh?'各時段的模擬輪候時間（分鐘）':'Simulated waits by arrival period (minutes)'),name+' original groups');
+       for(const values of [m.a.quiet,m.a.busy,m.b.quiet,m.b.busy])assert.ok(printed(values.join(', ')),name+' raw arrival times');
+      }
+     }
      if(item.question.id.startsWith('CT')){
       const q=item.question,printed=value=>raw.includes(compact(value))||text.includes(compact(value));
       assert.equal(printed(q.solution[lang]),key,name+' worked solution for '+q.id);

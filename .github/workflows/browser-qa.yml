@@ -182,6 +182,15 @@ jobs:
           path: ${{ runner.temp }}/central-tendency-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify Inquiry and investigation worksheets and keys
+        run: node tools/proof-inquiry.mjs "$RUNNER_TEMP/inquiry-proofs"
+      - name: Upload the four checked Unit 32 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: inquiry-pdfs
+          path: ${{ runner.temp }}/inquiry-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Record evidence in job log
         if: always()
         run: |

@@ -1,4 +1,4 @@
-import {iqGardenPairs,iqWaitSummary} from '../math/inquiry.mjs';
+import {iqGardenPairs,iqWaitSummary,iqTableBoard,iqTableChanges,iqWallPlans,iqPeriodMeans} from '../math/inquiry.mjs';
 import {escape} from './math.mjs';
 
 function iqTable(caption,heads,rows,kind){
@@ -14,6 +14,33 @@ function iqGrid(rows,cols,label){
 
 function iqArrangement(rows,cols,lang){
   return lang==='zh'?`${rows} 行 ${cols} 列`:`${rows} ${rows===1?'row':'rows'} of ${cols}`;
+}
+
+function iqPlacementBoard(model,lang){
+  const z=lang==='zh',board=iqTableBoard(model);
+  const header=board[0].map((_,i)=>`<th scope="col">${i+1}</th>`).join('');
+  const rows=board.map((row,i)=>`<tr><th scope="row">${i+1}</th>${row.map(cell=>{
+    const kind=cell==='T'?'table':cell?'position':'empty';
+    const label=cell==='T'?(z?'原有桌子':'Existing table'):cell|| (z?'空格':'Empty square');
+    return `<td class="iq-cell-${kind}" aria-label="${escape(label)}">${cell||'·'}</td>`;
+  }).join('')}</tr>`);
+  return `<table class="iq-board"><caption>${z?'原有桌子及三個可選位置':'Existing tables and three possible positions'}</caption><thead><tr><th scope="col">${z?'行／列':'Row / col'}</th>${header}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+function iqWallSketch(lang){
+  const z=lang==='zh',caption=z?'實線代表牆，虛線代表圍欄。圖形不按比例繪畫。':'Solid line for the wall, dashed lines for the fence. Sketch not to scale.';
+  return `<figure class="iq-grid iq-wall"><svg role="img" aria-label="${z?'花圃一邊靠牆，其餘三邊設圍欄':'Garden with one side along the wall and fence on the other three sides'}" width="292" height="85" viewBox="0 0 292 85">
+    <text x="179" y="13" text-anchor="middle">${z?'沿牆邊長':'Length along wall'}</text>
+    <path d="M77 22 H280" fill="none" stroke="#173349" stroke-width="5"/>
+    <path class="iq-fence" d="M91 24 V71 H255 V24" fill="none" stroke="#173349" stroke-width="2.5" stroke-dasharray="6 3"/>
+    <text class="iq-depth" x="47" y="52" text-anchor="middle">${z?'垂直邊長':'Depth'}</text></svg><figcaption>${caption}</figcaption></figure>`;
+}
+
+function iqPeriodRecords(model,lang){
+  const z=lang==='zh';
+  return iqTable(z?'各時段的模擬輪候時間（分鐘）':'Simulated waits by arrival period (minutes)',
+    z?['櫃位','清閒時段','繁忙時段']:['Desk','Quiet period','Busy period'],
+    [[z?'甲':'A',model.a.quiet.join(', '),model.a.busy.join(', ')],[z?'乙':'B',model.b.quiet.join(', '),model.b.busy.join(', ')]],'periods');
 }
 
 function iqNotebook(q,lang,worked){
@@ -34,6 +61,20 @@ function iqNotebook(q,lang,worked){
     heads=z?['短邊（米）','另一邊（米）',fence?'面積（平方米）':'圍欄（米）']:['Shorter side (m)','Other side (m)',fence?'Area (m²)':'Fence (m)'];
     rows=worked?iqGardenPairs(m.kind,fence?m.half:m.area).map(([w,l])=>[w,l,fence?w*l:2*(w+l)]):
       [[1,blank,blank],[blank,blank,blank],[blank,blank,blank]];
+  }else if(m.kind==='extra-table'){
+    heads=z?['新桌位置','相接邊數','加桌後座位數','座位增減']:['Position','Shared sides','Seats afterwards','Change in seats'];
+    const {before,trials}=iqTableChanges(m);
+    rows=trials.map(t=>[t.position,...(worked?[t.shared,before+t.change,t.change>0?'+'+t.change:t.change]:[blank,blank,blank])]);
+  }else if(m.kind==='wall-garden'){
+    heads=z?['垂直邊長（米）','沿牆邊長（米）','面積（平方米）',`可用牆長 ${m.wall} 米時放得下？`]:['Depth (m)','Along wall (m)','Area (m²)',`Fits ${m.wall} m of wall?`];
+    rows=worked?iqWallPlans(m.fence,m.wall+2).map(p=>[p.depth,p.along,p.area,p.along<=m.wall?(z?'是':'Yes'):(z?'否':'No')]):
+      Array.from({length:4},()=>[blank,blank,blank,blank]);
+  }else if(m.kind==='queue-periods'){
+    heads=z?['櫃位','清閒時段平均（分鐘）','繁忙時段平均（分鐘）','六人平均（分鐘）']:['Desk','Quiet mean (min)','Busy mean (min)','All six mean (min)'];
+    rows=[m.a,m.b].map((desk,i)=>{
+      const stats=iqPeriodMeans(desk);
+      return [(z?['甲','乙']:['A','B'])[i],...(worked?[stats.quiet,stats.busy,stats.all]:[blank,blank,blank])];
+    });
   }else{
     heads=z?['櫃位及情況','平均數（分鐘）','中位數（分鐘）']:['Desk and case','Mean (min)','Median (min)'];
     const cases=[[z?'甲（原記錄）':'A (original)',m.a],[z?'乙':'B',m.b]];
@@ -48,7 +89,8 @@ function iqNotebook(q,lang,worked){
     rows=cases.map(([label,values])=>{const summary=iqWaitSummary(values);return [label,worked?summary.mean:blank,worked?summary.median:blank];});
     if(!worked&&m.kind==='correction')rows.push([z?'甲（自選數值）':'A (your own value)',blank,blank]);
   }
-  return iqTable(title,heads,rows,worked?'worked':'record');
+  const caption=worked&&m.kind==='wall-garden'?(z?`可用牆長最多 ${m.wall+2} 米的所有設計`:`All designs fitting up to ${m.wall+2} m of wall`):title;
+  return iqTable(caption,heads,rows,worked?'worked':'record');
 }
 
 export function inquiryWorked(q,lang){
@@ -60,7 +102,10 @@ export function inquiryDiagram(q,lang,worked=false){
   if(m.kind==='row'||m.kind==='layout'){
     const shapes=m.kind==='row'?[[1,1],[1,2]]:[[1,m.rows*m.cols],[m.rows,m.cols]];
     supplied=`<div class="iq-grids">${shapes.map(([r,c])=>iqGrid(r,c,iqArrangement(r,c,lang))).join('')}</div>`;
-  }else if(m.kind==='waits'||m.kind==='correction'){
+  }else if(m.kind==='extra-table')supplied=iqPlacementBoard(m,lang);
+  else if(m.kind==='wall-garden')supplied=iqWallSketch(lang);
+  else if(m.kind==='queue-periods')supplied=iqPeriodRecords(m,lang);
+  else if(m.kind==='waits'||m.kind==='correction'){
     supplied=iqTable(z?'模擬輪候記錄':'Simulated wait records',z?['櫃位','依到達次序記錄的分鐘數']:['Desk','Minutes in arrival order'],
       [[z?'甲':'A',m.a.join(', ')],[z?'乙':'B',m.b.join(', ')]],'records');
   }
@@ -86,6 +131,28 @@ export function inquiryExploreResult(id,value,lang){
   }
   const waits=[4,5,5,5,n],{mean,median}=iqWaitSummary(waits);
   return iqTable(z?'更改一項記錄後':'After changing one record',z?['輪候時間（分鐘）','平均數（分鐘）','中位數（分鐘）']:['Waits (min)','Mean (min)','Median (min)'],[[waits.join(', '),mean,median]],'explorer');
+}
+
+const iqPracticeDesks={a:{quiet:[5,3],busy:[10,11,9,10]},b:{quiet:[5,6,4,5],busy:[12,10]}};
+const iqPeriodLabels={all:{en:'All six visitors',zh:'全部六名訪客'},quiet:{en:'Quiet period',zh:'清閒時段'},busy:{en:'Busy period',zh:'繁忙時段'}};
+
+export function iqPeriodResult(period,lang){
+  if(!Object.hasOwn(iqPeriodLabels,period))throw Error('Unknown arrival period.');
+  const z=lang==='zh';
+  const rows=[iqPracticeDesks.a,iqPracticeDesks.b].map((desk,i)=>{
+    const count=period==='all'?desk.quiet.length+desk.busy.length:desk[period].length;
+    return [(z?['甲','乙']:['A','B'])[i],count,iqPeriodMeans(desk)[period]];
+  });
+  return iqTable(iqPeriodLabels[period][lang],z?['櫃位','記錄人數','平均輪候時間（分鐘）']:['Desk','Visitors recorded','Mean wait (min)'],rows,'period-summary');
+}
+
+export function iqPeriodExplorer(period,lang){
+  const z=lang==='zh';
+  return `<section class="panel iq-explorer"><h2>${z?'同一批訪客，分時段比較會怎樣？':'What happens if you compare the same arrival period?'}</h2>
+    ${iqPeriodRecords(iqPracticeDesks,lang)}
+    <label for="iq-period">${z?'選擇要比較的訪客':'Choose the visitors to compare'}</label>
+    <select id="iq-period">${Object.entries(iqPeriodLabels).map(([key,label])=>`<option value="${key}"${key===period?' selected':''}>${label[lang]}</option>`).join('')}</select>
+    <div id="iq-period-result" aria-live="polite">${iqPeriodResult(period,lang)}</div></section>`;
 }
 
 export function inquiryExplorer(lesson,value,lang){
