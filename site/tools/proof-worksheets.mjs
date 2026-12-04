@@ -44,6 +44,14 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
      const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
      const heading=number+'.'+prefix;
      assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
+     if(item.question.id.startsWith('GE')){
+      const q=item.question,printed=value=>raw.includes(compact(value))||text.includes(compact(value));
+      if(key)assert.ok(printed(q.solution[lang]),name+' worked angle solution for '+q.id);
+      if(q.id==='GE08'){
+       const caption=key?(lang==='en'?'The dashed ray':'虛線是過 P'):(lang==='en'?'Matching arrows':'箭咀標示 AU');
+       assert.ok(printed(caption),name+' parallel construction');
+      }
+     }
      if(item.question.id.startsWith('EQ')){
       const q=item.question,printed=value=>raw.includes(compact(value))||text.includes(compact(value));
       if(q.id==='EQ08')assert.ok(printed(lang==='en'?'Books on the two shelves':'兩層書架的書本數目'),name+' transfer table');

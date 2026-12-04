@@ -75,7 +75,7 @@ export function diagram(q,lang='en',worked=false){
  if(d.type==='percentage-model')return percentageDiagram(d,lang);
  if(d.type==='short-division')return basicLadderDiagram(q,lang,worked);
  if(d.type==='basic-model')return basicDiagram(q,lang);
- if(d.type==='angle-geometry')return angleDiagram(q,lang);
+ if(d.type==='angle-geometry')return angleDiagram(q,lang,worked);
  if(['equation-check','equation-steps','equation-balance','fee-table','shelf-transfer','perimeter-length'].includes(d.type))return equationDiagram(q,lang,worked);
  if(['area-formula','sequence-cards','term-table','input-output','bead-pattern'].includes(d.type))return expressionDiagram(q,lang,worked);
  if(d.type==='signed-placement')return signedPlacementDiagram(q,lang,worked);

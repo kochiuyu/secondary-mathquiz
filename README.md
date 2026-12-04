@@ -2,6 +2,7 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
+- [S1 Angles and parallel lines, angle deductions and triangle classification](planning/topics/angles.md)
 - [S1 Linear equations in one unknown, book transfers and perimeter problems](planning/topics/equations.md)
 - [S1 Algebraic expressions, growing designs and square-number inputs](planning/topics/expressions.md)
 - [S1 Rates, ratios and proportions, linked ratios and scale plans](planning/topics/ratios.md)
@@ -28,7 +29,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.37.0 draft contains 162 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. In Unit 8, pupils solve equations with constant denominators, write equations for changing quantities and interpret a solution in a geometry problem. The three lessons and the full nine-question topic each have a pupil worksheet and worked answer key in English and Traditional Chinese. All 54 numbered objectives and the shared integrated statement on the suggested S1 route now have draft tasks. The 237 curriculum records retain their planned review status.
+The v0.38.0 draft contains 165 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. In Unit 19, pupils derive angle rules from straight angles, use an auxiliary parallel to find an angle at a bend, and classify a triangle from an exterior angle. The three lessons and the full nine-question topic each have a pupil worksheet and worked answer key in English and Traditional Chinese. All 54 numbered objectives and the shared integrated statement on the suggested S1 route now have draft tasks. The 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 
@@ -36,6 +37,6 @@ The new contexts cover fictional budgets, adding packs to existing stock and pre
 
 All 154 Node tests, both bundle syntax checks, all 52 browser workflows and all 32 pages of the four bilingual context worksheet HTML documents pass in CI. Six new integration tests independently enumerate 2,000 contextual models and check 8,407 signed rational floor/ceiling pairs. Raw reports and CI/source provenance are linked in the release record. Historical reports retain their source identities.
 
-Learner work stays in the browser; export a backup before moving devices. The pull-request checks render English and Traditional Chinese A4 pupil sheets and keys for S1 Units 1, 2, 3, 5, 6 and 7. Physical printing, native keyboard/zoom, spoken output and independent mathematics, Traditional Chinese and classroom review remain pending. A correct answer does not certify the model explanation or sketch.
+Learner work stays in the browser; export a backup before moving devices. The pull-request checks render English and Traditional Chinese A4 pupil sheets and keys for S1 Units 1, 2, 3, 5, 6, 7, 8 and 19. Physical printing, native keyboard/zoom, spoken output and independent mathematics, Traditional Chinese and classroom review remain pending. A correct answer does not certify the model explanation or sketch.
 
 Unit 10 now connects the exact power/monomial core to four families and three English/Traditional Chinese lessons. The added route covers positive index laws, grouped and ungrouped negative signs, zero and negative indices, and collected forms using positive indices. The scientific notation, binary and optional hexadecimal routes remain planned.

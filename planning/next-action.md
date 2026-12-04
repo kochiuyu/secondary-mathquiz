@@ -1,8 +1,16 @@
 # S1 topic sequence
 
+## Unit 19 review
+
+[Angles and parallel lines](topics/angles.md) adds proof of local angle facts, a bend between parallel lines and triangle classification from an exterior angle. The full topic and each of the three lessons have bilingual pupil sheets and worked keys. [Unit 15, Errors in measurement](topics/measurement.md) already has its ten question types and optional investigation in the S1 review series.
+
+## Units 7 and 8
+
+[Algebraic expressions](topics/expressions.md) and [Linear equations in one unknown](topics/equations.md) each have nine question types and three bilingual lesson worksheets. Unit 19 follows the link from equations to geometric reasoning.
+
 ## Unit 6 review
 
-[Rates, ratios and proportions](topics/ratios.md) now asks pupils to combine two pairwise ratios, recover a quantity from a known difference at a constant rate, and derive a park plan’s scale before calculating a path length. Each of the four lessons has a bilingual worksheet and worked key, as does the full eleven-question topic. The next S1 topic in unit-number order is **Unit 7, Algebraic expressions**. [Year route](../site/curriculum/routes.json)
+[Rates, ratios and proportions](topics/ratios.md) now asks pupils to combine two pairwise ratios, recover a quantity from a known difference at a constant rate, and derive a park plan’s scale before calculating a path length. Each of the four lessons has a bilingual worksheet and worked key, as does the full eleven-question topic. Unit 7 followed this review. [Year route](../site/curriculum/routes.json)
 
 ## Unit 5 review
 
