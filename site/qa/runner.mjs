@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=fbeb86cdb450';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=7980d4aaca68';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -221,14 +221,16 @@ document.querySelector('#run').addEventListener('click',async()=>{
    for(const language of ['en','zh-Hant']){
     if(appDocument().documentElement.lang!==language)click('[data-action="language"]');
     for(let i=0;i<3;i++){
-     await go('lesson/GE-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'angle lesson title');assert(appDocument().querySelectorAll('.lesson-model').length===2,'Expected two geometry models.');assert(appDocument().querySelectorAll('.angle-geometry').length===2,'Geometry models missing.');frame.width='390';await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(resolve)));const doc=appDocument();assert(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)-doc.documentElement.clientWidth<=2,'Geometry lesson horizontal overflow.');
+     await go('lesson/GE-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'angle lesson title');assert(appDocument().querySelectorAll('.lesson-model').length===3,'Expected three geometry models.');assert(appDocument().querySelectorAll('.lesson-model > .angle-figure').length===3,'Geometry models missing.');frame.width='390';await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(resolve)));const doc=appDocument();assert(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)-doc.documentElement.clientWidth<=2,'Geometry lesson horizontal overflow.');
     }
    }
-   assert(['GE-L1','GE-L2','GE-L3'].every(id=>currentProfile().studied.includes('lesson:'+id+':v1')),'Geometry study exposure missing.');click('[data-action="language"]');frame.width='1120';return 'Three bilingual angle lessons, two geometry models each and 390px page reflow checked; content/diagram judgement remains manual.';
+   assert(['GE-L1','GE-L2','GE-L3'].every(id=>currentProfile().studied.includes('lesson:'+id+':v2')),'Geometry study exposure missing.');click('[data-action="language"]');frame.width='1120';return 'Three bilingual angle lessons, three geometry models each and 390px page reflow checked; content/diagram judgement remains manual.';
   });
   await step('A20',async()=>{
-   const ids=['GE01','GE02','GE03','GE04','GE05','GE06'];await startSession(ids,'check',6);
-   for(let i=0;i<6;i++){
+   const ids=['GE01','GE02','GE03','GE04','GE05','GE06','GE07','GE08','GE09'];
+   await go('angles','[data-action="angles-check"]');click('[data-action="angles-check"]');
+   await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.map(q=>q.id).join()===ids.join(),'complete geometry check');
+   for(let i=0;i<ids.length;i++){
     const q=latestSession().items[i];assert(q.id===ids[i]&&q.version===1,'Geometry identity/version mismatch.');const reason='I cite the given relation and justify each equality or deduction.';
     if(q.options){el('input[name="answer"][value="'+q.answer+'"]').click();if(q.manualReason)input('#reason-input',reason);el('#answer-form').requestSubmit();}else checkAnswer(q.answer,q.manualReason?reason:'');
     assert(latestSession().responses[i].attempts.at(-1)?.status===(q.id==='GE06'?'manual':'correct'),'Proof received an automatic grade or geometry answer failed.');
@@ -238,10 +240,10 @@ document.querySelector('#run').addEventListener('click',async()=>{
     }
     click('[data-action="next"]');
    }
-   assert(el('.result-grid .metric strong').textContent==='5 / 5','Proof entered automatic score denominator.');assert(el('#main').textContent.includes('excluded from the automatic-score denominator'),'Manual proof score notice missing.');return 'Six geometry families, 5/5 automatic answer score, wholly manual proof, redraw exposure, bilingual proof draft/reload and review invalidation checked.';
+   assert(el('.result-grid .metric strong').textContent==='8 / 8','Proof entered automatic score denominator.');assert(el('#main').textContent.includes('excluded from the automatic-score denominator'),'Manual proof score notice missing.');return 'Nine geometry families, 8/8 automatic answer score, wholly manual proof, redraw exposure, bilingual proof draft/reload and review invalidation checked.';
   });
   await step('A21',async()=>{
-   await go('angles','[data-action="angles-paper"]');click('[data-action="angles-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'geometry paper');assert(currentProfile().paper.items.every(i=>i.question.id.startsWith('GE')),'Non-geometry family in paper.');change('#paper-lang','zh');const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Chinese geometry paper identity');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('.solution'),'geometry key');assert(appDocument().querySelectorAll('.angle-geometry').length===6,'Expected six paper diagrams.');assert(el('#paper-pages').textContent.includes('人工評閱'),'Proof review rubric missing.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Untranslated geometry choice.');assert(currentProfile().paper.items.at(-1).question.contract.type==='manual','Proof contract changed.');return 'Six versioned geometry snapshots, Chinese paper/key hash, diagrams and manually reviewed proof rubric rendered; actual PDF remains separate.';
+   await go('angles','[data-action="angles-paper"]');click('[data-action="angles-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'geometry paper');assert(currentProfile().paper.items.every(i=>i.question.id.startsWith('GE')),'Non-geometry family in paper.');change('#paper-lang','zh');const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Chinese geometry paper identity');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('.solution'),'geometry key');assert(appDocument().querySelectorAll('.angle-geometry').length===9,'Expected nine paper diagrams.');assert(el('#paper-pages').textContent.includes('人工評閱'),'Proof review rubric missing.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Untranslated geometry choice.');assert(currentProfile().paper.items.find(i=>i.question.id==='GE06').question.contract.type==='manual','Proof contract changed.');return 'Nine versioned geometry snapshots, Chinese paper/key hash, diagrams and manually reviewed proof rubric rendered; actual PDF remains separate.';
   });
   await step('A22',async()=>{
    await startSession(['SN01'],'check',4);input('#answer-input','-17');
@@ -1936,6 +1938,53 @@ await step('A67',async()=>{
     change('#paper-lang','zh');await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='一元一次方程','localized equation title');
    }finally{frame.width='1120';}
    return 'All nine question types, retained written equations, length marking and three bilingual lesson papers with worked keys passed.';
+  });
+  await step('A82',async()=>{
+   const groups={'GE-L1':'GE01,GE02,GE07','GE-L2':'GE03,GE04,GE08','GE-L3':'GE05,GE06,GE09'};
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const [id,expected] of Object.entries(groups)){
+      const button='[data-action="angle-lesson-paper"][data-lesson="'+id+'"]';
+      await go('lesson/'+id,button);
+      if(id==='GE-L3'){
+       const rows=el('[data-triangle-boundary]').querySelectorAll('details');
+       assert(rows.length===3,'Missing triangle boundary cases');
+       rows[1].querySelector('summary').click();
+       assert(rows[1].open&&rows[1].textContent.includes(lang==='en'?'right-angled':'直角三角形'),'Missing right-angle boundary explanation');
+      }
+      const title=el('h1').textContent;
+      click(button);
+      await waitFor(()=>currentProfile().paper?.title===title&&currentProfile().paper?.items.map(i=>i.question.id).join()===expected,'selected angle worksheet');
+      const spec=currentProfile().paper,hash=await identity(spec);
+      for(const key of [false,true]){
+       const ready=()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12)&&appDocument()?.querySelectorAll('#paper-pages .paper-question')?.length===3;
+       await waitFor(ready,'complete angle paper identity');
+       if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+       await waitFor(()=>ready()&&!!appDocument().querySelector('#paper-pages .solution')===key,'rendered angle paper and key');
+       const items=el('#paper-pages').querySelectorAll('.paper-question');
+       for(const [i,item] of spec.items.entries()){
+        const q=item.question,part=items[i];
+        if(key)assert(part.querySelector('.solution').textContent.includes(q.solution[lang]),'Missing worked angle method');
+        if(q.options)assert(part.querySelectorAll('ol li').length===q.options.length,'Angle choices run together');
+        if(q.id==='GE08')assert(!!part.querySelector('path[stroke-dasharray]')===key,'Wrong auxiliary parallel on angle paper');
+        if(q.id==='GE09')assert(part.querySelectorAll('.geometry-angle-label').length===(key?4:2),'Unexpected interior-angle labels');
+       }
+      }
+     }
+    }
+    await go('topic/js-19','[data-action="start-topic"][data-topic="js-19"]');click('[data-action="start-topic"]');
+    const all='GE01,GE02,GE03,GE04,GE05,GE06,GE07,GE08,GE09';
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.map(q=>q.id).join()===all,'complete Unit 19 catalogue practice');
+    await go('angles','[data-action="angles-paper"]');click('[data-action="angles-paper"]');
+    await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .paper-question').length===9&&currentProfile().paper?.items.length===9,'full angle worksheet');
+    change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Angles and parallel lines','English angle title');
+    input('#paper-title','Class 1A geometry');change('#paper-lang','zh');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Class 1A geometry'&&currentProfile().paper?.lang==='zh','custom geometry title');
+   }finally{frame.width='1120';}
+   return 'All nine catalogue questions, three bilingual lesson papers, pupil and worked diagrams, triangle boundary examples and custom worksheet titles checked.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

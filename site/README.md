@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Linear equations in one unknown review v0.37.0
+# Secondary MathQuiz · S1 Angles and parallel lines review v0.38.0
 
-162 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 8 has three lessons and nine question types. Pupils solve equations with constant denominators, write their own book-transfer equation and use a rectangle’s perimeter to find a requested length. Each lesson and the full topic have English and Traditional Chinese worksheets and worked keys. [Unit 8 review](../planning/topics/equations.md).
+165 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 19 has three lessons and nine question types. Pupils derive angle rules, construct a parallel through a bend, and classify a triangle by its interior angles. Each lesson and the full topic have English and Traditional Chinese worksheets and worked keys. [Unit 19 review](../planning/topics/angles.md).
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#equations. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#angles. The portable HTML also opens directly.
 
 Development commands:
 
@@ -10,6 +10,7 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
+    node tools/proof-angles.mjs <output-directory>
     node tools/proof-equations.mjs <output-directory>
     node tools/proof-expressions.mjs <output-directory>
     node tools/proof-ratios.mjs <output-directory>
@@ -24,6 +25,6 @@ The earlier inequality checkpoint passed 154 Node tests, both bundle syntax chec
 
 LI07 uses direct model-selection choices; LI08 uses the existing exact number-literal answer contract. A nonnegative whole count is not a real half-line. Written modelling/neighbor checks require manual review. Historical family versions, snapshots, backup schema 1 and paper schema 1 remain supported. All official classifications, source wording, prerequisites and coverage states are unchanged.
 
-The worksheet proof prints the current Unit 7 sample in both languages and checks the A4 pages, headings and worked solutions. Physical printing, native keyboard/zoom, spoken output and independent content/classroom review remain pending.
+The Unit 19 worksheet proof prints the current geometry sample in both languages and checks the A4 pages, headings and worked solutions. Physical printing, native keyboard/zoom, spoken output and independent content/classroom review remain pending.
 
 Foundation Unit 10 now includes [scientific notation and scale](planning/release-scientific-notation-v1.md): exact ordinary/scientific conversions, same-unit comparisons, retained language-independent drafts and form-aware feedback. The [binary and denary lesson](planning/release-binary-v1.md) is a separate Non-foundation route. [Hexadecimal](planning/release-hexadecimal-v1.md) is available as separate optional Enrichment. Neither is part of default Foundation practice.

@@ -1,3 +1,21 @@
+# S1 Unit 19 · Angles and parallel lines
+
+Three Foundation lessons cover JS-19-1 through JS-19-5. The five objectives connect angles at a point, angles made by a transversal, parallel-line tests and properties, and triangle angle rules. The explanatory notes also ask pupils to recognise acute-angled and obtuse-angled triangles. [English curriculum, PDF pp. 26–28](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/jsmc2017_e.pdf#page=26) · [Traditional Chinese curriculum, PDF pp. 22–23](https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/jsmc2017_tc.pdf#page=22) · [English explanatory notes, PDF pp. 49–51](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/EN_KS3_e.pdf#page=49) · [Traditional Chinese explanatory notes, PDF p. 42 onwards](https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/EN_KS3_tc.pdf#page=42)
+
+| Lesson | Question types | What pupils do |
+| --- | --- | --- |
+| Name the relation before calculating | GE01, GE02, GE07 | Use a straight angle or full turn, identify a pair at two intersections, and choose the equations that prove a local angle rule. |
+| Given parallel, or proving parallel? | GE03, GE04, GE08 | Test a parallel-line claim, use a given parallel pair, and draw a parallel through a bend to find its angle. |
+| From a diagram to a deduction | GE05, GE06, GE09 | Calculate triangle angles, prove the interior and exterior angle rules, and recover the two missing interior angles before classifying a triangle. |
+
+When a line bends between two parallels, a ray through the bend can divide the unknown angle into two alternate interior angles. For 34° and 47°, the angle at the bend is 81°. The pupil diagram leaves room for the ray. The worked diagram shows its position and both angles.
+
+In the triangle comparison, ∠BAC stays at 48°. Increasing the exterior angle at C from 137° to 138° to 139° changes the interior angle at B from 89° to 90° to 91°. The adjacent interior angle at C changes too. Pupils can predict each triangle type and open its calculation separately.
+
+The full nine-question check has eight automatically checkable answers and a teacher-reviewed general proof. Teachers review geometric reasons separately. Each lesson and the full topic can produce a pupil worksheet and a worked key in English or Traditional Chinese. The earlier six-question papers retain their original identity. Independent teacher, language and classroom review is pending.
+
+## Earlier six-family design
+
 > Implemented as an author draft in `site` v0.9.0: GE01–GE06 and GE-L1–GE-L3. The brief below is historical; see `../../site/planning/release-angles-v1.md` for current verification limits.
 
 # Angles and parallel lines / 角和平行線
