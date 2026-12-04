@@ -44,6 +44,15 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
      const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
      const heading=number+'.'+prefix;
      assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
+     if(item.question.id.startsWith('PG')){
+      const q=item.question, printed=value=>raw.includes(compact(value))||text.includes(compact(value));
+      if(key)assert.ok(printed(q.solution[lang]),name+' worked polygon solution for '+q.id);
+      if(q.id==='PG11'){
+       const words=key?(lang==='en'?'The dashed diagonals from D':'從 D 畫出的兩條虛線對角線'):(lang==='en'?'The shaded pentagon':'有陰影的五邊形');
+       assert.ok(printed(words),name+' reflex-angle figure');
+      }
+      if(!key && q.contract.type==='manual')assert.ok(printed(lang==='en'?'Drawing space':'繪圖區'),name+' construction space');
+     }
      if(item.question.id.startsWith('GE')){
       const q=item.question,printed=value=>raw.includes(compact(value))||text.includes(compact(value));
       if(key)assert.ok(printed(q.solution[lang]),name+' worked angle solution for '+q.id);

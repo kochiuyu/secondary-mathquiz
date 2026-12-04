@@ -12,7 +12,10 @@ export const polygonFamilies = [
   ['PG06', 4, 'manual', 'Build a tiling with one irregular tile', '用同一款不規則圖形密鋪平面'],
   ['PG07', 5, 'manual', 'Construct an equilateral triangle', '作等邊三角形'],
   ['PG08', 5, 'manual', 'Construct a regular hexagon', '作正六邊形'],
-  ['PG09', 6, 'manual', 'Investigate a regular pentagon construction', '探究正五邊形的作圖方法']
+  ['PG09', 6, 'manual', 'Investigate a regular pentagon construction', '探究正五邊形的作圖方法'],
+  ['PG10', 1, 'choice', 'Find a counterexample to a claim about regular polygons', '用反例檢驗有關正多邊形的說法'],
+  ['PG11', 2, 'number', 'Find the interior angle at an inward corner', '求凹頂點處的內角'],
+  ['PG12', 3, 'choice', 'Test whether equal turns can close a regular polygon', '檢驗相等的轉角能否構成正多邊形']
 ].map(([id, objective, contract, en, zh]) => ({
   id, topic: 'js-20', objective: 'JS-20-' + objective, title: polygonText(en, zh), contract,
   classification: objective <= 3 ? 'foundation' : objective <= 5 ? 'non-foundation' : 'enrichment',
@@ -153,10 +156,79 @@ function pgDrawing(kind) {
   };
 }
 
+function pgCounterexample(pick) {
+  const equalSides = pick([true, false]), counter = pick(['A', 'B']);
+  const regular = counter === 'A' ? 'B' : 'A';
+  const model = {equalSides, counter};
+  const en = equalSides
+    ? `Both pentagons have five equal sides. Tile ${regular} has five 108° angles. Tile ${counter} has angles of 90°, 90°, 150°, 60° and 150° in order.`
+    : `Both hexagons have six 120° angles. Tile ${regular} has six 4 cm sides. The sides of tile ${counter} alternate between 3 cm and 5 cm.`;
+  const zh = equalSides
+    ? `兩塊五邊形磚各自的五條邊都等長。磚 ${regular} 的五個內角都是 108°。磚 ${counter} 的內角依次為 90°、90°、150°、60° 和 150°。`
+    : `兩塊六邊形磚的內角都是 120°。磚 ${regular} 的六條邊各長 4 cm。磚 ${counter} 的邊長則為 3 cm 和 5 cm 交替排列。`;
+  return {
+    model, diagram: {type: 'polygon-model', kind: 'counterexample', ...model},
+    exposureKey: 'PG10:' + (equalSides ? 'equal-sides' : 'equal-angles'), answer: counter,
+    prompt: polygonText(`${en} Which tile disproves the claim that every polygon with equal ${equalSides ? 'sides' : 'angles'} is regular? Explain.`,
+      `${zh} 有人認為凡是各${equalSides ? '邊' : '角'}相等的多邊形都是正多邊形。哪塊磚可以作為反例？試說明。`),
+    options: [['A', 'Tile A only', '只有磚 A'], ['B', 'Tile B only', '只有磚 B'], ['both', 'Both tiles', '兩塊都是'], ['neither', 'Neither tile', '兩塊都不是']]
+      .map(([id, enLabel, zhLabel]) => ({id, label: polygonText(enLabel, zhLabel)})),
+    hint: polygonText('A counterexample must satisfy the given condition and break the claimed conclusion. Check each tile against both.', '反例須符合已給條件，卻不符合所聲稱的結論。逐塊檢驗這兩點。'),
+    solution: equalSides
+      ? polygonText(`Tile ${counter} has five equal sides and unequal angles, including 60° and 150°. It satisfies the claim’s condition and is irregular. Tile ${regular} has equal sides and equal angles.`,
+        `磚 ${counter} 的五邊等長，但內角有 60° 和 150°，大小不一。它符合所給條件，卻是不規則多邊形。磚 ${regular} 則各邊相等，各角也相等。`)
+      : polygonText(`Tile ${counter} has six equal angles and sides of two lengths, 3 cm and 5 cm. It satisfies the claim’s condition and is irregular. Tile ${regular} has equal angles and equal sides.`,
+        `磚 ${counter} 的六個角相等，但邊長有 3 cm 和 5 cm 兩種。它符合所給條件，卻是不規則多邊形。磚 ${regular} 則各角相等，各邊也相等。`),
+    reasonRubric: polygonText('Name the condition that holds and cite two unequal measurements that rule out regularity.', '指出成立的條件，並引用兩個不相等的量度值說明它是不規則多邊形。')
+  };
+}
+
+function pgReflexCorner(pick) {
+  const c = pick([45, 50, 55, 60, 65]), e = pick([42, 48, 52, 58, 62, 68]);
+  const known = 180 + c + e, reflex = 540 - known;
+  return {
+    model: {c, e}, diagram: {type: 'polygon-model', kind: 'reflex', c, e},
+    exposureKey: 'PG11:' + [c, e].sort((a, b) => a - b).join('-'), answer: String(reflex), unit: 'degree',
+    prompt: polygonText(`The boundary of a garden follows A, B, C, D, E in order. The corner at D points inward. A and B are right angles. The interior angles at C and E measure ${c}° and ${e}° respectively. Find the interior angle at D. Show your working.`,
+      `花園的邊界依次經過 A、B、C、D、E，D 是凹頂點。A 和 B 的內角都是直角，C 的內角是 ${c}°，E 的內角是 ${e}°。求 D 的內角，並列出算式。`),
+    hint: polygonText('Count the triangles inside the five-sided garden. Subtract the four known angles from their angle sum.', '數一數這個五邊形花園可以分成多少個三角形，再從內角和減去四個已知角。'),
+    solution: polygonText(`Draw DA and DB inside the garden. The three triangles give an interior sum of 3 × 180° = 540°. The four known angles total 90° + 90° + ${c}° + ${e}° = ${known}°. The interior angle at D is 540° − ${known}° = ${reflex}°, a reflex angle.`,
+      `在花園內連接 DA 和 DB。三個三角形的內角和共為 3 × 180° = 540°。四個已知角合共 90° + 90° + ${c}° + ${e}° = ${known}°，因此 D 的內角為 540° − ${known}° = ${reflex}°，是一個反角。`),
+    reasonRubric: polygonText('Use the five-sided interior sum and identify the angle inside the garden at D.', '運用五邊形的內角和，並辨認 D 處位於花園內的角。')
+  };
+}
+
+function pgTurnTest(pick) {
+  const turn = pick([20, 22, 24, 25, 30, 31, 35, 36, 40, 41, 44, 45, 46, 60, 61, 70, 72, 88, 90, 119, 120]);
+  const given = pick(['interior', 'turn']), interior = 180 - turn;
+  const count = Math.floor(360 / turn), total = count * turn, possible = total === 360;
+  const conversion = given === 'interior'
+    ? polygonText(`The turn is 180° − ${interior}° = ${turn}°. `, `轉角為 180° − ${interior}° = ${turn}°。`)
+    : polygonText('', '');
+  const result = possible
+    ? polygonText(`${count} × ${turn}° = 360°. A regular polygon with ${count} sides makes exactly these turns in one circuit.`,
+      `${count} × ${turn}° = 360°。正 ${count} 邊形走完一圈，恰好在每個頂點轉過這個角度。`)
+    : polygonText(`${count} turns give ${total}°, leaving ${360 - total}°. One more gives ${total + turn}°. No whole number of these turns gives exactly 360° in one circuit.`,
+      `轉 ${count} 次合共 ${total}°，還差 ${360 - total}°；再轉一次便達 ${total + turn}°。走完一圈時，整數個這樣的轉角無法剛好合計為 360°。`);
+  const value = given === 'interior'
+    ? polygonText(`an interior angle of ${interior}°`, `內角為 ${interior}°`)
+    : polygonText(`an exterior turn of ${turn}°`, `向左轉 ${turn}°`);
+  return {
+    model: {turn, given}, exposureKey: 'PG12:' + turn, answer: possible ? 'possible' : 'impossible',
+    prompt: polygonText(`An edging plan calls for ${value.en} at every vertex. Can equal-length edges form a regular convex polygon with this plan? Use one complete circuit to justify your decision.`,
+      `花圃的設計要求每個頂點${value.zh}。能否用等長的邊按這個設計圍成一個凸正多邊形？沿邊界走一圈，說明理由。`),
+    options: [{id: 'possible', label: polygonText('Yes, the plan can close', '可以，邊界能閉合')}, {id: 'impossible', label: polygonText('No, the plan cannot close in one circuit', '不可以，走一圈無法閉合')}],
+    hint: polygonText('Find the turn at one vertex. How many copies of this angle make exactly one full turn?', '先求一個頂點的轉角。多少個這樣的角剛好合成一個周角？'),
+    solution: polygonText(conversion.en + result.en, conversion.zh + result.zh),
+    reasonRubric: polygonText('Check a whole number of equal turns against 360°. Give the side count or show where the turns fall short and exceed a full turn.', '檢驗整數個相等轉角能否剛好合成 360°。指出邊數，或算出何時不足一周、再轉一次又超過一周。')
+  };
+}
+
 const pgTasks = {
   PG01: pgRegularity, PG02: pgInteriorSum, PG03: pgRegularAngle, PG04: pgExteriorTurn, PG05: pgRegularTile,
   PG06: pick => pgDrawing(pick(['triangleTile', 'quadTile'])),
-  PG07: () => pgDrawing('equilateral'), PG08: () => pgDrawing('hexagon'), PG09: () => pgDrawing('pentagon')
+  PG07: () => pgDrawing('equilateral'), PG08: () => pgDrawing('hexagon'), PG09: () => pgDrawing('pentagon'),
+  PG10: pgCounterexample, PG11: pgReflexCorner, PG12: pgTurnTest
 };
 
 export function polygonFeedback(q, input) {
@@ -173,6 +245,9 @@ export function polygonFeedback(q, input) {
   }
   if (q.id === 'PG04' && matchesNumber(180 - Number(q.answer))) {
     return polygonText('That is the interior angle at the last vertex. Follow the incoming side straight ahead and find the turn to the next side.', '這是最後一個頂點的內角。把剛走過的邊向前延長，再找出轉向下一條邊的角度。');
+  }
+  if (q.id === 'PG11' && matchesNumber(360 - Number(q.answer))) {
+    return polygonText('That is the smaller angle in the notch. Trace the shaded garden around D. Its interior angle is larger than 180°.', '這是缺口中的較小角。沿 D 周圍觀察有陰影的花園，其內角大於 180°。');
   }
   return q.hint;
 }

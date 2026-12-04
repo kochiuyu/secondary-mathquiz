@@ -137,6 +137,15 @@ jobs:
           path: ${{ runner.temp }}/angles-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify Polygons worksheets and keys
+        run: node tools/proof-polygons.mjs "$RUNNER_TEMP/polygons-proofs"
+      - name: Upload the four checked Unit 20 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: polygons-pdfs
+          path: ${{ runner.temp }}/polygons-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Record evidence in job log
         if: always()
         run: |

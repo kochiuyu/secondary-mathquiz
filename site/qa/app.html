@@ -2944,7 +2944,10 @@ const polygonFamilies = [
   ['PG06', 4, 'manual', 'Build a tiling with one irregular tile', '用同一款不規則圖形密鋪平面'],
   ['PG07', 5, 'manual', 'Construct an equilateral triangle', '作等邊三角形'],
   ['PG08', 5, 'manual', 'Construct a regular hexagon', '作正六邊形'],
-  ['PG09', 6, 'manual', 'Investigate a regular pentagon construction', '探究正五邊形的作圖方法']
+  ['PG09', 6, 'manual', 'Investigate a regular pentagon construction', '探究正五邊形的作圖方法'],
+  ['PG10', 1, 'choice', 'Find a counterexample to a claim about regular polygons', '用反例檢驗有關正多邊形的說法'],
+  ['PG11', 2, 'number', 'Find the interior angle at an inward corner', '求凹頂點處的內角'],
+  ['PG12', 3, 'choice', 'Test whether equal turns can close a regular polygon', '檢驗相等的轉角能否構成正多邊形']
 ].map(([id, objective, contract, en, zh]) => ({
   id, topic: 'js-20', objective: 'JS-20-' + objective, title: polygonText(en, zh), contract,
   classification: objective <= 3 ? 'foundation' : objective <= 5 ? 'non-foundation' : 'enrichment',
@@ -3085,10 +3088,79 @@ function pgDrawing(kind) {
   };
 }
 
+function pgCounterexample(pick) {
+  const equalSides = pick([true, false]), counter = pick(['A', 'B']);
+  const regular = counter === 'A' ? 'B' : 'A';
+  const model = {equalSides, counter};
+  const en = equalSides
+    ? `Both pentagons have five equal sides. Tile ${regular} has five 108° angles. Tile ${counter} has angles of 90°, 90°, 150°, 60° and 150° in order.`
+    : `Both hexagons have six 120° angles. Tile ${regular} has six 4 cm sides. The sides of tile ${counter} alternate between 3 cm and 5 cm.`;
+  const zh = equalSides
+    ? `兩塊五邊形磚各自的五條邊都等長。磚 ${regular} 的五個內角都是 108°。磚 ${counter} 的內角依次為 90°、90°、150°、60° 和 150°。`
+    : `兩塊六邊形磚的內角都是 120°。磚 ${regular} 的六條邊各長 4 cm。磚 ${counter} 的邊長則為 3 cm 和 5 cm 交替排列。`;
+  return {
+    model, diagram: {type: 'polygon-model', kind: 'counterexample', ...model},
+    exposureKey: 'PG10:' + (equalSides ? 'equal-sides' : 'equal-angles'), answer: counter,
+    prompt: polygonText(`${en} Which tile disproves the claim that every polygon with equal ${equalSides ? 'sides' : 'angles'} is regular? Explain.`,
+      `${zh} 有人認為凡是各${equalSides ? '邊' : '角'}相等的多邊形都是正多邊形。哪塊磚可以作為反例？試說明。`),
+    options: [['A', 'Tile A only', '只有磚 A'], ['B', 'Tile B only', '只有磚 B'], ['both', 'Both tiles', '兩塊都是'], ['neither', 'Neither tile', '兩塊都不是']]
+      .map(([id, enLabel, zhLabel]) => ({id, label: polygonText(enLabel, zhLabel)})),
+    hint: polygonText('A counterexample must satisfy the given condition and break the claimed conclusion. Check each tile against both.', '反例須符合已給條件，卻不符合所聲稱的結論。逐塊檢驗這兩點。'),
+    solution: equalSides
+      ? polygonText(`Tile ${counter} has five equal sides and unequal angles, including 60° and 150°. It satisfies the claim’s condition and is irregular. Tile ${regular} has equal sides and equal angles.`,
+        `磚 ${counter} 的五邊等長，但內角有 60° 和 150°，大小不一。它符合所給條件，卻是不規則多邊形。磚 ${regular} 則各邊相等，各角也相等。`)
+      : polygonText(`Tile ${counter} has six equal angles and sides of two lengths, 3 cm and 5 cm. It satisfies the claim’s condition and is irregular. Tile ${regular} has equal angles and equal sides.`,
+        `磚 ${counter} 的六個角相等，但邊長有 3 cm 和 5 cm 兩種。它符合所給條件，卻是不規則多邊形。磚 ${regular} 則各角相等，各邊也相等。`),
+    reasonRubric: polygonText('Name the condition that holds and cite two unequal measurements that rule out regularity.', '指出成立的條件，並引用兩個不相等的量度值說明它是不規則多邊形。')
+  };
+}
+
+function pgReflexCorner(pick) {
+  const c = pick([45, 50, 55, 60, 65]), e = pick([42, 48, 52, 58, 62, 68]);
+  const known = 180 + c + e, reflex = 540 - known;
+  return {
+    model: {c, e}, diagram: {type: 'polygon-model', kind: 'reflex', c, e},
+    exposureKey: 'PG11:' + [c, e].sort((a, b) => a - b).join('-'), answer: String(reflex), unit: 'degree',
+    prompt: polygonText(`The boundary of a garden follows A, B, C, D, E in order. The corner at D points inward. A and B are right angles. The interior angles at C and E measure ${c}° and ${e}° respectively. Find the interior angle at D. Show your working.`,
+      `花園的邊界依次經過 A、B、C、D、E，D 是凹頂點。A 和 B 的內角都是直角，C 的內角是 ${c}°，E 的內角是 ${e}°。求 D 的內角，並列出算式。`),
+    hint: polygonText('Count the triangles inside the five-sided garden. Subtract the four known angles from their angle sum.', '數一數這個五邊形花園可以分成多少個三角形，再從內角和減去四個已知角。'),
+    solution: polygonText(`Draw DA and DB inside the garden. The three triangles give an interior sum of 3 × 180° = 540°. The four known angles total 90° + 90° + ${c}° + ${e}° = ${known}°. The interior angle at D is 540° − ${known}° = ${reflex}°, a reflex angle.`,
+      `在花園內連接 DA 和 DB。三個三角形的內角和共為 3 × 180° = 540°。四個已知角合共 90° + 90° + ${c}° + ${e}° = ${known}°，因此 D 的內角為 540° − ${known}° = ${reflex}°，是一個反角。`),
+    reasonRubric: polygonText('Use the five-sided interior sum and identify the angle inside the garden at D.', '運用五邊形的內角和，並辨認 D 處位於花園內的角。')
+  };
+}
+
+function pgTurnTest(pick) {
+  const turn = pick([20, 22, 24, 25, 30, 31, 35, 36, 40, 41, 44, 45, 46, 60, 61, 70, 72, 88, 90, 119, 120]);
+  const given = pick(['interior', 'turn']), interior = 180 - turn;
+  const count = Math.floor(360 / turn), total = count * turn, possible = total === 360;
+  const conversion = given === 'interior'
+    ? polygonText(`The turn is 180° − ${interior}° = ${turn}°. `, `轉角為 180° − ${interior}° = ${turn}°。`)
+    : polygonText('', '');
+  const result = possible
+    ? polygonText(`${count} × ${turn}° = 360°. A regular polygon with ${count} sides makes exactly these turns in one circuit.`,
+      `${count} × ${turn}° = 360°。正 ${count} 邊形走完一圈，恰好在每個頂點轉過這個角度。`)
+    : polygonText(`${count} turns give ${total}°, leaving ${360 - total}°. One more gives ${total + turn}°. No whole number of these turns gives exactly 360° in one circuit.`,
+      `轉 ${count} 次合共 ${total}°，還差 ${360 - total}°；再轉一次便達 ${total + turn}°。走完一圈時，整數個這樣的轉角無法剛好合計為 360°。`);
+  const value = given === 'interior'
+    ? polygonText(`an interior angle of ${interior}°`, `內角為 ${interior}°`)
+    : polygonText(`an exterior turn of ${turn}°`, `向左轉 ${turn}°`);
+  return {
+    model: {turn, given}, exposureKey: 'PG12:' + turn, answer: possible ? 'possible' : 'impossible',
+    prompt: polygonText(`An edging plan calls for ${value.en} at every vertex. Can equal-length edges form a regular convex polygon with this plan? Use one complete circuit to justify your decision.`,
+      `花圃的設計要求每個頂點${value.zh}。能否用等長的邊按這個設計圍成一個凸正多邊形？沿邊界走一圈，說明理由。`),
+    options: [{id: 'possible', label: polygonText('Yes, the plan can close', '可以，邊界能閉合')}, {id: 'impossible', label: polygonText('No, the plan cannot close in one circuit', '不可以，走一圈無法閉合')}],
+    hint: polygonText('Find the turn at one vertex. How many copies of this angle make exactly one full turn?', '先求一個頂點的轉角。多少個這樣的角剛好合成一個周角？'),
+    solution: polygonText(conversion.en + result.en, conversion.zh + result.zh),
+    reasonRubric: polygonText('Check a whole number of equal turns against 360°. Give the side count or show where the turns fall short and exceed a full turn.', '檢驗整數個相等轉角能否剛好合成 360°。指出邊數，或算出何時不足一周、再轉一次又超過一周。')
+  };
+}
+
 const pgTasks = {
   PG01: pgRegularity, PG02: pgInteriorSum, PG03: pgRegularAngle, PG04: pgExteriorTurn, PG05: pgRegularTile,
   PG06: pick => pgDrawing(pick(['triangleTile', 'quadTile'])),
-  PG07: () => pgDrawing('equilateral'), PG08: () => pgDrawing('hexagon'), PG09: () => pgDrawing('pentagon')
+  PG07: () => pgDrawing('equilateral'), PG08: () => pgDrawing('hexagon'), PG09: () => pgDrawing('pentagon'),
+  PG10: pgCounterexample, PG11: pgReflexCorner, PG12: pgTurnTest
 };
 
 function polygonFeedback(q, input) {
@@ -3105,6 +3177,9 @@ function polygonFeedback(q, input) {
   }
   if (q.id === 'PG04' && matchesNumber(180 - Number(q.answer))) {
     return polygonText('That is the interior angle at the last vertex. Follow the incoming side straight ahead and find the turn to the next side.', '這是最後一個頂點的內角。把剛走過的邊向前延長，再找出轉向下一條邊的角度。');
+  }
+  if (q.id === 'PG11' && matchesNumber(360 - Number(q.answer))) {
+    return polygonText('That is the smaller angle in the notch. Trace the shaded garden around D. Its interior angle is larger than 180°.', '這是缺口中的較小角。沿 D 周圍觀察有陰影的花園，其內角大於 180°。');
   }
   return q.hint;
 }
@@ -5285,20 +5360,28 @@ function indexMath(input){
 
 // src/lessons/polygons.mjs
 
+const polygonPaperTitles = {
+  foundation: polygonText('Polygons (Foundation)', '多邊形（基礎）'),
+  all: polygonText('Polygons', '多邊形')
+};
+
+const polygonLessonTurns = [44, 45, 46];
+
 const polygonLessons = [
   {
-    id: 'PG-L1', classification: 'foundation', families: ['PG01'],
+    id: 'PG-L1', studyVersion: 2, classification: 'foundation', families: ['PG01', 'PG10'],
     title: polygonText('What makes a polygon regular?', '怎樣判斷正多邊形？'),
     intro: polygonText('Decide what you need to know about a tile before calling it regular.', '拿起一塊磚，要知道哪些資料，才能判斷它是否正多邊形？'),
     think: polygonText('A square frame has four hinged corners. Push one corner sideways without changing the lengths of the rods. Which property can change?', '正方形框架的四角裝有活動鉸鏈。保持四根桿的長度，把一個角推向一旁。甚麼性質會改變？'),
     reveal: polygonText('The four lengths stay equal, but the corners can open or close. The new rhombus is regular only when all its angles are equal too.', '四邊仍然等長，但角可以張開或收窄。所得菱形還須四角相等，才是正多邊形。'),
     steps: [
       polygonText('A regular polygon has equal side lengths and equal interior angles. Rotate it or change its size and both conditions still hold.', '正多邊形的各邊等長，各內角也相等。把它旋轉、放大或縮小，這兩項性質仍然成立。'),
-      polygonText('A square passes both checks. A rectangle whose adjacent sides differ passes only the angle check. A rhombus with an acute corner passes only the side check.', '正方形符合兩個條件。長和闊不同的長方形只有各角相等。有銳角的菱形則只有各邊相等。')
+      polygonText('A square passes both checks. A rectangle whose adjacent sides differ passes only the angle check. A rhombus with an acute corner passes only the side check.', '正方形符合兩個條件。長和闊不同的長方形只有各角相等。有銳角的菱形則只有各邊相等。'),
+      polygonText('Join an equilateral triangle to the top edge of a square with the same side length. Trace the five sides of the outside boundary. All five sides are equal, yet the roof angle is 60° and the base angles are 90°. A hexagon can have six 120° angles while its sides alternate between 3 cm and 5 cm. Each shape gives a counterexample to a different claim about regularity.', '把等邊三角形的一邊與同邊長正方形的上邊拼合，沿兩個圖形的外圍描出五邊形。五邊等長，但屋頂角為 60°，底部兩角各為 90°。六邊形也可以有六個 120° 內角，而邊長 3 cm 和 5 cm 交替排列。這兩個圖形分別可用作反例，檢驗有關正多邊形的兩種說法。')
     ]
   },
   {
-    id: 'PG-L2', classification: 'foundation', families: ['PG02', 'PG03'],
+    id: 'PG-L2', studyVersion: 2, classification: 'foundation', families: ['PG02', 'PG03', 'PG11'],
     title: polygonText('Cut a polygon into triangles', '把多邊形分成三角形'),
     intro: polygonText('Use a triangle’s 180° to find a whole angle sum, then decide when you can find one angle.', '利用三角形的 180° 求出內角和，再判斷何時可以求其中一角。'),
     think: polygonText('Imagine a rectangle with a smaller rectangle cut out of one corner, leaving an L shape. Trace the outline. How many corners count, including the inward one?', '想像從長方形的一角剪去一個較小的長方形，留下 L 形。沿邊界數一圈，把凹角也算在內，共有多少個頂點？'),
@@ -5306,12 +5389,13 @@ const polygonLessons = [
     figure: {type: 'polygon-model', kind: 'outline', outline: 'l-hexagon', n: 6},
     steps: [
       polygonText('In a convex n-sided polygon, draw the diagonals from one vertex. They split the interior into n − 2 triangles. Each triangle contributes 180°, so the interior angle sum is (n − 2) × 180°.', '在凸 n 邊形內，從一個頂點畫出所有對角線，便得到 n − 2 個三角形。每個三角形的內角和是 180°，所以多邊形內角和是 (n − 2) × 180°。'),
-      polygonText('For an inward corner, choose cuts that lie inside the outline. A simple concave polygon has the same sum as a convex polygon with the same number of sides. The inward corner contributes its full interior angle, which exceeds 180°.', '圖形有凹頂點時，選取完全在圖內的切線。沒有自相交的凹多邊形與邊數相同的凸多邊形有相同的內角和，凹頂點要計入整個大於 180° 的內角。'),
-      polygonText('You can divide the sum by n to find the size of each angle when all the angles are equal. A regular polygon meets this condition. In an irregular polygon the same division gives the mean angle.', '若各內角相等，把總和除以 n 便得到每個內角的度數。正多邊形符合這個條件。若各角大小不同，同樣的除法只會得到平均角度。')
+      polygonText('For an inward corner, choose cuts that lie inside the outline. A simple concave polygon has the same sum as a convex polygon with the same number of sides. The inward corner contributes its full interior angle, which exceeds 180°.', '圖形有凹頂點時，選取完全在圖內的對角線。沒有自相交的凹多邊形與邊數相同的凸多邊形有相同的內角和，凹頂點要計入整個大於 180° 的內角。'),
+      polygonText('You can divide the sum by n to find the size of each angle when all the angles are equal. A regular polygon meets this condition. If the angles differ, that division gives their mean.', '若各內角相等，把總和除以 n 便得到每個內角的度數。正多邊形符合這個條件。若各角大小不同，同樣的除法只會得到平均角度。'),
+      polygonText('At an inward corner, the interior is on the filled side of the boundary. Find that angle by subtracting the other interior angles from the total. Check that your result is between 180° and 360°.', '凹頂點的內角在圖形有陰影的一側。從內角和減去其餘內角，再檢查答案是否介乎 180° 與 360° 之間。')
     ]
   },
   {
-    id: 'PG-L3', classification: 'foundation', families: ['PG04'],
+    id: 'PG-L3', studyVersion: 2, classification: 'foundation', families: ['PG04', 'PG12'],
     title: polygonText('Walk the exterior angles', '沿邊界走一圈看外角'),
     intro: polygonText('Think of an exterior angle as the change of direction when you reach a corner.', '走到頂點時，轉向下一條邊所轉的角度，就是外角。'),
     think: polygonText('Walk anticlockwise around a convex polygon and stop facing your starting direction. How far have you turned altogether?', '沿凸多邊形逆時針走一圈，最後再次面向出發時的方向。合共轉了多少度？'),
@@ -5361,19 +5445,26 @@ const polygonLessons = [
   }
 ];
 
-function polygonLessonExamples(lesson) {
-  return lesson.families.map(id => generatePolygon(id, lesson.id + '-example-' + id));
+function polygonLessonExamples(lesson, version = lesson.studyVersion || 1) {
+  const families = version === 1 ? lesson.families.filter(id => !['PG10', 'PG11', 'PG12'].includes(id)) : lesson.families;
+  return families.map(id => generatePolygon(id, lesson.id + '-example-' + id));
 }
 
 function recordedPolygonExamples(studied) {
   const examples = [];
   for (const lesson of polygonLessons) {
-    if (!studied.includes('lesson:' + lesson.id + ':v1')) continue;
-    examples.push(...polygonLessonExamples(lesson));
+    const prefix = 'lesson:' + lesson.id + ':v';
+    const version = lesson.studyVersion && studied.includes(prefix + lesson.studyVersion) ? lesson.studyVersion : 1;
+    if (!studied.includes(prefix + version)) continue;
+    examples.push(...polygonLessonExamples(lesson, version));
     if (lesson.id === 'PG-L1') {
       for (const shape of ['square', 'rectangle', 'rhombus']) examples.push({exposureKey: 'PG01:' + shape});
+      if (version === 2) examples.push({exposureKey: 'PG10:equal-sides'}, {exposureKey: 'PG10:equal-angles'});
     }
     if (lesson.id === 'PG-L2') examples.push({exposureKey: 'PG02:l-hexagon:6'});
+    if (lesson.id === 'PG-L3' && version === 2) {
+      for (const turn of polygonLessonTurns) examples.push({exposureKey: 'PG12:' + turn});
+    }
     if (lesson.id === 'PG-L4') {
       for (const n of [3, 4, 5, 6]) examples.push({exposureKey: 'PG05:' + n});
       examples.push({exposureKey: 'PG-drawing:triangleTile'}, {exposureKey: 'PG-drawing:quadTile'});
@@ -5818,6 +5909,56 @@ function pgRegularityFigure(d, lang) {
   return [pgShape(vertices), pgLabel('Use the side lengths and angles given in the question.', '請按題目所給的邊長與角度判斷。', lang)];
 }
 
+function pgCounterexampleFigure(d, lang, worked) {
+  const tiles = ['A', 'B'].map((label, index) => {
+    const regular = label !== d.counter, cx = index === 0 ? 62 : 186;
+    let vertices;
+    if (d.equalSides) {
+      const side = 43;
+      vertices = regular ? pgCycle(5, side / (2 * Math.sin(Math.PI / 5)), cx, 66)
+        : [[cx - side / 2, 106], [cx + side / 2, 106], [cx + side / 2, 106 - side],
+           [cx, 106 - side - side * Math.sqrt(3) / 2], [cx - side / 2, 106 - side]];
+    } else {
+      const points = [[0, 0]];
+      for (let i = 0; i < 5; i++) {
+        const side = regular ? 32 : i % 2 === 0 ? 24 : 40;
+        const [x, y] = points[i], angle = i * Math.PI / 3;
+        points.push([x + side * Math.cos(angle), y + side * Math.sin(angle)]);
+      }
+      const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+      const midX = (Math.min(...xs) + Math.max(...xs)) / 2, midY = (Math.min(...ys) + Math.max(...ys)) / 2;
+      vertices = points.map(([x, y]) => [cx + x - midX, 66 + y - midY]);
+    }
+    return pgShape(vertices, worked && !regular ? 'stroke-width="3.5"' : '') + `<text x="${cx}" y="129" text-anchor="middle" stroke="none" fill="#173349" font-size="15">${label}</text>`;
+  });
+  const en = d.equalSides ? 'Two five-sided tiles. Compare the stated angles of A and B.' : 'Two six-sided tiles. Compare the stated side lengths of A and B.';
+  const zh = d.equalSides ? '兩塊五邊形磚。比較題目所給磚 A 和 B 的角度。' : '兩塊六邊形磚。比較題目所給磚 A 和 B 的邊長。';
+  const keyEn = `The heavy outline marks tile ${d.counter}, the counterexample. ${d.equalSides ? 'Its angles differ.' : 'Its side lengths differ.'}`;
+  const keyZh = `粗線標示的磚 ${d.counter} 是反例。${d.equalSides ? '它的內角大小不一。' : '它的邊長不一。'}`;
+  return [tiles.join(''), pgLabel(worked ? keyEn : en, worked ? keyZh : zh, lang)];
+}
+
+function pgReflexFigure(d, lang, worked) {
+  const rad = Math.PI / 180, bottom = 119, width = 132;
+  const rise = width / (Math.tan(d.c * rad) + Math.tan(d.e * rad));
+  const A = [58, 23], B = [190, 23], C = [190, bottom], E = [58, bottom];
+  const D = [E[0] + rise * Math.tan(d.e * rad), bottom - rise];
+  let ink = pgShape([A, B, C, D, E]);
+  if (worked) ink += [A, B].map(vertex => pgLine(D, vertex, 'fill="none" stroke="#306a72" stroke-dasharray="4 3"')).join('');
+  const arcPoint = vertex => {
+    const dx = vertex[0] - D[0], dy = vertex[1] - D[1], length = Math.hypot(dx, dy);
+    return [D[0] + 12 * dx / length, D[1] + 12 * dy / length];
+  };
+  // Screen y increases downwards. The large, anticlockwise arc runs inside the garden.
+  ink += `<path d="M${pgPoint(arcPoint(C))} A12,12 0 1,0 ${pgPoint(arcPoint(E))}" fill="none" stroke="#a34c1a"/>`;
+  ink += pgMark(A, 'A', -10, -3) + pgMark(B, 'B', 11, -3) + pgMark(C, 'C', 11, 7)
+    + pgMark(D, 'D', 0, 18) + pgMark(E, 'E', -10, 7);
+  const caption = worked
+    ? pgLabel('The dashed diagonals from D divide the garden into three triangles. The marked arc lies inside the garden.', '從 D 畫出的兩條虛線對角線把花園分成三個三角形。弧線所標示的角位於花園內。', lang)
+    : pgLabel('The shaded pentagon is the garden. The marked arc runs inside it at D, the inward corner.', '有陰影的五邊形是花園，弧線標示凹頂點 D 處位於花園內的角。', lang);
+  return [ink, caption];
+}
+
 function pgTilingFigure(kind, lang, worked) {
   const triangle = kind === 'triangleTile';
   const vertices = triangle ? [[70, 107], [167, 107], [106, 43]] : [[68, 98], [149, 111], [167, 64], [97, 37]];
@@ -5841,8 +5982,28 @@ function pgTilingFigure(kind, lang, worked) {
   const minX = Math.min(...xs), minY = Math.min(...ys);
   const width = Math.max(...xs) - minX, height = Math.max(...ys) - minY;
   const scale = Math.min(214 / width, 125 / height);
-  const ink = tiles.map((tile, i) => pgShape(tile.map(([x, y]) => [124 + (x - minX - width / 2) * scale, 74 + (y - minY - height / 2) * scale]), i % 2 ? 'fill="#f0dac4"' : '')).join('');
-  return [ink, pgLabel(triangle ? 'Pairs of triangles form repeating parallelograms in two rows.' : 'Four copies bring the four original corners to one vertex.', triangle ? '每兩個三角形拼成平行四邊形，兩行均可延展。' : '四個複本把原圖四個不同的角拼於同一頂點。', lang)];
+  const project = ([x, y]) => [124 + (x - minX - width / 2) * scale, 74 + (y - minY - height / 2) * scale];
+  let ink = tiles.map((tile, i) => pgShape(tile.map(project), i % 2 ? 'fill="#f0dac4"' : '')).join('');
+  if (triangle) return [ink, pgLabel('Pairs of triangles form repeating parallelograms in two rows.', '每兩個三角形拼成平行四邊形，兩行均可延展。', lang)];
+  const junction = vertices[0];
+  for (const tile of tiles) {
+    const i = tile.findIndex(([x, y]) => x === junction[0] && y === junction[1]);
+    const [x, y] = project(junction);
+    const directions = [tile[(i + 3) % 4], tile[(i + 1) % 4]].map(point => {
+      const dx = point[0] - junction[0], dy = point[1] - junction[1], len = Math.hypot(dx, dy);
+      return [dx / len, dy / len];
+    });
+    const dx = directions[0][0] + directions[1][0], dy = directions[0][1] + directions[1][1], len = Math.hypot(dx, dy);
+    ink += `<text x="${x + 15 * dx / len}" y="${y + 15 * dy / len + 4}" text-anchor="middle" font-size="11" stroke="none" fill="#173349">${'ABCD'[i]}</text>`;
+  }
+  return [ink, pgLabel('A, B, C and D label the four corners of the original tile where four copies meet.', 'A、B、C、D 標示原來一塊磚的四個角。四個複本把這四個角拼於同一頂點。', lang)];
+}
+
+function pgCompassArc(centre, point, spread) {
+  const dx = point[0] - centre[0], dy = point[1] - centre[1];
+  const radius = Math.hypot(dx, dy), angle = Math.atan2(dy, dx);
+  const at = t => pgPoint([centre[0] + radius * Math.cos(t), centre[1] + radius * Math.sin(t)]);
+  return `<path class="compass-arc" d="M${at(angle - spread)} A${radius},${radius} 0 0,1 ${at(angle + spread)}" fill="none" stroke="#306a72" stroke-dasharray="4 2"/>`;
 }
 
 function pgConstructionFigure(kind, lang, worked) {
@@ -5850,7 +6011,7 @@ function pgConstructionFigure(kind, lang, worked) {
     const A = [89, 102], B = [158, 102], C = [123.5, 102 - 69 * Math.sqrt(3) / 2];
     let ink = pgLine(A, B);
     if (worked) {
-      ink += `<path stroke="#306a72" stroke-dasharray="4 3" fill="none" d="M158,102 A69,69 0 0,0 99,33.7 M89,102 A69,69 0 0,1 148,33.7"/>`;
+      ink += pgCompassArc(A, C, 0.27) + pgCompassArc(B, C, 0.27);
       ink += pgShape([A, B, C], 'fill="none"') + pgMark(C, 'C', 0, -8);
     }
     ink += pgMark(A, 'A', -7, 16) + pgMark(B, 'B', 8, 16);
@@ -5860,6 +6021,7 @@ function pgConstructionFigure(kind, lang, worked) {
   let ink = pgCircle(O, r, 'fill="none"') + pgLine(O, A);
   if (kind === 'hexagon' && worked) {
     const vertices = pgCycle(6, r, ...O, 0);
+    for (const [i, centre] of vertices.entries()) ink += pgCompassArc(centre, vertices[(i + 1) % 6], 0.17);
     ink += pgShape(vertices, 'fill="none"') + pgLine(O, vertices[1], 'stroke="#306a72" stroke-dasharray="4 3" fill="none"');
   }
   if (kind === 'pentagon' && worked) {
@@ -5867,11 +6029,11 @@ function pgConstructionFigure(kind, lang, worked) {
     ink += pgLine([72, 75], A, 'stroke="#306a72" stroke-dasharray="4 3" fill="none"') + pgLine(O, T, 'stroke="#306a72" stroke-dasharray="4 3" fill="none"');
     ink += `<path stroke="#306a72" stroke-dasharray="4 3" fill="none" d="M${pgPoint(T)} A${Math.hypot(r / 2, r)},${Math.hypot(r / 2, r)} 0 0,0 ${pgPoint(X)}"/>`;
     ink += pgLine(T, X, 'stroke="#a34c1a" stroke-width="2.8"') + pgShape(pgCycle(5, r, ...O), 'fill="none"');
-    ink += pgMark(M, 'M', 0, 16) + pgMark(X, 'X', -8, 16) + pgMark(T, 'T', -7, -7);
+    ink += pgMark(M, 'M', 0, 16) + pgMark(X, 'X', 10, 17) + pgMark(T, 'T', -7, -7);
   }
-  ink += pgMark(O, 'O', 0, -6) + pgMark(A, 'A', 12, 4);
+  ink += pgMark(O, 'O', kind === 'pentagon' && worked ? -10 : 0, -6) + pgMark(A, 'A', 12, 4);
   const caption = !worked ? pgLabel('Starting circle, with centre O and point A on the circumference.', '起始圓的圓心為 O，A 在圓周上。', lang)
-    : kind === 'hexagon' ? pgLabel('A radius-length chord and two radii form one of six equilateral triangles.', '一條等於半徑的弦與兩條半徑構成六個等邊三角形之中的一個。', lang)
+    : kind === 'hexagon' ? pgLabel('The six short compass arcs mark consecutive radius-length chords. One chord and two radii form an equilateral triangle.', '六段短圓弧依次標示六條與半徑等長的弦。其中一條弦和兩條半徑組成等邊三角形。', lang)
     : pgLabel('M is the midpoint of OA. X lies between O and the left end of the diameter. Transfer chord length TX to the original circle.', 'M 是 OA 的中點。X 在 O 與直徑左端點之間，把 TX 的長度作為原圓的弦長。', lang);
   return [ink, caption];
 }
@@ -5879,6 +6041,8 @@ function pgConstructionFigure(kind, lang, worked) {
 function polygonDiagram(d, lang = 'en', worked = false) {
   let figure;
   if (d.kind === 'properties') figure = pgRegularityFigure(d, lang);
+  else if (d.kind === 'counterexample') figure = pgCounterexampleFigure(d, lang, worked);
+  else if (d.kind === 'reflex') figure = pgReflexFigure(d, lang, worked);
   else if (d.kind === 'exterior') {
     const ink = pgLine([26, 107], [140, 107]) + pgLine([140, 107], [222, 107], 'stroke-dasharray="4 3"')
       + pgLine([140, 107], [174, 48]) + '<path d="M166,107 A26,26 0 0,0 153,84.5" stroke="#a34c1a" fill="none"/>'
@@ -7311,27 +7475,46 @@ function polygonHub(lang, studied = []) {
   const groups = Object.keys(pgScopeNames).map(scope => {
     const lessons = polygonLessons.filter(lesson => lesson.classification === scope);
     return `<section class="section"><h2>${pgScopeNames[scope][lang]}</h2><div class="lesson-grid">${lessons.map(lesson =>
-      `<a class="panel lesson-card" href="#lesson/${lesson.id}"><h3>${escape(lesson.title[lang])}</h3><p>${escape(lesson.intro[lang])}</p><span class="text-link">${studied.includes('lesson:' + lesson.id + ':v1') ? (z ? '重溫課節' : 'Revisit lesson') : (z ? '開啟課節' : 'Open lesson')} →</span></a>`).join('')}</div></section>`;
+      `<a class="panel lesson-card" href="#lesson/${lesson.id}"><h3>${escape(lesson.title[lang])}</h3><p>${escape(lesson.intro[lang])}</p><span class="text-link">${[1, lesson.studyVersion].some(v => studied.includes('lesson:' + lesson.id + ':v' + v)) ? (z ? '重溫課節' : 'Revisit lesson') : (z ? '開啟課節' : 'Open lesson')} →</span></a>`).join('')}</div></section>`;
   }).join('');
   return `<a class="back-link" href="#year/S1">${z ? '中一學習路線' : 'S1 learning route'}</a>
     <div class="page-heading"><h1>${z ? '多邊形' : 'Polygons'}</h1>
     <p class="lede">${z ? '先用邊和角辨認正多邊形，再把圖形分成三角形，或沿邊界走一圈，解釋角度公式。' : 'Start with sides and corners. Cut the shape into triangles or walk around its boundary to explain the angle rules.'}</p>
     <a href="#lesson/GE-L3">${z ? '重溫三角形的內角和外角' : 'Revisit triangle interior and exterior angles'}</a></div>
     ${groups}<section class="panel"><h2>${z ? '練習多邊形的角度' : 'Practise polygon angles'}</h2>${pgActions(lang)}
-    <p>${z ? '密鋪及作圖練習可在相應課節中選取。' : 'Open the tiling or construction lesson to practise those activities.'}</p></section>
+    <p>${z ? '密鋪及作圖練習可在相應課節中選取。' : 'Open the tiling or construction lesson to practise those activities.'}</p>
+    <button type="button" class="secondary" data-action="polygons-mixed-paper">${z ? '製作綜合練習紙（含密鋪、作圖及增潤題）' : 'Make a mixed worksheet with tiling, constructions and enrichment'}</button></section>
+    <p><a href="#coordinates">${z ? '下一個中一課題：直角坐標' : 'Next S1 topic · Rectangular coordinates'}</a></p>
     <a href="#topic/js-20">${z ? '查看第 20 單元的課程重點' : 'View the Unit 20 curriculum objectives'}</a>`;
 }
 
 function pgWorkedExample(q, lang) {
   const z = lang === 'zh';
-  const visual = q.diagram && ['outline', 'triangleTile', 'quadTile', 'equilateral', 'hexagon', 'pentagon'].includes(q.diagram.kind)
+  const visual = q.diagram && ['outline', 'reflex', 'counterexample', 'triangleTile', 'quadTile', 'equilateral', 'hexagon', 'pentagon'].includes(q.diagram.kind)
     ? polygonDiagram(q.diagram, lang, true) : '';
   return `<article class="lesson-model"><h3>${escape(q.prompt[lang])}</h3>${diagram(q, lang)}
     ${q.options ? `<ul>${q.options.map(o => `<li>${escape(optionLabel(o, lang))}</li>`).join('')}</ul>` : ''}
     <details><summary>${z ? '查看解法' : 'Show the worked solution'}</summary><p>${escape(q.solution[lang])}</p>${visual}</details></article>`;
 }
 
-function polygonLessonView(lesson, lang) {
+function polygonTurnResult(turn, lang) {
+  const n = Math.floor(360 / turn), used = n * turn;
+  if (used === 360) return lang === 'zh' ? `${n} × ${turn}° = 360°。走完 ${n} 條等長的邊，剛好圍成正 ${n} 邊形。`
+    : `${n} × ${turn}° = 360°. With ${n} equal edges the path closes as a regular ${n}-sided polygon.`;
+  return lang === 'zh' ? `轉 ${n} 次合共 ${used}°，還差 ${360 - used}°。轉 ${n + 1} 次則達 ${used + turn}°。這個轉角無法剛好圍成一圈。`
+    : `${n} turns give ${used}°, leaving ${360 - used}°. With ${n + 1} turns the total is ${used + turn}°. These turns cannot complete exactly one circuit.`;
+}
+
+function pgTurnExplorer(lang, turn) {
+  const z = lang === 'zh';
+  return `<section class="panel"><h2>${z ? '等長的邊能否圍成一圈？' : 'Can the path close?'}</h2>
+    <p>${z ? '花圃的邊長相等，每次向左轉的角度也相等。先預測 44°、45° 和 46° 中哪些轉角可以圍成凸正多邊形，再逐一試算。' : 'A garden has equal edges and equal left turns. Predict which of 44°, 45° and 46° could make a regular convex polygon, then test each turn.'}</p>
+    <label for="pg-turn">${z ? '每個頂點的左轉角' : 'Left turn at each vertex'}</label>
+    <select id="pg-turn">${polygonLessonTurns.map(value => `<option value="${value}"${value === turn ? ' selected' : ''}>${value}°</option>`).join('')}</select>
+    <p id="pg-turn-result" aria-live="polite">${polygonTurnResult(turn, lang)}</p></section>`;
+}
+
+function polygonLessonView(lesson, lang, turn = 45) {
   const z = lang === 'zh', pos = polygonLessons.indexOf(lesson), next = polygonLessons[pos + 1];
   const nextLink = next ? `<a href="#lesson/${next.id}">${z ? '下一課' : 'Next lesson'} · ${escape(next.title[lang])}</a>` : `<a href="#polygons">${z ? '返回多邊形課題' : 'Return to Polygons'}</a>`;
   return `<a class="back-link" href="#polygons">${z ? '多邊形' : 'Polygons'}</a>
@@ -7343,6 +7526,7 @@ function polygonLessonView(lesson, lang) {
     <section class="panel"><h2>${z ? '逐步推理' : 'Work through the reasoning'}</h2>
     ${lesson.figure ? polygonDiagram(lesson.figure, lang, true) : ''}
     <ol class="step-list">${lesson.steps.map(pair => `<li>${escape(pair[lang])}</li>`).join('')}</ol></section>
+    ${lesson.id === 'PG-L3' ? pgTurnExplorer(lang, turn) : ''}
     <section class="panel"><h2>${z ? '試做例題' : 'Try a worked example'}</h2>${polygonLessonExamples(lesson).map(q => pgWorkedExample(q, lang)).join('')}</section>
     <section class="panel">${pgActions(lang, lesson)}${nextLink}</section>`;
 }
@@ -7596,7 +7780,7 @@ function paginate(spec,key=false){
 function renderPaper(spec,fingerprint,key=false){
  const explainChoices=spec.items.some(({question})=>question.options&&question.manualReason);
  const zh=spec.lang==='zh',pages=paginate(spec,key),pilot=spec.items.some(i=>i.question.resourceState==='author-draft');
- return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
+ return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
 }
 function printableDocument(spec,fingerprint,key){return `<!doctype html><html lang="${spec.lang==='zh'?'zh-Hant':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(spec.title)} - ${key?'Solutions':'Paper'}</title><style>${paperCSS}</style><div class="print-action"><button onclick="window.print()">Print / Save as PDF · 列印 / 儲存為 PDF</button></div>${renderPaper(spec,fingerprint,key)}</html>`;}
 
@@ -7868,6 +8052,7 @@ const t=(en,zh)=>lang==='zh'?zh:en;
 const L={en:'English',zh:'繁體中文'};
 const root=document.querySelector('#app');
 let lang=new URL(location.href).searchParams.get('lang')==='zh'?'zh':'en';
+let polygonTurn=45;
 let groupingWidth=3;
 let centralWait=7;
 let basicFirstDivisor=2;
@@ -8034,7 +8219,7 @@ function render(){
  backupReview.cancel();
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  let content;
- if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id]):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id]):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
  content+=linkedInquiryActivity(page,lang);
  shell(content,['session','learn','setup'].includes(page)?'setup':page==='lesson'?(parts[1]?.startsWith('IQ')?'inquiry':parts[1]?.startsWith('PD')?'presentation':parts[1]?.startsWith('ME')?'measurement':parts[1]?.startsWith('CT')?'central-tendency':parts[1]?.startsWith('OD')?'organisation':parts[1]?.startsWith('RC')?'coordinates':parts[1]?.startsWith('PG')?'polygons':parts[1]?.startsWith('IX')?'indices':parts[1]?.startsWith('LI')?'inequalities':parts[1]?.startsWith('RI')?'rational':parts[1]?.startsWith('AP')?'estimation':parts[1]?.startsWith('RP')?'ratios':parts[1]?.startsWith('PC')?'percentages':parts[1]?.startsWith('BC')?'basic':parts[1]?.startsWith('GE')?'angles':parts[1]?.startsWith('EQ')?'equations':parts[1]?.startsWith('EX')?'expressions':'signed'):page==='year'?'catalogue':page);
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
@@ -8120,6 +8305,10 @@ root.addEventListener('change',e=>{
    groupingWidth=Number(e.target.value);
    document.querySelector('#od-group-result').innerHTML=groupingExplorerTable(groupingWidth,lang);
   }
+  if(e.target.id==='pg-turn' && polygonLessonTurns.includes(Number(e.target.value))){
+   polygonTurn=Number(e.target.value);
+   document.querySelector('#pg-turn-result').textContent=polygonTurnResult(polygonTurn,lang);
+  }
   if(e.target.id==='profile-select'){registry.active=e.target.value;repo.saveRegistry(registry);profile=repo.load(registry.active,registry.profiles.find(p=>p.id===registry.active).name);storageIssue=repo.volatile?'unavailable':'';currentFeedback=null;go('home');render();}
   if(e.target.id==='year-filter'){filters.year=e.target.value;saveFilters();if(location.hash.startsWith('#year/'))go(filters.year==='all'?'catalogue':'year/'+filters.year);else filterCatalogue();}
   if(e.target.id==='class-filter'){filters.classification=e.target.value;saveFilters();filterCatalogue();}
@@ -8129,7 +8318,9 @@ root.addEventListener('change',e=>{
     ?localizedPaperTitle(paper,e.target.value,'EQ',[equationUnitTitle,...equationLessons.map(lesson=>lesson.title)])
     :paper.items[0]?.question.id.startsWith('GE')
      ?localizedPaperTitle(paper,e.target.value,'GE',[angleUnitTitle,...angleLessons.map(lesson=>lesson.title)])
-     :expressionPaperTitle(paper,e.target.value);
+     :paper.items[0]?.question.id.startsWith('PG')
+       ?localizedPaperTitle(paper,e.target.value,'PG',[...Object.values(polygonPaperTitles),...polygonLessons.map(lesson=>lesson.title)])
+       :expressionPaperTitle(paper,e.target.value);
    if(titleInput)titleInput.value=paper.title;
    paper.lang=e.target.value;save();refreshPaper().catch(err=>error(err.message));
   }
@@ -8153,7 +8344,7 @@ root.addEventListener('click',async e=>{
    const available=families.filter(f=>f.topic===topic&&defaultFamily(f));
    const authored=available.filter(f=>!f.development);
    const ids=(authored.length?authored:available).map(f=>f.id);
-   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-19','js-29','js-32'].includes(topic);
+   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-19','js-20','js-29','js-32'].includes(topic);
    const count=fullTopic?ids.length:['js-14','js-15','js-26','js-28','js-30'].includes(topic)?8:4;
    start(ids,'practice',count);
   }
@@ -8210,6 +8401,12 @@ root.addEventListener('click',async e=>{
   if(action==='basic-paper'){profile.paper=createPaper(basicFamilies.map(f=>f.id),seed(),basicFamilies.length,lang);save();go('paper');}
   if(action==='basic-lesson-paper'){const lesson=basicLessons.find(l=>l.id===control.dataset.lesson);if(!lesson)throw Error('Unknown lesson.');profile.paper=createPaper(lesson.families,seed(),lesson.families.length,lang);save();go('paper');}
   if(action==='basic-lesson-practice'||action==='basic-lesson-check'){const lesson=basicLessons.find(l=>l.id===control.dataset.lesson);if(!lesson)throw Error('Unknown lesson.');start(lesson.families,action==='basic-lesson-check'?'check':'learn',lesson.id==='BC-L4'?lesson.families.length:4);}
+  if (action === 'polygons-mixed-paper') {
+    const ids = polygonFamilies.map(f => f.id);
+    profile.paper = createPaper(ids, seed(), ids.length, lang);
+    profile.paper.title = polygonPaperTitles.all[lang];
+    save(); go('paper');
+  }
   const topicAction = /^(coordinates|polygons|organisation|central-tendency|measurement|presentation|inquiry)-(practice|check|paper)$/.exec(action);
   if (topicAction) {
     const topic = lessonTopics.find(t => t.route === topicAction[1]);
@@ -8218,7 +8415,8 @@ root.addEventListener('click',async e=>{
     const ids = lesson ? lesson.families : topic.families.filter(defaultFamily).map(f => f.id);
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
-      profile.paper = createPaper(ids, seed(), count, lang);
+      profile.paper = createPaper(ids, seed(), topic.route === 'polygons' ? ids.length : count, lang);
+      if (topic.route === 'polygons') profile.paper.title = (lesson?.title || polygonPaperTitles.foundation)[lang];
       save(); go('paper');
     } else {
       start(ids, topicAction[2], count);

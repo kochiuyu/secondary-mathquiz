@@ -1,5 +1,9 @@
 # S1 topic sequence
 
+## Unit 20 review
+
+[Polygons](topics/polygons.md) adds counterexamples to regularity claims, the reflex interior angle of a notched garden and a test for whether a regular boundary can close in one circuit. The six lessons, Foundation worksheet and mixed worksheet have English and Traditional Chinese pupil and teacher versions. [Rectangular coordinates](topics/coordinates.md) is the next S1 topic in unit-number order.
+
 ## Unit 19 review
 
 [Angles and parallel lines](topics/angles.md) adds proof of local angle facts, a bend between parallel lines and triangle classification from an exterior angle. The full topic and each of the three lessons have bilingual pupil sheets and worked keys. [Unit 15, Errors in measurement](topics/measurement.md) already has its ten question types and optional investigation in the S1 review series.

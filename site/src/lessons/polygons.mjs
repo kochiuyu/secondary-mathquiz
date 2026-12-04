@@ -1,19 +1,27 @@
 import {generatePolygon, polygonText} from '../math/polygons.mjs';
 
+export const polygonPaperTitles = {
+  foundation: polygonText('Polygons (Foundation)', '多邊形（基礎）'),
+  all: polygonText('Polygons', '多邊形')
+};
+
+export const polygonLessonTurns = [44, 45, 46];
+
 export const polygonLessons = [
   {
-    id: 'PG-L1', classification: 'foundation', families: ['PG01'],
+    id: 'PG-L1', studyVersion: 2, classification: 'foundation', families: ['PG01', 'PG10'],
     title: polygonText('What makes a polygon regular?', '怎樣判斷正多邊形？'),
     intro: polygonText('Decide what you need to know about a tile before calling it regular.', '拿起一塊磚，要知道哪些資料，才能判斷它是否正多邊形？'),
     think: polygonText('A square frame has four hinged corners. Push one corner sideways without changing the lengths of the rods. Which property can change?', '正方形框架的四角裝有活動鉸鏈。保持四根桿的長度，把一個角推向一旁。甚麼性質會改變？'),
     reveal: polygonText('The four lengths stay equal, but the corners can open or close. The new rhombus is regular only when all its angles are equal too.', '四邊仍然等長，但角可以張開或收窄。所得菱形還須四角相等，才是正多邊形。'),
     steps: [
       polygonText('A regular polygon has equal side lengths and equal interior angles. Rotate it or change its size and both conditions still hold.', '正多邊形的各邊等長，各內角也相等。把它旋轉、放大或縮小，這兩項性質仍然成立。'),
-      polygonText('A square passes both checks. A rectangle whose adjacent sides differ passes only the angle check. A rhombus with an acute corner passes only the side check.', '正方形符合兩個條件。長和闊不同的長方形只有各角相等。有銳角的菱形則只有各邊相等。')
+      polygonText('A square passes both checks. A rectangle whose adjacent sides differ passes only the angle check. A rhombus with an acute corner passes only the side check.', '正方形符合兩個條件。長和闊不同的長方形只有各角相等。有銳角的菱形則只有各邊相等。'),
+      polygonText('Join an equilateral triangle to the top edge of a square with the same side length. Trace the five sides of the outside boundary. All five sides are equal, yet the roof angle is 60° and the base angles are 90°. A hexagon can have six 120° angles while its sides alternate between 3 cm and 5 cm. Each shape gives a counterexample to a different claim about regularity.', '把等邊三角形的一邊與同邊長正方形的上邊拼合，沿兩個圖形的外圍描出五邊形。五邊等長，但屋頂角為 60°，底部兩角各為 90°。六邊形也可以有六個 120° 內角，而邊長 3 cm 和 5 cm 交替排列。這兩個圖形分別可用作反例，檢驗有關正多邊形的兩種說法。')
     ]
   },
   {
-    id: 'PG-L2', classification: 'foundation', families: ['PG02', 'PG03'],
+    id: 'PG-L2', studyVersion: 2, classification: 'foundation', families: ['PG02', 'PG03', 'PG11'],
     title: polygonText('Cut a polygon into triangles', '把多邊形分成三角形'),
     intro: polygonText('Use a triangle’s 180° to find a whole angle sum, then decide when you can find one angle.', '利用三角形的 180° 求出內角和，再判斷何時可以求其中一角。'),
     think: polygonText('Imagine a rectangle with a smaller rectangle cut out of one corner, leaving an L shape. Trace the outline. How many corners count, including the inward one?', '想像從長方形的一角剪去一個較小的長方形，留下 L 形。沿邊界數一圈，把凹角也算在內，共有多少個頂點？'),
@@ -21,12 +29,13 @@ export const polygonLessons = [
     figure: {type: 'polygon-model', kind: 'outline', outline: 'l-hexagon', n: 6},
     steps: [
       polygonText('In a convex n-sided polygon, draw the diagonals from one vertex. They split the interior into n − 2 triangles. Each triangle contributes 180°, so the interior angle sum is (n − 2) × 180°.', '在凸 n 邊形內，從一個頂點畫出所有對角線，便得到 n − 2 個三角形。每個三角形的內角和是 180°，所以多邊形內角和是 (n − 2) × 180°。'),
-      polygonText('For an inward corner, choose cuts that lie inside the outline. A simple concave polygon has the same sum as a convex polygon with the same number of sides. The inward corner contributes its full interior angle, which exceeds 180°.', '圖形有凹頂點時，選取完全在圖內的切線。沒有自相交的凹多邊形與邊數相同的凸多邊形有相同的內角和，凹頂點要計入整個大於 180° 的內角。'),
-      polygonText('You can divide the sum by n to find the size of each angle when all the angles are equal. A regular polygon meets this condition. In an irregular polygon the same division gives the mean angle.', '若各內角相等，把總和除以 n 便得到每個內角的度數。正多邊形符合這個條件。若各角大小不同，同樣的除法只會得到平均角度。')
+      polygonText('For an inward corner, choose cuts that lie inside the outline. A simple concave polygon has the same sum as a convex polygon with the same number of sides. The inward corner contributes its full interior angle, which exceeds 180°.', '圖形有凹頂點時，選取完全在圖內的對角線。沒有自相交的凹多邊形與邊數相同的凸多邊形有相同的內角和，凹頂點要計入整個大於 180° 的內角。'),
+      polygonText('You can divide the sum by n to find the size of each angle when all the angles are equal. A regular polygon meets this condition. If the angles differ, that division gives their mean.', '若各內角相等，把總和除以 n 便得到每個內角的度數。正多邊形符合這個條件。若各角大小不同，同樣的除法只會得到平均角度。'),
+      polygonText('At an inward corner, the interior is on the filled side of the boundary. Find that angle by subtracting the other interior angles from the total. Check that your result is between 180° and 360°.', '凹頂點的內角在圖形有陰影的一側。從內角和減去其餘內角，再檢查答案是否介乎 180° 與 360° 之間。')
     ]
   },
   {
-    id: 'PG-L3', classification: 'foundation', families: ['PG04'],
+    id: 'PG-L3', studyVersion: 2, classification: 'foundation', families: ['PG04', 'PG12'],
     title: polygonText('Walk the exterior angles', '沿邊界走一圈看外角'),
     intro: polygonText('Think of an exterior angle as the change of direction when you reach a corner.', '走到頂點時，轉向下一條邊所轉的角度，就是外角。'),
     think: polygonText('Walk anticlockwise around a convex polygon and stop facing your starting direction. How far have you turned altogether?', '沿凸多邊形逆時針走一圈，最後再次面向出發時的方向。合共轉了多少度？'),
@@ -76,19 +85,26 @@ export const polygonLessons = [
   }
 ];
 
-export function polygonLessonExamples(lesson) {
-  return lesson.families.map(id => generatePolygon(id, lesson.id + '-example-' + id));
+export function polygonLessonExamples(lesson, version = lesson.studyVersion || 1) {
+  const families = version === 1 ? lesson.families.filter(id => !['PG10', 'PG11', 'PG12'].includes(id)) : lesson.families;
+  return families.map(id => generatePolygon(id, lesson.id + '-example-' + id));
 }
 
 export function recordedPolygonExamples(studied) {
   const examples = [];
   for (const lesson of polygonLessons) {
-    if (!studied.includes('lesson:' + lesson.id + ':v1')) continue;
-    examples.push(...polygonLessonExamples(lesson));
+    const prefix = 'lesson:' + lesson.id + ':v';
+    const version = lesson.studyVersion && studied.includes(prefix + lesson.studyVersion) ? lesson.studyVersion : 1;
+    if (!studied.includes(prefix + version)) continue;
+    examples.push(...polygonLessonExamples(lesson, version));
     if (lesson.id === 'PG-L1') {
       for (const shape of ['square', 'rectangle', 'rhombus']) examples.push({exposureKey: 'PG01:' + shape});
+      if (version === 2) examples.push({exposureKey: 'PG10:equal-sides'}, {exposureKey: 'PG10:equal-angles'});
     }
     if (lesson.id === 'PG-L2') examples.push({exposureKey: 'PG02:l-hexagon:6'});
+    if (lesson.id === 'PG-L3' && version === 2) {
+      for (const turn of polygonLessonTurns) examples.push({exposureKey: 'PG12:' + turn});
+    }
     if (lesson.id === 'PG-L4') {
       for (const n of [3, 4, 5, 6]) examples.push({exposureKey: 'PG05:' + n});
       examples.push({exposureKey: 'PG-drawing:triangleTile'}, {exposureKey: 'PG-drawing:quadTile'});
