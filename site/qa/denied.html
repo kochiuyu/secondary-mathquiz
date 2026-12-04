@@ -4288,7 +4288,10 @@ const presentationFamilies=[
   ['PD07',6,'choice','Match a chart to its purpose','按目的選用統計圖'],
   ['PD08',6,'manual','Present the same votes in two ways','用不同的圖表達同一批票數'],
   ['PD09',7,'choice','Check a headline against its bars','用棒形圖查證標題'],
-  ['PD10',7,'manual','Correct a misleading picture chart','修正誤導讀者的象形圖']
+  ['PD10',7,'manual','Correct a misleading picture chart','修正誤導讀者的象形圖'],
+  ['PD11',1,'manual','Build a histogram from individual waits','由個別輪候時間繪畫直方圖'],
+  ['PD12',3,'choice','Read a bar and a point at the same height','讀取同一高度的棒頂和折線上的點'],
+  ['PD13',7,'number','Check what a survey percentage counts','核對調查百分比的計算基準']
 ].map(([id,objective,contract,en,zh])=>({id,topic:'js-29',objective:`JS-29-${objective}`,contract,
   classification:'foundation',title:dataText(en,zh),state:'implemented-author-draft',version:1}));
 
@@ -4442,7 +4445,54 @@ function pdPictogram(id,pick){
     reasonRubric:dataText('Distinguish the area factor from the count factor. Check the shared symbol size, key and counts, then judge the headline against the data.','區分面積倍數與數量倍數，核對符號大小、共用圖例及符號數目，再用數據查證標題。')};
 }
 
-const pdTasks=[pdStemTask,pdStemTask,pdHistTask,pdHistTask,pdWeatherTask,pdWeatherTask,pdChoiceTask,pdChoiceTask,pdHeadline,pdPictogram];
+function pdRawHistogram(id,pick){
+  const start=pick([0,5,10]),width=pick([2,5,10]);
+  const counts=pdShuffled([pick([0,1]),2,3,pick([4,5])],pick);
+  const offsets=Array.from({length:width},(_,i)=>i);
+  const waits=counts.flatMap((count,i)=>Array.from({length:count},(_,j)=>{
+    const offset=j===0||j===2?0:j===1?width-1:pick(offsets);
+    return start+i*width+offset;
+  }));
+  const model={kind:'raw-hist',start,width,step:1,counts,values:pdShuffled(waits,pick)};
+  const boundary=start+width*counts.findIndex((count,i)=>i>0&&count>0);
+  return {model,answer:'',
+    prompt:dataText(`Draw a histogram of all ${waits.length} waits. Use four classes of width ${width} minutes starting at ${start}. Include the lower boundary and exclude the upper boundary of each class. Label the axes and choose a frequency scale.`,`根據全部 ${waits.length} 項輪候時間繪畫直方圖。由 ${start} 分鐘起分成四組，每組組距為 ${width} 分鐘。各組包括下組界，不包括上組界。標示兩軸，並選用合適的頻數刻度。`),
+    hint:dataText('Write the five boundaries first. Place each recorded wait in one class. Keep the space for all four classes on the time axis.','先寫出五個組界，把每項記錄分入其中一組。在時間軸上保留全部四組的位置。'),
+    solution:dataText(`A wait of ${boundary} minutes belongs to ${boundary} ≤ t < ${boundary+width}. Counting each observation once gives ${counts.join(' + ')} = ${waits.length} pupils. Draw each bar across its full interval at the corresponding frequency.`,`輪候 ${boundary} 分鐘屬於 ${boundary} ≤ t < ${boundary+width} 這一組。每項記錄只數一次，四組合計 ${counts.join(' + ')} = ${waits.length} 人。在各組的整個區間上按相應頻數畫柱。`),
+    reasonRubric:dataText('Check the four tallies against the raw times, including repeats at boundaries. Look for a title, labelled axes with units, a uniform scale from zero for frequency, and bars filling each class. Accept any consistent scale.','根據原始記錄核對四組頻數，留意在組界上重複出現的時間。評閱標題、軸名和單位、由零開始的均勻頻數刻度，以及柱是否覆蓋整個組距。其他合適的均勻刻度亦可接受。')};
+}
+
+function pdMeeting(id,pick){
+  const rainStep=pick([10,20]),tempStep=pick([2,4]),base=pick([8,12,16]);
+  const month=pick([0,1,2,3]),levels=pdShuffled([1,2,3,4],pick);
+  const rain=levels.map(v=>v*rainStep),temp=levels.map(v=>base+(v%4+1)*tempStep);
+  const level=pick([1.5,2.5,3.5].filter(v=>v*rainStep!==base+v*tempStep));
+  const r=rain[month]=level*rainStep, t=temp[month]=base+level*tempStep, name=pdMonths[month];
+  const readings=[['axes',r,t],['swapped',t,r],['both-left',r,r],['both-right',t,t]];
+  const options=pdShuffled(readings,pick).map(([id,mm,c])=>({id,label:dataText(`${mm} mm of rain, ${c} °C`,`雨量 ${mm} 毫米，氣溫 ${c} °C`)}));
+  const lo=Math.floor(level);
+  return {model:{kind:'weather',rainStep,tempStep,base,rain,temp,month},answer:'axes',options,
+    prompt:dataText(`In ${name.en} the temperature point sits on top of the rainfall bar. Which pair belongs in the weather report for that month? Explain how you read each scale.`,`在${name.zh}，氣溫折線上的點與雨量棒頂重合。哪一組讀數應記入該月的氣象報告？說明如何讀取兩條軸的刻度。`),
+    hint:dataText('Follow the shared height to both axes. On each axis, find the two neighbouring tick values and read halfway between them.','從重合的位置水平移向兩條軸。分別找出相鄰的兩個刻度，讀取它們正中間的值。'),
+    solution:dataText(`On the left, halfway between ${lo*rainStep} and ${(lo+1)*rainStep} is ${r} mm of rain. On the right, halfway between ${base+lo*tempStep} and ${base+(lo+1)*tempStep} is ${t} °C. Each axis gives its own value at the shared height.`,`左軸上，${lo*rainStep} 和 ${(lo+1)*rainStep} 的中間值是 ${r} 毫米雨量。右軸上，${base+lo*tempStep} 和 ${base+(lo+1)*tempStep} 的中間值是 ${t} °C。同一高度在兩條軸上各有相應的讀數。`),
+    reasonRubric:dataText('Pair the rainfall bar with millimetres on the left and the line point with degrees Celsius on the right. Explain both halfway readings.','說明雨量棒對應左軸的毫米刻度，氣溫折線上的點對應右軸的攝氏度刻度，並交代兩個中間讀數。')};
+}
+
+function pdSurvey(id,pick){
+  const groups=pick([2,3,4,5,6]),picks=pick([1,2]);
+  const counts=pdShuffled(pick([[2,3,5],[2,4,4],[3,3,4],[1,4,5]]),pick).map(v=>v*groups);
+  const total=10*groups,pupils=total/picks,index=pick([0,1,2]),club=pdClubs[index];
+  const percentage=100*counts[index]/pupils,sector=100*counts[index]/total;
+  const basis=picks===1?dataText('Each pupil chose one club.','每名學生選了一個學會。'):dataText('Each pupil chose two different clubs.','每名學生選了兩個不同的學會。');
+  return {model:{kind:'survey',counts,pupils,picks,index},answer:String(percentage),answerUnit:dataText('%','%'),
+    prompt:dataText(`${pupils} pupils answered the survey. ${basis.en} What percentage of the pupils chose ${club.en}? Explain whether the percentage shown for that club matches the poster’s title.`,`共有 ${pupils} 名學生回答調查。${basis.zh}有百分之幾的受訪學生選了${club.zh}學會？說明海報上該學會的百分比是否符合海報標題。`),
+    hint:dataText('Find the number who chose this club, the number of pupils and the total number of selections. Which total does the poster title refer to?','找出選擇該學會的人數、受訪學生總數及選擇總人次。海報標題所指的是哪個總數？'),
+    solution:dataText(`${club.en}: ${counts[index]} ÷ ${pupils} × 100% = ${percentage}% of pupils. The sector shows ${counts[index]} ÷ ${total} × 100% = ${sector}% of all selections. `+(picks===1?'The title fits because each pupil made one selection.':'Each pupil contributed two selections. The sector gives half the percentage of pupils. The bar chart shows the percentages of pupils using one scale.'),
+      `${club.zh}學會佔受訪學生的 ${counts[index]} ÷ ${pupils} × 100% = ${percentage}%。扇形所佔的是全部選擇人次的 ${counts[index]} ÷ ${total} × 100% = ${sector}%。`+(picks===1?'每名學生只選一項，因此海報標題恰當。':'每名學生選兩項，扇形的百分比只有受訪學生百分比的一半。答案的棒形圖以同一刻度顯示選擇各學會的學生百分比。')),
+    reasonRubric:dataText('Name both denominators, use the survey rule to explain their relationship, and judge whether the title describes the sectors.','指出兩個分母，按調查規則說明它們的關係，並判斷海報標題是否準確描述各扇形。')};
+}
+
+const pdTasks=[pdStemTask,pdStemTask,pdHistTask,pdHistTask,pdWeatherTask,pdWeatherTask,pdChoiceTask,pdChoiceTask,pdHeadline,pdPictogram,pdRawHistogram,pdMeeting,pdSurvey];
 
 function generatePresentation(id,seed,version=1){
   const i=presentationFamilies.findIndex(f=>f.id===id);
@@ -4451,7 +4501,7 @@ function generatePresentation(id,seed,version=1){
   const q=pdTasks[i](id,pick),manual=f.contract==='manual',contract={type:f.contract};
   if(!manual)contract.answer=q.answer;
   if(f.contract==='number')contract.form='number-literal';
-  const exposureModel=q.model.kind==='stem'?{...q.model,values:[...q.model.values].sort((a,b)=>a-b)}:q.model;
+  const exposureModel=['stem','raw-hist'].includes(q.model.kind)?{...q.model,values:[...q.model.values].sort((a,b)=>a-b)}:q.model;
   return {id,seed,version,objective:f.objective,classification:f.classification,resourceState:'author-draft',contract,
     manualReason:true,marks:manual?4:2,lines:manual?4:2,math:'',diagram:{type:'presentation'},
     exposureKey:id+':'+JSON.stringify([exposureModel,q.answer]),...q};
@@ -4459,10 +4509,14 @@ function generatePresentation(id,seed,version=1){
 
 function presentationFeedback(q,input){
   if(!q.id.startsWith('PD'))return null;
+  if(q.id==='PD12'&&['swapped','both-left','both-right'].includes(input))
+    return dataText('Trace the bar to the left scale marked mm and the point to the right scale marked °C. Each scale has its own tick spacing.','由棒頂移向標示毫米的左軸，由折線上的點移向標示 °C 的右軸。兩條軸各有自己的刻度間距。');
   if(q.contract.type!=='number')return q.hint;
   let value;
   try{value=scalar(input).toString();}catch{return q.hint;}
   const m=q.model;
+  if(q.id==='PD13'&&m.picks===2&&value===String(100*m.counts[m.index]/(m.picks*m.pupils)))
+    return dataText('That percentage uses all the selections as the denominator. The question asks for a percentage of the pupils who answered.','這個百分比以全部選擇人次為分母。題目所問的是佔受訪學生人數的百分比。');
   if(q.id==='PD02'&&value===String(Number(q.answer)%10))
     return dataText('That is the leaf digit. Use the stem and the key to recover the full journey time.','這是葉的數字。利用幹和圖例，還原完整的車程時間。');
   if(q.id==='PD04'&&m.modal&&value===String(Math.max(...m.counts)))
@@ -4598,6 +4652,7 @@ function generateInquiry(id,seed,version=1){
 
 
 
+const maxQuestionCount=13;
 const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...measurementFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 function generate(id,seed,version){
  if (inquiryFamilies.some(f=>f.id===id)) return generateInquiry(id,seed,version??1);
@@ -4633,7 +4688,7 @@ function sampleFamilyIds(ids,seed,count){
 }
 
 function makeItems(ids,seed,count=6){
- if(!Array.isArray(ids)||!ids.length||ids.some(id=>!familyById.has(id))||!Number.isInteger(count)||count<1||count>12)throw Error('Choose 1–12 questions and at least one available set.');
+ if(!Array.isArray(ids)||!ids.length||ids.some(id=>!familyById.has(id))||!Number.isInteger(count)||count<1||count>maxQuestionCount)throw Error(`Choose 1–${maxQuestionCount} questions and at least one available set.`);
  // Keep the authored sequence when every selected family fits.
  const order=ids.length>count?sampleFamilyIds(ids,seed,count):ids;
  return Array.from({length:count},(_,i)=>generate(order[i%order.length],`${seed}:${i}`));
@@ -5960,6 +6015,8 @@ function recordedMeasurementExamples(studied){
 // src/lessons/presentation.mjs
 
 
+const presentationUnitTitle=dataText('Presentation of data','數據的表達');
+
 const presentationLessons=[
   {id:'PD-L1',classification:'foundation',families:['PD01','PD02'],
     title:dataText('Keep each journey in a stem-and-leaf diagram','用幹葉圖保留每次車程的時間'),
@@ -5971,7 +6028,7 @@ const presentationLessons=[
       dataText('For each time add its units digit once. Put the leaves of each row in increasing order. Add a title and a key showing the unit.','每項車程的個位數字寫一次，各行的葉由小至大排列。加上標題及註明單位的圖例。'),
       dataText('Count leaves across successive rows to find an ordered position. Nine leaves have their median at position five. Check the number of leaves against the number of journeys.','按幹的次序逐行數葉，可找出指定位置。共有九片葉時，中位數在第五個位置。把葉數與車程總數核對。')
     ]},
-  {id:'PD-L2',classification:'foundation',families:['PD03','PD04'],
+  {id:'PD-L2',studyVersion:2,classification:'foundation',families:['PD03','PD04','PD11'],
     title:dataText('Draw and read an equal-width histogram','繪畫及解讀等組距直方圖'),
     intro:dataText('A queue survey reports time intervals. Make the interval boundaries and the number of pupils in each interval visible.','一項排隊調查把時間分組。用直方圖顯示組界及每段時間內的人數。'),
     think:dataText('The intervals are 0 ≤ t < 5 and 5 ≤ t < 10 minutes. Where does a wait of exactly 5 minutes belong?','若兩組分別是 0 ≤ t < 5 和 5 ≤ t < 10 分鐘，剛好 5 分鐘的記錄屬哪一組？'),
@@ -5979,9 +6036,10 @@ const presentationLessons=[
     steps:[
       dataText('Mark every class boundary on a horizontal time axis using a uniform scale. Label its unit and give the chart a title.','在橫軸上按均勻刻度標出各個組界，寫上時間單位和圖表標題。'),
       dataText('For equal-width classes, use frequency on the vertical axis. Start at zero and choose a regular step that fits the highest frequency. Draw each bar across its whole interval.','各組組距相等時，縱軸可表示頻數。由零開始選用均勻刻度，使最高頻數也能顯示。每條柱覆蓋整個組距。'),
-      dataText('Neighbouring class rectangles meet at their boundary. Keep the horizontal space for an empty class. Compare heights for the modal class, or add frequencies over complete intervals. The exact times inside a class are unknown.','相鄰的柱在組界相接。頻數為零的組別也要保留橫軸空間。可比較柱高找眾數組，或把完整區間的頻數相加。組內每人的確實時間無從得知。')
+      dataText('Neighbouring class rectangles meet at their boundary. Keep the horizontal space for an empty class. Compare heights for the modal class, or add frequencies over complete intervals. The exact times inside a class are unknown.','相鄰的柱在組界相接。頻數為零的組別也要保留橫軸空間。可比較柱高找眾數組，或把完整區間的頻數相加。組內每人的確實時間無從得知。'),
+      dataText('With individual waits, tally each record before drawing. For 3, 5, 5 and 8 minutes the classes 0 ≤ t < 5 and 5 ≤ t < 10 have heights 1 and 3. Both fives count in the second bar.','從個別輪候時間作圖時，先逐項點算。例如 3、5、5、8 分鐘分別落在 0 ≤ t < 5 和 5 ≤ t < 10 兩組，柱高依次是 1、3。兩項 5 分鐘都屬於第二組。')
     ]},
-  {id:'PD-L3',classification:'foundation',families:['PD05','PD06'],
+  {id:'PD-L3',studyVersion:2,classification:'foundation',families:['PD05','PD06','PD12'],
     title:dataText('Read rain and temperature on two axes','用兩條縱軸讀取雨量和氣溫'),
     intro:dataText('A weather chart puts monthly rain and mean temperature side by side. Follow one month vertically and each quantity horizontally to its own scale.','同一張氣象圖展示每月雨量和平均氣溫。先對準月份，再水平移向各自的刻度讀數。'),
     think:dataText('A temperature point appears level with the top of a rainfall bar. What can you conclude about their numerical values?','氣溫折線上的一點與雨量棒的頂端一樣高。這表示兩個數值有甚麼關係？'),
@@ -5989,7 +6047,8 @@ const presentationLessons=[
     steps:[
       dataText('Read the title and legend. In the simulated weather report, the bars use rainfall in millimetres on the left and the open circles use mean temperature in °C on the right.','先讀標題及圖例。模擬氣象圖中的棒對應左軸的雨量（毫米），折線上的空心圓對應右軸的平均氣溫（°C）。'),
       dataText('For a question about the warmest month, first locate the highest point on the line. Stay in that month’s column and read the top of its bar from the rainfall axis.','要找最暖月份的雨量，先找出折線的最高點。對準同一月份，從雨量軸讀取棒頂的數值。'),
-      dataText('For a temperature difference, find both months using the condition in the question, then subtract two temperature readings. Cite the months and give the difference in °C.','要求氣溫相差，先按題目的條件找出兩個月份，再把兩個氣溫讀數相減。列明月份，以 °C 表示相差。')
+      dataText('For a temperature difference, find both months using the condition in the question, then subtract two temperature readings. Cite the months and give the difference in °C.','要求氣溫相差，先按題目的條件找出兩個月份，再把兩個氣溫讀數相減。列明月份，以 °C 表示相差。'),
+      dataText('At a point halfway between labelled gridlines, halve the gap on each scale separately. The same position can mark 15 mm between 10 and 20 mm and 21 °C between 20 and 22 °C.','讀取兩條刻度線正中間的位置時，分別把兩軸各自的刻度差減半。同一個高度可以在 10 與 20 毫米之間代表 15 毫米，又在 20 與 22 °C 之間代表 21 °C。')
     ]},
   {id:'PD-L4',classification:'foundation',families:['PD07','PD08'],
     title:dataText('Choose a chart for the question','按問題選用統計圖'),
@@ -6001,7 +6060,7 @@ const presentationLessons=[
       dataText('For successive dates, a broken line graph follows change over time. Connecting unrelated categories would give their order a meaning they do not have.','按日期排列的記錄可用折線圖追蹤變化。把互不相干的類別依次連接，會令人誤以為次序有意義。'),
       dataText('A stem-and-leaf diagram preserves individual values in a small numerical sample. A histogram displays the distribution of measurements in intervals and can use data already grouped.','幹葉圖可保留一小批數值記錄中每項的原值。直方圖顯示量度值在各區間的分佈，適合已經分組的數據。')
     ]},
-  {id:'PD-L5',classification:'foundation',families:['PD09','PD10'],
+  {id:'PD-L5',studyVersion:2,classification:'foundation',families:['PD09','PD10','PD13'],
     title:dataText('Check the headline against the chart','用圖中數據查證標題'),
     intro:dataText('A library notice and a recycling poster both report a rise. Use their numbers to decide whether the picture gives a fair impression.','圖書館告示及回收海報都指數量上升。利用數值判斷圖像給人的印象是否合理。'),
     think:dataText('A chart starts its vertical scale at 40. It shows 45 books last week and 50 this week. Why does one bar look twice as tall?','一幅縱軸從 40 本開始的圖顯示上星期借出 45 本書，本星期借出 50 本。為何一條棒看來高一倍？'),
@@ -6009,15 +6068,22 @@ const presentationLessons=[
     steps:[
       dataText('Read the unit, tick spacing and baseline before trusting bar lengths. Verify words such as “doubled” by calculating the ratio of the two actual counts.','比較棒長前先讀單位、刻度間距和基線。遇到「增至兩倍」等字眼，要用兩個實際數值的比核實。'),
       dataText('When a picture doubles in both width and height, it covers four times the area. A reader comparing areas can get a different impression from the count printed below it.','圖像的闊和高若同時變為兩倍，面積便變為四倍。若按面積比較，讀者的印象可能跟圖下注明的實際數量有出入。'),
-      dataText('Redraw counts with a common zero baseline or with identical symbols and a clear key. Write a headline that quotes the counts or their actual change.','可用共用零基線的棒，或配有圖例的等大符號重畫數據。標題可引述實際數量或增減幅度。')
+      dataText('Redraw counts with a common zero baseline or with identical symbols and a clear key. Write a headline that quotes the counts or their actual change.','可用共用零基線的棒，或配有圖例的等大符號重畫數據。標題可引述實際數量或增減幅度。'),
+      dataText('Check what counts as the whole. If 20 pupils each tick two clubs, there are 40 selections. A club with 10 ticks has 25% of the selections and was chosen by 50% of the pupils. A bar for each club can show the percentage of pupils who chose it.','先看清整體指甚麼。若 20 名學生每人選兩個學會，選擇總人次為 40。某會有 10 人選，佔選擇總人次的 25%，但佔受訪學生的 50%。可用棒形圖顯示選擇各會的學生百分比。')
     ]}
 ];
 
-function presentationExamples(lesson){
-  return lesson.families.map(id=>generatePresentation(id,'lesson-'+id+'-1'));
+function presentationExamples(lesson,version=lesson.studyVersion||1){
+  // The first two families were the examples shown in the original five lessons.
+  const ids=version===1?lesson.families.slice(0,2):lesson.families;
+  return ids.map(id=>generatePresentation(id,'lesson-'+id+'-1'));
 }
 function recordedPresentationExamples(studied){
-  return presentationLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(presentationExamples);
+  return presentationLessons.flatMap(lesson=>{
+    const version=lesson.studyVersion||1,prefix='lesson:'+lesson.id+':v';
+    if(studied.includes(prefix+version))return presentationExamples(lesson,version);
+    return studied.includes(prefix+'1')?presentationExamples(lesson,1):[];
+  });
 }
 
 // src/lessons/inquiry.mjs
@@ -6912,7 +6978,8 @@ function pdGraphPaper(lang){
   return pdFigure(title,pdSvg(title,`<path d="${lines.join(' ')}" stroke="#c1cdd1" stroke-width="0.75" fill="none"/>`,'blank',174));
 }
 function pdRawTimes(m,lang){
-  const title=lang==='zh'?'車程記錄（分鐘）':'Recorded journey times (minutes)';
+  const title=m.kind==='raw-hist'?(lang==='zh'?'輪候時間原始記錄（分鐘）':'Individual waiting times (minutes)'):
+    (lang==='zh'?'車程記錄（分鐘）':'Recorded journey times (minutes)');
   return `<figure class="pd-figure"><figcaption>${title}</figcaption><ul class="od-values">${m.values.map(n=>`<li>${n}</li>`).join('')}</ul></figure>`;
 }
 function pdStems(m,lang,blank=false){
@@ -6935,21 +7002,28 @@ function pdHistogram(m,lang){
   return pdFigure(title,pdSvg(title,body,'hist'),pdAlternative(pdHistTable(m,lang),lang));
 }
 
-function pdWeatherChart(m,lang){
+function pdWeatherChart(m,lang,reading=''){
   const z=lang==='zh',title=z?'校園氣象站模擬月報':'School weather station · simulated monthly report';
   const months=pdMonths.map(v=>v[lang]),rainTicks=pdTicks(0,m.rainStep,5),tempTicks=pdTicks(m.base,m.tempStep,5);
   const body=pdGrid(rainTicks,z?'雨量（毫米）':'Rain (mm)',tempTicks)+pdText(pdRight,18,z?'平均氣溫（°C）':'Mean temp. (°C)','end')+
     pdBars(m.rain,pdScale(0,rainTicks.at(-1)),months)+pdTrace(m.temp,pdScale(m.base,tempTicks.at(-1)));
+  let guide='';
+  if(reading){
+    const left=reading==='rain',x=pdX+(m.month+.5)*pdChartWidth/months.length;
+    const y=left?pdScale(0,rainTicks.at(-1))(m.rain[m.month]):pdScale(m.base,tempTicks.at(-1))(m.temp[m.month]);
+    const end=left?pdX:pdRight;
+    guide=`<path class="pd-reading-guide" data-axis="${left?'left':'right'}" d="M${x} ${y}H${end}" fill="none" stroke="${pdInk}" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${end}" cy="${y}" r="3" fill="${pdInk}"/>`;
+  }
   const legend=z?'棒形讀左軸（雨量），帶圓點的折線讀右軸（平均氣溫）。':'Bars use the left rainfall axis. The line with open circles uses the right temperature axis.';
   const table=pdTable(title,[z?'月份':'Month',z?'雨量（毫米）':'Rain (mm)',z?'平均氣溫（°C）':'Mean temp. (°C)'],months.map((mon,i)=>[mon,m.rain[i],m.temp[i]]));
-  return pdFigure(title,pdSvg(title,body,'weather',180),`<p class="pd-note">${legend}</p>`+pdAlternative(table,lang));
+  return pdFigure(title,pdSvg(title,body+guide,'weather',180),`<p class="pd-note">${legend}</p>`+pdAlternative(table,lang));
 }
 function pdVoteTable(m,lang){
   const z=lang==='zh';
   return pdTable(z?'學會選舉票數':'Votes in the club poll',[z?'學會':'Club',z?'票數':'Votes'],pdClubs.map((v,i)=>[v[lang],m.counts[i]]));
 }
-function pdColumnChart(title,values,labels,axis,baseline,step,kind){
-  const divisions=Math.ceil((Math.max(...values)-baseline)/step),ticks=pdTicks(baseline,step,divisions);
+function pdColumnChart(title,values,labels,axis,baseline,step,kind,maximum=Math.max(...values)){
+  const divisions=Math.ceil((maximum-baseline)/step),ticks=pdTicks(baseline,step,divisions);
   const scale=pdScale(baseline,ticks.at(-1)),bars=pdBars(values,scale,labels);
   const readings=kind==='loans'?values.map((v,i)=>pdText(pdX+(i+.5)*pdChartWidth/values.length,scale(v)-6,v)).join(''):'';
   return pdSvg(title,pdGrid(ticks,axis)+bars+readings,kind,180);
@@ -6960,7 +7034,12 @@ function pdVotesChart(m,kind,lang){
     const step=Math.max(...m.counts)/5;
     return pdFigure(title,pdColumnChart(title,m.counts,clubs,z?'票數':'Votes',0,step,'bar'),pdAlternative(pdVoteTable(m,lang),lang));
   }
-  const total=m.counts.reduce((a,b)=>a+b,0),cx=180,cy=96,r=83;
+  return pdFigure(title,pdPiePlot(m,lang,title),pdAlternative(pdVoteTable(m,lang),lang));
+}
+
+function pdPiePlot(m,lang,title){
+  const survey=m.kind==='survey',clubs=pdClubs.map(c=>c[lang]);
+  const total=m.counts.reduce((a,b)=>a+b,0),cx=survey?102:180,cy=96,r=83;
   const point=(a,radius)=>[cx+radius*Math.cos(a),cy+radius*Math.sin(a)];
   let angle=-Math.PI/2;
   const sectors=m.counts.map((v,i)=>{
@@ -6968,9 +7047,28 @@ function pdVotesChart(m,kind,lang){
     const fill=['#dce9e5','#9ec7bc','#eef1d3'][i];
     const path=`M${cx} ${cy} L${a.join(' ')} A${r} ${r} 0 ${share>.5?1:0} 1 ${b.join(' ')} Z`;
     angle=end;
-    return `<path class="pd-sector" d="${path}" fill="${fill}" stroke="${pdInk}" stroke-width="1.5"/>`+pdText(mid[0],mid[1],clubs[i])+pdText(mid[0],mid[1]+16,`${Math.round(share*100)}%`);
+    const letter=String.fromCharCode(65+i),percentage=`${Math.round(share*100)}%`;
+    const labels=survey?pdText(mid[0],mid[1]+4,letter)+pdText(205,58+38*i,letter+'  '+clubs[i],'start')+pdText(345,58+38*i,percentage,'end'):
+      pdText(mid[0],mid[1],clubs[i])+pdText(mid[0],mid[1]+16,percentage);
+    return `<path class="pd-sector" d="${path}" fill="${fill}" stroke="${pdInk}" stroke-width="1.5"/>`+labels;
   }).join('');
-  return pdFigure(title,pdSvg(title,sectors,'pie',188),pdAlternative(pdVoteTable(m,lang),lang));
+  return pdSvg(title,sectors,survey?'survey-pie':'pie',188);
+}
+
+function pdSurveyPoster(m,lang){
+  const z=lang==='zh',title=z?'海報「選擇各學會的學生百分比」':'Poster “Percentage of pupils choosing each club”';
+  const clubs=pdClubs.map(c=>c[lang]),total=m.counts.reduce((sum,v)=>sum+v,0);
+  const ballots=pdTable(z?'調查記錄':'Survey records',[z?'學會':'Club',z?'選擇該學會的人數':'Pupils choosing the club'],clubs.map((club,i)=>[club,m.counts[i]]));
+  const legend=pdTable(title,[z?'學會':'Club',z?'海報標示的百分比':'Percentage on poster'],clubs.map((club,i)=>[club,`${100*m.counts[i]/total}%`]));
+  return ballots+pdFigure(title,pdPiePlot(m,lang,title),pdAlternative(legend,lang));
+}
+
+function pdSurveyBars(m,lang){
+  const z=lang==='zh',title=z?'選擇各學會的受訪學生百分比':'Percentage of survey respondents choosing each club';
+  const clubs=pdClubs.map(c=>c[lang]),percentages=m.counts.map(v=>100*v/m.pupils);
+  const plot=pdColumnChart(title,percentages,clubs,z?'學生百分比（%）':'Pupils (%)',0,20,'survey-bars',100);
+  const table=pdTable(title,[z?'學會':'Club',z?'受訪學生百分比':'Percentage of pupils'],clubs.map((c,i)=>[c,percentages[i]+'%']));
+  return pdFigure(title,plot,pdAlternative(table,lang));
 }
 function pdTrend(m,lang,draw){
   const z=lang==='zh',title=z?'氣象小組的模擬月平均氣溫':'Simulated monthly mean temperatures',months=pdMonths.map(v=>v[lang]);
@@ -7011,6 +7109,8 @@ function presentationWorked(q,lang){
   switch(q.id){
     case 'PD01': return pdStems(m,lang);
     case 'PD03': return pdHistogram(m,lang);
+    case 'PD11': return pdHistTable(m,lang)+pdHistogram(m,lang);
+    case 'PD13': return pdSurveyBars(m,lang);
     case 'PD07': return m.kind==='hist'?pdHistogram(m,lang):m.kind==='stem'?pdStems(m,lang):m.kind==='trend'?pdTrend(m,lang,true):pdVotesChart(m,q.answer,lang);
     case 'PD08': return pdVotesChart(m,'bar',lang)+pdVotesChart(m,'pie',lang);
     case 'PD09': return m.baseline?pdBorrowing({...m,baseline:0},lang,true):'';
@@ -7027,7 +7127,9 @@ function presentationDiagram(q,lang='en',worked=false){
     case 'PD02': content=pdStems(m,lang);break;
     case 'PD03': content=pdHistTable(m,lang)+(worked?presentationWorked(q,lang):pdGraphPaper(lang));break;
     case 'PD04': content=pdHistogram(m,lang);break;
-    case 'PD05': case 'PD06': content=pdWeatherChart(m,lang);break;
+    case 'PD05': case 'PD06': case 'PD12': content=pdWeatherChart(m,lang);break;
+    case 'PD11': content=pdRawTimes(m,lang)+(worked?presentationWorked(q,lang):pdGraphPaper(lang));break;
+    case 'PD13': content=pdSurveyPoster(m,lang)+(worked?presentationWorked(q,lang):'');break;
     case 'PD07': content=m.kind==='hist'?pdHistTable(m,lang):m.kind==='stem'?pdRawTimes(m,lang):m.kind==='trend'?pdTrend(m,lang,false):pdVoteTable(m,lang);
       if(worked)content+=presentationWorked(q,lang);break;
     case 'PD08': content=pdVoteTable(m,lang)+(worked?presentationWorked(q,lang):pdGraphPaper(lang));break;
@@ -7040,6 +7142,13 @@ function presentationDiagram(q,lang='en',worked=false){
 
 function pdExploreResult(activity,value,lang){
   const z=lang==='zh';
+  if(activity==='weather'&&['rain','temperature'].includes(value)){
+    const m=generatePresentation('PD12','lesson-PD12-1').model,left=value==='rain',month=pdMonths[m.month][lang];
+    const v=left?m.rain[m.month]:m.temp[m.month],half=(left?m.rainStep:m.tempStep)/2;
+    const note=left?(z?`${month}的棒頂向左對準 ${v-half} 與 ${v+half} 毫米的中點，雨量為 ${v} 毫米。`:`In ${month}, trace the bar top to the left. Halfway between ${v-half} and ${v+half} mm is ${v} mm of rain.`):
+      (z?`${month}的折線點向右對準 ${v-half} 與 ${v+half} °C 的中點，平均氣溫為 ${v} °C。`:`In ${month}, trace the open circle to the right. Halfway between ${v-half} and ${v+half} °C is a mean temperature of ${v} °C.`);
+    return pdWeatherChart(m,lang,value)+`<p class="pd-reading">${escape(note)}</p>`;
+  }
   if(activity==='votes'&&['bar','pie'].includes(value)){
     const chart=pdVotesChart({counts:[6,9,15]},value,lang);
     const note=value==='bar'?(z?'美術與音樂的棒高相差 3 票。共用的零基線讓讀者比較票數差距。':'Art and Music differ by 3 votes. The common zero baseline makes the gap between counts visible.'):
@@ -7056,10 +7165,18 @@ function pdExploreResult(activity,value,lang){
 }
 
 function pdExplorer(activity,value,lang){
-  const z=lang==='zh',votes=activity==='votes',title=votes?(z?'用兩種圖表達同一批選票':'Show the same votes two ways'):(z?'移動基線，觀察相同的借閱量':'Move the baseline for the same loans');
-  const choices=votes?['bar','pie']:['0','40'];
-  return `<section class="panel pd-explorer"><h2>${title}</h2><label for="pd-${activity}">${votes?(z?'選擇圖表':'Choose a chart'):(z?'縱軸起點（本）':'Vertical axis starts at (books)')}</label>
-    <select id="pd-${activity}" data-pd-explore="${activity}">${choices.map(v=>`<option value="${v}"${value===v?' selected':''}>${votes?pdChartNames[v][lang]:v}</option>`).join('')}</select>
+  const z=lang==='zh';
+  const activities={
+    votes:{title:z?'用兩種圖表達同一批選票':'Show the same votes two ways',label:z?'選擇圖表':'Choose a chart',
+      choices:[['bar',pdChartNames.bar[lang]],['pie',pdChartNames.pie[lang]]]},
+    baseline:{title:z?'移動基線，觀察相同的借閱量':'Move the baseline for the same loans',label:z?'縱軸起點（本）':'Vertical axis starts at (books)',
+      choices:[['0','0'],['40','40']]},
+    weather:{title:z?'從重合點找出兩個讀數':'Trace two readings from one point',label:z?'沿虛線讀取':'Follow the guide to read',
+      choices:[['rain',z?'雨量（左軸）':'Rainfall (left axis)'],['temperature',z?'平均氣溫（右軸）':'Mean temperature (right axis)']]}
+  };
+  const {title,label,choices}=activities[activity];
+  return `<section class="panel pd-explorer"><h2>${title}</h2><label for="pd-${activity}">${label}</label>
+    <select id="pd-${activity}" data-pd-explore="${activity}">${choices.map(([id,text])=>`<option value="${id}"${value===id?' selected':''}>${text}</option>`).join('')}</select>
     <div id="pd-${activity}-result" aria-live="polite">${pdExploreResult(activity,value,lang)}</div></section>`;
 }
 
@@ -8008,15 +8125,15 @@ function measurementLessonView(lesson,lang,settings={step:1000,count:1}){
 
 
 const presentationTopic={
-  route:'presentation',unit:29,title:dataText('Presentation of data','數據的表達'),
+  route:'presentation',unit:29,title:presentationUnitTitle,
   intro:dataText('Draw a distribution, read two scales on a weather chart and decide whether a headline matches the numbers. Bring paper and a pencil for the drawing tasks.','繪畫數據分佈圖、讀取氣象圖上的兩組刻度，再用數值查證標題。繪圖活動請準備紙和鉛筆。'),
   stepsTitle:dataText('Work with the chart','逐步解讀與繪圖'),lessons:presentationLessons,examples:presentationExamples,worked:presentationWorked
 };
 function presentationHub(lang,studied=[]){
   return topicLessonHub(presentationTopic,lang,studied);
 }
-function presentationLessonView(lesson,lang,settings={votes:'bar',baseline:'0'}){
-  const activity=lesson.id==='PD-L4'?'votes':lesson.id==='PD-L5'?'baseline':null;
+function presentationLessonView(lesson,lang,settings={votes:'bar',baseline:'0',weather:'rain'}){
+  const activity=lesson.id==='PD-L3'?'weather':lesson.id==='PD-L4'?'votes':lesson.id==='PD-L5'?'baseline':null;
   return topicLessonView(presentationTopic,lesson,lang,activity?pdExplorer(activity,settings[activity],lang):'');
 }
 
@@ -8070,7 +8187,7 @@ function createPaper(ids,seed,count=6,lang='en'){
 function validatePaper(p){
  if(!p||p.kind!=='secondary-mathquiz-paper'||p.schema!==1||![1,FIXTURE_VERSION].includes(p.generatorVersion))throw new Error('This paper needs the original supported prototype version.');
  if(Object.keys(p).some(k=>!['kind','schema','generatorVersion','title','seed','lang','layout','items'].includes(k)))throw new Error('Unknown paper fields are not accepted.');
- if(typeof p.title!=='string'||p.title.length>100||typeof p.seed!=='string'||p.seed.length>60||!['en','zh'].includes(p.lang)||p.layout?.format!=='A4'||p.layout.perPage!==3||!Array.isArray(p.items)||!p.items.length||p.items.length>12)throw new Error('Invalid paper specification.');
+ if(typeof p.title!=='string'||p.title.length>100||typeof p.seed!=='string'||p.seed.length>60||!['en','zh'].includes(p.lang)||p.layout?.format!=='A4'||p.layout.perPage!==3||!Array.isArray(p.items)||!p.items.length||p.items.length>maxQuestionCount)throw new Error('Invalid paper specification.');
  if(Object.keys(p.layout).some(k=>!['format','perPage'].includes(k)))throw new Error('Unknown layout fields are not accepted.');
  for(const item of p.items){if(Object.keys(item).some(k=>!['question','marks','lines'].includes(k)))throw new Error('Unknown question fields are not accepted.');if(!Number.isInteger(item.marks)||item.marks<1||item.marks>20||!Number.isInteger(item.lines)||item.lines<1||item.lines>6)throw new Error('Marks/working space are out of range.');const q=item.question;if(!questionSnapshotMatches(q))throw new Error('The question snapshot does not match its version.');}
  return p;
@@ -8120,7 +8237,7 @@ function paginate(spec,key=false){
 function renderPaper(spec,fingerprint,key=false){
  const explainChoices=spec.items.some(({question})=>question.options&&question.manualReason);
  const zh=spec.lang==='zh',pages=paginate(spec,key),pilot=spec.items.some(i=>i.question.resourceState==='author-draft');
- return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
+ return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD')||q.id.startsWith('PD'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
 }
 function printableDocument(spec,fingerprint,key){return `<!doctype html><html lang="${spec.lang==='zh'?'zh-Hant':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(spec.title)} - ${key?'Solutions':'Paper'}</title><style>${paperCSS}</style><div class="print-action"><button onclick="window.print()">Print / Save as PDF · 列印 / 儲存為 PDF</button></div>${renderPaper(spec,fingerprint,key)}</html>`;}
 
@@ -8227,7 +8344,7 @@ function evidenceSummary(session){
 }
 function validateSession(s){
  if(!s||s.schema!==1||!sessionSeed(s.seed)||s.id!=='session-'+s.seed||!['practice','check','learn'].includes(s.mode))throw new Error('Unsupported session.');
- if(!Array.isArray(s.items)||!s.items.length||s.items.length>12||!Array.isArray(s.responses)||s.responses.length!==s.items.length)throw new Error('Invalid session size.');
+ if(!Array.isArray(s.items)||!s.items.length||s.items.length>maxQuestionCount||!Array.isArray(s.responses)||s.responses.length!==s.items.length)throw new Error('Invalid session size.');
  if(!Number.isInteger(s.index)||s.index<0||s.index>=s.items.length)throw new Error('Invalid saved question.');
  if(s.workedExample){const q=s.workedExample;if(s.mode!=='learn'||q.id!==s.items[0].id||q.seed!==s.seed+':worked-example'||!questionSnapshotMatches(q))throw new Error('The worked-example snapshot does not match its declared version.');}
  for(let i=0;i<s.items.length;i++){
@@ -8399,7 +8516,7 @@ let centralWait=7;
 let basicFirstDivisor=2;
 let signedStudyPoint='';
 const inquirySettings={'IQ-L1':1,'IQ-L2':1,'IQ-L3':6};
-const presentationSettings={votes:'bar',baseline:'0'};
+const presentationSettings={votes:'bar',baseline:'0',weather:'rain'};
 const measurementSettings={step:1000,count:1};
 let storage;try{storage=localStorage;}catch{storage={getItem(){throw Error();},setItem(){throw Error();}};}
 storage={getItem(){throw new DOMException('Controlled storage denial','SecurityError');},setItem(){throw new DOMException('Controlled storage denial','SecurityError');}};
@@ -8544,7 +8661,7 @@ function resultView(s){
  const organisationReturn = s.items.every(q => q.id.startsWith('OD')) ? `<a class="back-link" href="#organisation">${t('Return to Organisation of data','返回數據的組織課題')}</a>` : '';
  const coordinateReturn = s.items.every(q => q.id.startsWith('RC')) ? `<a class="back-link" href="#coordinates">${t('Return to Rectangular coordinates','返回直角坐標課題')}</a>` : '';
  const polygonReturn = s.items.every(q => q.id.startsWith('PG')) ? `<a class="back-link" href="#polygons">${t('Return to Polygons', '返回多邊形課題')}</a>` : '';
- return inquiryReturn+presentationReturn+measurementReturn+centralReturn+organisationReturn+coordinateReturn+polygonReturn+(s.items.every(q=>q.id.startsWith('AP'))?`<section class="panel"><h2>${t('Match the precision to the purpose','準確程度配合用途')}</h2><p>${t('State the rounding rule and keep meaningful zeros. Open estimation strategies remain wholly manual; a correct value does not verify a written argument.','說清捨入規則並保留有意義的零。開放估算策略全題人工評閱；數值正確並不核實書面論證。')}</p><a href="#estimation">${t('Return to approximation and estimation','返回近似值與估算')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('RP'))?`<section class="panel"><h2>${t('Keep the units and the fixed condition','保留單位及固定條件')}</h2><p>${t('Compare in common units; use the same ratio for direct proportion and its reciprocal for inverse proportion. Correct values do not verify written explanations.','統一單位再比較；正比例用相同比，反比例用倒數比。數值正確不代表理由已獲核實。')}</p><a href="#ratios">${t('Return to rates and ratios','返回率與比例')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('PC'))?`<section class="panel"><h2>${t('Name the base and track the changes','說清基準，追蹤變化')}</h2><p>${t('Multiply forwards, divide to recover, and keep each reference quantity explicit. Correct final values do not verify written explanations.','求新值用乘法，還原用除法，並清楚標明每個基準量。最終值正確不代表理由已獲核實。')}</p><a href="#percentages">${t('Return to percentages','返回百分法')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('GE'))?`<section class="panel"><h2>${t('A conclusion needs its givens and reasons','結論需要已知條件和理由')}</h2><p>${t('Name the pair, separate a premise from a conclusion and justify each step. A recorded proof remains manually reviewed, never automatically verified.','辨認角對、分清前提與結論，並逐步給理由。已記錄的證明仍須人工評閱，不會自動獲核實。')}</p><a href="#angles">${t('Return to the angles path','返回角的學習路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EQ'))?`<section class="panel"><h2>${t('Preserve equality and interpret the result','保持等式成立並解釋結果')}</h2><p>${t('Test in the original equation, keep each operation equal on both sides, and check the situation’s units. Correct final answers do not verify written reasoning.','代入原方程、兩邊同作運算，並檢查情境單位。最終答案正確不代表書面推理已獲核實。')}</p><a href="#equations">${t('Return to the equations path','返回方程路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EX'))?`<section class="panel"><h2>${t('Keep the meaning, not just the symbols','保留意思，不只記住符號')}</h2><p>${t('Read both ways, preserve grouping, and distinguish a proposed pattern from a supplied rule. Formula and pattern explanations remain manual evidence.','要能雙向理解、保留分組，並分清提出的規律與已知規則。公式和數列解釋仍屬人工評閱證據。')}</p><a href="#expressions">${t('Return to the expressions path','返回代數式路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('SN'))?`<section class="panel"><h2>${t('Carry the idea forward','把概念帶到下一步')}</h2><p>${t('Use a reference, read the operation, and distinguish a change from a final value. Correct numbers do not verify written explanations.','先定基準、讀清運算，並分清變化與最後數值。數值正確不代表書面解釋已獲核實。')}</p><a href="#signed">${t('Return to the three-session path','返回三節課路線')}</a></section>`:'')+title('Look at what you learned','看看這次的收穫',t('Review the answers, then choose one useful next step.','檢視答案，再選擇一個有幫助的下一步。'))+`<div class="result-grid"><div class="metric"><strong>${summary.automaticTotal?summary.correct+' / '+summary.automaticTotal:'—'}</strong><span>${t('Automatically checked answers correct','自動核對的答案正確')}</span></div><div class="metric"><strong>${s.mode==='check'&&summary.automaticTotal?summary.independentCorrect:'—'}</strong><span>${t('First independent answers correct','首次獨立作答正確')}</span></div><div class="metric"><strong>${summary.assisted}</strong><span>${t('Questions with help viewed','曾查看提示或答案')}</span></div><div class="metric"><strong>${summary.manualPending}</strong><span>${t('Manual responses/reasons awaiting review','待評閱的作答／理由')}</span></div></div>${summary.manualSubmitted?`<p class="notice">${t('Manual responses are excluded from the automatic-score denominator. A self-review is not an independent correctness judgement.','人工題目不計入自動分數的分母；自行評閱不代表已獲獨立核實。')}</p>`:''}<section class="panel"><h2>${t('Your question review','題目檢視')}</h2>${s.items.map((q,i)=>{const r=s.responses[i],last=checkedAttempt(q,r.attempts.at(-1),lang);return `<details class="review-row"><summary><span>${i+1}. ${esc(q.prompt[lang])}</span><span class="pill ${last?.status==='correct'?'success-pill':''}">${last?.status==='correct'?t('Correct','正確'):t('Review','待重溫')}</span></summary><div class="math-display">${math(q.math,q.id,lang)}</div><p>${t('Your answer','你的答案')}: ${esc((q.id.startsWith('BC')||q.id.startsWith('SN'))&&q.options?(optionLabel(q.options.find(o=>o.id===(last?.input??r.input))??{label:'—'},lang)):q.id.startsWith('ME')&&q.options?(q.options.find(o=>o.id===(last?.input ?? r.input))?.label[lang]||'—'):q.id.startsWith('CT')?centralAnswerText(q,last?.input ?? r.input,lang):q.id.startsWith('OD')?organisationAnswerText(q,last?.input ?? r.input,lang):(last?.input ?? r.input))}</p><p>${esc(q.solution[lang])}</p>${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||(['coordinate-grid','short-division','signed-placement','estimation-receipt','percentage-offers','percentage-periods','ratio-link','ratio-plan-key'].includes(q.diagram?.type)||['SN03','GE08','GE09'].includes(q.id))?diagram(q,lang,true):q.diagram?.type==='inquiry'?inquiryWorked(q,lang):q.id.startsWith('PD')?presentationWorked(q,lang):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}${q.manualReason?`<p>${t('Your reason','你的理由')}: ${esc(r.reason)||t('No reason entered.','未填寫理由。')}</p><p>${r.manualReview==='self'&&r.reason.trim()?t('Self-reviewed; not independently verified.','已自行評閱，未經獨立核實。'):t('Manual review pending.','待人工評閱。')}</p>`:''}<p class="muted">${r.hint||r.solution?t('Help was viewed.','曾查看提示或答案。'):t('No help was viewed before submission.','作答前未查看提示或答案。')}</p></details>`;}).join('')}</section><div class="next-step panel"><div><h2>${t('Make the next step count','選擇下一步')}</h2><p>${t('Try fresh questions on the topics you want to strengthen.','以新題目鞏固想重溫的課題。')}</p></div>${button(t('New questions on these topics','同課題的新題目'),'retry-session',`data-session="${s.id}"`)}<a class="secondary" href="#progress">${t('View progress','查看紀錄')}</a></div>`;
+ return inquiryReturn+presentationReturn+measurementReturn+centralReturn+organisationReturn+coordinateReturn+polygonReturn+(s.items.every(q=>q.id.startsWith('AP'))?`<section class="panel"><h2>${t('Match the precision to the purpose','準確程度配合用途')}</h2><p>${t('State the rounding rule and keep meaningful zeros. Open estimation strategies remain wholly manual; a correct value does not verify a written argument.','說清捨入規則並保留有意義的零。開放估算策略全題人工評閱；數值正確並不核實書面論證。')}</p><a href="#estimation">${t('Return to approximation and estimation','返回近似值與估算')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('RP'))?`<section class="panel"><h2>${t('Keep the units and the fixed condition','保留單位及固定條件')}</h2><p>${t('Compare in common units; use the same ratio for direct proportion and its reciprocal for inverse proportion. Correct values do not verify written explanations.','統一單位再比較；正比例用相同比，反比例用倒數比。數值正確不代表理由已獲核實。')}</p><a href="#ratios">${t('Return to rates and ratios','返回率與比例')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('PC'))?`<section class="panel"><h2>${t('Name the base and track the changes','說清基準，追蹤變化')}</h2><p>${t('Multiply forwards, divide to recover, and keep each reference quantity explicit. Correct final values do not verify written explanations.','求新值用乘法，還原用除法，並清楚標明每個基準量。最終值正確不代表理由已獲核實。')}</p><a href="#percentages">${t('Return to percentages','返回百分法')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('GE'))?`<section class="panel"><h2>${t('A conclusion needs its givens and reasons','結論需要已知條件和理由')}</h2><p>${t('Name the pair, separate a premise from a conclusion and justify each step. A recorded proof remains manually reviewed, never automatically verified.','辨認角對、分清前提與結論，並逐步給理由。已記錄的證明仍須人工評閱，不會自動獲核實。')}</p><a href="#angles">${t('Return to the angles path','返回角的學習路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EQ'))?`<section class="panel"><h2>${t('Preserve equality and interpret the result','保持等式成立並解釋結果')}</h2><p>${t('Test in the original equation, keep each operation equal on both sides, and check the situation’s units. Correct final answers do not verify written reasoning.','代入原方程、兩邊同作運算，並檢查情境單位。最終答案正確不代表書面推理已獲核實。')}</p><a href="#equations">${t('Return to the equations path','返回方程路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EX'))?`<section class="panel"><h2>${t('Keep the meaning, not just the symbols','保留意思，不只記住符號')}</h2><p>${t('Read both ways, preserve grouping, and distinguish a proposed pattern from a supplied rule. Formula and pattern explanations remain manual evidence.','要能雙向理解、保留分組，並分清提出的規律與已知規則。公式和數列解釋仍屬人工評閱證據。')}</p><a href="#expressions">${t('Return to the expressions path','返回代數式路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('SN'))?`<section class="panel"><h2>${t('Carry the idea forward','把概念帶到下一步')}</h2><p>${t('Use a reference, read the operation, and distinguish a change from a final value. Correct numbers do not verify written explanations.','先定基準、讀清運算，並分清變化與最後數值。數值正確不代表書面解釋已獲核實。')}</p><a href="#signed">${t('Return to the three-session path','返回三節課路線')}</a></section>`:'')+title('Look at what you learned','看看這次的收穫',t('Review the answers, then choose one useful next step.','檢視答案，再選擇一個有幫助的下一步。'))+`<div class="result-grid"><div class="metric"><strong>${summary.automaticTotal?summary.correct+' / '+summary.automaticTotal:'—'}</strong><span>${t('Automatically checked answers correct','自動核對的答案正確')}</span></div><div class="metric"><strong>${s.mode==='check'&&summary.automaticTotal?summary.independentCorrect:'—'}</strong><span>${t('First independent answers correct','首次獨立作答正確')}</span></div><div class="metric"><strong>${summary.assisted}</strong><span>${t('Questions with help viewed','曾查看提示或答案')}</span></div><div class="metric"><strong>${summary.manualPending}</strong><span>${t('Manual responses/reasons awaiting review','待評閱的作答／理由')}</span></div></div>${summary.manualSubmitted?`<p class="notice">${t('Manual responses are excluded from the automatic-score denominator. A self-review is not an independent correctness judgement.','人工題目不計入自動分數的分母；自行評閱不代表已獲獨立核實。')}</p>`:''}<section class="panel"><h2>${t('Your question review','題目檢視')}</h2>${s.items.map((q,i)=>{const r=s.responses[i],last=checkedAttempt(q,r.attempts.at(-1),lang);return `<details class="review-row"><summary><span>${i+1}. ${esc(q.prompt[lang])}</span><span class="pill ${last?.status==='correct'?'success-pill':''}">${last?.status==='correct'?t('Correct','正確'):t('Review','待重溫')}</span></summary><div class="math-display">${math(q.math,q.id,lang)}</div><p>${t('Your answer','你的答案')}: ${esc((q.id.startsWith('BC')||q.id.startsWith('SN'))&&q.options?(optionLabel(q.options.find(o=>o.id===(last?.input??r.input))??{label:'—'},lang)):(q.id.startsWith('PD')||q.id.startsWith('ME'))&&q.options?(q.options.find(o=>o.id===(last?.input ?? r.input))?.label[lang]||'—'):q.id.startsWith('CT')?centralAnswerText(q,last?.input ?? r.input,lang):q.id.startsWith('OD')?organisationAnswerText(q,last?.input ?? r.input,lang):(last?.input ?? r.input))}</p><p>${esc(q.solution[lang])}</p>${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||(['coordinate-grid','short-division','signed-placement','estimation-receipt','percentage-offers','percentage-periods','ratio-link','ratio-plan-key'].includes(q.diagram?.type)||['SN03','GE08','GE09'].includes(q.id))?diagram(q,lang,true):q.diagram?.type==='inquiry'?inquiryWorked(q,lang):q.id.startsWith('PD')?presentationWorked(q,lang):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}${q.manualReason?`<p>${t('Your reason','你的理由')}: ${esc(r.reason)||t('No reason entered.','未填寫理由。')}</p><p>${r.manualReview==='self'&&r.reason.trim()?t('Self-reviewed; not independently verified.','已自行評閱，未經獨立核實。'):t('Manual review pending.','待人工評閱。')}</p>`:''}<p class="muted">${r.hint||r.solution?t('Help was viewed.','曾查看提示或答案。'):t('No help was viewed before submission.','作答前未查看提示或答案。')}</p></details>`;}).join('')}</section><div class="next-step panel"><div><h2>${t('Make the next step count','選擇下一步')}</h2><p>${t('Try fresh questions on the topics you want to strengthen.','以新題目鞏固想重溫的課題。')}</p></div>${button(t('New questions on these topics','同課題的新題目'),'retry-session',`data-session="${s.id}"`)}<a class="secondary" href="#progress">${t('View progress','查看紀錄')}</a></div>`;
 }
 function progressView(){
  const done=profile.sessions.filter(s=>s.completedAt),ind=done.filter(s=>s.mode==='check').reduce((n,s)=>n+evidenceSummary(s).independentCorrect,0);
@@ -8672,7 +8789,9 @@ root.addEventListener('change',e=>{
          ?localizedPaperTitle(paper,e.target.value,'RC',[coordinateUnitTitle,...coordinateLessons.map(lesson=>lesson.title)])
          :paper.items[0]?.question.id.startsWith('OD')
            ?localizedPaperTitle(paper,e.target.value,'OD',[organisationUnitTitle,...organisationLessons.map(lesson=>lesson.title)])
-           :expressionPaperTitle(paper,e.target.value);
+           :paper.items[0]?.question.id.startsWith('PD')
+             ?localizedPaperTitle(paper,e.target.value,'PD',[presentationUnitTitle,...presentationLessons.map(lesson=>lesson.title)])
+             :expressionPaperTitle(paper,e.target.value);
    if(titleInput)titleInput.value=paper.title;
    paper.lang=e.target.value;save();refreshPaper().catch(err=>error(err.message));
   }
@@ -8767,7 +8886,8 @@ root.addEventListener('click',async e=>{
     const ids = lesson ? lesson.families : topic.families.filter(defaultFamily).map(f => f.id);
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
-      profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation'].includes(topic.route) ? ids.length : count, lang);
+      profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation','presentation'].includes(topic.route) ? ids.length : count, lang);
+      if (topic.route === 'presentation') profile.paper.title = (lesson?.title || presentationUnitTitle)[lang];
       if (topic.route === 'organisation') profile.paper.title = (lesson?.title || organisationUnitTitle)[lang];
       if (topic.route === 'coordinates') profile.paper.title = (lesson?.title || coordinateUnitTitle)[lang];
       if (topic.route === 'polygons') profile.paper.title = (lesson?.title || polygonPaperTitles.foundation)[lang];

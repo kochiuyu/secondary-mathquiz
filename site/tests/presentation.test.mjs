@@ -9,7 +9,7 @@ import {presentationHub,presentationLessonView} from '../src/app/presentation-vi
 import {pdExploreResult,presentationDiagram,presentationWorked} from '../src/renderers/presentation.mjs';
 import {escape} from '../src/renderers/math.mjs';
 import {createSession,avoidExposedExamples,answer,setReason,evidenceSummary,validateBackup} from '../src/app/session.mjs';
-import {createPaper,validatePaper,questionSnapshotMatches} from '../src/papers/paper.mjs';
+import {createPaper,identity,validatePaper,questionSnapshotMatches} from '../src/papers/paper.mjs';
 import {renderPaper,printableDocument} from '../src/papers/render.mjs';
 
 const ids=presentationFamilies.map(f=>f.id);
@@ -22,8 +22,8 @@ test('five bilingual chart lessons map exactly the five S1 Foundation objectives
   const s1=records.filter(r=>r.unit===29&&r.stage==='js'&&r.suggested_route==='S1');
   assert.ok(s1.every(r=>r.official_classification==='foundation'));
   assert.deepEqual(new Set(presentationFamilies.map(f=>f.objective)),new Set(s1.map(r=>r.id)));
-  assert.deepEqual(presentationLessons.flatMap(l=>l.families),ids);
-  assert.equal(new Set(ids).size,10);assert.equal(presentationLessons.length,5);
+  assert.deepEqual(presentationLessons.flatMap(l=>l.families).sort(),ids);
+  assert.equal(new Set(ids).size,13);assert.equal(presentationLessons.length,5);
   for(const l of presentationLessons)for(const lang of ['en','zh']){
     const html=presentationLessonView(l,lang);
     assert.ok(presentationHub(lang).includes(l.title[lang]));
@@ -157,23 +157,114 @@ test('switching the chart or baseline keeps the same data in both languages',()=
   assert.throws(()=>pdExploreResult('baseline','45','en'));
 });
 
-test('checks, backups and bilingual pupil/key papers preserve the same versioned charts and four manual responses',()=>{
+test('checks, backups and bilingual pupil/key papers preserve the same versioned charts and five manual responses',()=>{
   const studied=presentationLessons.map(l=>'lesson:'+l.id+':v1'),seen=recordedPresentationExamples(studied);
-  const s=avoidExposedExamples(createSession(ids,'chart-session','check',10),[],seen);
+  const s=avoidExposedExamples(createSession(ids,'chart-session','check',ids.length),[],seen);
   for(const [i,q] of s.items.entries()){
     const manual=q.contract.type==='manual',entry=manual?'Diagram on paper':q.answer;
     assert.ok(!seen.some(e=>e.exposureKey===q.exposureKey));
     assert.equal(answer(s,i,entry,'zh').status,manual?'manual':'correct');setReason(s,i,'Read the scale and the unit.');
   }
-  const stats=evidenceSummary(s);assert.equal(stats.automaticTotal,6);assert.equal(stats.independentCorrect,6);assert.equal(stats.manualSubmitted,4);
+  const stats=evidenceSummary(s);assert.equal(stats.automaticTotal,8);assert.equal(stats.independentCorrect,8);assert.equal(stats.manualSubmitted,5);
   const profile={name:'Charts',studied,sessions:[s]};assert.deepEqual(validateBackup(JSON.parse(JSON.stringify({kind:'secondary-mathquiz-progress',schema:1,profile}))),profile);
   for(const lang of ['en','zh']){
-    const p=createPaper(ids,'chart-paper',10,lang),pupil=renderPaper(p,'abcd1234'),key=printableDocument(p,'abcd1234',true);
+    const p=createPaper(ids,'chart-paper',ids.length,lang),pupil=renderPaper(p,'abcd1234'),key=printableDocument(p,'abcd1234',true);
     assert.deepEqual(validatePaper(JSON.parse(JSON.stringify(p))),p);
-    assert.equal((pupil.match(/data-chart="blank"/g)||[]).length,3);assert.match(pupil,/data-chart="stem-frame"/);
+    assert.equal((pupil.match(/data-chart="blank"/g)||[]).length,4);assert.match(pupil,/data-chart="stem-frame"/);
     assert.doesNotMatch(pupil,/data-chart="icons"|class="solution"/);
+    for(const html of [pupil,key])assert.equal((html.match(/<ol type="A" class="paper-reading-choices">/g)||[]).length,3);
     assert.doesNotMatch(key,/<(?:svg|table) class="[^"]+" data-chart="(?:blank|stem-frame)"/);assert.match(key,/data-chart="icons"/);
     for(const {question:q} of p.items){assert.ok(key.includes(escape(q.solution[lang])));assert.ok(!pupil.includes(escape(q.solution[lang])));}
     p.items[0].question.model.values[0]++;assert.throws(()=>validatePaper(p),/snapshot/);
   }
+});
+
+test('raw waits tally into four adjacent bars, with all boundaries, repeats and empty classes retained',()=>{
+  const widths=new Set(),emptyClasses=new Set();
+  for(let i=0;i<350;i++){
+    const q=sample('PD11',i),{start,width,values,counts}=q.model;
+    const actual=Array.from({length:4},(_,j)=>values.filter(v=>v>=start+j*width&&v<start+(j+1)*width).length);
+    widths.add(width);counts.forEach((n,j)=>{if(!n)emptyClasses.add(j);});
+    assert.equal(actual.reduce((a,b)=>a+b,0),values.length);assert.deepEqual(actual,counts);
+    assert.ok(values.some(v=>v>start&&(v-start)%width===0));assert.ok(new Set(values).size<values.length);
+    for(const lang of ['en','zh']){
+      const pupil=presentationDiagram(q,lang),key=presentationDiagram(q,lang,true);
+      assert.deepEqual([...pupil.matchAll(/<li>(\d+)<\/li>/g)].map(m=>Number(m[1])),values);
+      assert.match(pupil,/data-chart="blank"/);assert.doesNotMatch(pupil,/<table|class="pd-bar"/);
+      const bars=attrs(key,'rect','pd-bar');
+      assert.equal(bars.length,4);
+      bars.forEach((bar,j)=>{
+        assert.ok(Math.abs(Number(bar.height)*5/119-actual[j])<1e-9);
+        if(j)assert.equal(Number(bar.x),Number(bars[j-1].x)+Number(bars[j-1].width));
+        assert.ok(key.includes(escape(`${start+j*width} ≤ t < ${start+(j+1)*width}`)));
+      });
+    }
+    assert.equal(markAnswer(q.contract,'Drawn on paper').status,'manual');
+  }
+  assert.equal(widths.size,3);assert.equal(emptyClasses.size,4);
+});
+
+test('the meeting point reads midway between ticks on each independent scale and has one correct pair',()=>{
+  const months=new Set(),positions=new Set(),heights=new Set();
+  for(let i=0;i<350;i++){
+    const q=sample('PD12',i),m=q.model;
+    months.add(m.month);positions.add(q.options.findIndex(o=>o.id===q.answer));
+    const html=presentationDiagram(q,'en'),bars=attrs(html,'rect','pd-bar'),points=attrs(html,'circle','pd-point');
+    const level=(151-Number(points[m.month].cy))*5/119;
+    assert.ok(Math.abs(level*2-Math.round(level*2))<1e-8);assert.equal(Math.round(level*2)%2,1);heights.add(Math.round(level*2));
+    assert.equal(Number(points[m.month].cx),Number(bars[m.month].x)+Number(bars[m.month].width)/2);
+    assert.equal(Number(points[m.month].cy),Number(bars[m.month].y));
+    assert.equal(points.filter((point,j)=>Math.abs(Number(point.cy)-Number(bars[j].y))<1e-8).length,1);
+    const rain=Math.round(level*m.rainStep),temperature=Math.round(m.base+level*m.tempStep);
+    assert.equal(rain,m.rain[m.month]);assert.equal(temperature,m.temp[m.month]);assert.notEqual(rain,temperature);
+    const correct=q.options.filter(o=>o.label.en===`${rain} mm of rain, ${temperature} °C`);
+    assert.equal(correct.length,1);assert.equal(markAnswer(q.contract,correct[0].id).status,'correct');
+    assert.equal(new Set(q.options.map(o=>o.label.zh)).size,4);
+    for(const o of q.options.filter(o=>o.id!==correct[0].id))assert.notDeepEqual(presentationFeedback(q,o.id),q.hint);
+  }
+  assert.equal(months.size,4);assert.equal(positions.size,4);assert.equal(heights.size,3);
+  for(const [choice,axis,x,word] of [['rain','left',45,'15 mm'],['temperature','right',315,'22 °C']]){
+    const html=pdExploreResult('weather',choice,'en'),guide=attrs(html,'path','pd-reading-guide')[0];
+    assert.equal(guide['data-axis'],axis);assert.ok(guide.d.endsWith('H'+x));assert.ok(html.includes(word));
+    assert.match(pdExploreResult('weather',choice,'zh'),/class="pd-reading"/);
+  }
+});
+
+test('survey pie sectors use selections and the worked bars use respondents, including valid one-choice posters',()=>{
+  const cases=new Set(),clubs=new Set(),percentages=new Set();
+  for(let i=0;i<350;i++){
+    const q=sample('PD13',i),m=q.model,total=m.counts.reduce((a,b)=>a+b,0);
+    cases.add(m.picks);clubs.add(m.index);percentages.add(Number(q.answer));
+    assert.equal(total,m.pupils*m.picks);assert.ok(m.counts.every(n=>n<=m.pupils));
+    assert.equal(Number(q.answer),100*m.counts[m.index]/m.pupils);
+    assert.equal(markAnswer(q.contract,q.answer).status,'correct');
+    const sector=String(100*m.counts[m.index]/total);
+    assert.equal(markAnswer(q.contract,sector).status,m.picks===1?'correct':'incorrect');
+    if(m.picks===2)assert.notDeepEqual(presentationFeedback(q,sector),q.hint);
+    for(const lang of ['en','zh']){
+      const pupil=presentationDiagram(q,lang),key=presentationWorked(q,lang);
+      assert.match(pupil,/data-chart="survey-pie"/);assert.doesNotMatch(pupil,/data-chart="survey-bars"/);
+      assert.equal(attrs(pupil,'path','pd-sector').length,3);
+      const labels=[...pupil.matchAll(/>(\d+)%<\/text>/g)].map(m=>Number(m[1]));
+      assert.deepEqual(labels,m.counts.map(n=>100*n/total));assert.equal(labels.reduce((a,b)=>a+b),100);
+      const bars=attrs(key,'rect','pd-bar');
+      assert.deepEqual(bars.map(b=>Math.round(Number(b.height)*100/119)),m.counts.map(n=>100*n/m.pupils));
+    }
+  }
+  assert.equal(cases.size,2);assert.equal(clubs.size,3);assert.ok(percentages.has(100));
+});
+
+test('existing chart papers retain their identities and lessons record only examples actually shown',async()=>{
+  const previous=ids.slice(0,10);
+  for(const [lang,expected] of [['en','63380892eacfcb90070f45f843170dc30314aba6df07d651115ac2a960ecc575'],['zh','4183b7e078c47c611c1e03ee25de070ff46fff15393a750a873641c651bd7d1c']]){
+    const original=createPaper(previous,'legacy-presentation-review',10,lang);
+    assert.equal(await identity(validatePaper(original)),expected);
+  }
+  for(const l of presentationLessons){
+    const marker='lesson:'+l.id+':v',old=recordedPresentationExamples([marker+'1']),current=recordedPresentationExamples([marker+(l.studyVersion||1)]);
+    assert.deepEqual(old.map(q=>q.id),l.families.slice(0,2));
+    assert.deepEqual(current.map(q=>q.id),l.families);assert.deepEqual(current.slice(0,2),old);
+    assert.deepEqual(recordedPresentationExamples([marker+'1',marker+(l.studyVersion||1)]),current);
+  }
+  assert.throws(()=>createPaper(ids,'too-many',14,'en'));assert.throws(()=>createSession(ids,'too-many','check',14));
 });

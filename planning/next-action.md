@@ -1,5 +1,9 @@
 # S1 topic sequence
 
+## Unit 29 review
+
+[Presentation of data](topics/presentation.md) now includes a histogram constructed from individual records, a dual-axis reading halfway between ticks, and a survey poster whose denominator pupils must check. The five lessons and the full thirteen-question unit have bilingual pupil worksheets and worked keys. [Unit 30, Measures of central tendency](topics/central-tendency.md), follows on the S1 route.
+
 ## Unit 28 review
 
 [Organisation of data](topics/organisation.md) connects the way a quantity is recorded to its data type, asks pupils to repair a frequency table after correcting an observation, and lets them design equal-width classes and tally the records. Each of the four bilingual lessons and the full eleven-question unit have a worksheet and worked key. [Unit 29, Presentation of data](topics/presentation.md), follows in the S1 route.

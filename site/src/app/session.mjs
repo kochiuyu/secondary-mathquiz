@@ -1,4 +1,4 @@
-import {generate,makeItems} from '../math/registry.mjs';
+import {generate,makeItems,maxQuestionCount} from '../math/registry.mjs';
 import {markAnswer} from '../math/marking.mjs';
 import {scriptNotation} from '../math/exact.mjs';
 import {questionSnapshotMatches} from '../papers/paper.mjs';
@@ -66,7 +66,7 @@ export function evidenceSummary(session){
 }
 export function validateSession(s){
  if(!s||s.schema!==1||!sessionSeed(s.seed)||s.id!=='session-'+s.seed||!['practice','check','learn'].includes(s.mode))throw new Error('Unsupported session.');
- if(!Array.isArray(s.items)||!s.items.length||s.items.length>12||!Array.isArray(s.responses)||s.responses.length!==s.items.length)throw new Error('Invalid session size.');
+ if(!Array.isArray(s.items)||!s.items.length||s.items.length>maxQuestionCount||!Array.isArray(s.responses)||s.responses.length!==s.items.length)throw new Error('Invalid session size.');
  if(!Number.isInteger(s.index)||s.index<0||s.index>=s.items.length)throw new Error('Invalid saved question.');
  if(s.workedExample){const q=s.workedExample;if(s.mode!=='learn'||q.id!==s.items[0].id||q.seed!==s.seed+':worked-example'||!questionSnapshotMatches(q))throw new Error('The worked-example snapshot does not match its declared version.');}
  for(let i=0;i<s.items.length;i++){

@@ -24,6 +24,7 @@ import {polygonFamilies, generatePolygon} from './polygons.mjs';
 import {angleFamilies,generateAngle} from './angles.mjs';
 import {basicFamilies,generateBasic} from './basic.mjs';
 export {FIXTURE_VERSION};
+export const maxQuestionCount=13;
 export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...measurementFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 export function generate(id,seed,version){
  if (inquiryFamilies.some(f=>f.id===id)) return generateInquiry(id,seed,version??1);
@@ -59,7 +60,7 @@ function sampleFamilyIds(ids,seed,count){
 }
 
 export function makeItems(ids,seed,count=6){
- if(!Array.isArray(ids)||!ids.length||ids.some(id=>!familyById.has(id))||!Number.isInteger(count)||count<1||count>12)throw Error('Choose 1–12 questions and at least one available set.');
+ if(!Array.isArray(ids)||!ids.length||ids.some(id=>!familyById.has(id))||!Number.isInteger(count)||count<1||count>maxQuestionCount)throw Error(`Choose 1–${maxQuestionCount} questions and at least one available set.`);
  // Keep the authored sequence when every selected family fits.
  const order=ids.length>count?sampleFamilyIds(ids,seed,count):ids;
  return Array.from({length:count},(_,i)=>generate(order[i%order.length],`${seed}:${i}`));
