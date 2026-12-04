@@ -2,13 +2,21 @@
 
 Open **S1 → Inquiry and investigation → Open S1 investigations**, or use `#inquiry` in the portable app. The three investigations use a school fair to connect mathematics pupils have already studied. They can be used during the corresponding algebra, geometry or data lessons. Paper squares and squared paper are useful.
 
-| Investigation | First task | Change the conditions | Connects to |
+| Investigation | First two tasks | New challenge | Connects to |
 | --- | --- | --- | --- |
-| Seating at the fair | Predict seats in a row of square tables. Pupils choose a case, count the exposed edges and explain a rule for any row. | Rearrange the same tables into a block. Test another total and revise the claim that the table count determines seating. | Algebraic expressions |
-| A garden for the fair | Work out which whole-metre rectangle encloses the greatest area for a fixed fence. Explain how the search covers every permitted design. | Fix the area. Find a counterexample to the equal-fence claim and justify the design with the least fence. | Length and area on a grid |
-| Waiting at two desks | Frame a visitor’s question, choose a meaning for “typically” and compare two recommendations using simulated samples. | Replace one possible recording error, test a further value and explain when the advice changes. | Measures of central tendency |
+| Seating at the fair | Find a rule for the seats along a row, then test it on a rectangular block. | Place one extra table at three positions on the same plan. Count how many old seating edges disappear and how many new ones appear. | Algebraic expressions |
+| A garden for the fair | Maximise area for a fixed perimeter, then minimise perimeter for a fixed area. | Use a wall for one side. Keep the fence length fixed and investigate every best design before and after more wall becomes available. | Length and area on a grid |
+| Waiting at two desks | Compare the mean and median, then reconsider the advice when one record changes. | Compare simulated waits from quiet and busy periods separately and together. Explain the reversal and plan how to collect a fairer sample. | Measures of central tendency |
 
-Each lesson opens a two-task practice, independent check or worksheet. The whole-topic versions include all six tasks. The lesson explorations let pupils rearrange 12 tables, vary a garden with 20 m of fence and change one of five waits. Worked examples are recorded for the app’s fresh-question checks. Simulated visitor data should be identified as such in any report.
+Each lesson offers three tasks for practice, an independent check or a worksheet. The full unit has nine. The original explorations let pupils rearrange 12 tables, vary a garden with 20 m of fence and change one of five waits. In the queue lesson pupils can also select the quiet period, busy period or all visitors and compare the sample counts and means. The selected period is kept when pupils switch languages.
+
+## Examples from the printable worksheets
+
+- The seating plan begins with 28 seats and allows two per exposed edge. At P the new table touches one side and gives 32 seats. At Q two sides touch and the count stays 28. At R three sides touch and only 24 seats remain. Pupils can trace the whole boundary or explain that each shared side removes an old seating edge as well as one side of the new table.
+- With 14 m of fence and 7 m of wall, the best garden is 4 m deep by 6 m along the wall, giving 24 m². With 9 m of wall, a second garden measuring 3 m by 8 m ties for the same maximum. The worksheet asks for every best design and an explanation of how the search covers the permitted depths.
+- The simulated waits at A average 4 minutes in the quiet period and 13 minutes in the busy period. At B they average 5 and 14. Across all six visitors per desk, the means are 10 at A and 8 at B. Four of A’s six visitors arrived in the busy period, compared with two at B. The report asks the pupil to pose a question for a visitor, compare like periods and describe a follow-up sampling plan.
+
+Run `node tools/proof-inquiry.mjs <output-directory>` from `site/` with `MATHQUIZ_CHROME` set to the print browser to reproduce the two A4 pupil sheets and their worked keys. Each PDF uses the same nine cases in the same order. The pupil editions leave the evidence tables and conclusion spaces open. The keys show one possible argument and review criteria.
 
 ## Reviewing pupil work
 
@@ -22,7 +30,7 @@ On the default five-mark sheet, award one mark for each of the following.
 - A conclusion justified by the evidence, with its range of application.
 - A record another pupil could follow.
 
-The app records all six reports for human review. A learner can compare their work with the model and self-review it. The mathematics and quality of the explanation require a reviewer’s judgement.
+The app records all nine reports for human review. A learner can compare their work with the model and self-review it. The mathematics and quality of the explanation require a reviewer’s judgement.
 
 ## Curriculum sources
 

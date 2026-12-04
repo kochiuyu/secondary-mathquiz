@@ -1,10 +1,16 @@
 # S1 topic sequence
 
+## Unit 32 review
+
+The three S1 investigations now include adding one table where several sides touch, designing a three-sided fence beside a wall, and comparing arrival periods before recommending a queue. Each lesson offers three reports. English and Traditional Chinese pupil sheets and keys cover all nine. [Inquiry and investigation](topics/inquiry.md)
+
+Unit 32 is the final unit in the suggested S1 sequence. All 54 numbered objectives and the shared investigation statement have draft tasks. Independent content and language review, classroom trials and physical print checks remain open.
+
 ## Unit 30 review
 
 Pupils now read means from ungrouped displays, find every possible missing wait for a reported median and submit their own counterexamples to a claim about averages. Four bilingual lessons and the full eleven-question unit offer printable pupil sheets and worked keys. [Measures of central tendency](topics/central-tendency.md)
 
-The next S1 review is Unit 32, Inquiry and investigation. Its three S1 investigations share the integrated junior-secondary unit. [Inquiry and investigation](topics/inquiry.md)
+Unit 30 is followed by Unit 32, Inquiry and investigation. Its three S1 investigations share the integrated junior-secondary unit. [Inquiry and investigation](topics/inquiry.md)
 
 ## Unit 29 review
 

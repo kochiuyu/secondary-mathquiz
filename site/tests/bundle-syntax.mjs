@@ -4575,7 +4575,10 @@ const inquiryFamilies=[
   ['IQ03','Design a garden with a fixed length of fence','用固定長度的圍欄設計花圃'],
   ['IQ04','Test a claim about gardens of equal area','檢驗關於等面積花圃的猜想'],
   ['IQ05','Recommend a desk using waiting times','用輪候時間比較服務櫃位'],
-  ['IQ06','Revise a recommendation when a record changes','更正記錄後重新檢視建議']
+  ['IQ06','Revise a recommendation when a record changes','更正記錄後重新檢視建議'],
+  ['IQ07','Can adding a table reduce the number of seats?','加一張桌子，座位反而會減少嗎？'],
+  ['IQ08','Fence a garden beside a wall','沿牆設計花圃'],
+  ['IQ09','Compare queues at similar times','比較相同時段的人龍']
 ].map(([id,en,zh])=>({id,topic:'js-32',objective:'JS-UNIT32-STATEMENT',classification:'integrated-statement',
   contract:'manual',title:dataText(en,zh),state:'implemented-author-draft',version:1}));
 
@@ -4652,7 +4655,83 @@ function iqQueues(id,pick){
     reasonRubric:dataText('Look for a prediction, the two before-and-after comparisons, an additional value the pupil tested and a conditional recommendation. Credit a sound comparison made with totals, ordered lists or a table.','評閱預測、更正前後兩項度量的比較、自選數值的測試和附帶條件的建議。以總和、排序或表格作出合理比較均可。')};
 }
 
-const inquiryTasks=[iqSeats,iqSeats,iqGardens,iqGardens,iqQueues,iqQueues];
+function iqTableBoard(m){
+  const top=Array(m.width).fill('T').concat(m.labels[0]);
+  const bottom=Array(m.width+1).fill('');
+  bottom[0]='T';bottom[1]=m.labels[2];bottom[2]='T';bottom[3]=m.labels[1];
+  return m.flipped?[top.reverse(),bottom.reverse()]:[top,bottom];
+}
+
+function iqTableChanges(m){
+  const board=iqTableBoard(m),trials=[];
+  let boundary=0;
+  for(const [r,row] of board.entries())for(const [c,cell] of row.entries()){
+    if(!cell)continue;
+    const neighbours=[board[r-1]?.[c],board[r+1]?.[c],row[c-1],row[c+1]].filter(v=>v==='T').length;
+    if(cell==='T')boundary+=4-neighbours;
+    else trials.push({position:cell,shared:neighbours,change:(4-2*neighbours)*m.k});
+  }
+  return {before:boundary*m.k,trials:trials.sort((a,b)=>a.position.localeCompare(b.position))};
+}
+
+function iqExtraTable(id,pick){
+  const m={kind:'extra-table',k:pick([1,2,3]),width:pick([4,5,6]),flipped:pick([false,true]),labels:pick(['PQR','PRQ','QPR','QRP','RPQ','RQP'])};
+  const {before,trials}=iqTableChanges(m);
+  const values=(lang)=>trials.map(t=>`${t.position} ${lang==='zh'?'有':'gives'} ${before+t.change}`).join(lang==='zh'?'、':', ');
+  return {model:m,
+    rule:dataText(`Each T is a square table. P, Q and R are alternative positions for one extra table. Empty squares are unused. Each exposed edge seats ${m.k} ${m.k===1?'person':'people'}. Shared edges and corners have no seats.`,`T 代表一張正方形桌子。P、Q、R 是加一張桌子時可選的位置，每次只選一個。其餘空格不放桌子。每條外露桌邊可設 ${m.k} 個座位，相接的桌邊和桌角均不設座位。`),
+    prompt:dataText('The organiser expects an extra table to give more seats. Predict what happens at P, Q and R. Check your predictions by counting seats before and after. Explain how the number of shared sides lets you predict the change for another position.','主辦人預期加一張桌子就會增加座位。預測把它放在 P、Q、R 各會怎樣，再點算加桌前後的座位數目。解釋如何利用新桌與原有桌子相接的邊數，預測把它放在另一位置時座位數會怎樣改變。'),
+    hint:dataText('Trace the boundary before placing the new table. At a shared side, an old seating edge disappears and the new table cannot use that side either.','先沿原有排列的外圍點算。在相接處，原有的一條外露邊會消失，而新桌的該邊也不能設座位。'),
+    solution:dataText(`I counted ${before} seats before adding a table. Afterwards, ${values('en')} seats. If the new table shares j sides, it covers j old seating edges and adds 4 − j exposed edges. The change in seats is (4 − 2j) × ${m.k}. Sharing one side gains seats, two keeps the count, and three loses seats.`,`加桌前共有 ${before} 個座位。加桌後，${values('zh')} 個座位。假設新桌有 j 條邊與舊桌相接，原有的外露邊減少 j 條，新桌則增加 4 − j 條外露邊。座位數的變化是 (4 − 2j) × ${m.k}。一邊相接時座位增加，兩邊相接時不變，三邊相接時減少。`),
+    reasonRubric:dataText('Show the original boundary, evidence from the three placements and how both the old and the new edges affect the seat count. A labelled sketch or a verbal rule can explain the change.','標示原來的外圍，記錄三種放法的結果，說明舊邊和新邊如何影響座位數。可以有標示的草圖或文字說明規律。')};
+}
+
+function iqWallPlans(fence,wall){
+  const plans=[];
+  for(let depth=1;2*depth<fence;depth++){
+    const along=fence-2*depth;
+    if(along<=wall)plans.push({depth,along,area:depth*along});
+  }
+  return plans;
+}
+
+function iqBestPlans(plans){
+  const area=Math.max(...plans.map(p=>p.area));
+  return plans.filter(p=>p.area===area);
+}
+
+function iqWallGarden(id,pick){
+  const fence=pick([14,15,16,17,18,19,20,21,22,23,24]),wall=Math.floor(fence/2)+pick([-3,-2,-1,0,1]);
+  const all=iqWallPlans(fence,wall+2),first=iqBestPlans(all.filter(p=>p.along<=wall)),next=iqBestPlans(all);
+  const names=(plans,lang)=>plans.map(p=>`${p.depth} × ${p.along}`).join(lang==='zh'?' 和 ':' and ');
+  return {model:{kind:'wall-garden',fence,wall},
+    rule:dataText('One side of a rectangular garden runs along a straight wall. Fence the two depths and the side parallel to the wall. Use all the fence and positive whole-metre lengths. The side on the wall can use any part of its clear length.','長方形花圃的一邊靠直牆。兩條垂直於牆的邊及對面與牆平行的一邊都須設圍欄。須用盡圍欄，邊長均為正整數米。靠牆的一邊可使用牆上任何一段可用長度。'),
+    prompt:dataText(`The club has ${fence} m of fence and ${wall} m of clear wall. Predict the best garden. Find every design giving the greatest area and justify where your search stops. If 2 m more wall becomes available, which designs now give the greatest area? Keep the fence length fixed.`,`園藝學會有 ${fence} 米圍欄，牆上有 ${wall} 米可用。先預測最佳設計，再找出所有面積最大的尺寸，說明為何搜尋至此已足夠。如果可用的牆身增加 2 米，而圍欄長度不變，哪些設計的面積最大？`),
+    hint:dataText('Choose a depth. Subtract twice that depth from the fence length to find the length along the wall. Check that it fits before comparing areas.','先選一個垂直於牆的邊長，把圍欄長度減去這邊長的兩倍，便得平行於牆的邊長。先檢查是否放得下，再比較面積。'),
+    solution:dataText(`For depth d the side along the wall is ${fence} − 2d metres. I tried each positive whole depth while that side stayed positive, keeping only lengths that fitted the wall. With ${wall} m of wall, the maximum is ${first[0].area} m². The best dimensions (depth × length along wall, in metres) are ${names(first,'en')}. With ${wall+2} m available, the best dimensions are ${names(next,'en')} and the maximum is ${next[0].area} m².`,`若垂直於牆的邊長為 d 米，沿牆邊長就是 ${fence} − 2d 米。我從 1 米起逐一嘗試整數 d，直至沿牆邊長不再是正數，並只保留牆身足夠長的設計。可用牆長 ${wall} 米時，最佳尺寸為 ${names(first,'zh')}（垂直邊長 × 沿牆邊長，單位為米），最大面積為 ${first[0].area} 平方米。可用牆長 ${wall+2} 米時，最佳尺寸為 ${names(next,'zh')}，最大面積為 ${next[0].area} 平方米。`),
+    reasonRubric:dataText('State which side touches the wall, account for all three fenced sides and record every maximum for both wall lengths. Explain why every permitted whole-metre depth has been covered.','指出哪一邊靠牆，計算需要圍欄的三條邊，並列出兩種可用牆長下所有達最大面積的設計。說明為何已涵蓋每個可行的整數垂直邊長。')};
+}
+
+function iqPeriodMeans(desk){
+  const mean=values=>values.reduce((sum,x)=>sum+x,0)/values.length;
+  return {quiet:mean(desk.quiet),busy:mean(desk.busy),all:mean([...desk.quiet,...desk.busy])};
+}
+
+function iqComparePeriods(id,pick){
+  const base=pick([3,4,5,6,7]),delay=pick([1,2]),gap=3*delay+pick([3,6]),fastA=pick([true,false]);
+  const pair=v=>[v+1,v-1],four=v=>[v,v+1,v-1,v];
+  const fast={quiet:pair(base),busy:four(base+gap)},slow={quiet:four(base+delay),busy:pair(base+gap+delay)};
+  const a=fastA?fast:slow,b=fastA?slow:fast,fastName=fastA?'A':'B',slowName=fastA?'B':'A',fastZh=fastA?'甲':'乙',slowZh=fastA?'乙':'甲';
+  const af=iqPeriodMeans(fast),bs=iqPeriodMeans(slow);
+  return {model:{kind:'queue-periods',a,b},
+    rule:dataText('These simulated waits are in minutes. Each number represents one visitor. Both desks use the same quiet and busy periods. Six visitors were recorded at each desk.','這是模擬輪候時間，每個數字代表一名訪客的輪候分鐘數。兩個櫃位採用相同的清閒及繁忙時段，每個櫃位各記錄了六名訪客。'),
+    prompt:dataText('A poster recommends the desk with the shorter mean across all six visitors. Test whether its advice holds in each arrival period. Frame a question for a visitor who knows when they will arrive, use the records to answer it and propose a fair way to collect more evidence.','海報建議訪客選擇六人整體平均輪候時間較短的櫃位。檢驗這個建議在兩個到達時段是否都成立。為知道自己到達時段的訪客擬定一個問題，用記錄作答，並提出公平收集更多數據的方法。'),
+    hint:dataText('Group each desk’s waits by arrival period, then combine its six records. Count how many visitors at each desk were recorded in the busy period.','先按到達時段分開比較兩個櫃位，再合併各櫃位的六項記錄。數一數每個櫃位有多少項來自繁忙時段。'),
+    solution:dataText(`Across all six visitors, desk ${slowName} has the shorter mean (${bs.all} min against ${af.all} min). My question is “Which desk had the shorter mean during the busy period?” Desk ${fastName} did (${af.busy} min against ${bs.busy} min). It also had the shorter quiet-period mean (${af.quiet} min against ${bs.quiet} min). Four of its six records came from the busy period, compared with two at ${slowName}. I would record the same number at each desk in each matching period on several days before advising future visitors.`,`合併六項記錄後，${slowZh}櫃位的平均較短（${bs.all} 分鐘，另一櫃位為 ${af.all} 分鐘）。我的問題是「繁忙時段哪個櫃位的平均輪候時間較短？」答案是${fastZh}櫃位（${af.busy} 分鐘，另一櫃位為 ${bs.busy} 分鐘）。清閒時段也是${fastZh}櫃位較短（${af.quiet} 分鐘，另一櫃位為 ${bs.quiet} 分鐘）。${fastZh}櫃位有四項繁忙時段記錄，${slowZh}櫃位只有兩項。我會一連數天在兩個櫃位的相同時段各記錄相同數目的訪客，再向日後的訪客提出建議。`),
+    reasonRubric:dataText('Give a question with a stated period, compare both desks using the same measure and explain how the mix of visitors affects the overall result. Describe a practical plan to sample comparable periods.','寫明問題所指的時段，以相同度量比較兩個櫃位，並解釋來自不同時段的訪客比例如何影響整體結果。說明怎樣在相若時段抽取可比較的樣本。')};
+}
+
+const inquiryTasks=[iqSeats,iqSeats,iqGardens,iqGardens,iqQueues,iqQueues,iqExtraTable,iqWallGarden,iqComparePeriods];
 function generateInquiry(id,seed,version=1){
   const i=inquiryFamilies.findIndex(f=>f.id===id);
   if(i<0||version!==1||typeof seed!=='string'||seed.length>80)throw Error('Inquiry activity version unavailable.');
@@ -6137,8 +6216,10 @@ function recordedPresentationExamples(studied){
 // src/lessons/inquiry.mjs
 
 
+const inquiryUnitTitle=dataText('Inquiry and investigation','探索與研究');
+
 const inquiryLessons=[
-  {id:'IQ-L1',classification:'integrated-statement',families:['IQ01','IQ02'],connection:'expressions',
+  {id:'IQ-L1',classification:'integrated-statement',studyVersion:2,families:['IQ01','IQ02','IQ07'],connection:'expressions',
     connectionLabel:dataText('Return to algebraic expressions','重溫代數式'),
     title:dataText('How many seats fit around the tables?','桌子四周可以設多少個座位？'),
     intro:dataText('Help set up a school fair. Join square tables and investigate how changing their arrangement affects the number of seats.','為校園同樂日布置場地。把正方形桌子拼合，研究桌子的排列如何影響座位數目。'),
@@ -6147,9 +6228,10 @@ const inquiryLessons=[
     steps:[
       dataText('Use paper squares or sketches. Pick a layout and record what stays fixed, such as the number of seats per exposed edge. Write your prediction before you count.','可用正方形紙片或草圖。選一種排列，記下保持不變的條件，例如每條外露桌邊可設多少個座位。先寫預測，再點算。'),
       dataText('Make two different cases and keep a record another pupil can reproduce. Include a case that might break your first rule.','設計兩個不同的例子，記錄須足以讓同學重做。選一個可能推翻原先規律的例子。'),
-      dataText('Mark the edges counted by each part of your rule. Explain which layouts the argument covers, and revise your claim if you discover an exception.','在圖中標示規律的每一部分點算了哪些邊。說明論證適用的排列，如發現例外，便修訂猜想。')
+      dataText('Mark the edges counted by each part of your rule. Explain which layouts the argument covers, and revise your claim if you discover an exception.','在圖中標示規律的每一部分點算了哪些邊。說明論證適用的排列，如發現例外，便修訂猜想。'),
+      dataText('Try attaching one more table at a place where it touches several others. Count both the old edges that disappear and the new edges that face visitors.','嘗試在新桌會接觸多張舊桌的位置加一張桌子。分別點算消失的舊外露邊和面向訪客的新桌邊。')
     ]},
-  {id:'IQ-L2',classification:'integrated-statement',families:['IQ03','IQ04'],connection:'coordinates',
+  {id:'IQ-L2',classification:'integrated-statement',studyVersion:2,families:['IQ03','IQ04','IQ08'],connection:'coordinates',
     connectionLabel:dataText('Revisit lengths and areas on a grid','重溫方格上的長度與面積'),
     title:dataText('Which garden makes the best use of its fence?','怎樣用圍欄圍出最大的花圃？'),
     intro:dataText('Design a rectangular flower bed for the fair. Use grid paper and a list of possibilities to decide how much you can plant.','為同樂日設計長方形花圃。利用方格紙和一份可能情況的清單，判斷可種植的面積。'),
@@ -6158,9 +6240,10 @@ const inquiryLessons=[
     steps:[
       dataText('Decide whether the boundary length or the planting area is fixed. Give your side lengths and units, and state whether fractional lengths are allowed.','先決定固定的是周界還是種植面積。寫出邊長和單位，並列明是否容許非整數的邊長。'),
       dataText('Start your list with the smallest shorter side. Make one change at a time, keeping a labelled sketch or a table. Explain how you avoid counting rotated copies twice.','由最小的短邊開始列表，每次只改動一項，並繪製有標示的草圖或表格。說明如何避免把轉向後的同一形狀重複計算。'),
-      dataText('For a claim about every design, decide whether one counterexample settles it or whether you need a complete list. Explain why your stopping point is sufficient.','遇到關於所有設計的說法，判斷一個反例已足夠，還是需要完整列表。解釋為甚麼可以在所選位置停止搜尋。')
+      dataText('For a claim about every design, decide whether one counterexample settles it or whether you need a complete list. Explain why your stopping point is sufficient.','遇到關於所有設計的說法，判斷一個反例已足夠，還是需要完整列表。解釋為甚麼可以在所選位置停止搜尋。'),
+      dataText('Suppose an existing wall provides one side. Label the depth and the side parallel to the wall, count the sides that need fencing, and check that your design fits the available wall.','假設現有的牆可作花圃的一邊。標示垂直及平行於牆的邊，數清要設圍欄的邊，並檢查設計能否放在可用的牆身範圍內。')
     ]},
-  {id:'IQ-L3',classification:'integrated-statement',families:['IQ05','IQ06'],connection:'central-tendency',
+  {id:'IQ-L3',classification:'integrated-statement',studyVersion:2,families:['IQ05','IQ06','IQ09'],connection:'central-tendency',
     connectionLabel:dataText('Revisit measures of central tendency','重溫集中趨勢的度量'),
     title:dataText('Which queue would you recommend?','你會建議訪客選哪一條隊？'),
     intro:dataText('Use simulated visitor records to advise the fair organiser. Investigate what one unusually long wait can change and how much five observations can tell you.','利用模擬的訪客記錄向主辦人提出建議。研究一次較長的輪候會影響甚麼，以及五項觀測可支持怎樣的結論。'),
@@ -6169,15 +6252,22 @@ const inquiryLessons=[
     steps:[
       dataText('Turn “Which is quicker?” into a question you could check. Decide whether the visitor cares about the middle wait, the average wait or another clearly defined feature.','把「哪一條隊較快」寫成可以查證的問題。先訂明是考慮中間的輪候時間、平均輪候時間，還是另一項界定清楚的特徵。'),
       dataText('Use the same definition for both desks. Test a different but plausible record and distinguish what changes in the figures from what changes in your advice.','兩個櫃位須採用同一定義。代入另一項合理記錄，分別說明數值及建議有何改變。'),
-      dataText('Tell the organiser what the observations support, one limitation, and what data you would gather next. Another recommendation can be valid if it answers a different stated question.','向主辦人說明記錄支持哪項結論、有甚麼限制，以及下一步會收集哪些數據。若出發的問題不同，另一項建議也可能有理據。')
+      dataText('Tell the organiser what the observations support, one limitation, and what data you would gather next. Another recommendation can be valid if it answers a different stated question.','向主辦人說明記錄支持哪項結論、有甚麼限制，以及下一步會收集哪些數據。若出發的問題不同，另一項建議也可能有理據。'),
+      dataText('Compare visitors who arrived in the same period. Also check how many records per desk came from busy times. The overall means can rank the desks in a different order from the means within each period.','比較在相同時段到達的訪客，並點算各櫃位有多少項記錄來自繁忙時段。整體平均數與各時段內的平均數可能支持不同的建議。')
     ]}
 ];
 
-function inquiryExamples(lesson){
-  return lesson.families.map(id=>generateInquiry(id,'lesson-'+id+'-1'));
+function inquiryExamples(lesson,version=lesson.studyVersion || 1){
+  // Each original lesson contained its first two investigations.
+  const ids=version===1?lesson.families.slice(0,2):lesson.families;
+  return ids.map(id=>generateInquiry(id,'lesson-'+id+'-1'));
 }
 function recordedInquiryExamples(studied){
-  return inquiryLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(inquiryExamples);
+  return inquiryLessons.flatMap(lesson=>{
+    const prefix='lesson:'+lesson.id+':v';
+    if(studied.includes(prefix+lesson.studyVersion))return inquiryExamples(lesson);
+    return studied.includes(prefix+'1')?inquiryExamples(lesson,1):[];
+  });
 }
 
 // src/renderers/polygons.mjs
@@ -7296,6 +7386,33 @@ function iqArrangement(rows,cols,lang){
   return lang==='zh'?`${rows} 行 ${cols} 列`:`${rows} ${rows===1?'row':'rows'} of ${cols}`;
 }
 
+function iqPlacementBoard(model,lang){
+  const z=lang==='zh',board=iqTableBoard(model);
+  const header=board[0].map((_,i)=>`<th scope="col">${i+1}</th>`).join('');
+  const rows=board.map((row,i)=>`<tr><th scope="row">${i+1}</th>${row.map(cell=>{
+    const kind=cell==='T'?'table':cell?'position':'empty';
+    const label=cell==='T'?(z?'原有桌子':'Existing table'):cell|| (z?'空格':'Empty square');
+    return `<td class="iq-cell-${kind}" aria-label="${escape(label)}">${cell||'·'}</td>`;
+  }).join('')}</tr>`);
+  return `<table class="iq-board"><caption>${z?'原有桌子及三個可選位置':'Existing tables and three possible positions'}</caption><thead><tr><th scope="col">${z?'行／列':'Row / col'}</th>${header}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+function iqWallSketch(lang){
+  const z=lang==='zh',caption=z?'實線代表牆，虛線代表圍欄。圖形不按比例繪畫。':'Solid line for the wall, dashed lines for the fence. Sketch not to scale.';
+  return `<figure class="iq-grid iq-wall"><svg role="img" aria-label="${z?'花圃一邊靠牆，其餘三邊設圍欄':'Garden with one side along the wall and fence on the other three sides'}" width="292" height="85" viewBox="0 0 292 85">
+    <text x="179" y="13" text-anchor="middle">${z?'沿牆邊長':'Length along wall'}</text>
+    <path d="M77 22 H280" fill="none" stroke="#173349" stroke-width="5"/>
+    <path d="M91 24 V71 H255 V24" fill="none" stroke="#173349" stroke-width="2.5" stroke-dasharray="6 3"/>
+    <text x="81" y="52" text-anchor="end">${z?'垂直邊長':'Depth'}</text></svg><figcaption>${caption}</figcaption></figure>`;
+}
+
+function iqPeriodRecords(model,lang){
+  const z=lang==='zh';
+  return iqTable(z?'各時段的模擬輪候時間（分鐘）':'Simulated waits by arrival period (minutes)',
+    z?['櫃位','清閒時段','繁忙時段']:['Desk','Quiet period','Busy period'],
+    [[z?'甲':'A',model.a.quiet.join(', '),model.a.busy.join(', ')],[z?'乙':'B',model.b.quiet.join(', '),model.b.busy.join(', ')]],'periods');
+}
+
 function iqNotebook(q,lang,worked){
   const z=lang==='zh',m=q.model,blank='________',title=worked?(z?'一份可行的研究記錄':'One possible investigation record'):(z?'研究記錄（可自行加行）':'Investigation record (add rows as needed)');
   let heads,rows;
@@ -7314,6 +7431,20 @@ function iqNotebook(q,lang,worked){
     heads=z?['短邊（米）','另一邊（米）',fence?'面積（平方米）':'圍欄（米）']:['Shorter side (m)','Other side (m)',fence?'Area (m²)':'Fence (m)'];
     rows=worked?iqGardenPairs(m.kind,fence?m.half:m.area).map(([w,l])=>[w,l,fence?w*l:2*(w+l)]):
       [[1,blank,blank],[blank,blank,blank],[blank,blank,blank]];
+  }else if(m.kind==='extra-table'){
+    heads=z?['新桌位置','相接邊數','加桌後座位數','座位增減']:['Position','Shared sides','Seats afterwards','Change in seats'];
+    const {before,trials}=iqTableChanges(m);
+    rows=trials.map(t=>[t.position,...(worked?[t.shared,before+t.change,t.change>0?'+'+t.change:t.change]:[blank,blank,blank])]);
+  }else if(m.kind==='wall-garden'){
+    heads=z?['垂直邊長（米）','沿牆邊長（米）','面積（平方米）',`可用牆長 ${m.wall} 米時放得下？`]:['Depth (m)','Along wall (m)','Area (m²)',`Fits ${m.wall} m of wall?`];
+    rows=worked?iqWallPlans(m.fence,m.wall+2).map(p=>[p.depth,p.along,p.area,p.along<=m.wall?(z?'是':'Yes'):(z?'否':'No')]):
+      Array.from({length:4},()=>[blank,blank,blank,blank]);
+  }else if(m.kind==='queue-periods'){
+    heads=z?['櫃位','清閒時段平均（分鐘）','繁忙時段平均（分鐘）','六人平均（分鐘）']:['Desk','Quiet mean (min)','Busy mean (min)','All six mean (min)'];
+    rows=[m.a,m.b].map((desk,i)=>{
+      const stats=iqPeriodMeans(desk);
+      return [(z?['甲','乙']:['A','B'])[i],...(worked?[stats.quiet,stats.busy,stats.all]:[blank,blank,blank])];
+    });
   }else{
     heads=z?['櫃位及情況','平均數（分鐘）','中位數（分鐘）']:['Desk and case','Mean (min)','Median (min)'];
     const cases=[[z?'甲（原記錄）':'A (original)',m.a],[z?'乙':'B',m.b]];
@@ -7328,7 +7459,8 @@ function iqNotebook(q,lang,worked){
     rows=cases.map(([label,values])=>{const summary=iqWaitSummary(values);return [label,worked?summary.mean:blank,worked?summary.median:blank];});
     if(!worked&&m.kind==='correction')rows.push([z?'甲（自選數值）':'A (your own value)',blank,blank]);
   }
-  return iqTable(title,heads,rows,worked?'worked':'record');
+  const caption=worked&&m.kind==='wall-garden'?(z?`可用牆長最多 ${m.wall+2} 米的所有設計`:`All designs fitting up to ${m.wall+2} m of wall`):title;
+  return iqTable(caption,heads,rows,worked?'worked':'record');
 }
 
 function inquiryWorked(q,lang){
@@ -7340,7 +7472,10 @@ function inquiryDiagram(q,lang,worked=false){
   if(m.kind==='row'||m.kind==='layout'){
     const shapes=m.kind==='row'?[[1,1],[1,2]]:[[1,m.rows*m.cols],[m.rows,m.cols]];
     supplied=`<div class="iq-grids">${shapes.map(([r,c])=>iqGrid(r,c,iqArrangement(r,c,lang))).join('')}</div>`;
-  }else if(m.kind==='waits'||m.kind==='correction'){
+  }else if(m.kind==='extra-table')supplied=iqPlacementBoard(m,lang);
+  else if(m.kind==='wall-garden')supplied=iqWallSketch(lang);
+  else if(m.kind==='queue-periods')supplied=iqPeriodRecords(m,lang);
+  else if(m.kind==='waits'||m.kind==='correction'){
     supplied=iqTable(z?'模擬輪候記錄':'Simulated wait records',z?['櫃位','依到達次序記錄的分鐘數']:['Desk','Minutes in arrival order'],
       [[z?'甲':'A',m.a.join(', ')],[z?'乙':'B',m.b.join(', ')]],'records');
   }
@@ -7366,6 +7501,28 @@ function inquiryExploreResult(id,value,lang){
   }
   const waits=[4,5,5,5,n],{mean,median}=iqWaitSummary(waits);
   return iqTable(z?'更改一項記錄後':'After changing one record',z?['輪候時間（分鐘）','平均數（分鐘）','中位數（分鐘）']:['Waits (min)','Mean (min)','Median (min)'],[[waits.join(', '),mean,median]],'explorer');
+}
+
+const iqPracticeDesks={a:{quiet:[5,3],busy:[10,11,9,10]},b:{quiet:[5,6,4,5],busy:[12,10]}};
+const iqPeriodLabels={all:{en:'All six visitors',zh:'全部六名訪客'},quiet:{en:'Quiet period',zh:'清閒時段'},busy:{en:'Busy period',zh:'繁忙時段'}};
+
+function iqPeriodResult(period,lang){
+  if(!Object.hasOwn(iqPeriodLabels,period))throw Error('Unknown arrival period.');
+  const z=lang==='zh';
+  const rows=[iqPracticeDesks.a,iqPracticeDesks.b].map((desk,i)=>{
+    const count=period==='all'?desk.quiet.length+desk.busy.length:desk[period].length;
+    return [(z?['甲','乙']:['A','B'])[i],count,iqPeriodMeans(desk)[period]];
+  });
+  return iqTable(iqPeriodLabels[period][lang],z?['櫃位','記錄人數','平均輪候時間（分鐘）']:['Desk','Visitors recorded','Mean wait (min)'],rows,'period-summary');
+}
+
+function iqPeriodExplorer(period,lang){
+  const z=lang==='zh';
+  return `<section class="panel iq-explorer"><h2>${z?'同一批訪客，分時段比較會怎樣？':'What happens if you compare the same arrival period?'}</h2>
+    ${iqPeriodRecords(iqPracticeDesks,lang)}
+    <label for="iq-period">${z?'選擇要比較的訪客':'Choose the visitors to compare'}</label>
+    <select id="iq-period">${Object.entries(iqPeriodLabels).map(([key,label])=>`<option value="${key}"${key===period?' selected':''}>${label[lang]}</option>`).join('')}</select>
+    <div id="iq-period-result" aria-live="polite">${iqPeriodResult(period,lang)}</div></section>`;
 }
 
 function inquiryExplorer(lesson,value,lang){
@@ -8242,15 +8399,16 @@ function presentationLessonView(lesson,lang,settings={votes:'bar',baseline:'0',w
 
 
 const inquiryTopic={
-  route:'inquiry',unit:32,title:dataText('Inquiry and investigation','探索與研究'),
+  route:'inquiry',unit:32,title:inquiryUnitTitle,
   intro:dataText('At a school fair, how should you arrange tables, fence a garden or compare queues? These S1 activities connect algebra, geometry and data within the shared S1–S3 unit. Keep your conjectures and evidence for a teacher to review.','校園同樂日應如何排桌、為花圃設圍欄或比較人龍？這些中一活動把代數、幾何和數據連繫起來，屬於中一至中三共用的探索與研究單元。請記下猜想和證據，交由教師評閱。'),
   stepsTitle:dataText('Plan and carry out your investigation','規劃及進行研究'),lessons:inquiryLessons,examples:inquiryExamples,worked:inquiryWorked
 };
 function inquiryHub(lang,studied=[]){
   return topicLessonHub(inquiryTopic,lang,studied);
 }
-function inquiryLessonView(lesson,lang,value){
-  return topicLessonView(inquiryTopic,lesson,lang,inquiryExplorer(lesson,value??(lesson.id==='IQ-L3'?6:1),lang));
+function inquiryLessonView(lesson,lang,value,period='all'){
+  const activity=inquiryExplorer(lesson,value??(lesson.id==='IQ-L3'?6:1),lang);
+  return topicLessonView(inquiryTopic,lesson,lang,activity+(lesson.id==='IQ-L3'?iqPeriodExplorer(period,lang):''));
 }
 function linkedInquiryActivity(route,lang){
   const lesson=inquiryLessons.find(l=>l.connection===route);
@@ -8301,6 +8459,7 @@ const paperCSS=`.eq-rectangle{margin:.6rem 0;max-width:30rem}.eq-rectangle svg,.
 .rp-plan{display:block;width:100%;max-width:27rem;height:auto;margin:.4rem 0}:is(.pc-worktable,.rp-worktable){border-collapse:collapse;width:100%;max-width:30rem;margin:.75rem 0;font-variant-numeric:tabular-nums}:is(.pc-worktable,.rp-worktable) caption{text-align:left;font-weight:650;padding-bottom:.3em}:is(.pc-worktable,.rp-worktable) th,:is(.pc-worktable,.rp-worktable) td{padding:.35em .45em;text-align:left;border-bottom:1px solid #aebfbd}:is(.pc-worktable,.rp-worktable) thead{border-bottom:2px solid #45635f}:is(.pc-worktable,.rp-worktable) td:last-child,:is(.pc-worktable,.rp-worktable) th:last-child{text-align:right}.paper-question :is(.pc-worktable,.rp-worktable){font-size:13px}
 .ap-receipt{margin:12px 0;width:100%;max-width:30rem;border-collapse:collapse;font-variant-numeric:tabular-nums}.ap-receipt caption{text-align:left;font-weight:650;margin-bottom:.35em}.ap-receipt th,.ap-receipt td{padding:.25em .4em;text-align:right;border-bottom:1px solid #bac8c7}.ap-receipt th:first-child{text-align:left}.ap-receipt tfoot{border-top:2px solid #40545d}.paper-question .ap-receipt{font-size:13px}
 .bc-ladder{border-collapse:collapse;margin:12px 0;max-width:100%;width:26rem;table-layout:fixed;font-variant-numeric:tabular-nums}.bc-ladder caption{text-align:left;font-weight:650;padding-bottom:.35em}.bc-ladder th,.bc-ladder td{padding:5px 4px;text-align:center;overflow-wrap:anywhere}.bc-ladder thead{border-bottom:1px solid #40545d}.bc-ladder tbody th{border-right:2px solid #40545d}.bc-ladder tbody tr+tr{border-top:1px solid #aebfc1}.paper-question .bc-ladder{font-size:13px;width:24rem}.paper-question .bc-ladder th,.paper-question .bc-ladder td{padding:3px 4px}
+.iq-board{border-collapse:collapse;width:auto;max-width:100%;margin:8px 0 12px;text-align:center}.iq-board caption{text-align:left;font-weight:650;margin-bottom:4px}.iq-board th{padding:2px 4px;font-weight:600;font-size:.9em}.iq-board td{width:2em;height:2em;border:1px solid #8a989c;text-align:center}.iq-board .iq-cell-table{background:#dbe7e5;border:2px solid #344f54;font-weight:700}.iq-board .iq-cell-position{border:2px dashed #344f54;font-weight:700}.iq-wall svg text{font:13px sans-serif;fill:#173349}
 .iq-grids{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px 22px;margin:8px 0}.iq-grid{max-width:100%;margin:4px 0}.iq-grid svg,.paper-question .iq-grid svg{display:block;max-width:100%;height:auto;margin:0}.iq-grid figcaption{font-size:.86em}.iq-table{width:100%;table-layout:auto}.iq-table th,.iq-table td{overflow-wrap:anywhere}.iq-material>p{margin:8px 0}.iq-explorer select{margin:.4rem 0;max-width:100%}.iq-explorer #iq-result{margin:.6rem 0 1rem}.paper-question .iq-material{font-size:13px}.paper-question .iq-table{max-width:30rem}
 .pd-material,.pd-figure{margin:12px 0}.pd-figure figcaption,.pd-stems caption{font-weight:650;text-align:left}.pd-figure .pd-plot{display:block;width:100%;max-width:420px;height:auto;margin:4px auto}.pd-figure .pd-plot text{font:14px 'Segoe UI','Microsoft JhengHei',sans-serif;fill:#243e4a;stroke:none}.pd-note{margin:3px 0;font-size:.92em}.pd-alternative{margin:6px 0}.pd-alternative summary{cursor:pointer;color:#295d58}.pd-alternative .pd-table{margin-top:6px}.pd-stems{border-collapse:collapse;min-width:min(240px,100%);margin:6px 0;font-variant-numeric:tabular-nums}.pd-stems td,.pd-stems th{padding:3px 10px;text-align:left;height:1.65em}.pd-stems tr>*:first-child{border-right:2px solid #355665;text-align:right}.pd-stems thead{border-bottom:1px solid #8da5a8}.pd-stems tbody th{font-weight:500}.pd-explorer select{display:block;margin:6px 0 10px}.paper-question .pd-material{font-size:13px;line-height:1.35}.paper-question .pd-figure .pd-plot{max-width:335px;height:auto}.paper-question .pd-figure .pd-plot[data-chart="blank"]{max-width:420px}.paper-question .pd-alternative{display:none}.paper-question .pd-table td,.paper-question .pd-table th{padding:3px 8px}.paper-question .pd-figure{break-inside:avoid}
 .me-material,.me-ruler,.me-rectangle,.me-stack{margin:10px 0}.me-material figure{break-inside:avoid}.me-material figcaption,.me-ruler figcaption{font-weight:600}.me-ruler svg,.me-rectangle svg,.me-stack svg{display:block;width:100%;max-width:320px;height:auto;margin:4px auto}.me-ruler svg path,.me-rectangle svg path,.me-stack svg path{stroke:#334d56;stroke-width:1.6;fill:none}.me-ruler svg text,.me-rectangle svg text,.me-stack svg text{fill:#193c46;font:14px 'Segoe UI','Microsoft JhengHei',sans-serif}.me-ruler svg .me-pointer,.me-ruler svg .me-filled{fill:#12675e;stroke:#12675e}.me-ruler svg .me-interval{stroke:#12675e;stroke-width:3}.me-ruler svg .me-open{fill:white;stroke:#12675e;stroke-width:2}.me-rectangle svg rect,.me-stack svg rect{fill:#e7f4ee;stroke:#335b55;stroke-width:1.6}.me-stack svg .me-layers{stroke:#78a399;stroke-width:0.7}.me-limits,.me-rectangle p{margin:3px 0}.me-material svg .me-side-label,.me-explorer svg .me-side-label{text-anchor:start}.me-explorer label{display:block;margin-bottom:5px}.me-table{width:100%;max-width:420px}.me-table td,.me-table th{overflow-wrap:anywhere}
@@ -8334,9 +8493,10 @@ function paginate(spec,key=false){
  if(current.length)pages.push({items:current,start});return pages;
 }
 function renderPaper(spec,fingerprint,key=false){
+ const investigationPaper=spec.items.every(({question})=>question.diagram?.type==='inquiry');
  const explainChoices=spec.items.some(({question})=>question.options&&question.manualReason);
  const zh=spec.lang==='zh',pages=paginate(spec,key),pilot=spec.items.some(i=>i.question.resourceState==='author-draft');
- return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD')||q.id.startsWith('PD')||q.id.startsWith('CT'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
+ return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${investigationPaper?(zh?'寫下猜想、試過的情況及支持結論的證據。':'Record your conjecture, the cases you tried and the evidence for your conclusion.'):explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD')||q.id.startsWith('PD')||q.id.startsWith('CT'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.diagram?.type==='inquiry'?(zh?'猜想或結論':'Conjecture or conclusion'):q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason&&q.diagram?.type!=='inquiry'?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
 }
 function printableDocument(spec,fingerprint,key){return `<!doctype html><html lang="${spec.lang==='zh'?'zh-Hant':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(spec.title)} - ${key?'Solutions':'Paper'}</title><style>${paperCSS}</style><div class="print-action"><button onclick="window.print()">Print / Save as PDF · 列印 / 儲存為 PDF</button></div>${renderPaper(spec,fingerprint,key)}</html>`;}
 
@@ -8614,6 +8774,7 @@ let groupingWidth=3;
 let centralWait=7,centralCandidate=5;
 let basicFirstDivisor=2;
 let signedStudyPoint='';
+let inquiryPeriod='all';
 const inquirySettings={'IQ-L1':1,'IQ-L2':1,'IQ-L3':6};
 const presentationSettings={votes:'bar',baseline:'0',weather:'rain'};
 const measurementSettings={step:1000,count:1};
@@ -8778,7 +8939,7 @@ function render(){
  backupReview.cancel();
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  let content;
- if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id]):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id],inquiryPeriod):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
  content+=linkedInquiryActivity(page,lang);
  shell(content,['session','learn','setup'].includes(page)?'setup':page==='lesson'?(parts[1]?.startsWith('IQ')?'inquiry':parts[1]?.startsWith('PD')?'presentation':parts[1]?.startsWith('ME')?'measurement':parts[1]?.startsWith('CT')?'central-tendency':parts[1]?.startsWith('OD')?'organisation':parts[1]?.startsWith('RC')?'coordinates':parts[1]?.startsWith('PG')?'polygons':parts[1]?.startsWith('IX')?'indices':parts[1]?.startsWith('LI')?'inequalities':parts[1]?.startsWith('RI')?'rational':parts[1]?.startsWith('AP')?'estimation':parts[1]?.startsWith('RP')?'ratios':parts[1]?.startsWith('PC')?'percentages':parts[1]?.startsWith('BC')?'basic':parts[1]?.startsWith('GE')?'angles':parts[1]?.startsWith('EQ')?'equations':parts[1]?.startsWith('EX')?'expressions':'signed'):page==='year'?'catalogue':page);
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
@@ -8846,6 +9007,10 @@ root.addEventListener('change',e=>{
    basicFirstDivisor=Number(e.target.value);
    document.querySelector('#bc-ladder-result').innerHTML=basicLadderResult(basicFirstDivisor,lang);
   }
+  if(e.target.id==='iq-period'){
+   inquiryPeriod=e.target.value;
+   document.querySelector('#iq-period-result').innerHTML=iqPeriodResult(inquiryPeriod,lang);
+  }
   if(e.target.dataset.iqLesson){
    const id=e.target.dataset.iqLesson,value=Number(e.target.value);
    document.querySelector('#iq-result').innerHTML=inquiryExploreResult(id,value,lang);
@@ -8896,7 +9061,9 @@ root.addEventListener('change',e=>{
              ?localizedPaperTitle(paper,e.target.value,'PD',[presentationUnitTitle,...presentationLessons.map(lesson=>lesson.title)])
              :paper.items[0]?.question.id.startsWith('CT')
                ?localizedPaperTitle(paper,e.target.value,'CT',[centralUnitTitle,...centralLessons.map(lesson=>lesson.title)])
-               :expressionPaperTitle(paper,e.target.value);
+               :paper.items[0]?.question.id.startsWith('IQ')
+                 ?localizedPaperTitle(paper,e.target.value,'IQ',[inquiryUnitTitle,...inquiryLessons.map(lesson=>lesson.title)])
+                 :expressionPaperTitle(paper,e.target.value);
    if(titleInput)titleInput.value=paper.title;
    paper.lang=e.target.value;save();refreshPaper().catch(err=>error(err.message));
   }
@@ -8992,6 +9159,7 @@ root.addEventListener('click',async e=>{
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
       profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation','presentation','central-tendency'].includes(topic.route) ? ids.length : count, lang);
+      if (topic.route === 'inquiry') profile.paper.title = (lesson?.title || inquiryUnitTitle)[lang];
       if (topic.route === 'central-tendency') profile.paper.title = (lesson?.title || centralUnitTitle)[lang];
       if (topic.route === 'presentation') profile.paper.title = (lesson?.title || presentationUnitTitle)[lang];
       if (topic.route === 'organisation') profile.paper.title = (lesson?.title || organisationUnitTitle)[lang];

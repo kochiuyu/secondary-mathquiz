@@ -1,8 +1,9 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=077a1dc4dafb';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=f231d169eed5';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
+import {inquiryLessons,inquiryUnitTitle} from '../src/lessons/inquiry.mjs';
 import {centralLessons,centralUnitTitle} from '../src/lessons/central-tendency.mjs';
 import {presentationLessons,presentationUnitTitle} from '../src/lessons/presentation.mjs';
 import {organisationLessons, organisationUnitTitle} from '../src/lessons/organisation.mjs';
@@ -1594,16 +1595,16 @@ await step('A67',async()=>{
       if(i===3)assert([...caseResult.querySelectorAll('td')].map(x=>x.textContent).join()==='9,5','Mean and median do not follow the changed observation');
       click('[data-action="language"]');assert(el('#iq-case').value===value,'Changed case lost across languages');click('[data-action="language"]');
       for(const details of el('#main').querySelectorAll('details'))details.open=true;
-      assert(el('#main').querySelectorAll('.lesson-model [data-iq-table="record"]').length===2&&el('#main').querySelectorAll('.lesson-model [data-iq-table="worked"]').length===2,'Evidence sheets or worked cases missing');
+      assert(el('#main').querySelectorAll('.lesson-model [data-iq-table="record"]').length===3&&el('#main').querySelectorAll('.lesson-model [data-iq-table="worked"]').length===3,'Evidence sheets or worked cases missing');
       assert(appDocument().documentElement.scrollWidth<=391,'Investigation lesson overflows the mobile page');
      }
     }
     click('[data-action="inquiry-practice"][data-lesson="IQ-L3"]');
     await waitFor(()=>appDocument()?.querySelector('#reason-input')&&latestSession().items[0].id==='IQ05','lesson-level practice');
-    assert(latestSession().items.map(q=>q.id).join()==='IQ05,IQ06','Unexpected lesson tasks');
+    assert(latestSession().items.map(q=>q.id).join()==='IQ05,IQ06,IQ09','Unexpected lesson tasks');
     await go('inquiry','#main [data-action="inquiry-check"]:not([data-lesson])');click('[data-action="inquiry-check"]');
     await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items[0].id==='IQ01','independent investigation');
-    const items=latestSession().items;assert(items.map(q=>q.id).join()==='IQ01,IQ02,IQ03,IQ04,IQ05,IQ06','Wrong investigation sequence');
+    const items=latestSession().items;assert(items.map(q=>q.id).join()==='IQ01,IQ02,IQ03,IQ04,IQ05,IQ06,IQ07,IQ08,IQ09','Wrong investigation sequence');
     for(const [i,q] of items.entries()){
      const claim='My conjecture '+i,notes='I tested two cases.\nMy conclusion uses those conditions.';
      if(i===0){
@@ -1617,9 +1618,9 @@ await step('A67',async()=>{
      click('[data-action="next"]');
     }
     await waitFor(()=>appDocument()?.querySelector('#main a[href="#inquiry"]')&&latestSession().completedAt,'investigation results');
-    assert([...el('.result-grid').querySelectorAll('.metric strong')].map(x=>x.textContent).join()==='—,—,0,6','A manual report received an automatic score');
+    assert([...el('.result-grid').querySelectorAll('.metric strong')].map(x=>x.textContent).join()==='—,—,0,9','A manual report received an automatic score');
    }finally{frame.width='1120';}
-   return 'Three linked investigations in both languages at 390px, changed cases, two lesson tasks, retained multiline notes and six reports pending human review.';
+   return 'Three linked investigations in both languages at 390px, changed cases, three lesson tasks, retained multiline notes and nine reports pending human review.';
   });
   await step('A74',async()=>{
    await go('inquiry','[data-action="inquiry-paper"]:not([data-lesson])');click('[data-action="inquiry-paper"]');
@@ -1631,7 +1632,7 @@ await step('A67',async()=>{
     await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'investigation paper identity');
     const inspect=(doc,key)=>{
      const qs=[...doc.querySelectorAll('.paper-question')];
-     assert(qs.length===6&&doc.querySelectorAll('.paper-work').length===(key?0:36),'Wrong investigation count or writing space');
+     assert(qs.length===9&&doc.querySelectorAll('.paper-work').length===(key?0:54),'Wrong investigation count or writing space');
      for(const [i,article] of qs.entries()){
       const q=spec.items[i].question;
       assert(article.textContent.includes(q.prompt[lang])&&article.textContent.includes(q.rule[lang]),'Data or conditions do not match the saved item');
@@ -1640,12 +1641,15 @@ await step('A67',async()=>{
       assert(sheet.textContent.includes('________')!==key,'Incorrect blank or filled evidence table');
       assert(!!article.querySelector('.solution')===key,'Solution visibility is wrong');
       if(key)assert(article.textContent.includes(q.solution[lang])&&article.textContent.includes(q.reasonRubric[lang])&&article.textContent.includes(lang==='en'?'All 5 marks require manual review':'全題 5 分需人工評閱'),'Missing model or human review criteria');
-      if(i>=4)assert(article.querySelector('[data-iq-table="records"]').textContent.includes(q.model.a.join(', ')),'Missing original observations');
+      if(q.id==='IQ07')assert(article.querySelectorAll('.iq-cell-position').length===3,'Missing alternative positions on the seating plan');
+      if(q.id==='IQ08')assert(article.querySelector('.iq-wall svg')&&sheet.tHead.rows[0].cells.length===4,'Missing wall diagram or garden headings');
+      if(q.id==='IQ09')assert(article.querySelector('[data-iq-table="periods"]').textContent.includes(q.model.b.busy.join(', ')),'Missing arrival-period observations');
+      if(q.id==='IQ05'||q.id==='IQ06')assert(article.querySelector('[data-iq-table="records"]').textContent.includes(q.model.a.join(', ')),'Missing original observations');
      }
     };
     for(const key of [false,true]){
      if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
-     await waitFor(()=>appDocument()?.querySelectorAll(`#paper-pages [data-iq-table="${key?'worked':'record'}"]`).length===6,'investigation paper mode');
+     await waitFor(()=>appDocument()?.querySelectorAll(`#paper-pages [data-iq-table="${key?'worked':'record'}"]`).length===9,'investigation paper mode');
      inspect(el('#paper-pages'),key);
      const probe=document.createElement('iframe');probe.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';probe.srcdoc=printableDocument(spec,digest,key);
      try{
@@ -1664,7 +1668,7 @@ await step('A67',async()=>{
      }finally{probe.remove();}
     }
    }
-   return 'Six investigations, original data, blank records and worked alternatives with manual criteria verified across '+pages+' English/Traditional Chinese A4 pupil and key pages.';
+   return 'Nine investigations, original data, blank records and worked alternatives with manual criteria verified across '+pages+' English/Traditional Chinese A4 pupil and key pages.';
   });
   await step('A75',async()=>{
    await go('lesson/BC-L4','#bc-first');
@@ -2321,6 +2325,39 @@ await step('A67',async()=>{
     await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===11&&latestSession().items.at(-1).id==='CT11','full Unit 30 catalogue practice');
    }finally{frame.width='1120';}
    return 'Fifth-wait explorer, four bilingual lesson papers, a teacher-edited title and all eleven question types on the S1 route.';
+  });
+  await step('A89',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const lesson of inquiryLessons){
+      const button='[data-action="inquiry-paper"][data-lesson="'+lesson.id+'"]';
+      await go('lesson/'+lesson.id,button);
+      if(lesson.id==='IQ-L3'){
+       for(const [period,values] of [['quiet','2,4,4,5'],['all','6,8,6,7'],['busy','4,10,2,11']]){
+        change('#iq-period',period);
+        assert([...el('#iq-period-result').querySelectorAll('td')].map(td=>td.textContent).join()===values,'Period counts or means differ from the records');
+       }
+       click('[data-action="language"]');
+       assert(el('#iq-period').value==='busy'&&el('#iq-period-result td').textContent==='4','Arrival-period selection lost at language change');
+       click('[data-action="language"]');
+      }
+      click(button);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'investigation lesson worksheet');
+      assert(currentProfile().paper.items.map(v=>v.question.id).join()===lesson.families.join(),'Incorrect lesson investigations');
+      const other=lang==='en'?'zh':'en';change('#paper-lang',other);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[other],'translated investigation worksheet title');
+     }
+    }
+    await go('inquiry','[data-action="inquiry-paper"]');click('[data-action="inquiry-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===inquiryUnitTitle.zh,'Unit 32 worksheet title');
+    input('#paper-title','Fair investigations · Class 1');change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Fair investigations · Class 1','retained teacher title');
+    await go('topic/js-32','[data-action="start-topic"][data-topic="js-32"]');click('[data-action="start-topic"][data-topic="js-32"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===9&&latestSession().items.at(-1).id==='IQ09','nine investigations from the catalogue');
+   }finally{frame.width='1120';}
+   return 'Compared quiet, busy and combined records, switched languages, checked three lesson papers and reached all nine investigations for human review from the S1 topic.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}
