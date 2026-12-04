@@ -17,9 +17,12 @@ function checkMeasurement({question:q,lang,key,page,compact,printed}){
   if(q.options){
     const rows=page.split('\n').map(compact);
     for(const [index,option] of q.options.entries()){
-      const label=String.fromCharCode(65+index)+'.'+option.label[lang];
+      const label=(index+1)+'.'+option.label[lang];
       assert.ok(rows.includes(compact(label)),q.id+' one printed row per choice');
     }
+    const index=q.options.findIndex(option=>option.id===q.answer);
+    assert.equal(printed((zh?'正確選項':'Correct option')+': '+(index+1)+' · '+q.options[index].label[lang]),key,q.id+' numbered key');
+    assert.equal(printed(zh?'選項編號':'Choice number'),!key,q.id+' choice number field');
   }
   if(q.id==='ME01')assert.equal(printed(meRange(m.scale)),key,'Worked ruler interval');
   if(q.id==='ME03'&&m.kind==='limits')assert.ok(printed(meRange(m.scale)),'Supplied measurement limits');
@@ -28,6 +31,7 @@ function checkMeasurement({question:q,lang,key,page,compact,printed}){
     assert.equal(printed(meRange(m.length,'L')),key,'Worked length interval');
     assert.equal(printed(meRange(m.width,'W')),key,'Worked width interval');
   }
+  if(q.id==='ME09')assert.ok(printed(zh?'說明整批量度對每件物件分攤的捨入誤差有甚麼影響。':'Explain how measuring the whole batch affects the rounding allowance for one item.'),'Explicit batch reasoning task');
   if(q.id==='ME10'){
     const unit=meUnits[m.context==='card'?'mm':'g'][lang];
     assert.ok(printed(m.reference.map(v=>meFormat(v)).join('–')+' '+unit),'Independent reference range');

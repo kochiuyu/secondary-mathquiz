@@ -1426,7 +1426,11 @@ await step('A67',async()=>{
       for(const [i,node] of [...questions].entries()){
        const q=spec.items[i].question;
        assert(node.textContent.includes(q.prompt[lang]),'Language or supplied prompt changed');
-       if(q.options)assert(node.querySelectorAll('.paper-reading-choices li').length===q.options.length,'Missing labelled measurement choices');
+       if(q.options){
+        assert(node.querySelector('ol[type="1"]')?.children.length===q.options.length,'Missing numbered measurement choices');
+        const index=q.options.findIndex(option=>option.id===q.answer);
+        if(key)assert(node.querySelector('.solution').textContent.includes((index+1)+' · '+q.options[index].label[lang]),'Wrong measurement choice in the key');
+       }
        if(!key&&q.answerUnit)assert(node.querySelector('.paper-answer').textContent.includes('____ '+q.answerUnit[lang]),'Missing answer unit');
        if(!key&&q.contract.type==='manual')assert(node.querySelector('.paper-answer').textContent.includes(lang==='zh'?'覆核方法':'repeat check'),'Missing investigation conclusion');
       }

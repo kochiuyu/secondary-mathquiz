@@ -62,7 +62,7 @@ test('previous measurement papers keep their original identities and acquire the
     for(const {question:q} of saved.items){
       if(q.answerUnit)assert.ok(paper.includes('____________________ '+q.answerUnit[lang]));
     }
-    assert.equal((paper.match(/class="paper-reading-choices"/g)||[]).length,2);
+    assert.equal((paper.match(/type="1" class="paper-reading-choices"/g)||[]).length,2);
     assert.equal(await identity(saved),digest);
   }
 });

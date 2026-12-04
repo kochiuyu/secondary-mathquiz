@@ -23,7 +23,7 @@ The Foundation paper covers all eight question types. In the rectangle problem t
 
 The optional paper asks pupils to estimate the thickness of one sheet from 20 sheets measuring 16 mm. They then review a trial in which 10 counters weigh 100 g. The implied 10 g per counter falls outside the supplied 2–5 g reference range. Pupils explain their method, check the trial and propose a repeat. A teacher assesses the investigation.
 
-In the offline quiz, each lesson worksheet contains one question from each of its question types. The title follows the selected paper language, and a teacher can supply their own title. The print check produces English and Traditional Chinese pupil sheets and keys for both routes, eight PDFs in the `measurement-pdfs` artifact. Each pupil question has six working lines in the supplied pack. [Print check](../../site/tools/proof-measurement.mjs)
+In the offline quiz, each lesson worksheet contains one question from each of its question types. Printed choices use numbers so pupils can refer to readings A and B unambiguously. The key gives the choice number and its text. The title follows the selected paper language, and a teacher can supply their own title. The print check produces English and Traditional Chinese pupil sheets and keys for both routes, eight PDFs in the `measurement-pdfs` artifact. Each pupil question has six working lines in the supplied pack. [Print check](../../site/tools/proof-measurement.mjs)
 
 ## Curriculum sources
 
