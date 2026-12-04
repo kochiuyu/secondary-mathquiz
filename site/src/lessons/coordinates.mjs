@@ -1,5 +1,15 @@
 import {coordinateText, generateCoordinate} from '../math/coordinates.mjs';
 
+export const coordinateUnitTitle = coordinateText('Rectangular coordinates','直角坐標');
+export const coordinateMirrors = [-2,-1,0,1];
+
+export function coordinateMirrorExample(k) {
+  if (!coordinateMirrors.includes(k)) throw Error('Unknown mirror line.');
+  const original = [-2,1], image = [2*k-original[0],1];
+  return {diagram:{type:'coordinate-grid',kind:'reflect',original,image,mirror:{axis:'x',k},inverse:false},
+    exposureKey:`RC-transform:reflect:${original}:${image}:x${k}`};
+}
+
 export const coordinateLessons = [
   {
     id:'RC-L1', families:['RC01','RC02'],
@@ -14,7 +24,7 @@ export const coordinateLessons = [
     ]
   },
   {
-    id:'RC-L2', families:['RC03'],
+    id:'RC-L2', studyVersion:2, families:['RC03','RC09'],
     title:coordinateText('Measure along a row or column', '沿同一行或同一列量距離'),
     intro:coordinateText('Use the coordinate that changes to measure a horizontal or vertical segment.', '找出改變了的坐標，量度水平或鉛垂線段的長度。'),
     think:coordinateText('Walk from one grid point to another on the same row, then walk back. Which changes when you turn around, the direction or the distance?', '沿同一行從一個格點走到另一個，再沿原路折返。改變的是方向還是距離？'),
@@ -22,11 +32,12 @@ export const coordinateLessons = [
     steps:[
       coordinateText('On a horizontal line the y-coordinates agree. Read the two x-coordinates and subtract the smaller from the larger.', '在水平線上，兩點的 y 坐標相同。讀出兩個 x 坐標，用較大的減去較小的。'),
       coordinateText('On a vertical line the x-coordinates agree. Compare the y-coordinates in the same way. For a segment that crosses an axis, count the distance on both sides of it.', '在鉛垂線上，兩點的 x 坐標相同。用相同方法比較 y 坐標。線段若跨過一條軸，軸兩旁的距離都要計算。'),
-      coordinateText('Check by counting intervals on the grid. Counting both endpoint dots gives one too many. Read the scale before converting intervals to units.', '數一數方格的間隔以核對答案。若把兩端的點都算入，會多算一個。把間隔數換算成長度前，先看刻度。')
+      coordinateText('Check by counting intervals on the grid. Counting both endpoint dots gives one too many. Read the scale before converting intervals to units.', '數一數方格的間隔以核對答案。若把兩端的點都算入，會多算一個。把間隔數換算成長度前，先看刻度。'),
+      coordinateText('To place a missing endpoint, start at the given point. Divide the distance by the units per interval, count that many intervals in the stated direction, and keep the other coordinate fixed.', '要標示另一個端點，先從已知的點出發。把距離除以每格的單位數，沿指定方向移動所得的格數，另一個坐標保持不變。')
     ]
   },
   {
-    id:'RC-L3', families:['RC04','RC05'],
+    id:'RC-L3', studyVersion:2, families:['RC04','RC05','RC10'],
     title:coordinateText('Build an area from simpler shapes', '把圖形分拆或填補來求面積'),
     intro:coordinateText('Use horizontal and vertical distances to measure a base and its perpendicular height. Fill a missing corner to handle a more complex outline.', '利用水平與鉛垂距離量出底和相應的垂直高度。遇到較複雜的輪廓，可先補上缺角。'),
     think:coordinateText('A tent-shaped triangle sits on a horizontal base. If its top slides sideways along a horizontal line, what happens to its height and its area?', '一個帳篷形的三角形以水平線段為底。若頂點沿水平線向旁邊移動，高和面積有甚麼變化？'),
@@ -34,11 +45,12 @@ export const coordinateLessons = [
     steps:[
       coordinateText('For a rectangle, find its horizontal and vertical lengths from coordinate differences. Their product counts unit squares.', '對於長方形，利用坐標之差求水平及鉛垂長度。兩者相乘，就是單位正方形的數目。'),
       coordinateText('For a triangle on a horizontal base, take the vertical gap to the opposite vertex. For a vertical base, use the horizontal gap. The area is half the base times its perpendicular height.', '三角形的底若是水平的，便量度對頂點與底之間的鉛垂距離。底若是鉛垂的，就量度水平距離。面積等於底乘相應的高，再除以二。'),
-      coordinateText('For a cut-out corner, complete an outer rectangle and subtract the missing rectangle or right triangle. Alternatively, split the shaded region into pieces that meet along their edges and add their areas.', '遇到缺角時，可先補成外接長方形，再減去缺角處的長方形或直角三角形面積。也可把陰影部分分成沿邊相接的小塊，將各塊面積相加。')
+      coordinateText('For a cut-out corner, complete an outer rectangle and subtract the missing rectangle or right triangle. Alternatively, split the shaded region into pieces that meet along their edges and add their areas.', '遇到缺角時，可先補成外接長方形，再減去缺角處的長方形或直角三角形面積。也可把陰影部分分成沿邊相接的小塊，將各塊面積相加。'),
+      coordinateText('When all three sides of a triangle slope, draw the smallest rectangle around it with sides along grid lines. Label the outside pieces and subtract each of their areas once.', '若三角形的三條邊都是斜的，沿格線畫出剛好包圍它的最小長方形。標示外面的各塊，逐一減去它們的面積。')
     ]
   },
   {
-    id:'RC-L4', families:['RC06'],
+    id:'RC-L4', studyVersion:2, families:['RC06','RC11'],
     title:coordinateText('Move a point and retrace its steps', '平移一點，再沿原路返回'),
     intro:coordinateText('Describe a translation by its horizontal and vertical moves. Use the image to work backwards to the original.', '以橫向和鉛垂位移描述平移，並由像逆推原來的點。'),
     think:coordinateText('A map marker slides west, then north. Which move changes its x-coordinate? How would you retrace the journey?', '地圖上的標記先向西、再向北移。哪一步改變 x 坐標？怎樣沿原路返回？'),
@@ -46,11 +58,12 @@ export const coordinateLessons = [
     steps:[
       coordinateText('Call the starting point P and its image P′. A right or upward move adds to the relevant coordinate. A left or downward move subtracts.', '把原來的點記為 P，像記為 P′。向右或向上移會增加相應坐標，向左或向下移會令它減少。'),
       coordinateText('Track the two moves separately. Moving only horizontally leaves y fixed, and moving only vertically leaves x fixed.', '分別記錄兩個方向的位移。只橫向移動時，y 坐標不變；只沿鉛垂方向移動時，x 坐標不變。'),
-      coordinateText('When P′ is given, reverse each move before reading P. Check by applying the stated translation to your proposed original point.', '若已知 P′，把每段位移反向，找出 P，再把題目所述的平移施於所得的點來核對。')
+      coordinateText('When P′ is given, reverse each move before reading P. Check by applying the stated translation to your proposed original point.', '若已知 P′，把每段位移反向，找出 P，再把題目所述的平移施於所得的點來核對。'),
+      coordinateText('If a pair A and A′ shows the translation, subtract each coordinate of A from the corresponding coordinate of A′. Apply both signed changes to any other original point, or reverse them from its image.', '若以 A 和 A′ 表示平移，把 A′ 的兩個坐標分別減去 A 的相應坐標。對其他原來的點施以這兩個有向位移，若由像出發，則反向還原。')
     ]
   },
   {
-    id:'RC-L5', families:['RC07'],
+    id:'RC-L5', studyVersion:2, families:['RC07'],
     title:coordinateText('Reflect across a grid line', '對一條格線作反射'),
     intro:coordinateText('Use the mirror line as your reference. The image is the same perpendicular distance on the other side.', '以反射軸為基準，在另一側取相同的垂直距離，找出像。'),
     think:coordinateText('Fold graph paper along a vertical line away from the y-axis. How could you find the mirror image of a dot without folding?', '沿一條與 y 軸相隔幾格的鉛垂線對摺方格紙。若不摺紙，可以怎樣找出一點的像？'),
@@ -75,15 +88,17 @@ export const coordinateLessons = [
   }
 ];
 
-export function coordinateLessonExamples(lesson) {
+export function coordinateLessonExamples(lesson, version = lesson.studyVersion || 1) {
   // Choose contrasting worked diagrams, including a forward and inverse case for each transformation.
   const seeds = {RC01:[2], RC02:[3], RC03:[3,4], RC04:[0,8], RC05:[1,2], RC06:[3,0], RC07:[3,7], RC08:[3,1]};
-  return lesson.families.flatMap(id=>seeds[id].map(n=>generateCoordinate(id,`${lesson.id}-example-${id}-${n}`)));
+  if (version >= 2) Object.assign(seeds,{RC09:[1,2], RC10:[4], RC11:[0,5]});
+  return lesson.families.flatMap(id=>(seeds[id] || []).map(n=>generateCoordinate(id,`${lesson.id}-example-${id}-${n}`)));
 }
 
 export function recordedCoordinateExamples(studied) {
-  const visited=coordinateLessons.filter(l=>studied.includes('lesson:'+l.id+':v1'));
-  const examples=visited.flatMap(coordinateLessonExamples);
+  const visited = coordinateLessons.filter(l => studied.includes('lesson:'+l.id+':v1') || studied.includes('lesson:'+l.id+':v'+(l.studyVersion || 1)));
+  const examples = visited.flatMap(l => coordinateLessonExamples(l, studied.includes('lesson:'+l.id+':v2') ? 2 : 1));
+  if (studied.includes('lesson:RC-L5:v2')) examples.push(...coordinateMirrors.map(coordinateMirrorExample));
   if (visited.some(l=>l.id==='RC-L1')) {
     for (const tick of [1,2]) examples.push({exposureKey:`RC-location:${tick}:0,0`});
   }

@@ -92,7 +92,46 @@ function rcAltPosition(point,tick,z) {
   return z ? `由原點起，${h}，${v}。` : `From the origin, ${h}, ${v}.`;
 }
 
+function rcDirectedSegment(from, to, tick) {
+  const middle = from.map((n,i) => (n+to[i])/2);
+  return rcPath([from,to],tick,'rc-guide') + rcArrowHead(rcX(middle[0],tick),rcY(middle[1],tick),to[0]-from[0],from[1]-to[1]);
+}
+
+function rcSegmentLabels(a, b, names, tick, firstImage = false, secondImage = false) {
+  const dx = b[0]-a[0], dy = b[1]-a[1];
+  const offset = sign => [dx === 0 ? 10 : 10*Math.sign(dx)*sign, dy === 0 ? -8 : dy*sign > 0 ? -7 : 15];
+  return rcMarker(a,names[0],tick,offset(-1),firstImage) + rcMarker(b,names[1],tick,offset(1),secondImage);
+}
+
+function rcTriangleBox(d, tick, worked) {
+  const [a] = d.points, [k,l,m] = d.corners;
+  const xmin = Math.min(a[0],l[0]), xmax = Math.max(a[0],l[0]), ymax = Math.max(a[1],l[1]);
+  let ink = `<polygon points="${d.points.map(p=>rcPixel(p,tick)).join(' ')}" class="rc-shape"/>`;
+  if (worked) ink += rcPath([a,k,l,m,a],tick,'rc-guide');
+  const vertices = worked ? [...d.points,k,l,m] : d.points;
+  return ink + vertices.map((p,i) => {
+    const dx = p[0]===xmin ? -10 : p[0]===xmax ? 10 : p[0]===0 ? 8 : 0;
+    const dy = p[1]===ymax ? -7 : p[1]===Math.min(a[1],l[1]) ? 15 : -6;
+    return rcMarker(p,'ABCKLM'[i],tick,[dx,dy]);
+  }).join('');
+}
+
+function rcReferenceMove(d,tick,worked) {
+  const {reference,referenceImage,original,image,inverse} = d;
+  let ink = rcDirectedSegment(reference,referenceImage,tick);
+  if (worked) ink += inverse ? rcDirectedSegment(image,original,tick) : rcDirectedSegment(original,image,tick);
+  ink += rcSegmentLabels(reference,referenceImage,['A','A′'],tick,false,true);
+  return ink + (worked ? rcSegmentLabels(original,image,['B','B′'],tick,false,true)
+    : rcMarker(inverse ? image : original,inverse ? 'B′' : 'B',tick,[10,-8],inverse));
+}
+
 function rcFigureContent(d,tick,worked) {
+  if (d.kind==='enclosed-area') return rcTriangleBox(d,tick,worked);
+  if (d.kind==='infer-translation') return rcReferenceMove(d,tick,worked);
+  if (d.kind==='endpoint') {
+    if (!worked) return rcMarker(d.a,'A',tick);
+    return rcPath([d.a,d.b],tick,'rc-segment') + rcSegmentLabels(d.a,d.b,['A','B'],tick);
+  }
   const p=d.point;
   if (d.kind==='plot' || d.kind==='read') {
     if (d.kind==='plot' && !worked) return '';
@@ -124,6 +163,9 @@ export function coordinateDiagram(d,lang='en',worked=false) {
   const z=lang==='zh', tick=d.tick || 1;
   const scale = z ? `每格代表 ${tick} 個單位。` : `Each grid interval is ${tick} ${tick===1?'unit':'units'}.`;
   const captions = {
+    endpoint: worked ? (z?'線段連接起點 A 和所求端點 B。':'The segment joins the given A to the required endpoint B.') : (z?'A 是已知端點。從 A 出發標示 B。':'A is the given endpoint. Start at A to plot B.'),
+    'enclosed-area': worked ? (z?'虛線顯示外接長方形 AKLM。三角形 ABC 外有三個直角三角形。':'The dashed rectangle AKLM encloses ABC and three right triangles outside it.') : (z?'陰影部分是三角形 ABC。可在圖上加輔助線。':'The shaded garden is triangle ABC. You can add construction lines to the grid.'),
+    'infer-translation': worked ? (d.inverse ? (z?'沿箭咀由 A 至 A′，再由 B′ 反向還原至 B。':'The arrows show A to A′ and the reverse move from B′ to B.') : (z?'兩個箭咀表示由 A 至 A′ 和由 B 至 B′ 的相同位移。':'The two arrows show the same displacement from A to A′ and from B to B′.')) : (z?'箭咀表示由 A 至 A′ 的已知位移。':'The arrow shows the given displacement from A to A′.'),
     read: z?'找出 P 的橫向和鉛垂位置。':'Locate P horizontally and vertically.',
     plot: z?'在格線交點標示 P。':'Mark P at a grid intersection.',
     length: z?'線段連接 A 和 B。':'The segment joins A and B.',
@@ -134,12 +176,20 @@ export function coordinateDiagram(d,lang='en',worked=false) {
   };
   const caption = scale + ' ' + captions[d.kind];
   const readAlt = d.kind==='read' ? ' P: '+rcAltPosition(d.point,tick,z) : '';
+  const named = (names,points) => ' ' + points.map((p,i)=>names[i]+coordinatePair(p)).join(', ') + '.';
+  let description = '';
+  if (d.kind==='endpoint') description = worked ? named(['A','B'],[d.a,d.b]) : named(['A'],[d.a]);
+  if (d.kind==='enclosed-area') description = named('ABC',d.points) + (worked ? named('KLM',d.corners) : '');
+  if (d.kind==='infer-translation') {
+    description = named(['A','A′'],[d.reference,d.referenceImage]) + (worked ? named(['B','B′'],[d.original,d.image])
+      : named([d.inverse?'B′':'B'],[d.inverse?d.image:d.original]));
+  }
   const workedAlt = worked && ['translate','reflect','rotate'].includes(d.kind) ? ` P${coordinatePair(d.original)}, P′${coordinatePair(d.image)}.` : '';
-  return `<figure class="coordinate-figure" data-kind="${d.kind}" data-phase="${worked?'worked':'question'}"><svg class="coordinate-plane" viewBox="0 0 285 270" role="img" aria-label="${caption}${readAlt}${workedAlt}" xmlns="http://www.w3.org/2000/svg">${rcSVGStyles}${rcGridMarks(tick)}${d.kind==='rotate' ? `<text x="${rcGrid.cx-10}" y="${rcGrid.cy+14}" class="rc-name">O</text>` : ''}${rcFigureContent(d,tick,worked)}</svg><figcaption>${caption}</figcaption></figure>`;
+  return `<figure class="coordinate-figure" data-kind="${d.kind}" data-phase="${worked?'worked':'question'}"><svg class="coordinate-plane" viewBox="0 0 285 270" role="img" aria-label="${caption}${readAlt}${workedAlt}${description}" xmlns="http://www.w3.org/2000/svg">${rcSVGStyles}${rcGridMarks(tick)}${d.kind==='rotate' ? `<text x="${rcGrid.cx-10}" y="${rcGrid.cy+14}" class="rc-name">O</text>` : ''}${rcFigureContent(d,tick,worked)}</svg><figcaption>${caption}</figcaption></figure>`;
 }
 
 function rcDraftPoint(raw,tick) {
-  const m = /^\((-?\d+), (-?\d+)\)$/.exec(raw);
+  const m = /^\((-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)\)$/.exec(raw);
   if (!m) return null;
   const point = m.slice(1).map(Number);
   return point.every(n=>Number.isInteger(n/tick) && Math.abs(n/tick)<=rcGrid.limit) ? point : null;
@@ -147,17 +197,18 @@ function rcDraftPoint(raw,tick) {
 
 export function coordinatePlotControl(q,raw,lang) {
   const z=lang==='zh', tick=q.diagram.tick, point=rcDraftPoint(raw,tick);
-  const place = z?'已標示 P':'P plotted at';
+  const label = q.diagram.kind==='endpoint' ? 'B' : 'P';
+  const place = z ? '已標示 '+label : label+' plotted at';
   const status = point ? `${place} ${coordinatePair(point)}` : (z?'尚未標點。方向鍵從原點開始。':'No point placed. Arrow keys start at the origin.');
-  const [dx,dy]=rcLabelOffset(point || [0,0],tick,[9,-8]);
-  const marker = `<g data-rc-selection ${point?'':'visibility="hidden"'} transform="translate(${rcPixel(point || [0,0],tick)})"><circle r="5" class="rc-selection"/><text x="${dx}" y="${dy}" class="rc-name">P</text></g>`;
+  const [dx,dy]=rcLabelOffset(point || [0,0],tick,label==='B'?[-9,14]:[9,-8]);
+  const marker = `<g data-rc-selection ${point?'':'visibility="hidden"'} transform="translate(${rcPixel(point || [0,0],tick)})"><circle r="5" class="rc-selection"/><text x="${dx}" y="${dy}" class="rc-name">${label}</text></g>`;
   const figure = coordinateDiagram(q.diagram,lang).replace('</svg>',marker+'</svg>');
   const controls = [
     ['left','←',z?'向左':'Left'], ['right','→',z?'向右':'Right'], ['up','↑',z?'向上':'Up'], ['down','↓',z?'向下':'Down'],
     ['origin','O',z?'標示原點':'Place at origin']
   ];
-  return `<fieldset class="rc-plot" data-tick="${tick}"><legend>${z?'在方格上作答':'Plot your answer'}</legend>
-    <p id="rc-plot-help">${z?'點選交點，或把焦點移到方格後用方向鍵逐格移動。Home 鍵可標示原點。':'Choose an intersection, or focus the grid and use arrow keys to move one interval. Home places P at the origin.'}</p>
+  return `<fieldset class="rc-plot" data-tick="${tick}" data-label="${label}"><legend>${z?'在方格上作答':'Plot your answer'}</legend>
+    <p id="rc-plot-help">${z?'點選交點，或把焦點移到方格後用方向鍵逐格移動。Home 鍵可標示原點。':`Choose an intersection, or focus the grid and use arrow keys to move one interval. Home places ${label} at the origin.`}</p>
     <div class="rc-plot-surface" data-rc-surface tabindex="0" role="group" aria-label="${z?'標點方格':'Point plotting grid'}" aria-describedby="rc-plot-help rc-plot-status">${figure}</div>
     <div class="rc-plot-buttons">${controls.map(([action,icon,label])=>`<button type="button" class="secondary" data-rc-move="${action}"><span aria-hidden="true">${icon}</span> ${label}</button>`).join('')}</div>
     <p id="rc-plot-status" aria-live="polite" data-prefix="${place}">${status}</p><input type="hidden" name="answer" value="${point?coordinatePair(point):''}"></fieldset>`;
@@ -192,7 +243,7 @@ export function handleCoordinatePlot(event) {
   const marker=svg.querySelector('[data-rc-selection]'), status=box.querySelector('#rc-plot-status');
   marker.removeAttribute('visibility');
   marker.setAttribute('transform',`translate(${rcPixel(point,tick)})`);
-  const [dx,dy]=rcLabelOffset(point,tick,[9,-8]);
+  const [dx,dy]=rcLabelOffset(point,tick,box.dataset.label==='B'?[-9,14]:[9,-8]);
   marker.querySelector('text').setAttribute('x',dx);
   marker.querySelector('text').setAttribute('y',dy);
   field.value=coordinatePair(point);

@@ -2,6 +2,7 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
+- [S1 Rectangular coordinates, missing endpoints, triangle areas and translations](planning/topics/coordinates.md)
 - [S1 Polygons, reflex angles, counterexamples and compass constructions](planning/topics/polygons.md)
 - [S1 Angles and parallel lines, angle deductions and triangle classification](planning/topics/angles.md)
 - [S1 Linear equations in one unknown, book transfers and perimeter problems](planning/topics/equations.md)
@@ -15,7 +16,6 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [S1 Errors in measurement lessons, activities and source references](planning/topics/measurement.md)
 - [S1 Measures of central tendency lessons, practice and source references](planning/topics/central-tendency.md)
 - [S1 Organisation of data lessons, tables and source references](planning/topics/organisation.md)
-- [S1 Rectangular coordinates lessons, practice and source references](planning/topics/coordinates.md)
 - [Live site](https://kochiuyu.github.io/secondary-mathquiz/)
 - [Development instructions](site/README.md)
 - [Integral indices author-draft checkpoint](site/planning/release-indices-v1.md)
@@ -29,7 +29,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.39.0 draft contains 168 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. Unit 20 adds three Foundation question types. Pupils test regularity claims, find the reflex angle of a garden and check whether a regular boundary can close in one circuit. Six lesson worksheets, a seven-question Foundation worksheet and a twelve-question mixed worksheet are available in English and Traditional Chinese, each with a matching worked key. All 54 numbered objectives and the shared integrated statement on the suggested S1 route now have draft tasks. The 237 curriculum records retain their planned review status.
+The v0.40.0 draft contains 171 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. Unit 26 adds plotting from a distance and direction, finding a garden’s area by enclosing it in a rectangle, and using a known pair of points to translate another point. Each of the six lessons and the full eleven-question topic have English and Traditional Chinese worksheets with matching worked keys. All 54 numbered objectives and the shared integrated statement on the suggested S1 route now have draft tasks. The 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

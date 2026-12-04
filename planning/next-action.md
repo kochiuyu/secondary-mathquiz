@@ -1,8 +1,12 @@
 # S1 topic sequence
 
+## Unit 26 review
+
+[Rectangular coordinates](topics/coordinates.md) now includes plotting a missing endpoint on a scaled grid, enclosing a triangle with three sloping sides, and inferring a translation from two corresponding points. The six bilingual lessons each have a pupil worksheet and worked key. The full worksheet covers eleven question types. [Unit 28, Organisation of data](topics/organisation.md), follows in the S1 route.
+
 ## Unit 20 review
 
-[Polygons](topics/polygons.md) adds counterexamples to regularity claims, the reflex interior angle of a notched garden and a test for whether a regular boundary can close in one circuit. The six lessons, Foundation worksheet and mixed worksheet have English and Traditional Chinese pupil and teacher versions. [Rectangular coordinates](topics/coordinates.md) is the next S1 topic in unit-number order.
+[Polygons](topics/polygons.md) adds counterexamples to regularity claims, the reflex interior angle of a notched garden and a test for whether a regular boundary can close in one circuit. The six lessons, Foundation worksheet and mixed worksheet have English and Traditional Chinese pupil and teacher versions. Unit 26 followed this review.
 
 ## Unit 19 review
 
