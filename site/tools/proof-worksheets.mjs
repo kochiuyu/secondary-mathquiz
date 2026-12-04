@@ -66,6 +66,17 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
        assert.equal(printed(lang==='en'?'Percentage of survey respondents choosing each club':'選擇各學會的受訪學生百分比'),key,name+' corrected bar chart');
       }
      }
+     if(item.question.id.startsWith('CT')){
+      const q=item.question,printed=value=>raw.includes(compact(value))||text.includes(compact(value));
+      assert.equal(printed(q.solution[lang]),key,name+' worked solution for '+q.id);
+      assert.ok(printed(q.model.caption[lang]),name+' data caption for '+q.id);
+      if(q.options)for(const [index,option] of q.options.entries())
+       assert.ok(printed(String.fromCharCode(65+index)+'.'+option.label[lang]),name+' choice for '+q.id);
+      const worked={CT09:['Individual waits in order (minutes)','逐項排列的輪候時間（分鐘）'],CT10:['Check each candidate','逐一檢查候選值'],CT11:['One possible second group in order (minutes)','第二組的一個可行例子，依次排列（分鐘）']};
+      if(worked[q.id])assert.equal(printed(worked[q.id][lang==='zh'?1:0]),key,name+' worked display for '+q.id);
+      if(q.id==='CT09'&&q.model.kind==='mean-stems')assert.ok(printed(lang==='zh'?'圖例':'Key'),name+' stem-and-leaf key');
+      if(q.id==='CT10')assert.ok(printed(lang==='zh'?'候選輪候時間（分鐘）':'Candidate waits (minutes)'),name+' candidate list');
+     }
      if(item.question.id.startsWith('OD')){
       const q=item.question, printed=value=>raw.includes(compact(value))||text.includes(compact(value));
       assert.equal(printed(q.solution[lang]),key,name+' solution for '+q.id);

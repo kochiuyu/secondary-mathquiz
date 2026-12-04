@@ -1,6 +1,7 @@
 import {Q} from './exact.mjs';
 import {seededRandom} from './fixtures.mjs';
 import {dataText} from './organisation.mjs';
+import {pdStemRows} from './presentation.mjs';
 
 export const centralFamilies=[
   ['CT01',2,'number','Share a total equally','把總量平均分配'],
@@ -10,7 +11,10 @@ export const centralFamilies=[
   ['CT05',2,'mode-list','Find all modes of a list','找出一組數據的所有眾數'],
   ['CT06',1,'choice','Interpret a reported modal class','解讀已知的眾數組'],
   ['CT07',4,'choice','Choose a measure for a particular purpose','按用途選擇合適的度量'],
-  ['CT08',4,'choice','Check a claim against the observations','用數據查證一項說法']
+  ['CT08',4,'choice','Check a claim against the observations','用數據查證一項說法'],
+  ['CT09',2,'number','Find the mean from displayed records','從圖表讀取記錄並求平均數'],
+  ['CT10',1,'median-candidates','Find every possible missing wait','找出所有可能的遺漏輪候時間'],
+  ['CT11',4,'mean-counterexample','Build a group with the same mean and a different median','構作平均數相同而中位數不同的另一組數據']
 ].map(([id,objective,contract,en,zh])=>({id,topic:'js-30',objective:`JS-30-${objective}`,title:dataText(en,zh),
   contract,classification:'foundation',state:'implemented-author-draft',version:1}));
 
@@ -189,6 +193,72 @@ function ctClaims(pick,int,shuffle){
     reasonRubric:dataText('Quote a count or an ordered position from this sample that tests the claim.','引用這個樣本中的項數或排列位置，指出說法是否成立。')};
 }
 
+function ctDisplayedMean(pick,int){
+  const scale=pick([1,10]),start=int(0,2),repeat=int(1,8),next=start+pick([1,2]);
+  const digits=[10*start,10*start+repeat,10*start+repeat,10*next+int(0,4),10*next+int(5,9),10*(next+1)+int(0,9)];
+  if(pick([true,false]))digits.push(10*next+int(1,9));
+  digits.sort((a,b)=>a-b);
+  const stem=pick([true,false]),caption=dataText('Recorded queue waits (minutes)','輪候時間記錄（分鐘）');
+  const format=v=>scale===10?(v/10).toFixed(1):String(v);
+  const rows=stem?pdStemRows(digits):centralMeasures(digits).rows.map(r=>({value:format(r.value),count:r.count}));
+  const model={kind:stem?'mean-stems':'mean-frequencies',caption,scale,rows};
+  const total=ctRatio(ctTotal(digits),scale),n=digits.length,mean=ctRatio(ctTotal(digits),scale*n);
+  const sum=stem?digits.map(format).join(' + '):rows.map(r=>`(${r.value} × ${r.count})`).join(' + ');
+  return {model,answer:mean,answerUnit:dataText('min','分鐘'),key:JSON.stringify([stem,scale,digits]),
+    prompt:dataText('Find the exact mean waiting time for all the pupils in this display. Explain how you counted the pupils.','根據圖表，求所有學生輪候時間的準確平均數，並說明怎樣點算總人數。'),
+    hint:stem?dataText('Use the key to read each stem and leaf together. Count one pupil for each leaf, including repeats.','按圖例把幹和葉合起來讀。每片葉代表一名學生，重複的葉也要逐片點算。'):
+      dataText('Each frequency tells you how many pupils had that exact wait. Count the wait once per pupil.','每行頻數表示有多少名學生的輪候時間等於該值。每名學生的時間都要計算一次。'),
+    solution:dataText(`${stem?'Each leaf represents one pupil.':'Multiply each waiting time by its frequency.'} The ${n} pupils waited ${sum} = ${total} minutes in total. The mean is ${total} ÷ ${n} = ${mean} minutes.`,
+      `${stem?'每片葉代表一名學生。':'把各輪候時間乘以相應頻數。'}${n} 名學生的輪候時間合共 ${sum} = ${total} 分鐘。平均數是 ${total} ÷ ${n} = ${mean} 分鐘。`),
+    reasonRubric:dataText('Show how the leaves or frequencies give both the total waiting time and the number of pupils.','說明如何從葉或頻數求得輪候時間總和及學生總人數。')};
+}
+
+export function ctMedianTrials(known,low,high){
+  return Array.from({length:high-low+1},(_,i)=>{
+    const value=low+i,ordered=[...known,value].sort((a,b)=>a-b);
+    return {value,median:ordered[2]};
+  });
+}
+
+function ctMissingWait(pick,int,shuffle){
+  const left=int(2,8),right=left+int(2,4);
+  const values=shuffle([left-int(1,2),left,right,right+int(1,3)]);
+  const low=left-int(1,2),high=right+int(1,2),target=pick([left,int(left+1,right-1),right]);
+  const matching=ctMedianTrials(values,low,high).filter(t=>t.median===target).map(t=>t.value);
+  const join=dataText(matching.join(', '),matching.join('、'));
+  const condition=target===left?
+    dataText(`Any candidate at or below ${left} leaves ${left} in third place.`,`凡不大於 ${left} 的候選值，都使 ${left} 排在第 3 位。`):
+    target===right?dataText(`Any candidate at or above ${right} leaves ${right} in third place.`,`凡不小於 ${right} 的候選值，都使 ${right} 排在第 3 位。`):
+    dataText(`Between ${left} and ${right}, the new wait itself is third. Only ${target} gives the required median.`,`在 ${left} 與 ${right} 之間，新增的時間本身就是第 3 項，只有 ${target} 能得出指定的中位數。`);
+  return {model:{kind:'missing-wait',caption:dataText('Four recorded waits (minutes)','已記錄的四個輪候時間（分鐘）'),values,low,high,target},
+    entryContract:{type:'median-candidates',known:[...values].sort((a,b)=>a-b),low,high,target},answer:matching.join(', '),
+    key:JSON.stringify([ctSortedKey(values),low,high,target]),
+    prompt:dataText(`Four waits are known. The fifth was one of the candidate times shown. The median of all five was ${target} minutes. List every candidate that could be the missing wait, and explain your choice.`,
+      `已知四個輪候時間，第五個是所列候選值之一。五項記錄的中位數是 ${target} 分鐘。列出所有可能的第五個輪候時間，並解釋理由。`),
+    hint:dataText('Insert one candidate at a time. Sort all five waits and read the third value. Repeated times occupy separate positions.','每次加入一個候選值，把五項記錄排列後讀取第 3 項。相同的時間各佔一個位置。'),
+    solution:dataText(`The four known waits in order are ${[...values].sort((a,b)=>a-b).join(', ')}. ${condition.en} From the given list, keep ${join.en} (minutes).`,
+      `四個已知時間依次為 ${[...values].sort((a,b)=>a-b).join('、')} 分鐘。${condition.zh}名單中符合條件的輪候時間為 ${join.zh} 分鐘。`),
+    reasonRubric:dataText('Use the third ordered position to account for every candidate you include and exclude.','以排列後的第 3 項說明為何所列候選值全部可行，其他候選值則不可行。')};
+}
+
+function ctBuildCounterexample(pick,int,shuffle){
+  const count=pick([4,5]),mean=int(3,10),outer=pick([2,3,mean]),inner=int(0,outer-1),high=2*mean;
+  const offsets=count===4?[-outer,-inner,inner,outer]:[-outer,-inner,0,inner,outer];
+  const values=shuffle(offsets.map(v=>mean+v));
+  const sample=(count===4?[-1,-1,0,2]:[-1,-1,-1,1,2]).map(v=>mean+v);
+  const stats=centralMeasures(sample),ranks=stats.ranks.map(k=>stats.sorted[k-1]);
+  const middle=count===4?dataText(`The two middle values give (${ranks.join(' + ')}) ÷ 2 = ${stats.median} minutes.`,`中間兩項的平均數為 (${ranks.join(' + ')}) ÷ 2 = ${stats.median} 分鐘。`):
+    dataText(`The third wait is ${stats.median} minutes.`,`第 3 項是 ${stats.median} 分鐘。`);
+  return {model:{kind:'counterexample',caption:dataText('First group’s waits (minutes)','第一組的輪候時間（分鐘）'),values},
+    entryContract:{type:'mean-counterexample',count,mean,high},answer:sample.join(', '),key:count+':'+mean,
+    prompt:dataText(`The first group’s mean wait is ${mean} minutes. A pupil says any group with that mean must have the same median. Disprove the claim. Give ${count} whole-number waits from 0 to ${high} minutes for a second group. Keep the mean and change the median. Explain how your records do this.`,
+      `第一組的平均輪候時間是 ${mean} 分鐘。一名學生認為平均數相同的組別，中位數也一定相同。請舉一個反例。為第二組寫出 ${count} 個介乎 0 至 ${high} 分鐘（包括兩端）的整數輪候時間，使平均數相同而中位數不同，並解釋理由。`),
+    hint:dataText(`The second group needs a total of ${count} × ${mean} minutes. Change which values occupy the middle, then balance the total using the other waits.`,`第二組的輪候時間總和須為 ${count} × ${mean} 分鐘。先改變中間位置的數值，再利用其他時間調整總和。`),
+    solution:dataText(`One possible second group is ${sample.join(', ')} minutes. Both groups total ${stats.sum} minutes, so both means are ${mean} minutes. The first median is ${mean} minutes. ${middle.en} Other groups can work too.`,
+      `第二組的一個可行例子是 ${sample.join('、')} 分鐘。兩組的時間總和都是 ${stats.sum} 分鐘，因此平均數同為 ${mean} 分鐘。第一組的中位數是 ${mean} 分鐘。第二組中，${middle.zh}其他符合條件的組別也可接受。`),
+    reasonRubric:dataText('Show how each group gives the same total. Use the middle of each ordered group to explain how their medians differ.','說明兩組各自的總和為何相同。把兩組數據依次排列，利用中間位置解釋中位數為何不同。')};
+}
+
 export function generateCentral(id,seed,version=1){
   const family=centralFamilies.find(f=>f.id===id);
   if(!family||version!==1||typeof seed!=='string'||seed.length>80)throw Error('Central tendency question version unavailable.');
@@ -200,22 +270,32 @@ export function generateCentral(id,seed,version=1){
   else if(id==='CT05')task=ctModes(pick,int,shuffle);
   else if(id==='CT06')task=ctClassConcept(int);
   else if(id==='CT07')task=ctPurpose(pick,int,shuffle);
-  else task=ctClaims(pick,int,shuffle);
-  const {key,modes,...q}=task;
+  else if(id==='CT08')task=ctClaims(pick,int,shuffle);
+  else if(id==='CT09')task=ctDisplayedMean(pick,int);
+  else if(id==='CT10')task=ctMissingWait(pick,int,shuffle);
+  else task=ctBuildCounterexample(pick,int,shuffle);
+  const {key,modes,entryContract,...q}=task;
   if(q.options)shuffle(q.options);
-  const contract=family.contract==='mode-list'?{type:'mode-list',modes}:family.contract==='number'?{type:'number',form:'number-literal',answer:q.answer}:{type:'choice',answer:q.answer};
+  const contract=entryContract ?? (family.contract==='mode-list'?{type:'mode-list',modes}:family.contract==='number'?{type:'number',form:'number-literal',answer:q.answer}:{type:'choice',answer:q.answer});
   return {id,seed,version,objective:family.objective,classification:'foundation',resourceState:'author-draft',contract,manualReason:true,
     marks:2,lines:2,math:'',diagram:{type:'central-data'},exposureKey:id+':'+key,...q};
 }
 
-function ctModeEntry(input){
+function ctIntegerEntries(input,maxEntries){
   const raw=String(input??'').trim();
   if(!raw)return {status:'empty'};
-  if(/^(?:none|no mode|∅|沒有眾數|無眾數|無|沒有)$/iu.test(raw))return {values:[]};
   if(raw.length>100||!/^[\d０-９+＋−－.．,，、;；\s-]+$/u.test(raw))return {status:'invalid'};
   const parts=raw.normalize('NFKC').replace(/−/g,'-').split(/[,;、]/).map(s=>s.trim());
-  if(parts.length>8||parts.some(s=>!/^[+-]?\d{1,4}(?:\.0{1,4})?$/.test(s)))return {status:'invalid'};
-  const values=parts.map(Number);
+  if(parts.length>maxEntries||parts.some(s=>!/^[+-]?\d{1,4}(?:\.0{1,4})?$/.test(s)))return {status:'invalid'};
+  return {values:parts.map(Number)};
+}
+
+function ctModeEntry(input){
+  const raw=String(input??'').trim();
+  if(/^(?:none|no mode|∅|沒有眾數|無眾數|無|沒有)$/iu.test(raw))return {values:[]};
+  const entry=ctIntegerEntries(raw,8);
+  if(entry.status)return entry;
+  const {values}=entry;
   if(new Set(values).size!==values.length)return {status:'duplicate'};
   return {values:values.sort((a,b)=>a-b)};
 }
@@ -229,6 +309,34 @@ export function markCentralModes(contract,input,lang='en'){
     return {status:entry.status==='empty'?'empty':'invalid',message:messages[entry.status][lang]};
   }
   return {status:contract.modes.length===entry.values.length&&contract.modes.every((v,i)=>v===entry.values[i])?'correct':'incorrect'};
+}
+
+export function markCentralWaits(contract,input,lang='en'){
+  const z=lang==='zh';
+  const reply=(status,en,zh)=>({status,message:z?zh:en});
+  const entry=ctIntegerEntries(input,12);
+  if(entry.status==='empty')return reply('empty','Enter the waiting times in minutes.','請輸入輪候時間（分鐘）。');
+  if(entry.status)return reply('invalid','Enter whole numbers separated by commas.','請輸入整數，並用逗號分隔。');
+  const {values}=entry;
+  if(contract.type==='median-candidates'){
+    const {known,low,high,target}=contract;
+    if(new Set(values).size!==values.length)return reply('invalid','List each candidate once.','每個候選值只須列出一次。');
+    if(values.some(v=>v<low||v>high))return reply('incorrect','Choose from the displayed candidate times.','請從所列的候選時間中選取。');
+    const trials=ctMedianTrials(known,low,high);
+    for(const value of values){
+      const {median}=trials[value-low];
+      if(median!==target)return reply('incorrect',`With ${value} minutes added, the third wait is ${median} minutes. Compare it with the reported median.`,`加入 ${value} 分鐘後，第 3 項為 ${median} 分鐘。請與所報的中位數比較。`);
+    }
+    if(values.length!==trials.filter(t=>t.median===target).length)return reply('incorrect','Every time you listed works. Try the remaining candidates as well.','你列出的時間都符合條件。請再試其餘候選值。');
+    return reply('correct','You found every candidate that gives the reported median.','你找出了所有符合所報中位數的候選值。');
+  }
+  const {count,mean,high}=contract;
+  if(values.length!==count)return reply('invalid',`Enter one wait for each of the ${count} pupils.`,`請為 ${count} 名學生各填一個輪候時間。`);
+  if(values.some(v=>v<0||v>high))return reply('incorrect',`Use whole minutes from 0 to ${high} inclusive.`,`請填寫 0 至 ${high} 分鐘（包括兩端）的整數。`);
+  const stats=centralMeasures(values);
+  if(stats.sum!==count*mean)return reply('incorrect',`Your waits total ${stats.sum} minutes. For a mean of ${mean}, the total needs to be ${count*mean} minutes.`,`你的時間總和是 ${stats.sum} 分鐘。要使平均數為 ${mean}，總和須為 ${count*mean} 分鐘。`);
+  if(Number(stats.median)===mean)return reply('incorrect',`Your mean is ${mean} minutes. The median is also ${mean}. Change the middle while keeping the total.`,`你的平均數是 ${mean} 分鐘，中位數也是 ${mean} 分鐘。請在保持總和的同時改變中間的數值。`);
+  return reply('correct',`Your group has mean ${mean} minutes and median ${stats.median} minutes. The first group’s median was ${mean} minutes.`,`你這組的平均數是 ${mean} 分鐘，中位數是 ${stats.median} 分鐘。第一組的中位數是 ${mean} 分鐘。`);
 }
 
 export function centralFeedback(q,input){

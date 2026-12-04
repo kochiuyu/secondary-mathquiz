@@ -61,6 +61,11 @@ function pdRawTimes(m,lang){
 function pdStems(m,lang,blank=false){
   const z=lang==='zh',rows=pdStemRows(m.values),title=z?'車程時間（分鐘）':'Journey times (minutes)';
   const key=blank?(z?'圖例 ____________________':'Key ____________________'):(z?'圖例　2 | 4 代表 24 分鐘':'Key　2 | 4 represents 24 minutes');
+  return stemLeafDiagram(rows,lang,title,key,blank);
+}
+
+export function stemLeafDiagram(rows,lang,title,key,blank=false){
+  const z=lang==='zh';
   return `<figure class="pd-figure"><table class="pd-stems" data-chart="${blank?'stem-frame':'stem'}"><caption>${blank?(z?'為幹葉圖加上標題':'Add a title to your diagram'):title}</caption>
     <thead><tr><th scope="col">${z?'幹':'Stem'}</th><th scope="col">${z?'葉':'Leaves'}</th></tr></thead>
     <tbody>${rows.map(r=>`<tr><th scope="row">${r.stem}</th><td>${blank?'':r.leaves.join('　')}</td></tr>`).join('')}</tbody></table><figcaption>${key}</figcaption></figure>`;

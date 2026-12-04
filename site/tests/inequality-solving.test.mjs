@@ -33,7 +33,7 @@ test('1,200 solving models agree with independent rational reconstruction and ne
   shapes.add(m.kind);relations.add(q.contract.relation);signs.add(coefficient[0]<0n?-1:1);boundaries.add(m.boundary.n==='0'?'zero':m.boundary.d==='1'?'integer':'fraction');
  }
  assert.equal(shapes.size,3);assert.equal(relations.size,4);assert.equal(signs.size,2);assert.equal(boundaries.size,3);
- assert.throws(()=>generate('LI05','seed',2),/unavailable/);assert.equal(families.filter(f=>!f.development).length,177);
+ assert.throws(()=>generate('LI05','seed',2),/unavailable/);assert.equal(families.filter(f=>!f.development).length,180);
 });
 test('shared inequality dispatch retains exactness, solved form, bilingual feedback and legacy marking',()=>{
  const c={type:'linear-inequality',version:1,variable:'x',domain:'real',relation:'<',boundary:{n:'3',d:'2'},form:'solved'};
