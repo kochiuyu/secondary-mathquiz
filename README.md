@@ -2,6 +2,7 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
+- [S1 Presentation of data, raw histograms, dual-axis readings and survey percentages](planning/topics/presentation.md)
 - [S1 Organisation of data, corrections to frequency tables and class widths](planning/topics/organisation.md)
 - [S1 Rectangular coordinates, missing endpoints, triangle areas and translations](planning/topics/coordinates.md)
 - [S1 Polygons, reflex angles, counterexamples and compass constructions](planning/topics/polygons.md)
@@ -13,7 +14,6 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [S1 Directed Numbers lessons, number-line placement and lift problems](planning/topics/signed.md)
 - [S1 Basic computation lessons, prime factorisation and short-division practice](planning/topics/basic.md)
 - [S1 Inquiry and investigation activities, worksheets and source references](planning/topics/inquiry.md)
-- [S1 Presentation of data lessons, charts and source references](planning/topics/presentation.md)
 - [S1 Errors in measurement lessons, activities and source references](planning/topics/measurement.md)
 - [S1 Measures of central tendency lessons, practice and source references](planning/topics/central-tendency.md)
 - [Live site](https://kochiuyu.github.io/secondary-mathquiz/)
@@ -29,7 +29,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.41.0 draft contains 174 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. Unit 28 asks learners to distinguish two variables that give the same recorded numbers, correct an ungrouped frequency table, and choose a class width before tallying the data. Each of its four lessons and the full eleven-question topic have English and Traditional Chinese pupil worksheets and worked keys. All 54 numbered objectives and the shared integrated statement on the suggested S1 route now have draft tasks. The 237 curriculum records retain their planned review status.
+The v0.42.0 draft contains 177 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. Unit 29 asks pupils to draw a histogram from raw waits, read independent rainfall and temperature scales at one height, and check a survey pie chart against the number of respondents. Each of its five lessons and the full thirteen-question topic have English and Traditional Chinese pupil worksheets and worked keys. All 54 numbered objectives and the shared integrated statement on the suggested S1 route have draft tasks. The 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

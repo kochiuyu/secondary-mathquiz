@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Organisation of data review v0.41.0
+# Secondary MathQuiz · S1 Presentation of data review v0.42.0
 
-The app contains 174 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 28 has four lessons and eleven question types. Pupils compare measured and counted data, correct an ungrouped frequency table, and design equal-width classes that include every observation. Each lesson and the full topic have English and Traditional Chinese pupil sheets and worked keys. [Unit 28 review](../planning/topics/organisation.md).
+The app contains 177 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 29 has five lessons and thirteen question types. Pupils build a histogram from individual waiting times, read the rainfall and temperature at a shared height, and check survey percentages against the number of pupils. Each lesson and the full topic have English and Traditional Chinese pupil sheets and worked keys. [Unit 29 review](../planning/topics/presentation.md).
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#organisation. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#presentation. The portable HTML also opens directly.
 
 Development commands:
 
@@ -10,6 +10,7 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
+    node tools/proof-presentation.mjs <output-directory>
     node tools/proof-organisation.mjs <output-directory>
     node tools/proof-coordinates.mjs <output-directory>
     node tools/proof-polygons.mjs <output-directory>

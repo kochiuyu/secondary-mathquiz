@@ -12,7 +12,10 @@ export const presentationFamilies=[
   ['PD07',6,'choice','Match a chart to its purpose','按目的選用統計圖'],
   ['PD08',6,'manual','Present the same votes in two ways','用不同的圖表達同一批票數'],
   ['PD09',7,'choice','Check a headline against its bars','用棒形圖查證標題'],
-  ['PD10',7,'manual','Correct a misleading picture chart','修正誤導讀者的象形圖']
+  ['PD10',7,'manual','Correct a misleading picture chart','修正誤導讀者的象形圖'],
+  ['PD11',1,'manual','Build a histogram from individual waits','由個別輪候時間繪畫直方圖'],
+  ['PD12',3,'choice','Read a bar and a point at the same height','讀取同一高度的棒頂和折線上的點'],
+  ['PD13',7,'number','Check what a survey percentage counts','核對調查百分比的計算基準']
 ].map(([id,objective,contract,en,zh])=>({id,topic:'js-29',objective:`JS-29-${objective}`,contract,
   classification:'foundation',title:dataText(en,zh),state:'implemented-author-draft',version:1}));
 
@@ -166,7 +169,54 @@ function pdPictogram(id,pick){
     reasonRubric:dataText('Distinguish the area factor from the count factor. Check the shared symbol size, key and counts, then judge the headline against the data.','區分面積倍數與數量倍數，核對符號大小、共用圖例及符號數目，再用數據查證標題。')};
 }
 
-const pdTasks=[pdStemTask,pdStemTask,pdHistTask,pdHistTask,pdWeatherTask,pdWeatherTask,pdChoiceTask,pdChoiceTask,pdHeadline,pdPictogram];
+function pdRawHistogram(id,pick){
+  const start=pick([0,5,10]),width=pick([2,5,10]);
+  const counts=pdShuffled([pick([0,1]),2,3,pick([4,5])],pick);
+  const offsets=Array.from({length:width},(_,i)=>i);
+  const waits=counts.flatMap((count,i)=>Array.from({length:count},(_,j)=>{
+    const offset=j===0||j===2?0:j===1?width-1:pick(offsets);
+    return start+i*width+offset;
+  }));
+  const model={kind:'raw-hist',start,width,step:1,counts,values:pdShuffled(waits,pick)};
+  const boundary=start+width*counts.findIndex((count,i)=>i>0&&count>0);
+  return {model,answer:'',
+    prompt:dataText(`Draw a histogram of all ${waits.length} waits. Use four classes of width ${width} minutes starting at ${start}. Include the lower boundary and exclude the upper boundary of each class. Label the axes and choose a frequency scale.`,`根據全部 ${waits.length} 項輪候時間繪畫直方圖。由 ${start} 分鐘起分成四組，每組組距為 ${width} 分鐘。各組包括下組界，不包括上組界。標示兩軸，並選用合適的頻數刻度。`),
+    hint:dataText('Write the five boundaries first. Place each recorded wait in one class. Keep the space for all four classes on the time axis.','先寫出五個組界，把每項記錄分入其中一組。在時間軸上保留全部四組的位置。'),
+    solution:dataText(`A wait of ${boundary} minutes belongs to ${boundary} ≤ t < ${boundary+width}. Counting each observation once gives ${counts.join(' + ')} = ${waits.length} pupils. Draw each bar across its full interval at the corresponding frequency.`,`輪候 ${boundary} 分鐘屬於 ${boundary} ≤ t < ${boundary+width} 這一組。每項記錄只數一次，四組合計 ${counts.join(' + ')} = ${waits.length} 人。在各組的整個區間上按相應頻數畫柱。`),
+    reasonRubric:dataText('Check the four tallies against the raw times, including repeats at boundaries. Look for a title, labelled axes with units, a uniform scale from zero for frequency, and bars filling each class. Accept any consistent scale.','根據原始記錄核對四組頻數，留意在組界上重複出現的時間。評閱標題、軸名和單位、由零開始的均勻頻數刻度，以及柱是否覆蓋整個組距。其他合適的均勻刻度亦可接受。')};
+}
+
+function pdMeeting(id,pick){
+  const rainStep=pick([10,20]),tempStep=pick([2,4]),base=pick([8,12,16]);
+  const month=pick([0,1,2,3]),levels=pdShuffled([1,2,3,4],pick);
+  const rain=levels.map(v=>v*rainStep),temp=levels.map(v=>base+(v%4+1)*tempStep);
+  const level=pick([1.5,2.5,3.5].filter(v=>v*rainStep!==base+v*tempStep));
+  const r=rain[month]=level*rainStep, t=temp[month]=base+level*tempStep, name=pdMonths[month];
+  const readings=[['axes',r,t],['swapped',t,r],['both-left',r,r],['both-right',t,t]];
+  const options=pdShuffled(readings,pick).map(([id,mm,c])=>({id,label:dataText(`${mm} mm of rain, ${c} °C`,`雨量 ${mm} 毫米，氣溫 ${c} °C`)}));
+  const lo=Math.floor(level);
+  return {model:{kind:'weather',rainStep,tempStep,base,rain,temp,month},answer:'axes',options,
+    prompt:dataText(`In ${name.en} the temperature point sits on top of the rainfall bar. Which pair belongs in the weather report for that month? Explain how you read each scale.`,`在${name.zh}，氣溫折線上的點與雨量棒頂重合。哪一組讀數應記入該月的氣象報告？說明如何讀取兩條軸的刻度。`),
+    hint:dataText('Follow the shared height to both axes. On each axis, find the two neighbouring tick values and read halfway between them.','從重合的位置水平移向兩條軸。分別找出相鄰的兩個刻度，讀取它們正中間的值。'),
+    solution:dataText(`On the left, halfway between ${lo*rainStep} and ${(lo+1)*rainStep} is ${r} mm of rain. On the right, halfway between ${base+lo*tempStep} and ${base+(lo+1)*tempStep} is ${t} °C. Each axis gives its own value at the shared height.`,`左軸上，${lo*rainStep} 和 ${(lo+1)*rainStep} 的中間值是 ${r} 毫米雨量。右軸上，${base+lo*tempStep} 和 ${base+(lo+1)*tempStep} 的中間值是 ${t} °C。同一高度在兩條軸上各有相應的讀數。`),
+    reasonRubric:dataText('Pair the rainfall bar with millimetres on the left and the line point with degrees Celsius on the right. Explain both halfway readings.','說明雨量棒對應左軸的毫米刻度，氣溫折線上的點對應右軸的攝氏度刻度，並交代兩個中間讀數。')};
+}
+
+function pdSurvey(id,pick){
+  const groups=pick([2,3,4,5,6]),picks=pick([1,2]);
+  const counts=pdShuffled(pick([[2,3,5],[2,4,4],[3,3,4],[1,4,5]]),pick).map(v=>v*groups);
+  const total=10*groups,pupils=total/picks,index=pick([0,1,2]),club=pdClubs[index];
+  const percentage=100*counts[index]/pupils,sector=100*counts[index]/total;
+  const basis=picks===1?dataText('Each pupil chose one club.','每名學生選了一個學會。'):dataText('Each pupil chose two different clubs.','每名學生選了兩個不同的學會。');
+  return {model:{kind:'survey',counts,pupils,picks,index},answer:String(percentage),answerUnit:dataText('%','%'),
+    prompt:dataText(`${pupils} pupils answered the survey. ${basis.en} What percentage of the pupils chose ${club.en}? Explain whether the percentage shown for that club matches the poster’s title.`,`共有 ${pupils} 名學生回答調查。${basis.zh}有百分之幾的受訪學生選了${club.zh}學會？說明海報上該學會的百分比是否符合海報標題。`),
+    hint:dataText('Find the number who chose this club, the number of pupils and the total number of selections. Which total does the poster title refer to?','找出選擇該學會的人數、受訪學生總數及選擇總人次。海報標題所指的是哪個總數？'),
+    solution:dataText(`${club.en}: ${counts[index]} ÷ ${pupils} × 100% = ${percentage}% of pupils. The sector shows ${counts[index]} ÷ ${total} × 100% = ${sector}% of all selections. `+(picks===1?'The title fits because each pupil made one selection.':'Each pupil contributed two selections. The sector gives half the percentage of pupils. The bar chart shows the percentages of pupils using one scale.'),
+      `${club.zh}學會佔受訪學生的 ${counts[index]} ÷ ${pupils} × 100% = ${percentage}%。扇形所佔的是全部選擇人次的 ${counts[index]} ÷ ${total} × 100% = ${sector}%。`+(picks===1?'每名學生只選一項，因此海報標題恰當。':'每名學生選兩項，扇形的百分比只有受訪學生百分比的一半。答案的棒形圖以同一刻度顯示選擇各學會的學生百分比。')),
+    reasonRubric:dataText('Name both denominators, use the survey rule to explain their relationship, and judge whether the title describes the sectors.','指出兩個分母，按調查規則說明它們的關係，並判斷海報標題是否準確描述各扇形。')};
+}
+
+const pdTasks=[pdStemTask,pdStemTask,pdHistTask,pdHistTask,pdWeatherTask,pdWeatherTask,pdChoiceTask,pdChoiceTask,pdHeadline,pdPictogram,pdRawHistogram,pdMeeting,pdSurvey];
 
 export function generatePresentation(id,seed,version=1){
   const i=presentationFamilies.findIndex(f=>f.id===id);
@@ -175,7 +225,7 @@ export function generatePresentation(id,seed,version=1){
   const q=pdTasks[i](id,pick),manual=f.contract==='manual',contract={type:f.contract};
   if(!manual)contract.answer=q.answer;
   if(f.contract==='number')contract.form='number-literal';
-  const exposureModel=q.model.kind==='stem'?{...q.model,values:[...q.model.values].sort((a,b)=>a-b)}:q.model;
+  const exposureModel=['stem','raw-hist'].includes(q.model.kind)?{...q.model,values:[...q.model.values].sort((a,b)=>a-b)}:q.model;
   return {id,seed,version,objective:f.objective,classification:f.classification,resourceState:'author-draft',contract,
     manualReason:true,marks:manual?4:2,lines:manual?4:2,math:'',diagram:{type:'presentation'},
     exposureKey:id+':'+JSON.stringify([exposureModel,q.answer]),...q};
@@ -183,10 +233,14 @@ export function generatePresentation(id,seed,version=1){
 
 export function presentationFeedback(q,input){
   if(!q.id.startsWith('PD'))return null;
+  if(q.id==='PD12'&&['swapped','both-left','both-right'].includes(input))
+    return dataText('Trace the bar to the left scale marked mm and the point to the right scale marked °C. Each scale has its own tick spacing.','由棒頂移向標示毫米的左軸，由折線上的點移向標示 °C 的右軸。兩條軸各有自己的刻度間距。');
   if(q.contract.type!=='number')return q.hint;
   let value;
   try{value=scalar(input).toString();}catch{return q.hint;}
   const m=q.model;
+  if(q.id==='PD13'&&m.picks===2&&value===String(100*m.counts[m.index]/(m.picks*m.pupils)))
+    return dataText('That percentage uses all the selections as the denominator. The question asks for a percentage of the pupils who answered.','這個百分比以全部選擇人次為分母。題目所問的是佔受訪學生人數的百分比。');
   if(q.id==='PD02'&&value===String(Number(q.answer)%10))
     return dataText('That is the leaf digit. Use the stem and the key to recover the full journey time.','這是葉的數字。利用幹和圖例，還原完整的車程時間。');
   if(q.id==='PD04'&&m.modal&&value===String(Math.max(...m.counts)))

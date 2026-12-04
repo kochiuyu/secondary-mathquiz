@@ -44,6 +44,22 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
      const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
      const heading=number+'.'+prefix;
      assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
+     if(item.question.id.startsWith('PD')){
+      const q=item.question,printed=value=>raw.includes(compact(value))||text.includes(compact(value));
+      assert.equal(printed(q.solution[lang]),key,name+' worked chart solution for '+q.id);
+      if(q.options)for(const option of q.options)assert.ok(printed(option.label[lang]),name+' option for '+q.id);
+      if(q.id==='PD11'){
+       assert.ok(printed(lang==='en'?'Individual waiting times (minutes)':'輪候時間原始記錄（分鐘）'),name+' raw waits');
+       assert.equal(printed(lang==='en'?'Distribution of waiting times':'輪候時間分佈'),key,name+' worked tally');
+       assert.equal(printed(lang==='en'?'Drawing grid for your own scale':'繪圖區（可自行標示刻度）'),!key,name+' drawing grid');
+      }
+      if(q.id==='PD12')for(const unit of (lang==='en'?['Rain (mm)','Mean temp. (°C)']:['雨量（毫米）','平均氣溫（°C）']))
+       assert.ok(printed(unit),name+' unit on the mixed chart');
+      if(q.id==='PD13'){
+       assert.ok(printed(lang==='en'?'Survey records':'調查記錄'),name+' survey records');
+       assert.equal(printed(lang==='en'?'Percentage of survey respondents choosing each club':'選擇各學會的受訪學生百分比'),key,name+' corrected bar chart');
+      }
+     }
      if(item.question.id.startsWith('OD')){
       const q=item.question, printed=value=>raw.includes(compact(value))||text.includes(compact(value));
       assert.equal(printed(q.solution[lang]),key,name+' solution for '+q.id);

@@ -1,5 +1,5 @@
 import {escape} from './math.mjs';
-import {pdChartNames,pdClubs,pdMonths,pdStemRows} from '../math/presentation.mjs';
+import {generatePresentation,pdChartNames,pdClubs,pdMonths,pdStemRows} from '../math/presentation.mjs';
 
 const pdInk='#243e4a',pdFill='#91c6bd',pdLine='#8a4520';
 const pdX=45,pdRight=315,pdTop=32,pdBottom=151;
@@ -54,7 +54,8 @@ function pdGraphPaper(lang){
   return pdFigure(title,pdSvg(title,`<path d="${lines.join(' ')}" stroke="#c1cdd1" stroke-width="0.75" fill="none"/>`,'blank',174));
 }
 function pdRawTimes(m,lang){
-  const title=lang==='zh'?'車程記錄（分鐘）':'Recorded journey times (minutes)';
+  const title=m.kind==='raw-hist'?(lang==='zh'?'輪候時間原始記錄（分鐘）':'Individual waiting times (minutes)'):
+    (lang==='zh'?'車程記錄（分鐘）':'Recorded journey times (minutes)');
   return `<figure class="pd-figure"><figcaption>${title}</figcaption><ul class="od-values">${m.values.map(n=>`<li>${n}</li>`).join('')}</ul></figure>`;
 }
 function pdStems(m,lang,blank=false){
@@ -77,21 +78,28 @@ function pdHistogram(m,lang){
   return pdFigure(title,pdSvg(title,body,'hist'),pdAlternative(pdHistTable(m,lang),lang));
 }
 
-function pdWeatherChart(m,lang){
+function pdWeatherChart(m,lang,reading=''){
   const z=lang==='zh',title=z?'校園氣象站模擬月報':'School weather station · simulated monthly report';
   const months=pdMonths.map(v=>v[lang]),rainTicks=pdTicks(0,m.rainStep,5),tempTicks=pdTicks(m.base,m.tempStep,5);
   const body=pdGrid(rainTicks,z?'雨量（毫米）':'Rain (mm)',tempTicks)+pdText(pdRight,18,z?'平均氣溫（°C）':'Mean temp. (°C)','end')+
     pdBars(m.rain,pdScale(0,rainTicks.at(-1)),months)+pdTrace(m.temp,pdScale(m.base,tempTicks.at(-1)));
+  let guide='';
+  if(reading){
+    const left=reading==='rain',x=pdX+(m.month+.5)*pdChartWidth/months.length;
+    const y=left?pdScale(0,rainTicks.at(-1))(m.rain[m.month]):pdScale(m.base,tempTicks.at(-1))(m.temp[m.month]);
+    const end=left?pdX:pdRight;
+    guide=`<path class="pd-reading-guide" data-axis="${left?'left':'right'}" d="M${x} ${y}H${end}" fill="none" stroke="${pdInk}" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${end}" cy="${y}" r="3" fill="${pdInk}"/>`;
+  }
   const legend=z?'棒形讀左軸（雨量），帶圓點的折線讀右軸（平均氣溫）。':'Bars use the left rainfall axis. The line with open circles uses the right temperature axis.';
   const table=pdTable(title,[z?'月份':'Month',z?'雨量（毫米）':'Rain (mm)',z?'平均氣溫（°C）':'Mean temp. (°C)'],months.map((mon,i)=>[mon,m.rain[i],m.temp[i]]));
-  return pdFigure(title,pdSvg(title,body,'weather',180),`<p class="pd-note">${legend}</p>`+pdAlternative(table,lang));
+  return pdFigure(title,pdSvg(title,body+guide,'weather',180),`<p class="pd-note">${legend}</p>`+pdAlternative(table,lang));
 }
 function pdVoteTable(m,lang){
   const z=lang==='zh';
   return pdTable(z?'學會選舉票數':'Votes in the club poll',[z?'學會':'Club',z?'票數':'Votes'],pdClubs.map((v,i)=>[v[lang],m.counts[i]]));
 }
-function pdColumnChart(title,values,labels,axis,baseline,step,kind){
-  const divisions=Math.ceil((Math.max(...values)-baseline)/step),ticks=pdTicks(baseline,step,divisions);
+function pdColumnChart(title,values,labels,axis,baseline,step,kind,maximum=Math.max(...values)){
+  const divisions=Math.ceil((maximum-baseline)/step),ticks=pdTicks(baseline,step,divisions);
   const scale=pdScale(baseline,ticks.at(-1)),bars=pdBars(values,scale,labels);
   const readings=kind==='loans'?values.map((v,i)=>pdText(pdX+(i+.5)*pdChartWidth/values.length,scale(v)-6,v)).join(''):'';
   return pdSvg(title,pdGrid(ticks,axis)+bars+readings,kind,180);
@@ -102,7 +110,12 @@ function pdVotesChart(m,kind,lang){
     const step=Math.max(...m.counts)/5;
     return pdFigure(title,pdColumnChart(title,m.counts,clubs,z?'票數':'Votes',0,step,'bar'),pdAlternative(pdVoteTable(m,lang),lang));
   }
-  const total=m.counts.reduce((a,b)=>a+b,0),cx=180,cy=96,r=83;
+  return pdFigure(title,pdPiePlot(m,lang,title),pdAlternative(pdVoteTable(m,lang),lang));
+}
+
+function pdPiePlot(m,lang,title){
+  const survey=m.kind==='survey',clubs=pdClubs.map(c=>c[lang]);
+  const total=m.counts.reduce((a,b)=>a+b,0),cx=survey?102:180,cy=96,r=83;
   const point=(a,radius)=>[cx+radius*Math.cos(a),cy+radius*Math.sin(a)];
   let angle=-Math.PI/2;
   const sectors=m.counts.map((v,i)=>{
@@ -110,9 +123,28 @@ function pdVotesChart(m,kind,lang){
     const fill=['#dce9e5','#9ec7bc','#eef1d3'][i];
     const path=`M${cx} ${cy} L${a.join(' ')} A${r} ${r} 0 ${share>.5?1:0} 1 ${b.join(' ')} Z`;
     angle=end;
-    return `<path class="pd-sector" d="${path}" fill="${fill}" stroke="${pdInk}" stroke-width="1.5"/>`+pdText(mid[0],mid[1],clubs[i])+pdText(mid[0],mid[1]+16,`${Math.round(share*100)}%`);
+    const letter=String.fromCharCode(65+i),percentage=`${Math.round(share*100)}%`;
+    const labels=survey?pdText(mid[0],mid[1]+4,letter)+pdText(205,58+38*i,letter+'  '+clubs[i],'start')+pdText(345,58+38*i,percentage,'end'):
+      pdText(mid[0],mid[1],clubs[i])+pdText(mid[0],mid[1]+16,percentage);
+    return `<path class="pd-sector" d="${path}" fill="${fill}" stroke="${pdInk}" stroke-width="1.5"/>`+labels;
   }).join('');
-  return pdFigure(title,pdSvg(title,sectors,'pie',188),pdAlternative(pdVoteTable(m,lang),lang));
+  return pdSvg(title,sectors,survey?'survey-pie':'pie',188);
+}
+
+function pdSurveyPoster(m,lang){
+  const z=lang==='zh',title=z?'海報「選擇各學會的學生百分比」':'Poster “Percentage of pupils choosing each club”';
+  const clubs=pdClubs.map(c=>c[lang]),total=m.counts.reduce((sum,v)=>sum+v,0);
+  const ballots=pdTable(z?'調查記錄':'Survey records',[z?'學會':'Club',z?'選擇該學會的人數':'Pupils choosing the club'],clubs.map((club,i)=>[club,m.counts[i]]));
+  const legend=pdTable(title,[z?'學會':'Club',z?'海報標示的百分比':'Percentage on poster'],clubs.map((club,i)=>[club,`${100*m.counts[i]/total}%`]));
+  return ballots+pdFigure(title,pdPiePlot(m,lang,title),pdAlternative(legend,lang));
+}
+
+function pdSurveyBars(m,lang){
+  const z=lang==='zh',title=z?'選擇各學會的受訪學生百分比':'Percentage of survey respondents choosing each club';
+  const clubs=pdClubs.map(c=>c[lang]),percentages=m.counts.map(v=>100*v/m.pupils);
+  const plot=pdColumnChart(title,percentages,clubs,z?'學生百分比（%）':'Pupils (%)',0,20,'survey-bars',100);
+  const table=pdTable(title,[z?'學會':'Club',z?'受訪學生百分比':'Percentage of pupils'],clubs.map((c,i)=>[c,percentages[i]+'%']));
+  return pdFigure(title,plot,pdAlternative(table,lang));
 }
 function pdTrend(m,lang,draw){
   const z=lang==='zh',title=z?'氣象小組的模擬月平均氣溫':'Simulated monthly mean temperatures',months=pdMonths.map(v=>v[lang]);
@@ -153,6 +185,8 @@ export function presentationWorked(q,lang){
   switch(q.id){
     case 'PD01': return pdStems(m,lang);
     case 'PD03': return pdHistogram(m,lang);
+    case 'PD11': return pdHistTable(m,lang)+pdHistogram(m,lang);
+    case 'PD13': return pdSurveyBars(m,lang);
     case 'PD07': return m.kind==='hist'?pdHistogram(m,lang):m.kind==='stem'?pdStems(m,lang):m.kind==='trend'?pdTrend(m,lang,true):pdVotesChart(m,q.answer,lang);
     case 'PD08': return pdVotesChart(m,'bar',lang)+pdVotesChart(m,'pie',lang);
     case 'PD09': return m.baseline?pdBorrowing({...m,baseline:0},lang,true):'';
@@ -169,7 +203,9 @@ export function presentationDiagram(q,lang='en',worked=false){
     case 'PD02': content=pdStems(m,lang);break;
     case 'PD03': content=pdHistTable(m,lang)+(worked?presentationWorked(q,lang):pdGraphPaper(lang));break;
     case 'PD04': content=pdHistogram(m,lang);break;
-    case 'PD05': case 'PD06': content=pdWeatherChart(m,lang);break;
+    case 'PD05': case 'PD06': case 'PD12': content=pdWeatherChart(m,lang);break;
+    case 'PD11': content=pdRawTimes(m,lang)+(worked?presentationWorked(q,lang):pdGraphPaper(lang));break;
+    case 'PD13': content=pdSurveyPoster(m,lang)+(worked?presentationWorked(q,lang):'');break;
     case 'PD07': content=m.kind==='hist'?pdHistTable(m,lang):m.kind==='stem'?pdRawTimes(m,lang):m.kind==='trend'?pdTrend(m,lang,false):pdVoteTable(m,lang);
       if(worked)content+=presentationWorked(q,lang);break;
     case 'PD08': content=pdVoteTable(m,lang)+(worked?presentationWorked(q,lang):pdGraphPaper(lang));break;
@@ -182,6 +218,13 @@ export function presentationDiagram(q,lang='en',worked=false){
 
 export function pdExploreResult(activity,value,lang){
   const z=lang==='zh';
+  if(activity==='weather'&&['rain','temperature'].includes(value)){
+    const m=generatePresentation('PD12','lesson-PD12-1').model,left=value==='rain',month=pdMonths[m.month][lang];
+    const v=left?m.rain[m.month]:m.temp[m.month],half=(left?m.rainStep:m.tempStep)/2;
+    const note=left?(z?`${month}的棒頂向左對準 ${v-half} 與 ${v+half} 毫米的中點，雨量為 ${v} 毫米。`:`In ${month}, trace the bar top to the left. Halfway between ${v-half} and ${v+half} mm is ${v} mm of rain.`):
+      (z?`${month}的折線點向右對準 ${v-half} 與 ${v+half} °C 的中點，平均氣溫為 ${v} °C。`:`In ${month}, trace the open circle to the right. Halfway between ${v-half} and ${v+half} °C is a mean temperature of ${v} °C.`);
+    return pdWeatherChart(m,lang,value)+`<p class="pd-reading">${escape(note)}</p>`;
+  }
   if(activity==='votes'&&['bar','pie'].includes(value)){
     const chart=pdVotesChart({counts:[6,9,15]},value,lang);
     const note=value==='bar'?(z?'美術與音樂的棒高相差 3 票。共用的零基線讓讀者比較票數差距。':'Art and Music differ by 3 votes. The common zero baseline makes the gap between counts visible.'):
@@ -198,9 +241,17 @@ export function pdExploreResult(activity,value,lang){
 }
 
 export function pdExplorer(activity,value,lang){
-  const z=lang==='zh',votes=activity==='votes',title=votes?(z?'用兩種圖表達同一批選票':'Show the same votes two ways'):(z?'移動基線，觀察相同的借閱量':'Move the baseline for the same loans');
-  const choices=votes?['bar','pie']:['0','40'];
-  return `<section class="panel pd-explorer"><h2>${title}</h2><label for="pd-${activity}">${votes?(z?'選擇圖表':'Choose a chart'):(z?'縱軸起點（本）':'Vertical axis starts at (books)')}</label>
-    <select id="pd-${activity}" data-pd-explore="${activity}">${choices.map(v=>`<option value="${v}"${value===v?' selected':''}>${votes?pdChartNames[v][lang]:v}</option>`).join('')}</select>
+  const z=lang==='zh';
+  const activities={
+    votes:{title:z?'用兩種圖表達同一批選票':'Show the same votes two ways',label:z?'選擇圖表':'Choose a chart',
+      choices:[['bar',pdChartNames.bar[lang]],['pie',pdChartNames.pie[lang]]]},
+    baseline:{title:z?'移動基線，觀察相同的借閱量':'Move the baseline for the same loans',label:z?'縱軸起點（本）':'Vertical axis starts at (books)',
+      choices:[['0','0'],['40','40']]},
+    weather:{title:z?'從重合點找出兩個讀數':'Trace two readings from one point',label:z?'沿虛線讀取':'Follow the guide to read',
+      choices:[['rain',z?'雨量（左軸）':'Rainfall (left axis)'],['temperature',z?'平均氣溫（右軸）':'Mean temperature (right axis)']]}
+  };
+  const {title,label,choices}=activities[activity];
+  return `<section class="panel pd-explorer"><h2>${title}</h2><label for="pd-${activity}">${label}</label>
+    <select id="pd-${activity}" data-pd-explore="${activity}">${choices.map(([id,text])=>`<option value="${id}"${value===id?' selected':''}>${text}</option>`).join('')}</select>
     <div id="pd-${activity}-result" aria-live="polite">${pdExploreResult(activity,value,lang)}</div></section>`;
 }

@@ -1,8 +1,9 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=94560be0bfc5';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=7f6ee67f0eae';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
+import {presentationLessons,presentationUnitTitle} from '../src/lessons/presentation.mjs';
 import {organisationLessons, organisationUnitTitle} from '../src/lessons/organisation.mjs';
 import {coordinateLessons, coordinateUnitTitle} from '../src/lessons/coordinates.mjs';
 import {polygonLessons, polygonPaperTitles} from '../src/lessons/polygons.mjs';
@@ -1445,7 +1446,7 @@ await step('A67',async()=>{
       await go('lesson/'+id,`[data-action="presentation-check"][data-lesson="${id}"]`);
       assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong chart lesson');
       for(const details of el('#main').querySelectorAll('details'))details.open=true;
-      assert(el('#main').querySelectorAll('.lesson-model .pd-material').length===2,'Missing chart examples');
+      assert(el('#main').querySelectorAll('.lesson-model .pd-material').length===presentationLessons[i-1].families.length,'Missing chart examples');
       if(i===1)assert(el('[data-chart="stem"] tbody').rows.length>=3,'Missing worked stems');
       if(i===2)assert(el('[data-chart="hist"]').querySelectorAll('.pd-bar').length===4,'Missing adjacent classes');
       if(i===3){
@@ -1472,12 +1473,17 @@ await step('A67',async()=>{
     await go('presentation','[data-action="presentation-check"]:not([data-lesson])');click('[data-action="presentation-check"]');
     await waitFor(()=>latestSession().items[0].id==='PD01'&&appDocument()?.querySelector('#answer-form'),'Unit 29 check');
     const items=latestSession().items;
-    assert(items.map(q=>q.id).join()==='PD01,PD02,PD03,PD04,PD05,PD06,PD07,PD08,PD09,PD10','Unexpected chart check');
+    assert(items.map(q=>q.id).join()==='PD01,PD02,PD03,PD04,PD05,PD06,PD07,PD08,PD09,PD10,PD11,PD12,PD13','Unexpected chart check');
     for(const [i,q] of items.entries()){
      const manual=q.contract.type==='manual',value=manual?'Diagram on paper':q.answer,reason='I checked the plotted scale.';
      if(q.id==='PD05'){
       input('#answer-input',value);input('#reason-input',reason);click('[data-action="language"]');await reloadApplication();
       assert(el('#answer-input').value===value&&el('#reason-input').value===reason&&el('[data-chart="weather"]'),'Redirect, chart or response lost on reload');
+     }
+     if(q.id==='PD12'){
+      click('input[name="answer"][value="'+value+'"]');input('#reason-input',reason);
+      click('[data-action="language"]');await reloadApplication();
+      assert(el('input[name="answer"]:checked').value===value&&el('#reason-input').value===reason,'Weather report choice or reason lost');
      }
      checkAnswer(value,reason);
      assert(latestSession().responses[i].attempts.at(-1).status===(manual?'manual':'correct'),'Incorrect marking for '+q.id);
@@ -1485,32 +1491,36 @@ await step('A67',async()=>{
      click('[data-action="next"]');
     }
     await waitFor(()=>appDocument()?.querySelector('#main a[href="#presentation"]')&&latestSession().completedAt,'chart check results');
-    assert(el('.metric').textContent.includes('6 / 6'),'Paper drawings entered the automatic score');
+    assert(el('.metric').textContent.includes('8 / 8'),'Paper drawings entered the automatic score');
    }finally{frame.width='1120';}
-   return 'Five bilingual lessons at 390px, paired axes, alternate chart formats and baselines, saved response and six automatic/four manual tasks.';
+   return 'Five bilingual lessons at 390px, paired axes, alternate chart formats and baselines, saved response and eight automatic/five manual tasks.';
   });
   await step('A72',async()=>{
    await go('presentation','[data-action="presentation-paper"]:not([data-lesson])');click('[data-action="presentation-paper"]');
    await waitFor(()=>currentProfile().paper?.items[0]?.question.id==='PD01'&&appDocument()?.querySelector('#paper-lang'),'chart worksheet');
-   for(let i=0;i<10;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
+   for(let i=0;i<13;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
    let measured=0;
    for(const lang of ['en','zh']){
     change('#paper-lang',lang);const spec=currentProfile().paper,digest=await identity(spec);
     await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'chart worksheet identity');
     function checkSheet(doc,key){
-     const qs=doc.querySelectorAll('.paper-question');assert(qs.length===10,'Wrong chart paper size');
+     const qs=doc.querySelectorAll('.paper-question');assert(qs.length===13,'Wrong chart paper size');
      for(const [i,q] of [...qs].entries())assert(q.textContent.includes(spec.items[i].question.prompt[lang])&&!!q.querySelector('.solution')===key,'Paper/key mismatch');
-     assert(doc.querySelectorAll('.paper-work').length===(key?0:60),'Wrong space for working');
+     assert(doc.querySelectorAll('.paper-work').length===(key?0:78),'Wrong space for working');
      assert(qs[0].querySelector(`[data-chart="${key?'stem':'stem-frame'}"]`),'Incorrect stem drawing scaffold');
-     assert(doc.querySelectorAll('[data-chart="blank"]').length===(key?0:3),'Drawing grid leaked or missing');
+     assert(doc.querySelectorAll('[data-chart="blank"]').length===(key?0:4),'Drawing grid leaked or missing');
      assert(qs[2].querySelectorAll('.pd-bar').length===(key?4:0),'Histogram solution leaked or missing');
      assert(qs[4].querySelectorAll('.pd-point').length===4,'Missing temperature points');
      assert(!!qs[7].querySelector('[data-chart="pie"]')===key&&!!qs[9].querySelector('[data-chart="icons"]')===key,'A worked redraw is missing or exposed');
+     assert(qs[10].querySelectorAll('.od-values li').length===spec.items[10].question.model.values.length,'Raw waiting records incomplete');
+     assert(qs[10].querySelectorAll('.pd-bar').length===(key?4:0),'Worked tally or histogram appears on the wrong sheet');
+     assert(qs[11].querySelector('[data-chart="weather"]')&&qs[12].querySelector('[data-chart="survey-pie"]'),'Missing survey or weather chart');
+     assert(!!qs[12].querySelector('[data-chart="survey-bars"]')===key,'Survey percentages revealed or missing');
      if(key)assert(qs[2].querySelector('.solution').textContent.includes(lang==='zh'?'全題 4 分需人工評閱':'All 4 marks require manual review'),'Drawing rubric is missing');
     }
     for(const key of [false,true]){
      if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
-     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .pd-material').length===10&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?10:0),'chart paper mode');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .pd-material').length===13&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?13:0),'chart paper mode');
      checkSheet(el('#paper-pages'),key);
      const printFrame=document.createElement('iframe');printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
      printFrame.srcdoc=printableDocument(spec,digest,key);
@@ -2229,6 +2239,39 @@ await step('A67',async()=>{
     await waitFor(()=>appDocument()?.querySelector('#answer-form') && latestSession().items.length===11,'full Unit 28 catalogue practice');
    }finally{frame.width='1120';}
    return 'Four bilingual lesson papers, eleven question types, custom titles and the lower and upper counts for all three class widths.';
+  });
+  await step('A87',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const lesson of presentationLessons){
+      const button='[data-action="presentation-paper"][data-lesson="'+lesson.id+'"]';
+      await go('lesson/'+lesson.id,button);
+      if(lesson.id==='PD-L3'){
+       for(const [series,axis,reading] of [['rain','left',lang==='zh'?'15 毫米':'15 mm'],['temperature','right','22 °C']]){
+        change('#pd-weather',series);
+        assert(el('#pd-weather-result [data-axis]').dataset.axis===axis&&el('#pd-weather-result .pd-reading').textContent.includes(reading),'Wrong guide or value on the halfway reading');
+       }
+       click('[data-action="language"]');
+       assert(el('#pd-weather').value==='temperature'&&el('#pd-weather-result [data-axis]').dataset.axis==='right','Weather guide changed on language switch');
+       click('[data-action="language"]');
+      }
+      click(button);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'chart lesson worksheet');
+      assert(currentProfile().paper.items.map(v=>v.question.id).join()===lesson.families.join(),'Incorrect chart lesson contents');
+      const other=lang==='en'?'zh':'en';change('#paper-lang',other);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[other],'translated chart worksheet title');
+     }
+    }
+    await go('presentation','[data-action="presentation-paper"]');click('[data-action="presentation-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===presentationUnitTitle.zh,'Unit 29 worksheet title');
+    input('#paper-title','Class 1C charts');change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Class 1C charts','edited chart worksheet title');
+    await go('topic/js-29','[data-action="start-topic"][data-topic="js-29"]');click('[data-action="start-topic"][data-topic="js-29"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.map(q=>q.id).at(-1)==='PD13'&&latestSession().items.length===13,'full Unit 29 catalogue practice');
+   }finally{frame.width='1120';}
+   return 'Both scale guides, five bilingual lesson papers, a teacher-edited title and all thirteen practice sets on the S1 route.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}
