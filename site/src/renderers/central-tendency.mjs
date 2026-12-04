@@ -1,4 +1,5 @@
-import {centralMeasures,centralModeText} from '../math/central-tendency.mjs';
+import {centralMeasures,centralModeText,ctMedianTrials} from '../math/central-tendency.mjs';
+import {stemLeafDiagram} from './presentation.mjs';
 import {escape} from './math.mjs';
 
 function ctRecordStrip(values,caption,lang,{ranks=[],missing,worked=false}={}){
@@ -37,15 +38,59 @@ export function centralWorked(q,lang){
     const {rows}=centralMeasures(q.model.values);
     return ctFrequencyTable({kind:'values',caption:{en:'Frequency of each value',zh:'各記錄值的頻數'},rows},lang);
   }
+  if(q.id==='CT09'){
+    const m=q.model;
+    const values=m.kind==='mean-stems'?m.rows.flatMap(r=>r.leaves.map(leaf=>(10*r.stem+leaf)/m.scale)):
+      m.rows.flatMap(r=>Array(r.count).fill(r.value));
+    return ctRecordStrip(values,z?'逐項排列的輪候時間（分鐘）':'Individual waits in order (minutes)',lang);
+  }
+  if(q.id==='CT10'){
+    const {values,low,high,target}=q.model;
+    const rows=ctMedianTrials(values,low,high).map(t=>`<tr><th scope="row">${t.value}</th><td>${t.median}</td><td>${t.median===target?(z?'是':'Yes'):(z?'否':'No')}</td></tr>`);
+    return `<table class="od-table ct-table" data-ct="trials"><caption>${z?'逐一檢查候選值':'Check each candidate'}</caption><thead><tr><th scope="col">${z?'候選時間（分鐘）':'Candidate (min)'}</th><th scope="col">${z?'中位數（分鐘）':'Median (min)'}</th><th scope="col">${z?'符合所報的中位數？':'Gives the reported median?'}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  }
+  if(q.id==='CT11'){
+    const first=centralMeasures(q.model.values),second=centralMeasures(q.answer.split(',').map(Number));
+    return ctRecordStrip(first.sorted,z?'第一組依次排列（分鐘）':'First group in order (minutes)',lang,first)+
+      ctRecordStrip(second.sorted,z?'第二組的一個可行例子，依次排列（分鐘）':'One possible second group in order (minutes)',lang,second);
+  }
   return '';
 }
 
 export function centralDiagram(q,lang='en',worked=false){
   const m=q.model;
-  const data=m.kind==='raw'?ctRecordStrip(m.values,m.caption[lang],lang,{missing:q.answer,worked}):
-    ctFrequencyTable(m,lang,worked&&q.id==='CT04');
+  const z=lang==='zh';
+  let data;
+  if(m.kind==='mean-stems'){
+    const {stem,leaves}=m.rows[0],leaf=leaves.find(v=>v>0);
+    const value=((stem*10+leaf)/m.scale).toFixed(m.scale===10?1:0);
+    const key=z?`圖例　${stem} | ${leaf} 代表 ${value} 分鐘`:`Key　${stem} | ${leaf} represents ${value} ${Number(value)===1?'minute':'minutes'}`;
+    data=stemLeafDiagram(m.rows,lang,m.caption[lang],key);
+  }else if(m.values){
+    data=ctRecordStrip(m.values,m.caption[lang],lang,{missing:q.answer,worked});
+    if(m.kind==='missing-wait')data+=ctRecordStrip(Array.from({length:m.high-m.low+1},(_,i)=>m.low+i),z?'候選輪候時間（分鐘）':'Candidate waits (minutes)',lang);
+  }else data=ctFrequencyTable(m,lang,worked&&q.id==='CT04');
   const detail=worked&&q.id!=='CT04'?centralWorked(q,lang):'';
   return `<div class="ct-material" data-phase="${worked?'worked':'question'}">${data}${detail}</div>`;
+}
+
+const ctFourWaits=[2,4,7,9];
+export const ctCandidateChoices=[3,4,5,6,7,8];
+
+export function ctCandidateResult(value,lang){
+  if(!ctCandidateChoices.includes(value))throw Error('Unknown candidate wait.');
+  const z=lang==='zh',stats=centralMeasures([...ctFourWaits,value]);
+  return ctRecordStrip(stats.sorted,z?'五項輪候時間依次排列（分鐘）':'Five waits in order (minutes)',lang,stats)+
+    `<p>${z?`第 3 項是 ${stats.median} 分鐘。`:`The third wait is ${stats.median} minutes.`}</p>`;
+}
+
+export function ctCandidateExplorer(lang,value=5){
+  const z=lang==='zh';
+  return `<section class="panel ct-explorer"><h2>${z?'哪些第五項能使中位數為 4 分鐘？':'Which fifth waits give a median of 4 minutes?'}</h2>
+    ${ctRecordStrip(ctFourWaits,z?'已知四項輪候時間（分鐘）':'Four known waits (minutes)',lang)}
+    <label for="ct-candidate">${z?'選擇第五個輪候時間':'Choose the fifth wait'}</label>
+    <select id="ct-candidate">${ctCandidateChoices.map(n=>`<option value="${n}"${n===value?' selected':''}>${n} ${z?'分鐘':'min'}</option>`).join('')}</select>
+    <div id="ct-candidate-result" aria-live="polite">${ctCandidateResult(value,lang)}</div></section>`;
 }
 
 const ctOriginalWaits=[2,3,4,4,7];

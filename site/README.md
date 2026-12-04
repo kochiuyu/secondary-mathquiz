@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S1 Presentation of data review v0.42.0
+# Secondary MathQuiz · S1 Measures of central tendency review v0.43.0
 
-The app contains 177 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 29 has five lessons and thirteen question types. Pupils build a histogram from individual waiting times, read the rainfall and temperature at a shared height, and check survey percentages against the number of pupils. Each lesson and the full topic have English and Traditional Chinese pupil sheets and worked keys. [Unit 29 review](../planning/topics/presentation.md).
+The app contains 180 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 30 has four lessons and eleven question types. Pupils work out a mean from a display, test possible missing values against a reported median and build a group with the same mean and a different median. Each lesson and the full unit have English and Traditional Chinese pupil sheets and worked keys. [Unit 30 review](../planning/topics/central-tendency.md)
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#presentation. The portable HTML also opens directly.
+Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#central-tendency. The portable HTML also opens directly.
 
 Development commands:
 
@@ -10,7 +10,7 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
-    node tools/proof-presentation.mjs <output-directory>
+    node tools/proof-central-tendency.mjs <output-directory>
     node tools/proof-organisation.mjs <output-directory>
     node tools/proof-coordinates.mjs <output-directory>
     node tools/proof-polygons.mjs <output-directory>

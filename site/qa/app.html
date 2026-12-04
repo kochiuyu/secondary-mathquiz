@@ -1284,6 +1284,7 @@ function generateHexFamily(seed,version,h){
 function markAnswer(contract,input,lang='en'){
  if (contract?.type === 'linked-ratio') return markLinkedRatio(contract,input,lang);
  if (contract?.type === 'prime-product') return markPrimeProduct(contract,input,lang);
+ if (contract?.type === 'median-candidates' || contract?.type === 'mean-counterexample') return markCentralWaits(contract,input,lang);
  if (contract?.type === 'mode-list') return markCentralModes(contract,input,lang);
  if (contract?.type === 'frequency-table' || contract?.type === 'class-plan') return markFrequencyTable(contract,input,lang);
  if (contract?.type === 'ordered-pair') return markCoordinatePair(contract,input,lang);
@@ -3843,6 +3844,7 @@ function organisationFeedback(q,input) {
 
 
 
+
 const centralFamilies=[
   ['CT01',2,'number','Share a total equally','把總量平均分配'],
   ['CT02',1,'number','Recover a missing observation from the mean','由平均數求遺漏的記錄'],
@@ -3851,7 +3853,10 @@ const centralFamilies=[
   ['CT05',2,'mode-list','Find all modes of a list','找出一組數據的所有眾數'],
   ['CT06',1,'choice','Interpret a reported modal class','解讀已知的眾數組'],
   ['CT07',4,'choice','Choose a measure for a particular purpose','按用途選擇合適的度量'],
-  ['CT08',4,'choice','Check a claim against the observations','用數據查證一項說法']
+  ['CT08',4,'choice','Check a claim against the observations','用數據查證一項說法'],
+  ['CT09',2,'number','Find the mean from displayed records','從圖表讀取記錄並求平均數'],
+  ['CT10',1,'median-candidates','Find every possible missing wait','找出所有可能的遺漏輪候時間'],
+  ['CT11',4,'mean-counterexample','Build a group with the same mean and a different median','構作平均數相同而中位數不同的另一組數據']
 ].map(([id,objective,contract,en,zh])=>({id,topic:'js-30',objective:`JS-30-${objective}`,title:dataText(en,zh),
   contract,classification:'foundation',state:'implemented-author-draft',version:1}));
 
@@ -4030,6 +4035,72 @@ function ctClaims(pick,int,shuffle){
     reasonRubric:dataText('Quote a count or an ordered position from this sample that tests the claim.','引用這個樣本中的項數或排列位置，指出說法是否成立。')};
 }
 
+function ctDisplayedMean(pick,int){
+  const scale=pick([1,10]),start=int(0,2),repeat=int(1,8),next=start+pick([1,2]);
+  const digits=[10*start,10*start+repeat,10*start+repeat,10*next+int(0,4),10*next+int(5,9),10*(next+1)+int(0,9)];
+  if(pick([true,false]))digits.push(10*next+int(1,9));
+  digits.sort((a,b)=>a-b);
+  const stem=pick([true,false]),caption=dataText('Recorded queue waits (minutes)','輪候時間記錄（分鐘）');
+  const format=v=>scale===10?(v/10).toFixed(1):String(v);
+  const rows=stem?pdStemRows(digits):centralMeasures(digits).rows.map(r=>({value:format(r.value),count:r.count}));
+  const model={kind:stem?'mean-stems':'mean-frequencies',caption,scale,rows};
+  const total=ctRatio(ctTotal(digits),scale),n=digits.length,mean=ctRatio(ctTotal(digits),scale*n);
+  const sum=stem?digits.map(format).join(' + '):rows.map(r=>`(${r.value} × ${r.count})`).join(' + ');
+  return {model,answer:mean,answerUnit:dataText('min','分鐘'),key:JSON.stringify([stem,scale,digits]),
+    prompt:dataText('Find the exact mean waiting time for all the pupils in this display. Explain how you counted the pupils.','根據圖表，求所有學生輪候時間的準確平均數，並說明怎樣點算總人數。'),
+    hint:stem?dataText('Use the key to read each stem and leaf together. Count one pupil for each leaf, including repeats.','按圖例把幹和葉合起來讀。每片葉代表一名學生，重複的葉也要逐片點算。'):
+      dataText('Each frequency tells you how many pupils had that exact wait. Count the wait once per pupil.','每行頻數表示有多少名學生的輪候時間等於該值。每名學生的時間都要計算一次。'),
+    solution:dataText(`${stem?'Each leaf represents one pupil.':'Multiply each waiting time by its frequency.'} The ${n} pupils waited ${sum} = ${total} minutes in total. The mean is ${total} ÷ ${n} = ${mean} minutes.`,
+      `${stem?'每片葉代表一名學生。':'把各輪候時間乘以相應頻數。'}${n} 名學生的輪候時間合共 ${sum} = ${total} 分鐘。平均數是 ${total} ÷ ${n} = ${mean} 分鐘。`),
+    reasonRubric:dataText('Show how the leaves or frequencies give both the total waiting time and the number of pupils.','說明如何從葉或頻數求得輪候時間總和及學生總人數。')};
+}
+
+function ctMedianTrials(known,low,high){
+  return Array.from({length:high-low+1},(_,i)=>{
+    const value=low+i,ordered=[...known,value].sort((a,b)=>a-b);
+    return {value,median:ordered[2]};
+  });
+}
+
+function ctMissingWait(pick,int,shuffle){
+  const left=int(2,8),right=left+int(2,4);
+  const values=shuffle([left-int(1,2),left,right,right+int(1,3)]);
+  const low=left-int(1,2),high=right+int(1,2),target=pick([left,int(left+1,right-1),right]);
+  const matching=ctMedianTrials(values,low,high).filter(t=>t.median===target).map(t=>t.value);
+  const join=dataText(matching.join(', '),matching.join('、'));
+  const condition=target===left?
+    dataText(`Any candidate at or below ${left} leaves ${left} in third place.`,`凡不大於 ${left} 的候選值，都使 ${left} 排在第 3 位。`):
+    target===right?dataText(`Any candidate at or above ${right} leaves ${right} in third place.`,`凡不小於 ${right} 的候選值，都使 ${right} 排在第 3 位。`):
+    dataText(`Between ${left} and ${right}, the new wait itself is third. Only ${target} gives the required median.`,`在 ${left} 與 ${right} 之間，新增的時間本身就是第 3 項，只有 ${target} 能得出指定的中位數。`);
+  return {model:{kind:'missing-wait',caption:dataText('Four recorded waits (minutes)','已記錄的四個輪候時間（分鐘）'),values,low,high,target},
+    entryContract:{type:'median-candidates',known:[...values].sort((a,b)=>a-b),low,high,target},answer:matching.join(', '),
+    key:JSON.stringify([ctSortedKey(values),low,high,target]),
+    prompt:dataText(`Four waits are known. The fifth was one of the candidate times shown. The median of all five was ${target} minutes. List every candidate that could be the missing wait, and explain your choice.`,
+      `已知四個輪候時間，第五個是所列候選值之一。五項記錄的中位數是 ${target} 分鐘。列出所有可能的第五個輪候時間，並解釋理由。`),
+    hint:dataText('Insert one candidate at a time. Sort all five waits and read the third value. Repeated times occupy separate positions.','每次加入一個候選值，把五項記錄排列後讀取第 3 項。相同的時間各佔一個位置。'),
+    solution:dataText(`The four known waits in order are ${[...values].sort((a,b)=>a-b).join(', ')}. ${condition.en} From the given list, keep ${join.en} (minutes).`,
+      `四個已知時間依次為 ${[...values].sort((a,b)=>a-b).join('、')} 分鐘。${condition.zh}名單中符合條件的輪候時間為 ${join.zh} 分鐘。`),
+    reasonRubric:dataText('Use the third ordered position to account for every candidate you include and exclude.','以排列後的第 3 項說明為何所列候選值全部可行，其他候選值則不可行。')};
+}
+
+function ctBuildCounterexample(pick,int,shuffle){
+  const count=pick([4,5]),mean=int(3,10),outer=pick([2,3,mean]),inner=int(0,outer-1),high=2*mean;
+  const offsets=count===4?[-outer,-inner,inner,outer]:[-outer,-inner,0,inner,outer];
+  const values=shuffle(offsets.map(v=>mean+v));
+  const sample=(count===4?[-1,-1,0,2]:[-1,-1,-1,1,2]).map(v=>mean+v);
+  const stats=centralMeasures(sample),ranks=stats.ranks.map(k=>stats.sorted[k-1]);
+  const middle=count===4?dataText(`The two middle values give (${ranks.join(' + ')}) ÷ 2 = ${stats.median} minutes.`,`中間兩項的平均數為 (${ranks.join(' + ')}) ÷ 2 = ${stats.median} 分鐘。`):
+    dataText(`The third wait is ${stats.median} minutes.`,`第 3 項是 ${stats.median} 分鐘。`);
+  return {model:{kind:'counterexample',caption:dataText('First group’s waits (minutes)','第一組的輪候時間（分鐘）'),values},
+    entryContract:{type:'mean-counterexample',count,mean,high},answer:sample.join(', '),key:count+':'+mean,
+    prompt:dataText(`The first group’s mean wait is ${mean} minutes. A pupil says any group with that mean must have the same median. Disprove the claim. Give ${count} whole-number waits from 0 to ${high} minutes for a second group. Keep the mean and change the median. Explain how your records do this.`,
+      `第一組的平均輪候時間是 ${mean} 分鐘。一名學生認為平均數相同的組別，中位數也一定相同。請舉一個反例。為第二組寫出 ${count} 個介乎 0 至 ${high} 分鐘（包括兩端）的整數輪候時間，使平均數相同而中位數不同，並解釋理由。`),
+    hint:dataText(`The second group needs a total of ${count} × ${mean} minutes. Change which values occupy the middle, then balance the total using the other waits.`,`第二組的輪候時間總和須為 ${count} × ${mean} 分鐘。先改變中間位置的數值，再利用其他時間調整總和。`),
+    solution:dataText(`One possible second group is ${sample.join(', ')} minutes. Both groups total ${stats.sum} minutes, so both means are ${mean} minutes. The first median is ${mean} minutes. ${middle.en} Other groups can work too.`,
+      `第二組的一個可行例子是 ${sample.join('、')} 分鐘。兩組的時間總和都是 ${stats.sum} 分鐘，因此平均數同為 ${mean} 分鐘。第一組的中位數是 ${mean} 分鐘。第二組中，${middle.zh}其他符合條件的組別也可接受。`),
+    reasonRubric:dataText('Show how each group gives the same total. Use the middle of each ordered group to explain how their medians differ.','說明兩組各自的總和為何相同。把兩組數據依次排列，利用中間位置解釋中位數為何不同。')};
+}
+
 function generateCentral(id,seed,version=1){
   const family=centralFamilies.find(f=>f.id===id);
   if(!family||version!==1||typeof seed!=='string'||seed.length>80)throw Error('Central tendency question version unavailable.');
@@ -4041,22 +4112,32 @@ function generateCentral(id,seed,version=1){
   else if(id==='CT05')task=ctModes(pick,int,shuffle);
   else if(id==='CT06')task=ctClassConcept(int);
   else if(id==='CT07')task=ctPurpose(pick,int,shuffle);
-  else task=ctClaims(pick,int,shuffle);
-  const {key,modes,...q}=task;
+  else if(id==='CT08')task=ctClaims(pick,int,shuffle);
+  else if(id==='CT09')task=ctDisplayedMean(pick,int);
+  else if(id==='CT10')task=ctMissingWait(pick,int,shuffle);
+  else task=ctBuildCounterexample(pick,int,shuffle);
+  const {key,modes,entryContract,...q}=task;
   if(q.options)shuffle(q.options);
-  const contract=family.contract==='mode-list'?{type:'mode-list',modes}:family.contract==='number'?{type:'number',form:'number-literal',answer:q.answer}:{type:'choice',answer:q.answer};
+  const contract=entryContract ?? (family.contract==='mode-list'?{type:'mode-list',modes}:family.contract==='number'?{type:'number',form:'number-literal',answer:q.answer}:{type:'choice',answer:q.answer});
   return {id,seed,version,objective:family.objective,classification:'foundation',resourceState:'author-draft',contract,manualReason:true,
     marks:2,lines:2,math:'',diagram:{type:'central-data'},exposureKey:id+':'+key,...q};
 }
 
-function ctModeEntry(input){
+function ctIntegerEntries(input,maxEntries){
   const raw=String(input??'').trim();
   if(!raw)return {status:'empty'};
-  if(/^(?:none|no mode|∅|沒有眾數|無眾數|無|沒有)$/iu.test(raw))return {values:[]};
   if(raw.length>100||!/^[\d０-９+＋−－.．,，、;；\s-]+$/u.test(raw))return {status:'invalid'};
   const parts=raw.normalize('NFKC').replace(/−/g,'-').split(/[,;、]/).map(s=>s.trim());
-  if(parts.length>8||parts.some(s=>!/^[+-]?\d{1,4}(?:\.0{1,4})?$/.test(s)))return {status:'invalid'};
-  const values=parts.map(Number);
+  if(parts.length>maxEntries||parts.some(s=>!/^[+-]?\d{1,4}(?:\.0{1,4})?$/.test(s)))return {status:'invalid'};
+  return {values:parts.map(Number)};
+}
+
+function ctModeEntry(input){
+  const raw=String(input??'').trim();
+  if(/^(?:none|no mode|∅|沒有眾數|無眾數|無|沒有)$/iu.test(raw))return {values:[]};
+  const entry=ctIntegerEntries(raw,8);
+  if(entry.status)return entry;
+  const {values}=entry;
   if(new Set(values).size!==values.length)return {status:'duplicate'};
   return {values:values.sort((a,b)=>a-b)};
 }
@@ -4070,6 +4151,34 @@ function markCentralModes(contract,input,lang='en'){
     return {status:entry.status==='empty'?'empty':'invalid',message:messages[entry.status][lang]};
   }
   return {status:contract.modes.length===entry.values.length&&contract.modes.every((v,i)=>v===entry.values[i])?'correct':'incorrect'};
+}
+
+function markCentralWaits(contract,input,lang='en'){
+  const z=lang==='zh';
+  const reply=(status,en,zh)=>({status,message:z?zh:en});
+  const entry=ctIntegerEntries(input,12);
+  if(entry.status==='empty')return reply('empty','Enter the waiting times in minutes.','請輸入輪候時間（分鐘）。');
+  if(entry.status)return reply('invalid','Enter whole numbers separated by commas.','請輸入整數，並用逗號分隔。');
+  const {values}=entry;
+  if(contract.type==='median-candidates'){
+    const {known,low,high,target}=contract;
+    if(new Set(values).size!==values.length)return reply('invalid','List each candidate once.','每個候選值只須列出一次。');
+    if(values.some(v=>v<low||v>high))return reply('incorrect','Choose from the displayed candidate times.','請從所列的候選時間中選取。');
+    const trials=ctMedianTrials(known,low,high);
+    for(const value of values){
+      const {median}=trials[value-low];
+      if(median!==target)return reply('incorrect',`With ${value} minutes added, the third wait is ${median} minutes. Compare it with the reported median.`,`加入 ${value} 分鐘後，第 3 項為 ${median} 分鐘。請與所報的中位數比較。`);
+    }
+    if(values.length!==trials.filter(t=>t.median===target).length)return reply('incorrect','Every time you listed works. Try the remaining candidates as well.','你列出的時間都符合條件。請再試其餘候選值。');
+    return reply('correct','You found every candidate that gives the reported median.','你找出了所有符合所報中位數的候選值。');
+  }
+  const {count,mean,high}=contract;
+  if(values.length!==count)return reply('invalid',`Enter one wait for each of the ${count} pupils.`,`請為 ${count} 名學生各填一個輪候時間。`);
+  if(values.some(v=>v<0||v>high))return reply('incorrect',`Use whole minutes from 0 to ${high} inclusive.`,`請填寫 0 至 ${high} 分鐘（包括兩端）的整數。`);
+  const stats=centralMeasures(values);
+  if(stats.sum!==count*mean)return reply('incorrect',`Your waits total ${stats.sum} minutes. For a mean of ${mean}, the total needs to be ${count*mean} minutes.`,`你的時間總和是 ${stats.sum} 分鐘。要使平均數為 ${mean}，總和須為 ${count*mean} 分鐘。`);
+  if(Number(stats.median)===mean)return reply('incorrect',`Your mean is ${mean} minutes. The median is also ${mean}. Change the middle while keeping the total.`,`你的平均數是 ${mean} 分鐘，中位數也是 ${mean} 分鐘。請在保持總和的同時改變中間的數值。`);
+  return reply('correct',`Your group has mean ${mean} minutes and median ${stats.median} minutes. The first group’s median was ${mean} minutes.`,`你這組的平均數是 ${mean} 分鐘，中位數是 ${stats.median} 分鐘。第一組的中位數是 ${mean} 分鐘。`);
 }
 
 function centralFeedback(q,input){
@@ -5897,9 +6006,11 @@ function recordedOrganisationExamples(studied) {
 // src/lessons/central-tendency.mjs
 
 
+const centralUnitTitle=dataText('Measures of central tendency','集中趨勢的度量');
+
 const centralLessons=[
   {
-    id:'CT-L1',classification:'foundation',families:['CT01','CT02'],
+    id:'CT-L1',classification:'foundation',studyVersion:2,families:['CT01','CT02','CT09'],
     title:dataText('The mean as a fair share','平均數與平均分配'),
     intro:dataText('What would each person get if the total were shared equally? Use that idea in both directions.','若把總量平均分配，每人會分得多少？利用這個想法求平均數，也可以反過來求總量。'),
     think:dataText('Four pupils have 0, 2, 3 and 7 stickers. How many would each receive if they pooled them and shared equally? Does the pupil with no stickers count?','四名學生分別有 0、2、3 和 7 張貼紙。若把貼紙集中再平均分配，每人有多少張？原先沒有貼紙的學生算不算在內？'),
@@ -5907,10 +6018,11 @@ const centralLessons=[
     steps:[
       dataText('Add the recorded values, keeping their units and signs. Divide by the number of observations. An average need not occur in the original list.', '把記錄值相加，留意單位和正負號，再除以記錄項數。算出的平均數可以與原來的每一項都不同。'),
       dataText('Keep the exact share. For example, three pupils borrowed 7 books altogether. The mean is 7/3 books per pupil. No one needs to have borrowed part of a book.', '保留準確值。例如三名學生合共借了 7 本書，每人平均借閱 7/3 本。即使各人借閱的書本數目都是整數，也可以有這個平均數。'),
-      dataText('To work backwards, multiply the mean by the number of observations. Subtract the sum of the known entries to recover one missing value.', '反過來，把平均數乘以記錄項數可得總和。從總和減去已知各項的總和，就可找出一個遺漏值。')
-    ],examples:[['CT01',0],['CT01',1],['CT02',1]]
+      dataText('To work backwards, multiply the mean by the number of observations. Subtract the sum of the known entries to recover one missing value.', '反過來，把平均數乘以記錄項數可得總和。從總和減去已知各項的總和，就可找出一個遺漏值。'),
+      dataText('Use the stem-and-leaf key to read each wait. A repeated leaf represents another pupil. In an ungrouped frequency table, multiply each wait by its frequency, add the products and divide by the total frequency.','按幹葉圖的圖例讀取各個時間。每片重複的葉都代表另一名學生。使用不分組頻數表時，把各時間乘以相應頻數，把乘積相加，再除以總頻數。')
+    ],examples:[['CT01',0],['CT01',1],['CT02',1]],addedExamples:[['CT09',7],['CT09',6]]
   },{
-    id:'CT-L2',classification:'foundation',families:['CT03','CT04'],
+    id:'CT-L2',classification:'foundation',studyVersion:2,families:['CT03','CT04','CT10'],
     title:dataText('Locate the median','找出中位數的位置'),
     intro:dataText('Find the centre of an ordered list, including when a frequency table stands for many observations.','找出一列有序數據的中間位置，並從頻數表讀出該位置的數值。'),
     think:dataText('Five journeys took 12, 3, 20, 4 and 6 minutes. The third entry in the notebook is 20. Is that the median?', '五次車程分別用了 12、3、20、4 和 6 分鐘。記錄簿上第三項是 20，中位數就是 20 嗎？'),
@@ -5918,8 +6030,9 @@ const centralLessons=[
     steps:[
       dataText('Arrange the individual values from smallest to largest, retaining repetitions. With an odd number of records, take the value at position (n + 1)/2, counting from 1.', '把各項由小至大排列，重複值要保留。項數 n 是奇數時，從第 1 項開始數，取第 (n + 1)/2 項。'),
       dataText('For an even number of records, locate positions n/2 and n/2 + 1. Average the two values there. For 2, 4, 7, 10 the median is (4 + 7) ÷ 2 = 5.5.', '項數是偶數時，找出第 n/2 和第 n/2 + 1 項，取兩個數值的平均數。例如 2、4、7、10 的中位數是 (4 + 7) ÷ 2 = 5.5。'),
-      dataText('In an ungrouped frequency table, one row gives one exact value. If its frequency is 3, it occupies three positions. Add frequencies as you move down the rows to locate the middle.', '在不分組頻數表中，每行代表一個確實的數值。頻數為 3 的一行佔三個位置。把各行頻數順序累加，找出中間位置所屬的一行。')
-    ],examples:[['CT03',5],['CT03',0],['CT04',5]]
+      dataText('In an ungrouped frequency table, one row gives one exact value. If its frequency is 3, it occupies three positions. Add frequencies as you move down the rows to locate the middle.', '在不分組頻數表中，每行代表一個確實的數值。頻數為 3 的一行佔三個位置。把各行頻數順序累加，找出中間位置所屬的一行。'),
+      dataText('When one wait is missing, insert each proposed time and sort again. Several candidates can leave the same value in the middle. Check the entire list before giving your answer.','當一項記錄遺漏，逐一填入候選時間並重新排列。不同候選值可以使同一數值居中。作答前要檢查全部候選值。')
+    ],examples:[['CT03',5],['CT03',0],['CT04',5]],addedExamples:[['CT10',0]]
   },{
     id:'CT-L3',classification:'foundation',families:['CT05','CT06'],
     title:dataText('Read a mode or a modal class','解讀眾數和眾數組'),
@@ -5932,7 +6045,7 @@ const centralLessons=[
       dataText('A reported modal class is an interval with the greatest frequency. If it covers journeys from 10 to 14 whole minutes, it tells you about that whole interval. You still need individual times to identify an exact mode.', '已知的眾數組是頻數最高的組別。例如該組涵蓋 10 至 14 整分鐘的車程，它描述的是整個區間。要判斷確實的眾數，仍須有各程的個別時間。')
     ],examples:[['CT05',2],['CT05',1],['CT06',0]]
   },{
-    id:'CT-L4',classification:'foundation',families:['CT07','CT08'],
+    id:'CT-L4',classification:'foundation',studyVersion:2,families:['CT07','CT08','CT11'],
     title:dataText('Which average supports the claim?','哪個度量支持這項說法？'),
     intro:dataText('Choose the measure that answers the question, then test what a report says about the sample.', '按問題選取合適的度量，再用樣本查證報告中的說法。'),
     think:dataText('A shop sold 5 small, 6 medium and 5 large shirts. Its sign says “Most buyers chose medium”. What do “most popular” and “more than half” mean here?', '一間店售出 5 件細碼、6 件中碼及 5 件大碼上衣。店內的告示寫着「過半數買家選中碼」。這裏的「最受歡迎」和「過半數」各是甚麼意思？'),
@@ -5940,17 +6053,23 @@ const centralLessons=[
     steps:[
       dataText('Use the mean for an equal share, the median for the middle of ordered observations, and the mode for the most common choice. Give the purpose and the unit when you report a value.', '求平均分配的份量可用平均數，求排列後的中間數值可用中位數，求最常見的選項可用眾數。報告時說明用途和單位。'),
       dataText('An exceptionally long wait can raise the mean while the middle position keeps the same value. If a changed observation crosses the middle of a list, the median can also move. Try both changes below.', '一次特別長的輪候可以拉高平均數，而中間位置的數值仍然相同。如果改動後的數值跨過中間位置，中位數也可能改變。試試以下兩種情況。'),
-      dataText('Support claims about a majority with counts. With repeated middle values, fewer than half may be strictly below the median. A modal value or interval can lead by just one observation.', '用實際項數查證有關「過半數」的說法。若中間的數值重複出現，嚴格小於中位數的項數可以少於一半。眾數或眾數組的頻數也可能只領先一項。')
-    ],examples:[['CT07',2],['CT08',6],['CT08',2]]
+      dataText('Support claims about a majority with counts. With repeated middle values, fewer than half may be strictly below the median. A modal value or interval can lead by just one observation.', '用實際項數查證有關「過半數」的說法。若中間的數值重複出現，嚴格小於中位數的項數可以少於一半。眾數或眾數組的頻數也可能只領先一項。'),
+      dataText('To test a claim about every group with the same mean, keep the number of pupils and the total waiting time fixed. Can you rearrange the minutes among pupils so the middle changes? One such group disproves the claim.','要查證有關所有相同平均數組別的說法，保持學生人數和輪候時間總和不變。你能重新分配時間，使排列後的中間數值改變嗎？一個這樣的組別就足以推翻該說法。')
+    ],examples:[['CT07',2],['CT08',6],['CT08',2]],addedExamples:[['CT11',0]]
   }
 ];
 
-function centralLessonExamples(lesson){
-  return lesson.examples.map(([id,n])=>generateCentral(id,`lesson-${id}-${n}`));
+function centralLessonExamples(lesson,version=lesson.studyVersion || 1){
+  const examples=version===1?lesson.examples:lesson.examples.concat(lesson.addedExamples || []);
+  return examples.map(([id,n])=>generateCentral(id,`lesson-${id}-${n}`));
 }
 
 function recordedCentralExamples(studied){
-  return centralLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(centralLessonExamples);
+  return centralLessons.flatMap(lesson=>{
+    const prefix='lesson:'+lesson.id+':v';
+    if(lesson.studyVersion&&studied.includes(prefix+lesson.studyVersion))return centralLessonExamples(lesson);
+    return studied.includes(prefix+'1')?centralLessonExamples(lesson,1):[];
+  });
 }
 
 // src/lessons/measurement.mjs
@@ -6752,6 +6871,7 @@ function groupingExplorer(lang,width) {
 // src/renderers/central-tendency.mjs
 
 
+
 function ctRecordStrip(values,caption,lang,{ranks=[],missing,worked=false}={}){
   const z=lang==='zh';
   const cells=values.map((v,i)=>{
@@ -6788,15 +6908,59 @@ function centralWorked(q,lang){
     const {rows}=centralMeasures(q.model.values);
     return ctFrequencyTable({kind:'values',caption:{en:'Frequency of each value',zh:'各記錄值的頻數'},rows},lang);
   }
+  if(q.id==='CT09'){
+    const m=q.model;
+    const values=m.kind==='mean-stems'?m.rows.flatMap(r=>r.leaves.map(leaf=>(10*r.stem+leaf)/m.scale)):
+      m.rows.flatMap(r=>Array(r.count).fill(r.value));
+    return ctRecordStrip(values,z?'逐項排列的輪候時間（分鐘）':'Individual waits in order (minutes)',lang);
+  }
+  if(q.id==='CT10'){
+    const {values,low,high,target}=q.model;
+    const rows=ctMedianTrials(values,low,high).map(t=>`<tr><th scope="row">${t.value}</th><td>${t.median}</td><td>${t.median===target?(z?'是':'Yes'):(z?'否':'No')}</td></tr>`);
+    return `<table class="od-table ct-table" data-ct="trials"><caption>${z?'逐一檢查候選值':'Check each candidate'}</caption><thead><tr><th scope="col">${z?'候選時間（分鐘）':'Candidate (min)'}</th><th scope="col">${z?'中位數（分鐘）':'Median (min)'}</th><th scope="col">${z?'符合所報的中位數？':'Gives the reported median?'}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  }
+  if(q.id==='CT11'){
+    const first=centralMeasures(q.model.values),second=centralMeasures(q.answer.split(',').map(Number));
+    return ctRecordStrip(first.sorted,z?'第一組依次排列（分鐘）':'First group in order (minutes)',lang,first)+
+      ctRecordStrip(second.sorted,z?'第二組的一個可行例子，依次排列（分鐘）':'One possible second group in order (minutes)',lang,second);
+  }
   return '';
 }
 
 function centralDiagram(q,lang='en',worked=false){
   const m=q.model;
-  const data=m.kind==='raw'?ctRecordStrip(m.values,m.caption[lang],lang,{missing:q.answer,worked}):
-    ctFrequencyTable(m,lang,worked&&q.id==='CT04');
+  const z=lang==='zh';
+  let data;
+  if(m.kind==='mean-stems'){
+    const {stem,leaves}=m.rows[0],leaf=leaves.find(v=>v>0);
+    const value=((stem*10+leaf)/m.scale).toFixed(m.scale===10?1:0);
+    const key=z?`圖例　${stem} | ${leaf} 代表 ${value} 分鐘`:`Key　${stem} | ${leaf} represents ${value} ${Number(value)===1?'minute':'minutes'}`;
+    data=stemLeafDiagram(m.rows,lang,m.caption[lang],key);
+  }else if(m.values){
+    data=ctRecordStrip(m.values,m.caption[lang],lang,{missing:q.answer,worked});
+    if(m.kind==='missing-wait')data+=ctRecordStrip(Array.from({length:m.high-m.low+1},(_,i)=>m.low+i),z?'候選輪候時間（分鐘）':'Candidate waits (minutes)',lang);
+  }else data=ctFrequencyTable(m,lang,worked&&q.id==='CT04');
   const detail=worked&&q.id!=='CT04'?centralWorked(q,lang):'';
   return `<div class="ct-material" data-phase="${worked?'worked':'question'}">${data}${detail}</div>`;
+}
+
+const ctFourWaits=[2,4,7,9];
+const ctCandidateChoices=[3,4,5,6,7,8];
+
+function ctCandidateResult(value,lang){
+  if(!ctCandidateChoices.includes(value))throw Error('Unknown candidate wait.');
+  const z=lang==='zh',stats=centralMeasures([...ctFourWaits,value]);
+  return ctRecordStrip(stats.sorted,z?'五項輪候時間依次排列（分鐘）':'Five waits in order (minutes)',lang,stats)+
+    `<p>${z?`第 3 項是 ${stats.median} 分鐘。`:`The third wait is ${stats.median} minutes.`}</p>`;
+}
+
+function ctCandidateExplorer(lang,value=5){
+  const z=lang==='zh';
+  return `<section class="panel ct-explorer"><h2>${z?'哪些第五項能使中位數為 4 分鐘？':'Which fifth waits give a median of 4 minutes?'}</h2>
+    ${ctRecordStrip(ctFourWaits,z?'已知四項輪候時間（分鐘）':'Four known waits (minutes)',lang)}
+    <label for="ct-candidate">${z?'選擇第五個輪候時間':'Choose the fifth wait'}</label>
+    <select id="ct-candidate">${ctCandidateChoices.map(n=>`<option value="${n}"${n===value?' selected':''}>${n} ${z?'分鐘':'min'}</option>`).join('')}</select>
+    <div id="ct-candidate-result" aria-live="polite">${ctCandidateResult(value,lang)}</div></section>`;
 }
 
 const ctOriginalWaits=[2,3,4,4,7];
@@ -6985,6 +7149,11 @@ function pdRawTimes(m,lang){
 function pdStems(m,lang,blank=false){
   const z=lang==='zh',rows=pdStemRows(m.values),title=z?'車程時間（分鐘）':'Journey times (minutes)';
   const key=blank?(z?'圖例 ____________________':'Key ____________________'):(z?'圖例　2 | 4 代表 24 分鐘':'Key　2 | 4 represents 24 minutes');
+  return stemLeafDiagram(rows,lang,title,key,blank);
+}
+
+function stemLeafDiagram(rows,lang,title,key,blank=false){
+  const z=lang==='zh';
   return `<figure class="pd-figure"><table class="pd-stems" data-chart="${blank?'stem-frame':'stem'}"><caption>${blank?(z?'為幹葉圖加上標題':'Add a title to your diagram'):title}</caption>
     <thead><tr><th scope="col">${z?'幹':'Stem'}</th><th scope="col">${z?'葉':'Leaves'}</th></tr></thead>
     <tbody>${rows.map(r=>`<tr><th scope="row">${r.stem}</th><td>${blank?'':r.leaves.join('　')}</td></tr>`).join('')}</tbody></table><figcaption>${key}</figcaption></figure>`;
@@ -7409,7 +7578,7 @@ function markingGuide(item,lang='en'){
  }
  if(q.contract.type==='manual')return (zh?`全題 ${m} 分需人工評閱。`:m===1?'The single mark requires manual review. ':`All ${marks(m)} require manual review. `)+guidance;
  if(q.manualReason||guidance){
-  const answer=q.contract.type==='linked-ratio'?(zh?'最簡整數比':'Simplest ratio'):q.contract.type==='mode-list'?(zh?'所有眾數':'All modes'):q.contract.type==='class-plan'?(zh?'組距及各組頻數':'Class width and row frequencies'):q.contract.type==='frequency-table'?(zh?'各行頻數':'Row frequencies'):q.contract.type==='ordered-pair'?(zh?'序偶':'Ordered pair'):q.contract.type==='linear-inequality'?(zh?'實數不等式':'Real inequality'):zh?(q.options?'選項':'數值'):(q.options?'Selection':'Final value');
+  const answer=q.contract.type==='linked-ratio'?(zh?'最簡整數比':'Simplest ratio'):q.contract.type==='median-candidates'?(zh?'所有可行的時間':'All possible waits'):q.contract.type==='mean-counterexample'?(zh?'反例數據':'Counterexample records'):q.contract.type==='mode-list'?(zh?'所有眾數':'All modes'):q.contract.type==='class-plan'?(zh?'組距及各組頻數':'Class width and row frequencies'):q.contract.type==='frequency-table'?(zh?'各行頻數':'Row frequencies'):q.contract.type==='ordered-pair'?(zh?'序偶':'Ordered pair'):q.contract.type==='linear-inequality'?(zh?'實數不等式':'Real inequality'):zh?(q.options?'選項':'數值'):(q.options?'Selection':'Final value');
   if(m===1)return zh?`${answer}：1 分。書面理由仍需人工評閱；本題未另設理由分。${guidance}`:`${answer}: 1 mark. The written reason still requires manual review; no separate reason mark is allocated. ${guidance}`;
   return zh?`${answer}：${Math.ceil(m/2)} 分；理由：${Math.floor(m/2)} 分（人工評閱）。${guidance}`:`${answer}: ${marks(Math.ceil(m/2))}; reason: ${marks(Math.floor(m/2))} (manual review). ${guidance}`;
  }
@@ -8087,7 +8256,7 @@ function organisationLessonView(lesson,lang,width=3){
 
 
 const centralTopic={
-  route:'central-tendency',unit:30,title:dataText('Measures of central tendency','集中趨勢的度量'),
+  route:'central-tendency',unit:30,title:centralUnitTitle,
   intro:dataText('Five pupils wait for lunch. Which number gives the middle wait when the five waiting times are put in order? Which measures the average wait per pupil? Choose a measure that answers the question.','五名學生輪候午膳。把五人的輪候時間依次排列，哪個數值居中？哪個數值反映每人的平均輪候時間？按問題選擇合適的度量。'),
   stepsTitle:dataText('Work through the data','用數據逐步推算'),lessons:centralLessons,examples:centralLessonExamples,worked:centralWorked
 };
@@ -8096,8 +8265,9 @@ function centralHub(lang,studied=[]){
   return topicLessonHub(centralTopic,lang,studied);
 }
 
-function centralLessonView(lesson,lang,lastWait=7){
-  return topicLessonView(centralTopic,lesson,lang,lesson.id==='CT-L4'?centralExplorer(lang,lastWait):'');
+function centralLessonView(lesson,lang,lastWait=7,candidate=5){
+  const activity=lesson.id==='CT-L2'?ctCandidateExplorer(lang,candidate):lesson.id==='CT-L4'?centralExplorer(lang,lastWait):'';
+  return topicLessonView(centralTopic,lesson,lang,activity);
 }
 
 // src/app/measurement-views.mjs
@@ -8237,7 +8407,7 @@ function paginate(spec,key=false){
 function renderPaper(spec,fingerprint,key=false){
  const explainChoices=spec.items.some(({question})=>question.options&&question.manualReason);
  const zh=spec.lang==='zh',pages=paginate(spec,key),pilot=spec.items.some(i=>i.question.resourceState==='author-draft');
- return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD')||q.id.startsWith('PD'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
+ return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD')||q.id.startsWith('PD')||q.id.startsWith('CT'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
 }
 function printableDocument(spec,fingerprint,key){return `<!doctype html><html lang="${spec.lang==='zh'?'zh-Hant':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(spec.title)} - ${key?'Solutions':'Paper'}</title><style>${paperCSS}</style><div class="print-action"><button onclick="window.print()">Print / Save as PDF · 列印 / 儲存為 PDF</button></div>${renderPaper(spec,fingerprint,key)}</html>`;}
 
@@ -8512,7 +8682,7 @@ let lang=new URL(location.href).searchParams.get('lang')==='zh'?'zh':'en';
 let polygonTurn=45;
 let coordinateMirror=-1;
 let groupingWidth=3;
-let centralWait=7;
+let centralWait=7,centralCandidate=5;
 let basicFirstDivisor=2;
 let signedStudyPoint='';
 const inquirySettings={'IQ-L1':1,'IQ-L2':1,'IQ-L3':6};
@@ -8620,10 +8790,10 @@ function learnView(id){
 function reasonReviewText(r){return r.manualReview==='self'&&r.reason.trim()?t('Reasoning: self-reviewed, not teacher-verified.','理由：已自行評閱，並未經教師核實。'):t('Your written reason still needs review.','書面理由仍需評閱。');}
 function feedbackHTML(result,q,r){
  if(!result)return '';
- if(['linked-ratio','prime-product','mode-list','frequency-table','class-plan','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type))result={...result,...markAnswer(q.contract,result.input??r.input,lang)};
+ if(['linked-ratio','prime-product','mode-list','median-candidates','mean-counterexample','frequency-table','class-plan','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type))result={...result,...markAnswer(q.contract,result.input??r.input,lang)};
  const words={correct:t('Correct answer','答案正確'),incorrect:t('Try another approach','再試一個方法'),'wrong-form':q.contract.type==='linked-ratio'?t('Reduce all three terms','請將三項一同約簡'):q.contract.type==='prime-product'?t('Complete the prime factorisation','完成質因數分解'):q.contract.type==='scientific-notation'?t('Right value; use the requested form','數值正確；請按要求改寫'):q.contract.type==='index-monomial'?t('Equivalent expression; use collected positive indices','算式等價；請合併因式並用正整數指數'):q.contract.type==='linear-inequality'?t('Equivalent values — isolate x','範圍相同，請把 x 獨立放在一邊'):q.contract.type==='quadratic-surd'?t('Equivalent value — simplify the form','數值相等，請化簡形式'):q.contract.type==='number'?t('Give a final number or fraction','請填寫最終數值或分數'):t('Equivalent value — expand the brackets','數值等價；請展開括號'),invalid:t('Check the input','檢查輸入'),unsupported:t('This input needs another form','請使用支援的輸入形式'),empty:t('Enter your answer','請輸入答案'),manual:t('Ready for review','待評閱')};
  const explanations={manual:t('Recorded for model/rubric review. This response has not been automatically judged correct or incorrect.','已記錄，待按參考例子及評準評閱；系統並未自動判定此作答正確或錯誤。'),correct:t('Your final answer matches.','你的最終答案相符。'),incorrect:t('Check the signs, operations and question conditions.','請檢查正負號、運算及題目條件。'),'wrong-form':q.contract.type==='linked-ratio'?t('Reduce all three terms','請將三項一同約簡'):q.contract.type==='prime-product'?t('Complete the prime factorisation','完成質因數分解'):q.contract.type==='scientific-notation'?t('Right value; use the requested form','數值正確；請按要求改寫'):q.contract.type==='index-monomial'?t('Equivalent expression; use collected positive indices','算式等價；請合併因式並用正整數指數'):q.contract.type==='linear-inequality'?t('Equivalent values — isolate x','範圍相同，請把 x 獨立放在一邊'):q.contract.type==='quadratic-surd'?t('Equivalent value — simplify the form','數值相等，請化簡形式'):q.contract.type==='number'?t('The calculation has the right value. Work it out and enter a final number or fraction.','此算式的值相符。請完成計算，並輸入最終數值或分數。'):t('Your expression is equivalent, but the question asks for an expanded expression.','你的代數式等價，但題目要求展開形式。'),invalid:t('Use a number, fraction or the supported expression notation.','請使用數、分數或支援的代數式格式。'),unsupported:t('Supported here: numbers, fractions, x, +, −, ×, /, brackets and powers 0–2. Variable denominators are not supported.','目前支援數、分數、x、+、−、×、/、括號及 0–2 次方；不支援含變量的分母。'),empty:t('Add an answer before checking.','請先輸入答案，再檢查。')};
- return `<div class="feedback ${result.status==='correct'?'success':'attention'}" role="status" tabindex="-1"><strong>${words[result.status]||words.invalid}</strong><p>${esc(['linked-ratio','prime-product','mode-list','frequency-table','class-plan','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type)&&result.message?result.message:result.status==='wrong-form'&&Number.isInteger(q.contract.decimalPlaces)?estimationFeedback(q,r.input)?.[lang]:result.status==='incorrect'?(presentationFeedback(q,r.input)?.[lang]||measurementFeedback(q,r.input)?.[lang]||centralFeedback(q,r.input)?.[lang]||organisationFeedback(q,r.input)?.[lang]||coordinateFeedback(q,r.input)?.[lang]||polygonFeedback(q,r.input)?.[lang]||rationalFeedback(q,r.input)?.[lang]||estimationFeedback(q,r.input)?.[lang]||ratioFeedback(q,r.input)?.[lang]||percentageFeedback(q,r.input)?.[lang]||basicFeedback(q,r.input)?.[lang]||signedFeedback(q,r.input)?.[lang]||explanations.incorrect):(explanations[result.status]||''))}</p></div>`;
+ return `<div class="feedback ${result.status==='correct'?'success':'attention'}" role="status" tabindex="-1"><strong>${words[result.status]||words.invalid}</strong><p>${esc(['linked-ratio','prime-product','mode-list','median-candidates','mean-counterexample','frequency-table','class-plan','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type)&&result.message?result.message:result.status==='wrong-form'&&Number.isInteger(q.contract.decimalPlaces)?estimationFeedback(q,r.input)?.[lang]:result.status==='incorrect'?(presentationFeedback(q,r.input)?.[lang]||measurementFeedback(q,r.input)?.[lang]||centralFeedback(q,r.input)?.[lang]||organisationFeedback(q,r.input)?.[lang]||coordinateFeedback(q,r.input)?.[lang]||polygonFeedback(q,r.input)?.[lang]||rationalFeedback(q,r.input)?.[lang]||estimationFeedback(q,r.input)?.[lang]||ratioFeedback(q,r.input)?.[lang]||percentageFeedback(q,r.input)?.[lang]||basicFeedback(q,r.input)?.[lang]||signedFeedback(q,r.input)?.[lang]||explanations.incorrect):(explanations[result.status]||''))}</p></div>`;
 }
 function scientificFields(raw,help){
  const parts=splitSciDraft(raw),[coeff,exp]=parts||['',''];
@@ -8641,13 +8811,15 @@ function sessionView(s){
  const radix=q.contract.type==='radix-integer';
  const pairEntry=q.contract.type==='ordered-pair', plotting=q.id==='RC02'||q.id==='RC09';
  const modeList=q.contract.type==='mode-list';
+ const waitList=['median-candidates','mean-counterexample'].includes(q.contract.type);
  const investigation=q.diagram?.type==='inquiry';
  const primeProduct=q.contract.type==='prime-product';
  const linkedRatio=q.contract.type==='linked-ratio';
- const help=linkedRatio?t('Enter three positive whole numbers separated by colons, for example 2:3:4.','請用冒號分隔三個正整數，例如 2:3:4。'):primeProduct?t('Use × or * between factors and ^ or raised digits for powers. Enter the product only.','用 × 或 * 分隔因數，以 ^ 或上標數字表示乘方。只須輸入乘積。'):investigation?t('Record your conjecture or conclusion here. In the investigation notes, describe your method, cases, reasoning and any limits. A teacher reviews the whole report.','在此寫下猜想或結論。在下方的研究記錄說明方法、例子、理據及限制，整份報告由教師評閱。'):q.contract.unit==='percent'?t('Enter the percentage as an exact number. The % sign is optional.','請以準確的數值輸入百分數，可加上 % 號。'):modeList?t('List every mode, separated by commas, or select No mode (∅).','列出所有眾數，以逗號分隔，或選「沒有眾數」（∅）。'):pairEntry?t('Enter the horizontal coordinate first, then the vertical coordinate, for example (−3, 2).','先輸入橫坐標，再輸入縱坐標，例如 (−3, 2)。'):radix?(q.contract.outputBase===16?t('Use 0–9 and A–F. Lowercase letters are accepted. Enter only the digits, without a prefix.','可用 0 至 9 及 A 至 F，大小寫皆可。只輸入數字與字母，不用加前綴。'):q.contract.outputBase===2?t('Use only 0 and 1. Enter the digits, without a base label.','只可用 0 和 1。只輸入數字，不用標示進制。'):t('Enter ordinary whole-number digits, without a base label.','只輸入十進數的數字，不用標示進制。')):sciFields?t('Use a coefficient from 1 up to, but not including, 10 and a whole-number exponent. In the single field, use 4.2 × 10^-3 or 4.2*10^-3. E notation is not used.','系數須大於或等於 1 而小於 10，指數須為整數。使用單一欄位時，可輸入 4.2 × 10^-3 或 4.2*10^-3；本課不使用 E 記法。'):scientific?t('Use ordinary decimal digits and a decimal point if needed. Do not round or use a power of 10.','請用普通十進數書寫，需要時加小數點。不要捨入，也不要用 10 的次方。'):indexEntry?t('Use a and b, ^ for integer indices, and brackets for a compound denominator. Give each variable once, using positive indices. For example, b^2/(2*a^3).','使用 a、b 及 ^ 表示整數指數；分母含多個因式時加上括號。合併同一變量，只用正整數指數，例如 b^2/(2*a^3)。'):inequality?t('Enter all real x as an inequality, for example x >= -3/2 or -3/2 <= x. Isolate x and use an exact number or fraction. Draw on paper and keep the sketch separately.','請輸入所有符合條件的實數 x，例如 x >= -3/2 或 -3/2 <= x。把 x 獨立放在一邊，使用準確數值或分數；繪圖請在紙上另行保存。'):(q.id==='RI09'||(manual&&q.id.startsWith('PG')))?t('Draw on paper and keep the drawing separately. Enter a short summary here and the construction steps/justification below. The whole activity requires manual review.','請在紙上繪圖並另行保存；在此填寫摘要，在下方記錄構作步驟及論證。整項活動均須人手評閱。'):surd?t('Use sqrt(2), 2*sqrt(3), sqrt(3)/2 or sqrt(2)+sqrt(3). Give a simplest exact answer; no variables or binomial denominators.','可輸入 sqrt(2)、2*sqrt(3)、sqrt(3)/2 或 sqrt(2)+sqrt(3)。須給出最簡的準確答案；不支援變量或二項式分母。'):manual&&q.id==='GE06'?t('Record a short proof outline here and explain each step below. The whole proof requires manual review.','先記錄簡短證明提綱，再在下方逐步解釋；全題均需人工評閱。'):q.id==='EQ08'?t('Enter your equation here. Explain the two book counts below. Your teacher reviews your model.','在這裏輸入方程，並在下方解釋兩個書本數量。方程由教師評閱。'):manual?t('Record your formula or proposed term here, then explain below. It is not automatically marked correct or incorrect.','先記錄公式或所提下一項，再在下方解釋；此題不會自動判定正確或錯誤。'):q.contract.type==='expression'?t('Use x, brackets and ordinary notation such as 3(x+2). Equivalent forms are accepted; expansion is not required unless stated.','可用 x、括號及一般格式，如 3(x+2)。接受等價式；除非題目要求，否則不必展開。'):t('Exact fractions such as 3/2 and exact decimals are accepted.','支援準確分數（如 3/2）及準確小數。');
+ const help=q.contract.type==='median-candidates'?t('Separate your candidate times with commas. List each candidate once.','用逗號分隔候選時間，每個候選值只填一次。'):
+   q.contract.type==='mean-counterexample'?t('Enter one whole-minute wait per pupil, separated by commas. Waiting times may repeat.','每名學生填一個整數輪候時間，用逗號分隔。時間可以重複。'):linkedRatio?t('Enter three positive whole numbers separated by colons, for example 2:3:4.','請用冒號分隔三個正整數，例如 2:3:4。'):primeProduct?t('Use × or * between factors and ^ or raised digits for powers. Enter the product only.','用 × 或 * 分隔因數，以 ^ 或上標數字表示乘方。只須輸入乘積。'):investigation?t('Record your conjecture or conclusion here. In the investigation notes, describe your method, cases, reasoning and any limits. A teacher reviews the whole report.','在此寫下猜想或結論。在下方的研究記錄說明方法、例子、理據及限制，整份報告由教師評閱。'):q.contract.unit==='percent'?t('Enter the percentage as an exact number. The % sign is optional.','請以準確的數值輸入百分數，可加上 % 號。'):modeList?t('List every mode, separated by commas, or select No mode (∅).','列出所有眾數，以逗號分隔，或選「沒有眾數」（∅）。'):pairEntry?t('Enter the horizontal coordinate first, then the vertical coordinate, for example (−3, 2).','先輸入橫坐標，再輸入縱坐標，例如 (−3, 2)。'):radix?(q.contract.outputBase===16?t('Use 0–9 and A–F. Lowercase letters are accepted. Enter only the digits, without a prefix.','可用 0 至 9 及 A 至 F，大小寫皆可。只輸入數字與字母，不用加前綴。'):q.contract.outputBase===2?t('Use only 0 and 1. Enter the digits, without a base label.','只可用 0 和 1。只輸入數字，不用標示進制。'):t('Enter ordinary whole-number digits, without a base label.','只輸入十進數的數字，不用標示進制。')):sciFields?t('Use a coefficient from 1 up to, but not including, 10 and a whole-number exponent. In the single field, use 4.2 × 10^-3 or 4.2*10^-3. E notation is not used.','系數須大於或等於 1 而小於 10，指數須為整數。使用單一欄位時，可輸入 4.2 × 10^-3 或 4.2*10^-3；本課不使用 E 記法。'):scientific?t('Use ordinary decimal digits and a decimal point if needed. Do not round or use a power of 10.','請用普通十進數書寫，需要時加小數點。不要捨入，也不要用 10 的次方。'):indexEntry?t('Use a and b, ^ for integer indices, and brackets for a compound denominator. Give each variable once, using positive indices. For example, b^2/(2*a^3).','使用 a、b 及 ^ 表示整數指數；分母含多個因式時加上括號。合併同一變量，只用正整數指數，例如 b^2/(2*a^3)。'):inequality?t('Enter all real x as an inequality, for example x >= -3/2 or -3/2 <= x. Isolate x and use an exact number or fraction. Draw on paper and keep the sketch separately.','請輸入所有符合條件的實數 x，例如 x >= -3/2 或 -3/2 <= x。把 x 獨立放在一邊，使用準確數值或分數；繪圖請在紙上另行保存。'):(q.id==='RI09'||(manual&&q.id.startsWith('PG')))?t('Draw on paper and keep the drawing separately. Enter a short summary here and the construction steps/justification below. The whole activity requires manual review.','請在紙上繪圖並另行保存；在此填寫摘要，在下方記錄構作步驟及論證。整項活動均須人手評閱。'):surd?t('Use sqrt(2), 2*sqrt(3), sqrt(3)/2 or sqrt(2)+sqrt(3). Give a simplest exact answer; no variables or binomial denominators.','可輸入 sqrt(2)、2*sqrt(3)、sqrt(3)/2 或 sqrt(2)+sqrt(3)。須給出最簡的準確答案；不支援變量或二項式分母。'):manual&&q.id==='GE06'?t('Record a short proof outline here and explain each step below. The whole proof requires manual review.','先記錄簡短證明提綱，再在下方逐步解釋；全題均需人工評閱。'):q.id==='EQ08'?t('Enter your equation here. Explain the two book counts below. Your teacher reviews your model.','在這裏輸入方程，並在下方解釋兩個書本數量。方程由教師評閱。'):manual?t('Record your formula or proposed term here, then explain below. It is not automatically marked correct or incorrect.','先記錄公式或所提下一項，再在下方解釋；此題不會自動判定正確或錯誤。'):q.contract.type==='expression'?t('Use x, brackets and ordinary notation such as 3(x+2). Equivalent forms are accepted; expansion is not required unless stated.','可用 x、括號及一般格式，如 3(x+2)。接受等價式；除非題目要求，否則不必展開。'):t('Exact fractions such as 3/2 and exact decimals are accepted.','支援準確分數（如 3/2）及準確小數。');
  const tableEntry=q.contract.type==='frequency-table'||q.contract.type==='class-plan';
  const placement=q.diagram?.type==='signed-placement';
- const input=placement?signedPlacementControl(q,r.input,lang):tableEntry?frequencyEntry(q,r.input,lang):plotting?coordinatePlotControl(q,r.input,lang):sciFields?scientificFields(r.input,help):q.options?`<fieldset class="answer-options"><legend>${t('Your answer','你的答案')}</legend>${q.options.map(o=>`<label><input type="radio" name="answer" value="${o.id}" ${r.input===o.id?'checked':''}><span>${optionContent(o,lang)}</span></label>`).join('')}</fieldset>`:`<label class="answer-label" for="answer-input">${inequality?t('All real x satisfying your answer','你的答案：所有符合下列條件的實數 x'):investigation?t('My conjecture or conclusion','我的猜想或結論'):manual?t('Your response (manual review)','你的作答（人工評閱）'):t('Your answer','你的答案')}${q.answerUnit?' ('+esc(q.answerUnit[lang])+')':q.contract.unit==='degree'?t(' (degrees)','（度）'):''}</label><input id="answer-input" name="answer" class="answer-input" value="${esc(r.input)}" autocomplete="off" spellcheck="false" maxlength="${radix?64:manual?200:160}" inputmode="${radix&&q.contract.outputBase!==16?'numeric':'text'}" aria-describedby="input-help"><p id="input-help" class="muted">${help}</p>${modeList?button(t('No mode (∅)','沒有眾數（∅）'),'no-mode','',true):manual||radix?'':`<details class="math-pad"><summary>${t('Maths pad','數學鍵盤')}</summary><div>${(linkedRatio?[':']:primeProduct?['×','^']:pairEntry?['−','(', ',',')']:indexEntry?['a','b','^','-','/','*','(',')']:inequality?['x','<','<=','>','>=','-','/','(',')']:surd?['-','+','*','/','(',')','sqrt(']:['−','+','×','/','(',')','x','^2']).map(v=>`<button type="button" class="key" data-action="key" data-key="${v}">${v}</button>`).join('')}</div></details>`}`;
+ const input=placement?signedPlacementControl(q,r.input,lang):tableEntry?frequencyEntry(q,r.input,lang):plotting?coordinatePlotControl(q,r.input,lang):sciFields?scientificFields(r.input,help):q.options?`<fieldset class="answer-options"><legend>${t('Your answer','你的答案')}</legend>${q.options.map(o=>`<label><input type="radio" name="answer" value="${o.id}" ${r.input===o.id?'checked':''}><span>${optionContent(o,lang)}</span></label>`).join('')}</fieldset>`:`<label class="answer-label" for="answer-input">${inequality?t('All real x satisfying your answer','你的答案：所有符合下列條件的實數 x'):investigation?t('My conjecture or conclusion','我的猜想或結論'):manual?t('Your response (manual review)','你的作答（人工評閱）'):waitList?t('Waiting times (minutes)','輪候時間（分鐘）'):t('Your answer','你的答案')}${q.answerUnit?' ('+esc(q.answerUnit[lang])+')':q.contract.unit==='degree'?t(' (degrees)','（度）'):''}</label><input id="answer-input" name="answer" class="answer-input" value="${esc(r.input)}" autocomplete="off" spellcheck="false" maxlength="${radix?64:manual?200:160}" inputmode="${radix&&q.contract.outputBase!==16?'numeric':'text'}" aria-describedby="input-help"><p id="input-help" class="muted">${help}</p>${modeList?button(t('No mode (∅)','沒有眾數（∅）'),'no-mode','',true):manual||radix||waitList?'':`<details class="math-pad"><summary>${t('Maths pad','數學鍵盤')}</summary><div>${(linkedRatio?[':']:primeProduct?['×','^']:pairEntry?['−','(', ',',')']:indexEntry?['a','b','^','-','/','*','(',')']:inequality?['x','<','<=','>','>=','-','/','(',')']:surd?['-','+','*','/','(',')','sqrt(']:['−','+','×','/','(',')','x','^2']).map(v=>`<button type="button" class="key" data-action="key" data-key="${v}">${v}</button>`).join('')}</div></details>`}`;
 
  return `${r.priorExposure?`<div class="notice">${t('You have seen this example before. It counts as practice, not a fresh independent answer.','你曾看過這個例子；此題會記錄為練習，不作新題的獨立作答證據。')}</div>`:''}<div class="session-top"><a class="back-link" href="#setup/${s.mode}">${t('Session choices','練習設定')}</a><span>${t('Question','第')} ${s.index+1} ${t('of','/')} ${s.items.length}</span></div><div class="session-track" aria-label="${t('Session progress','練習進度')}"><span style="width:${(s.index+1)/s.items.length*100}%"></span></div><div class="session-layout"><section class="question-card"><div class="question-meta"><span class="pill">${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</span><span>${esc(families.find(f=>f.id===q.id).title[lang])}</span></div><h1>${esc(q.prompt[lang])}</h1><div class="math-display">${math(q.math,q.id,lang)}</div><div class="question-diagram">${plotting||tableEntry||placement?'':diagram(q,lang)}</div><form id="answer-form">${input}${radix?'<div id="radix-preview" class="surd-preview" aria-label="'+t('Answer notation preview','答案記法預覽')+'">'+radixPreview(r.input,q.contract.outputBase)+'</div>':''}${indexEntry||scientific?'<div id="index-preview" class="surd-preview" aria-label="'+t('Your entered index expression','輸入的指數算式')+'">'+indexMath(r.input)+'</div>':''}${inequality?`<div id="inequality-preview" class="surd-preview" aria-label="${t('Your entered inequality','輸入的不等式')}">${inequalityPreview(r.input,lang)}</div>`:''}${surd?`<div id="surd-preview" class="surd-preview" aria-label="${t('Interpreted answer','輸入算式預覽')}">${surdPreview(r.input,lang)}</div>`:''}${q.manualReason?`<label class="answer-label" for="reason-input">${investigation?t('Investigation notes','研究記錄'):t('Explain your reason','解釋理由')}</label><textarea id="reason-input" name="reason" maxlength="2000" rows="${investigation?6:3}">${esc(r.reason)}</textarea><p class="muted">${esc(reasonGuidance(q,lang)||t('This written explanation uses manual review.','書面解釋需要人工評閱。'))}</p><p id="reason-review-status" class="muted" role="status">${r.attempts.length?esc(reasonReviewText(r)):''}</p>`:''}${feedbackHTML(result,q,r)}<div class="question-actions">${button(manual?t('Record for review','記錄待評閱'):t('Check answer','檢查答案'),'check','type="submit"')}${last?button(s.index===s.items.length-1?t('Finish & review','完成並檢視'):t('Next question','下一題'),'next','type="button"',true):''}</div></form></section><aside class="session-support"><section class="panel"><h2>${t('Need a little help?','需要一些提示？')}</h2><p>${t('Use a hint when it helps you move forward. Assisted work is recorded separately.','需要時可使用提示；系統會分開記錄使用提示後的作答。')}</p>${button(t('Show a hint','查看提示'),'hint','',true)}${r.hint?`<div class="hint-content">${esc(q.hint[lang])}</div>`:''}<details class="solution-disclosure" ${r.solution?'open':''}><summary data-action="solution">${t('View solution','查看答案')}</summary>${r.solution?`<p>${esc(q.solution[lang])}</p>${q.id==='RI09'?constructionDiagram({phase:'worked'},lang):''}${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||(['coordinate-grid','short-division','signed-placement','estimation-receipt','percentage-offers','percentage-periods','ratio-link','ratio-plan-key'].includes(q.diagram?.type)||['SN03','GE08','GE09'].includes(q.id))?diagram(q,lang,true):q.diagram?.type==='inquiry'?inquiryWorked(q,lang):q.id.startsWith('PD')?presentationWorked(q,lang):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}`:''}</details>${q.manualReason&&r.solution&&r.attempts.length?button(manual?t('Mark response as self-reviewed','標示作答已自行評閱'):t('Mark reason as self-reviewed','標示理由已自行評閱'),'self-review',r.reason.trim()?'':'disabled',true):''}</section><section class="panel quiet-panel"><h3>${t('Saved as you work','隨時儲存進度')}</h3><p>${t('You can leave and resume this exact question. Switching language keeps your answer.','可離開後繼續同一道題目；切換語言亦會保留答案。')}</p><a href="#progress">${t('View session records','查看練習紀錄')}</a></section></aside></div>`;
 }
@@ -8677,7 +8849,7 @@ function render(){
  backupReview.cancel();
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  let content;
- if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id]):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id]):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
  content+=linkedInquiryActivity(page,lang);
  shell(content,['session','learn','setup'].includes(page)?'setup':page==='lesson'?(parts[1]?.startsWith('IQ')?'inquiry':parts[1]?.startsWith('PD')?'presentation':parts[1]?.startsWith('ME')?'measurement':parts[1]?.startsWith('CT')?'central-tendency':parts[1]?.startsWith('OD')?'organisation':parts[1]?.startsWith('RC')?'coordinates':parts[1]?.startsWith('PG')?'polygons':parts[1]?.startsWith('IX')?'indices':parts[1]?.startsWith('LI')?'inequalities':parts[1]?.startsWith('RI')?'rational':parts[1]?.startsWith('AP')?'estimation':parts[1]?.startsWith('RP')?'ratios':parts[1]?.startsWith('PC')?'percentages':parts[1]?.startsWith('BC')?'basic':parts[1]?.startsWith('GE')?'angles':parts[1]?.startsWith('EQ')?'equations':parts[1]?.startsWith('EX')?'expressions':'signed'):page==='year'?'catalogue':page);
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
@@ -8756,6 +8928,9 @@ root.addEventListener('change',e=>{
    presentationSettings[activity]=value;
    document.querySelector('#pd-'+activity+'-result').innerHTML=html;
   }
+  if(e.target.id==='ct-candidate'){
+   centralCandidate=Number(e.target.value);document.querySelector('#ct-candidate-result').innerHTML=ctCandidateResult(centralCandidate,lang);
+  }
   if(e.target.id==='ct-last-wait'){
    centralWait=Number(e.target.value);document.querySelector('#ct-comparison').innerHTML=centralComparison(centralWait,lang);
   }
@@ -8790,7 +8965,9 @@ root.addEventListener('change',e=>{
            ?localizedPaperTitle(paper,e.target.value,'OD',[organisationUnitTitle,...organisationLessons.map(lesson=>lesson.title)])
            :paper.items[0]?.question.id.startsWith('PD')
              ?localizedPaperTitle(paper,e.target.value,'PD',[presentationUnitTitle,...presentationLessons.map(lesson=>lesson.title)])
-             :expressionPaperTitle(paper,e.target.value);
+             :paper.items[0]?.question.id.startsWith('CT')
+               ?localizedPaperTitle(paper,e.target.value,'CT',[centralUnitTitle,...centralLessons.map(lesson=>lesson.title)])
+               :expressionPaperTitle(paper,e.target.value);
    if(titleInput)titleInput.value=paper.title;
    paper.lang=e.target.value;save();refreshPaper().catch(err=>error(err.message));
   }
@@ -8814,8 +8991,8 @@ root.addEventListener('click',async e=>{
    const available=families.filter(f=>f.topic===topic&&defaultFamily(f));
    const authored=available.filter(f=>!f.development);
    const ids=(authored.length?authored:available).map(f=>f.id);
-   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-19','js-20','js-26','js-28','js-29','js-32'].includes(topic);
-   const count=fullTopic?ids.length:['js-14','js-15','js-30'].includes(topic)?8:4;
+   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-19','js-20','js-26','js-28','js-29','js-30','js-32'].includes(topic);
+   const count=fullTopic?ids.length:['js-14','js-15'].includes(topic)?8:4;
    start(ids,'practice',count);
   }
   if(action==='indices-practice'||action==='indices-check')start([...indexFamilies,...scientificFamilies].map(f=>f.id),action==='indices-check'?'check':'practice',8);
@@ -8885,7 +9062,8 @@ root.addEventListener('click',async e=>{
     const ids = lesson ? lesson.families : topic.families.filter(defaultFamily).map(f => f.id);
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
-      profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation','presentation'].includes(topic.route) ? ids.length : count, lang);
+      profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation','presentation','central-tendency'].includes(topic.route) ? ids.length : count, lang);
+      if (topic.route === 'central-tendency') profile.paper.title = (lesson?.title || centralUnitTitle)[lang];
       if (topic.route === 'presentation') profile.paper.title = (lesson?.title || presentationUnitTitle)[lang];
       if (topic.route === 'organisation') profile.paper.title = (lesson?.title || organisationUnitTitle)[lang];
       if (topic.route === 'coordinates') profile.paper.title = (lesson?.title || coordinateUnitTitle)[lang];

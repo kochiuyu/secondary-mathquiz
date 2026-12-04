@@ -6,10 +6,10 @@ import {markAnswer} from '../src/math/marking.mjs';
 import {centralFamilies,centralMeasures,centralFeedback,centralAnswerText} from '../src/math/central-tendency.mjs';
 import {centralLessons,centralLessonExamples,recordedCentralExamples} from '../src/lessons/central-tendency.mjs';
 import {centralHub,centralLessonView} from '../src/app/central-views.mjs';
-import {centralComparison,centralDiagram} from '../src/renderers/central-tendency.mjs';
+import {ctCandidateResult,centralComparison,centralDiagram} from '../src/renderers/central-tendency.mjs';
 import {escape} from '../src/renderers/math.mjs';
 import {answer,avoidExposedExamples,createSession,evidenceSummary,setReason,validateBackup} from '../src/app/session.mjs';
-import {questionSnapshotMatches,createPaper,validatePaper} from '../src/papers/paper.mjs';
+import {identity,questionSnapshotMatches,createPaper,validatePaper} from '../src/papers/paper.mjs';
 import {renderPaper,printableDocument} from '../src/papers/render.mjs';
 
 const ids=centralFamilies.map(f=>f.id);
@@ -37,7 +37,8 @@ test('Unit 30 lessons cover exactly the three S1 objectives and retain their own
   assert.deepEqual(mapped.map(r=>r.id),['JS-30-1','JS-30-2','JS-30-4']);
   assert.ok(mapped.every(r=>r.official_classification==='foundation'));
   assert.deepEqual(new Set(centralFamilies.map(f=>f.objective)),new Set(mapped.map(r=>r.id)));
-  assert.deepEqual(centralLessons.flatMap(l=>l.families),ids);
+  assert.equal(ids.length,11);
+  assert.deepEqual(centralLessons.flatMap(l=>l.families).sort(),ids);
   assert.throws(()=>generate('CT01','v2',2),/unavailable/);
   for(const lang of ['en','zh']){
     for(const lesson of centralLessons){
@@ -175,7 +176,7 @@ test('replacing a single waiting time changes the exact measures shown in both l
 
 test('fresh checks, explicit no-mode drafts, separate reasoning, backups and bilingual pupil/key papers survive reopening',()=>{
   const studied=centralLessons.map(l=>'lesson:'+l.id+':v1'),examples=recordedCentralExamples(studied);
-  const session=avoidExposedExamples(createSession(ids,'fresh-average','check',8),[],examples);
+  const session=avoidExposedExamples(createSession(ids,'fresh-average','check',ids.length),[],examples);
   for(const [i,q] of session.items.entries()){
     assert.equal(session.responses[i].priorExposure,false);
     assert.ok(questionSnapshotMatches(q)&&!examples.some(x=>x.exposureKey===q.exposureKey));
@@ -187,21 +188,116 @@ test('fresh checks, explicit no-mode drafts, separate reasoning, backups and bil
     assert.equal(answer(session,i,q.answer,'zh').status,'correct');
     setReason(session,i,'I checked the ordered values and their frequencies.');
   }
-  assert.equal(evidenceSummary(session).independentCorrect,8);assert.equal(evidenceSummary(session).manualPending,8);
+  assert.equal(evidenceSummary(session).independentCorrect,ids.length);assert.equal(evidenceSummary(session).manualPending,ids.length);
   const profile={name:'Averages',studied,sessions:[session]};
   assert.deepEqual(validateBackup(JSON.parse(JSON.stringify({schema:1,kind:'secondary-mathquiz-progress',profile}))),profile);
   for(const lang of ['en','zh']){
-    const spec=createPaper(ids,'printed-averages',8,lang);
+    const spec=createPaper(ids,'printed-averages',ids.length,lang);
     assert.deepEqual(validatePaper(JSON.parse(JSON.stringify(spec))),spec);
     const student=renderPaper(spec,'abcd12345678'),key=printableDocument(spec,'abcd12345678',true);
-    assert.equal((student.match(/class="ct-material"/g)||[]).length,8);
+    assert.equal((student.match(/class="ct-material"/g)||[]).length,ids.length);
     assert.equal((student.match(/class="ct-missing"/g)||[]).length,1);
     assert.doesNotMatch(student,/class="solution"|class="ct-middle"|data-action="no-mode"/);
-    assert.equal((key.match(/class="solution"/g)||[]).length,8);
+    assert.equal((key.match(/class="solution"/g)||[]).length,ids.length);
     assert.doesNotMatch(key,/class="ct-missing"/);
     for(const {question:q} of spec.items){
       assert.ok(key.includes(escape(q.solution[lang])));
       assert.ok(!student.includes(escape(q.solution[lang])));
     }
+  }
+});
+
+test('ungrouped displays retain every observation, including zero leaves, repetitions and decimal readings',()=>{
+  const kinds=new Set();let emptyStem=false;
+  for(let i=0;i<400;i++){
+    const q=make('CT09',i),m=q.model,stems=m.kind==='mean-stems';
+    kinds.add(m.kind+m.scale);
+    const digits=stems?m.rows.flatMap(({stem,leaves})=>leaves.map(leaf=>10*stem+leaf)):
+      m.rows.flatMap(({value,count})=>Array(count).fill(Math.round(Number(value)*m.scale)));
+    assert.ok([6,7].includes(digits.length)&&new Set(digits).size<digits.length);
+    const [a,b]=ratioParts(q.answer);
+    assert.equal(sum(digits)*b,a*digits.length*m.scale);
+    assert.equal(markAnswer(q.contract,sum(digits)+'/'+(digits.length*m.scale)).status,'correct');
+    if(stems)emptyStem||=m.rows.some(row=>!row.leaves.length);
+    for(const lang of ['en','zh']){
+      const html=centralDiagram(q,lang);
+      assert.ok(html.includes(m.caption[lang]));
+      assert.equal(html.includes('data-chart="stem"'),stems);
+      assert.doesNotMatch(html,/Individual waits in order|逐項排列|undefined/);
+      assert.match(centralDiagram(q,lang,true),/Individual waits in order|逐項排列/);
+    }
+  }
+  assert.equal(kinds.size,4);assert.ok(emptyStem);
+  assert.deepEqual(new Set(centralLessonExamples(centralLessons[0]).filter(q=>q.id==='CT09').map(q=>q.model.kind)),new Set(['mean-stems','mean-frequencies']));
+});
+
+test('a missing fifth wait can have one or several solutions; both endpoints and interior medians are graded as sets',()=>{
+  const positions=new Set();
+  for(let i=0;i<250;i++){
+    const q=make('CT10',i),{values,low,high,target}=q.model,contract=q.contract;
+    const expected=[],excluded=[];
+    for(let v=low;v<=high;v++)(middlePair([...values,v])[0]===target?expected:excluded).push(v);
+    assert.deepEqual(q.answer.split(',').map(Number),expected);
+    positions.add(expected.length===1?'interior':expected.includes(low)?'lower':'upper');
+    assert.equal(markAnswer(contract,fullWidth(expected.slice().reverse().join('、')),'zh').status,'correct');
+    assert.equal(markAnswer(contract,expected[0]+','+expected[0]).status,'invalid');
+    assert.equal(markAnswer(contract,'').status,'empty');
+    assert.equal(markAnswer(contract,String(low-1)).status,'incorrect');
+    if(expected.length>1)assert.match(markAnswer(contract,String(expected[0]),'zh').message,/其餘/);
+    assert.match(markAnswer(contract,String(excluded[0]),'en').message,/third wait/);
+    for(const lang of ['en','zh']){
+      assert.match(centralDiagram(q,lang),/Candidate waits|候選輪候時間/);
+      assert.doesNotMatch(centralDiagram(q,lang),/data-ct="trials"/);
+      assert.match(centralDiagram(q,lang,true),/data-ct="trials"/);
+    }
+  }
+  assert.equal(positions.size,3);
+  for(let v=3;v<=8;v++)for(const lang of ['en','zh']){
+    const median=middlePair([2,4,7,9,v])[0];
+    assert.ok(ctCandidateResult(v,lang).includes('<strong>'+median+'</strong>'));
+  }
+  assert.throws(()=>ctCandidateResult(0,'zh'));
+});
+
+test('a pupil-authored counterexample is checked by its total and middle, independently of the worked example',()=>{
+  const sizes=new Set();
+  for(let i=0;i<200;i++){
+    const q=make('CT11',i),c=q.contract; sizes.add(c.count);
+    const first=q.model.values,alt=q.answer.split(',').map(v=>2*c.mean-Number(v)).reverse();
+    assert.equal(sum(first),c.mean*c.count);assert.equal(sum(middlePair(first)),2*c.mean);
+    assert.equal(markAnswer(c,first.join(',')).status,'incorrect');
+    assert.equal(markAnswer(c,q.answer).status,'correct');
+    const ownMedian=sum(middlePair(alt))/2;
+    assert.notEqual(ownMedian,sum(middlePair(q.answer.split(',').map(Number)))/2);
+    for(const lang of ['en','zh']){
+      const result=markAnswer(c,fullWidth(alt.join('、')),lang);
+      assert.equal(result.status,'correct');assert.ok(result.message.includes(String(ownMedian)));
+      assert.match(centralDiagram(q,lang,true),/One possible second group|第二組的一個可行例子/);
+      assert.doesNotMatch(centralDiagram(q,lang),/One possible second group|第二組的一個可行例子/);
+    }
+    assert.equal(markAnswer(c,'').status,'empty');
+    assert.equal(markAnswer(c,'1,2').status,'invalid');
+    assert.equal(markAnswer(c,Array(c.count).fill(0).join(',')).status,'incorrect');
+    assert.equal(markAnswer(c,[-1,...alt.slice(1)].join(',')).status,'incorrect');
+    for(const bad of ['3e0','1/2','2²','2.5','', '0x2'])assert.equal(markAnswer(c,[bad,...alt.slice(1)].join(',')).status,'invalid');
+  }
+  assert.deepEqual([...sizes].sort(),[4,5]);
+  const c={type:'mean-counterexample',count:4,mean:3,high:6};
+  for(let a=0;a<=6;a++)for(let b=0;b<=6;b++)for(let d=0;d<=6;d++)for(let e=0;e<=6;e++){
+    const v=[a,b,d,e],isCounterexample=sum(v)===12&&sum(middlePair(v))!==6;
+    assert.equal(markAnswer(c,v.join(',')).status,isCounterexample?'correct':'incorrect');
+  }
+});
+
+test('old saved Unit 30 papers keep their identities and study records retain only examples actually viewed',async()=>{
+  const expected={en:'4ae38dcfb17d7ac5e6226a141af6acc5a3fe3079ff80178f0b1a193540d64db3',zh:'d6301fc2554e0650842f5b678b2ad5fddd729d29fde95457054436dcfa145564'};
+  for(const lang of ['en','zh']){
+    const old=createPaper(ids.slice(0,8),'legacy-central-review',8,lang);
+    assert.equal(await identity(validatePaper(old)),expected[lang]);
+  }
+  for(const lesson of centralLessons){
+    const old='lesson:'+lesson.id+':v1',latest='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);
+    assert.deepEqual(recordedCentralExamples([old]),centralLessonExamples(lesson,1));
+    assert.deepEqual(recordedCentralExamples([old,latest]),centralLessonExamples(lesson));
   }
 });

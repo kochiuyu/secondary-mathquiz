@@ -173,6 +173,15 @@ jobs:
           path: ${{ runner.temp }}/presentation-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify Measures of central tendency worksheets and keys
+        run: node tools/proof-central-tendency.mjs "$RUNNER_TEMP/central-tendency-proofs"
+      - name: Upload the four checked Unit 30 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: central-tendency-pdfs
+          path: ${{ runner.temp }}/central-tendency-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Record evidence in job log
         if: always()
         run: |

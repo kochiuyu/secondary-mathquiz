@@ -1,5 +1,11 @@
 # S1 topic sequence
 
+## Unit 30 review
+
+Pupils now read means from ungrouped displays, find every possible missing wait for a reported median and submit their own counterexamples to a claim about averages. Four bilingual lessons and the full eleven-question unit offer printable pupil sheets and worked keys. [Measures of central tendency](topics/central-tendency.md)
+
+The next S1 review is Unit 32, Inquiry and investigation. Its three S1 investigations share the integrated junior-secondary unit. [Inquiry and investigation](topics/inquiry.md)
+
 ## Unit 29 review
 
 [Presentation of data](topics/presentation.md) now includes a histogram constructed from individual records, a dual-axis reading halfway between ticks, and a survey poster whose denominator pupils must check. The five lessons and the full thirteen-question unit have bilingual pupil worksheets and worked keys. [Unit 30, Measures of central tendency](topics/central-tendency.md), follows on the S1 route.
