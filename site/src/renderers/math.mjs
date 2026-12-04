@@ -20,12 +20,16 @@ import {angleDiagram} from './angles.mjs';
 import {signedPlacementDiagram} from './signed-placement.mjs';
 import {signedNumberLine} from './number-line.mjs';
 import {equationDiagram} from './equation-diagrams.mjs';
-import {expressionDiagram} from './expression-diagrams.mjs';
+import {expressionDiagram,expressionNotation} from './expression-diagrams.mjs';
 export const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const optionLabel=(o,lang='en')=>typeof o.label==='string'?o.label:o.label?.[lang]||'';
 export const optionContent=(o,lang='en')=>o.notation==='index'?indexMath(optionLabel(o,lang)):o.diagram?.type==='inequality-line'?inequalityLine(o.diagram,lang)+`<span class="inequality-graph-description">${escape(optionLabel(o,lang))}</span>`:escape(optionLabel(o,lang));
 export function math(text,id='',lang='en'){
  if (text === '') return '';
+ if(id==='EX05'||id==='EX07'){
+  const notation=expressionNotation(text,id);
+  if(notation)return notation;
+ }
  if(id==='RP06'){
   const workers=/^(\d+) workers → (\d+) h; (\d+) workers → \?$/.exec(text);
   if(workers){
@@ -70,7 +74,7 @@ export function diagram(q,lang='en',worked=false){
  if(d.type==='basic-model')return basicDiagram(q,lang);
  if(d.type==='angle-geometry')return angleDiagram(q,lang);
  if(['equation-check','equation-steps','equation-balance','fee-table'].includes(d.type))return equationDiagram(q,lang);
- if(['area-formula','sequence-cards','term-table','input-output'].includes(d.type))return expressionDiagram(q,lang);
+ if(['area-formula','sequence-cards','term-table','input-output','bead-pattern'].includes(d.type))return expressionDiagram(q,lang,worked);
  if(d.type==='signed-placement')return signedPlacementDiagram(q,lang,worked);
  if(d.type==='signed-line')return signedNumberLine(q,lang,worked);
  if(d.type==='line'){

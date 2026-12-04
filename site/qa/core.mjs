@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.35.0';
+export const acceptanceVersion='0.36.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -34,7 +34,8 @@ export const automaticChecks=[
  ['A76','Directed number placement, nested calculation, lift journeys and bilingual worksheets'],
  ['A77','Precision on a school plan, estimated budgets and separate bilingual worksheets'],
  ['A78','Return changes, shop offers and repeated changes on bilingual worksheets'],
- ['A79','Linked ratio input, scale choices and worked Unit 6 worksheets in both languages']
+ ['A79','Linked ratio input, scale choices and worked Unit 6 worksheets in both languages'],
+ ['A80','Expression notation, growing bead designs, square inputs and bilingual Unit 7 worksheets']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

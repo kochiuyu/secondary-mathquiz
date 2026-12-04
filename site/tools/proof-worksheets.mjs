@@ -44,6 +44,16 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
      const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
      const heading=number+'.'+prefix;
      assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
+     if(item.question.id.startsWith('EX')){
+      const q=item.question;
+      const printed=value=>raw.includes(compact(value))||text.includes(compact(value));
+      if(q.id==='EX08'){
+       for(const x of [1,2,3])assert.ok(printed('x = '+x),name+' bead design '+x);
+       assert.ok(printed(lang==='en'?'Designs 1, 2 and 3':'第 1、2、3 款圖案'),name+' bead caption');
+      }
+      if(q.id==='EX05')assert.ok(printed(lang==='en'?'Position n':'位置 n'),name+' sequence table');
+      if(key&&['EX05','EX07','EX08','EX09'].includes(q.id))assert.ok(printed(q.solution[lang]),name+' worked method for '+q.id);
+     }
      if(item.question.diagram?.type==='estimation-receipt'){
       const prices=item.question.model.prices;
       const expected=[lang==='en'?'Stationery prices (HK$)':'文具售價（港元）',...prices.map(cents=>(cents/100).toFixed(2))];

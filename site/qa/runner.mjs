@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=1280889832dc';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=29a138618238';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -159,7 +159,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    for(const language of ['en','zh-Hant']){
     if(appDocument().documentElement.lang!==language)click('[data-action="language"]');
     for(let i=0;i<3;i++){
-     await go('lesson/EX-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'expression lesson title');assert(appDocument().querySelectorAll('.lesson-model').length===(i===0?3:2),'Expression model count mismatch.');
+     await go('lesson/EX-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'expression lesson title');assert(appDocument().querySelectorAll('.lesson-model').length===(i===0?4:3),'Expression model count mismatch.');
      frame.width='390';await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(resolve)));const doc=appDocument();assert(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)-doc.documentElement.clientWidth<=2,'Expression lesson overflow '+language+' '+i);
     }
    }
@@ -183,7 +183,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
   await step('A15',async()=>{
    await go('expressions','[data-action="expressions-paper"]');click('[data-action="expressions-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'expression paper');assert(currentProfile().paper.items.every(i=>i.question.id.startsWith('EX')),'Wrong families in expression paper.');
    change('#paper-lang','zh');const spec=currentProfile().paper,hash=await identity(spec);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Chinese expression paper ID');click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('.solution'),'expression key');assert(el('#paper-pages').textContent.includes('人工評閱'),'Manual rubric missing.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Untranslated choice object printed.');assert(appDocument().querySelector('msub'),'Sequence subscript not rendered.');
-   return 'Six expression snapshots, translated choices, sequence subscript and Chinese manual rubrics rendered; actual PDF remains a separate observation.';
+   return 'Expression paper, translated choices, sequence subscript and Chinese manual rubrics rendered; actual PDF remains a separate observation.';
   });
 
   await step('A16',async()=>{
@@ -277,8 +277,8 @@ document.querySelector('#run').addEventListener('click',async()=>{
   await step('A23',async()=>{
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
    await go('lesson/EX-L1','.lesson-model');
-   const rectangle=el('.lesson-model:last-child h3').textContent.includes('rectangle');
-   const lessonText=el('.lesson-model:last-child details').textContent;
+   const rectangle=el('[data-expression-family="EX03"] h3').textContent.includes('rectangle');
+   const lessonText=el('[data-expression-family="EX03"] details').textContent;
    assert(lessonText.includes('Manual review of the whole response'),'Lesson review criteria missing.');
    const halfFactor=text=>/bh\s*\/\s*2/.test(text);
    assert(halfFactor(lessonText)===!rectangle,'Lesson review criteria do not match the area shape.');
@@ -1827,6 +1827,61 @@ await step('A67',async()=>{
     assert(latestSession().items.map(q=>q.id).join()==='RP01,RP02,RP03,RP04,RP05,RP06,RP07,RP08,RP09,RP10,RP11','Unit 6 catalogue coverage is incomplete');
    }finally{frame.width='1120';}
    return 'Checked a typed three-term ratio, its retained draft, full-width input, the mobile scale activity, bilingual pupil and worked tables, and all eleven catalogue tasks.';
+  });
+  await step('A80',async()=>{
+   const groups={'EX-L1':'EX01,EX02,EX03,EX07','EX-L2':'EX04,EX05,EX08','EX-L3':'EX06,EX05,EX09'};
+   const all='EX01,EX02,EX03,EX04,EX05,EX06,EX07,EX08,EX09';
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('lesson/EX-L3','[data-square-study]');
+     const half=[...el('[data-square-study]').querySelectorAll('details')].find(card=>card.querySelector('summary').textContent==='x = 3/2');
+     half.querySelector('summary').click();
+     assert(half.open&&half.textContent.includes('9/4')&&half.textContent.includes(lang==='en'?'whole numbers':'正整數'),'Missing square-input comparison');
+     assert(appDocument().documentElement.scrollWidth<=391,'Square-input study overflows at mobile width');
+     for(const [id,expected] of Object.entries(groups)){
+      const button='[data-action="expression-lesson-paper"][data-lesson="'+id+'"]';
+      await go('lesson/'+id,button);
+      const title=el('h1').textContent;
+      click(button);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.map(i=>i.question.id).join()===expected,'selected expression worksheet');
+      const paper=currentProfile().paper,hash=await identity(paper);
+      await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'expression worksheet identity');
+      assert(paper.title===title&&paper.lang===lang,'Lesson worksheet lost its title or language');
+      for(const worked of [false,true]){
+       if(!!appDocument().querySelector('#paper-pages .solution')!==worked)click('[data-action="toggle-key"]');
+       await waitFor(()=>{
+        const pages=appDocument()?.querySelector('#paper-pages');
+        return pages?.querySelectorAll('.paper-question').length===paper.items.length&&
+         !!pages.querySelector('.solution')===worked&&appDocument().querySelector('#paper-id')?.textContent===hash.slice(0,12);
+       },'rendered expression worksheet and matching paper ID');
+       const tasks=[...el('#paper-pages').querySelectorAll('.paper-question')];
+       assert(tasks.length===paper.items.length,'Missing worksheet question');
+       for(const [i,task] of tasks.entries()){
+        const q=paper.items[i].question;
+        if(worked)assert(task.querySelector('.solution')?.textContent.includes(q.solution[lang]),'Worked method missing');
+        if(q.id==='EX05')assert(task.querySelector('tbody td:last-child').textContent===(worked?q.answer:'?'),'Unexpected term value in table');
+        if(q.id==='EX08')assert(task.querySelectorAll('[data-bead-pattern] g[data-columns]').length===3,'Missing bead designs');
+       }
+      }
+     }
+    }
+    await go('topic/js-7','[data-action="start-topic"][data-topic="js-7"]');click('[data-action="start-topic"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.map(q=>q.id).join()===all,'complete Unit 7 catalogue practice');
+    await startSession(['EX08'],'check',4);
+    const q=latestSession().items[0],m=q.model;
+    assert(appDocument().querySelectorAll('#main [data-bead-pattern] circle').length===6*m.perColumn+6*m.perEnd,'Incorrect total bead count in the three drawings');
+    checkAnswer(m.perColumn+'x+'+m.perEnd);
+    assert(latestSession().responses[0].attempts.at(-1).status==='incorrect','Missing end beads accepted');
+    checkAnswer(m.perEnd+'+'+m.perColumn+'*x+'+m.perEnd);
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Equivalent bead rule rejected');
+    await go('expressions','[data-action="expressions-paper"]');click('[data-action="expressions-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.length===9,'nine-question topic worksheet');
+    change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Algebraic expressions','translated topic worksheet title');
+   }finally{frame.width='1120';}
+   return 'Verified nine catalogue tasks, three bilingual lesson worksheets, both square-input settings, bead counts, equivalent marking and worked tables.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}
