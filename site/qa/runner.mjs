@@ -903,6 +903,10 @@ document.querySelector('#run').addEventListener('click',async()=>{
       const doc = pageFrame.contentDocument;
       await doc.fonts.ready;
       assert(doc.querySelectorAll('.paper-question').length === 12, 'Missing printed question');
+      if (!key) {
+       const spaces = [...doc.querySelectorAll('.polygon-drawing-space')];
+       assert(spaces.length === 4 && spaces.every(box => Math.abs(box.getBoundingClientRect().height * 25.4 / 96 - 72) < 0.5), 'Polygon construction space must be 72 mm high');
+      }
       for (const page of doc.querySelectorAll('.paper-page')) {
        const rect = page.getBoundingClientRect(), footer = page.querySelector('.paper-footer');
        assert(Math.abs(rect.height - 297 * 96 / 25.4) < 2 && Math.abs(rect.width - 210 * 96 / 25.4) < 2, 'Polygon page grew outside A4');
