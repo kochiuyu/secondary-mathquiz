@@ -7402,8 +7402,8 @@ function iqWallSketch(lang){
   return `<figure class="iq-grid iq-wall"><svg role="img" aria-label="${z?'花圃一邊靠牆，其餘三邊設圍欄':'Garden with one side along the wall and fence on the other three sides'}" width="292" height="85" viewBox="0 0 292 85">
     <text x="179" y="13" text-anchor="middle">${z?'沿牆邊長':'Length along wall'}</text>
     <path d="M77 22 H280" fill="none" stroke="#173349" stroke-width="5"/>
-    <path d="M91 24 V71 H255 V24" fill="none" stroke="#173349" stroke-width="2.5" stroke-dasharray="6 3"/>
-    <text x="81" y="52" text-anchor="end">${z?'垂直邊長':'Depth'}</text></svg><figcaption>${caption}</figcaption></figure>`;
+    <path class="iq-fence" d="M91 24 V71 H255 V24" fill="none" stroke="#173349" stroke-width="2.5" stroke-dasharray="6 3"/>
+    <text class="iq-depth" x="47" y="52" text-anchor="middle">${z?'垂直邊長':'Depth'}</text></svg><figcaption>${caption}</figcaption></figure>`;
 }
 
 function iqPeriodRecords(model,lang){

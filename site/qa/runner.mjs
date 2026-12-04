@@ -1642,7 +1642,10 @@ await step('A67',async()=>{
       assert(!!article.querySelector('.solution')===key,'Solution visibility is wrong');
       if(key)assert(article.textContent.includes(q.solution[lang])&&article.textContent.includes(q.reasonRubric[lang])&&article.textContent.includes(lang==='en'?'All 5 marks require manual review':'全題 5 分需人工評閱'),'Missing model or human review criteria');
       if(q.id==='IQ07')assert(article.querySelectorAll('.iq-cell-position').length===3,'Missing alternative positions on the seating plan');
-      if(q.id==='IQ08')assert(article.querySelector('.iq-wall svg')&&sheet.tHead.rows[0].cells.length===4,'Missing wall diagram or garden headings');
+      if(q.id==='IQ08'){
+       const depth=article.querySelector('.iq-wall .iq-depth').getBBox(),fence=article.querySelector('.iq-wall .iq-fence').getBBox();
+       assert(sheet.tHead.rows[0].cells.length===4&&depth.width>0&&depth.x+depth.width+6<=fence.x,'Depth label touches the fence or garden headings are missing');
+      }
       if(q.id==='IQ09')assert(article.querySelector('[data-iq-table="periods"]').textContent.includes(q.model.b.busy.join(', ')),'Missing arrival-period observations');
       if(q.id==='IQ05'||q.id==='IQ06')assert(article.querySelector('[data-iq-table="records"]').textContent.includes(q.model.a.join(', ')),'Missing original observations');
      }
