@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.40.0';
+export const acceptanceVersion='0.41.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -40,7 +40,8 @@ export const automaticChecks=[
  ['A82','Angle deductions, auxiliary parallels and bilingual Unit 19 worksheets'],
  ['A83','Printed Unit 19 diagram labels and lines in both languages'],
  ['A84','Unit 20 counterexamples, reflex angles, equal turns and lesson worksheets'],
- ['A85','Unit 26 endpoints, triangle enclosures, inferred translations and lesson worksheets']
+ ['A85','Unit 26 endpoints, triangle enclosures, inferred translations and lesson worksheets'],
+ ['A86','Unit 28 class design, corrected frequencies, regrouping and lesson worksheets']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

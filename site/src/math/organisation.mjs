@@ -10,7 +10,10 @@ export const organisationFamilies = [
   ['OD05',3,'frequency-table','Group a list of observations','把原始數據分組'],
   ['OD06',3,'choice','Check whether each observation has one class','檢查每項數據是否恰好屬於一組'],
   ['OD07',3,'frequency-table','Combine neighbouring classes','合併相鄰組別'],
-  ['OD08',3,'choice','Choose a grouping for a question','按問題選用分組方式']
+  ['OD08',3,'choice','Choose a grouping for a question','按問題選用分組方式'],
+  ['OD09',1,'choice','Compare a count with a rounded measurement','比較點算數據與取近似值的量度數據'],
+  ['OD10',2,'frequency-table','Correct a record and update its frequency table','修正一項記錄並更新頻數分佈表'],
+  ['OD11',3,'class-plan','Choose a class width and build the grouped table','選擇組距並製作分組頻數分佈表']
 ].map(([id,objective,contract,en,zh])=>({
   id, topic:'js-28', objective:`JS-28-${objective}`, title:dataText(en,zh),
   contract, classification:'foundation', state:'implemented-author-draft', version:1
@@ -54,6 +57,10 @@ export function dataRowLabel(context,row,exact=false) {
   if (exact) return left;
   if (context.scale===1) return row.hi-row.lo===1 ? left : `${left}–${dataValue(context,row.hi-1)}`;
   return `${left} ≤ ${context.symbol} < ${dataValue(context,row.hi)}`;
+}
+
+export function classPlanLabel(context,row) {
+  return `${dataValue(context,row.lo)} ≤ ${context.symbol} < ${dataValue(context,row.hi)}`;
 }
 
 export function dataClasses(start,width,count) {
@@ -193,12 +200,79 @@ function odRegroup(id,model,values,int,pick) {
     solution:why[answer],reasonRubric:dataText('Explain whether the cut-off separates whole classes or splits an occupied class.','說明分界值是否把完整的組別分開，還是位於有記錄的組別之內。')};
 }
 
+function odPairedRecords(int,pick) {
+  const cases=[
+    [dataText('the number of books returned','歸還書本的數目'),dataText('waiting time in minutes, rounded to the nearest minute','以分鐘計的輪候時間，取至最接近的一分鐘'),1],
+    [dataText('the number of pencils in a case','筆袋內鉛筆的數目'),dataText('pencil length in centimetres, rounded to the nearest centimetre','以厘米計的鉛筆長度，取至最接近的一厘米'),7],
+    [dataText('the number of completed laps','已完成的圈數'),dataText('running time in minutes, rounded to the nearest minute','以分鐘計的跑步時間，取至最接近的一分鐘'),3]
+  ];
+  const caseIndex=int(cases.length),[count,measurement,start]=cases[caseIndex],countFirst=pick([true,false]);
+  const labels=countFirst?[count,measurement]:[measurement,count], values=Array.from({length:6},()=>start+int(5));
+  const countName=countFirst?'A':'B', measuredName=countFirst?'B':'A', reading=values[0], possible=(reading+0.3).toFixed(1);
+  return {
+    model:{caseIndex,countFirst,values},diagram:{type:'organisation-data'},answer:countFirst?'dc':'cd',
+    exposureKey:`OD09:${caseIndex}:${countFirst}`,
+    options:[odOption('dc','A is discrete and B is continuous','A 是離散數據，B 是連續數據'),odOption('cd','A is continuous and B is discrete','A 是連續數據，B 是離散數據'),
+      odOption('dd','Both are discrete','兩者都是離散數據'),odOption('cc','Both are continuous','兩者都是連續數據')],
+    prompt:dataText(`Two example lists contain the same recorded numbers. A records ${labels[0].en}. B records ${labels[1].en}. Classify the two underlying variables. Could ${possible} give the recorded value ${reading} in either list? Explain.`,
+      `兩組示例記錄的數字相同。A 記錄${labels[0].zh}；B 記錄${labels[1].zh}。判斷兩個變量各屬哪類數據。哪一組可能把 ${possible} 記成 ${reading}？說明理由。`),
+    hint:dataText('Consider how each observation was obtained and which values the quantity could take before recording.','想想每項數據是怎樣取得的，以及記錄前該數量可取哪些數值。'),
+    solution:dataText(`The possible values of ${countName} are whole counts, so ${countName} is discrete. ${measuredName} is a continuous measurement. An actual value of ${possible} rounds to ${reading} in ${measuredName}. Identical recorded lists can therefore have identical frequency tables even when the variables differ.`,
+      `${countName} 的取值都是點算所得的整數，屬離散數據。${measuredName} 是連續的量。在 ${measuredName} 中，實際數值 ${possible} 取近似值後記為 ${reading}。即使變量類別不同，相同的記錄數列仍可得出相同的頻數分佈表。`),
+    reasonRubric:dataText('Identify the variable that allows the intermediate value and explain the effect of rounding.','指出哪個變量可取這個中間值，並說明取近似值的影響。')
+  };
+}
+
+function odCorrection(int,pick,random) {
+  const context=pick(Object.keys(organisationContexts)),meta=organisationContexts[context];
+  const rows=dataClasses(pick(meta.start),1,4+int(2)), from=int(rows.length);
+  const to=pick(rows.map((_,i)=>i).filter(i=>i!==from));
+  const before=rows.map(()=>1+int(4));
+  // Include last-of-a-kind and previously unobserved values in the possible corrections.
+  before[to]=int(4);
+  const counts=before.slice();counts[from]--;counts[to]++;
+  const values=odShuffle(rows.flatMap((row,i)=>Array(counts[i]).fill(row.lo)),random);
+  const wrong=dataValue(meta,rows[from].lo),right=dataValue(meta,rows[to].lo);
+  return {model:{context,rows,values,before,from,to},diagram:{type:'organisation-data'},counts,
+    exposureKey:`OD10:${context}:${rows[0].lo}:${before}:${from}:${to}`,
+    prompt:dataText(`One of the ${values.length} example observations was entered as ${wrong}. The correct value is ${right}. Use the original frequency table to complete the corrected one. Keep every listed row and explain what happens to the total.`,
+      `這 ${values.length} 項示例記錄中，有一項誤記為 ${wrong}，正確數值是 ${right}。根據原有的頻數分佈表，填妥修正後的表。保留表內各行，並說明總頻數有何變化。`),
+    hint:dataText('Move one tally from the incorrectly recorded value to the correct value. Each observation still counts once.','從誤記數值的一行移走一筆，並把它加到正確數值的一行。每項記錄仍只計一次。'),
+    solution:dataText(`At ${wrong} the frequency falls from ${before[from]} to ${counts[from]}. At ${right} it rises from ${before[to]} to ${counts[to]}. The corrected frequencies are ${counts.join(', ')}. Moving one observation between rows leaves the total at ${values.length}.`,
+      `數值 ${wrong} 的頻數由 ${before[from]} 減至 ${counts[from]}，數值 ${right} 的頻數由 ${before[to]} 增至 ${counts[to]}。修正後各行的頻數依次是 ${counts.join('、')}。同一項記錄從一行移到另一行，總頻數仍為 ${values.length}。`),
+    reasonRubric:dataText('Identify the two changed frequencies and account for the total.','指出哪兩行的頻數改變，並解釋總頻數。')
+  };
+}
+
+function odClassPlan(int,pick,random) {
+  const context=pick(Object.keys(organisationContexts)),meta=organisationContexts[context],scale=meta.scale;
+  const start=pick(meta.start),size=pick([3,4]),trial=pick([2,3,4]);
+  const maximum=start+size*trial*scale+pick([-1,0,1]);
+  // All classes include their lower limit and exclude their upper limit.
+  const width=Math.floor((maximum-start)/(size*scale))+1,rows=dataClasses(start,width*scale,size);
+  const values=odShuffle([start,maximum,rows[1].lo,...Array.from({length:8+int(5)},()=>start+int(maximum-start+1))],random);
+  const counts=dataFrequencies(values,rows),max=dataValue(meta,maximum),first=dataValue(meta,start);
+  const previousEnd=dataValue(meta,start+size*(width-1)*scale),end=dataValue(meta,start+size*width*scale);
+  return {model:{context,start,rows,values},diagram:{type:'organisation-data'},counts,width,
+    exposureKey:`OD11:${context}:${start}:${size}:${odSignature(values)}`,
+    prompt:dataText(`Organise the example records into exactly ${size} adjoining classes of equal width, starting at ${first}. Choose the smallest positive whole-number width in the stated units that includes every record. Give each class frequency and explain why a smaller width fails. Each class includes its lower limit and excludes its upper limit.`,
+      `把示例記錄分為恰好 ${size} 組，由 ${first} 起分組，各組相連且組距相同。以所列單位計，選取能涵蓋全部記錄的最小正整數組距。填上各組頻數，並解釋為何較小的組距不適用。每組包括下界，不包括上界。`),
+    hint:dataText('Find the largest record. Try a whole-number width and step forward by that width once per class. The final upper limit must be larger than the largest record.','找出最大記錄值。試選一個正整數組距，每組向前推一個組距。最後一組的上界必須大於最大記錄值。'),
+    solution:dataText(`With width ${width-1}, the last upper limit is ${previousEnd}, which excludes the largest record, ${max}. Width ${width} takes the final upper limit to ${end} and covers all records. The frequencies are ${counts.join(', ')}, totalling ${values.length}.`,
+      `若組距為 ${width-1}，最後一組的上界是 ${previousEnd}，未能包括最大記錄值 ${max}。組距為 ${width} 時，最後一組的上界是 ${end}，足以涵蓋全部記錄。各組頻數依次是 ${counts.join('、')}，總頻數為 ${values.length}。`),
+    reasonRubric:dataText('Compare the largest record with the final upper limits for your width and the next smaller whole-number width.','把最大記錄值分別與所選組距及小一個單位的組距所得的最後上界比較。')
+  };
+}
+
 export function generateOrganisation(id,seed,version=1) {
   const family=organisationFamilies.find(f=>f.id===id);
   if (!family || version!==1 || typeof seed!=='string' || seed.length>80) throw Error('Data organisation family or version unavailable.');
   const random=seededRandom(id+':'+seed), int=limit=>Math.floor(random()*limit), pick=list=>list[int(list.length)];
   let fields;
   if (id==='OD01') fields=odTypeTask(int);
+  else if (id==='OD09') fields=odPairedRecords(int,pick);
+  else if (id==='OD10') fields=odCorrection(int,pick,random);
+  else if (id==='OD11') fields=odClassPlan(int,pick,random);
   else if (id==='OD02'||id==='OD03') fields=odValueTask(id,int,pick,random);
   else {
     const context=pick(Object.keys(organisationContexts)), meta=organisationContexts[context];
@@ -213,9 +287,10 @@ export function generateOrganisation(id,seed,version=1) {
     }
   }
   if(fields.options) odShuffle(fields.options,random);
-  const {counts,...question}=fields;
-  const answer=counts?JSON.stringify(counts.map(String)):question.answer;
-  const contract=counts?{type:'frequency-table',counts}:{type:family.contract,answer};
+  const {counts,width,...question}=fields;
+  const tableValues=width?[width,...counts]:counts;
+  const answer=tableValues?JSON.stringify(tableValues.map(String)):question.answer;
+  const contract=width?{type:'class-plan',width,counts}:counts?{type:'frequency-table',counts}:{type:family.contract,answer};
   if(family.contract==='number') contract.form='number-literal';
   return {id,seed,version,objective:family.objective,classification:'foundation',resourceState:'author-draft',
     math:'',manualReason:true,marks:counts?3:2,lines:2,...question,answer,contract};
@@ -234,24 +309,39 @@ function odInteger(text) {
   return /^\d{1,5}$/.test(digits)?Number(digits):null;
 }
 
+export function classWidthValue(text) {
+  const value=odInteger(text);
+  return value>0?value:null;
+}
+
 export function markFrequencyTable(contract,raw,lang='en') {
-  const cells=frequencyDraft(raw,contract.counts.length);
+  const plan=contract.type==='class-plan', cells=frequencyDraft(raw,contract.counts.length+(plan?1:0));
+  if(plan && cells?.every(s=>!s.trim()))return {status:'empty',message:dataText('Enter a class width and the frequency of each class.','請填上組距和各組頻數。')[lang]};
+  if(plan && (!cells || classWidthValue(cells[0])===null))return {status:'invalid',message:dataText('Enter a positive whole number for the class width.','組距須為正整數。')[lang]};
   if (cells?.every(s=>!s.trim())) return {status:'empty',message:dataText('Enter the frequency in each row.','請在各行填上頻數。')[lang]};
   if (!cells || cells.some(s=>odInteger(s)===null)) return {status:'invalid',message:dataText('Use a nonnegative whole number in every row. Enter 0 for an empty class.','每行請填上一個非負整數。沒有記錄的組別填 0。')[lang]};
-  return {status:cells.every((v,i)=>odInteger(v)===contract.counts[i])?'correct':'incorrect'};
+  const expected=plan?[contract.width,...contract.counts]:contract.counts;
+  return {status:cells.every((v,i)=>odInteger(v)===expected[i])?'correct':'incorrect'};
 }
 
 export function organisationFeedback(q,input) {
   if (!q.id.startsWith('OD')) return null;
-  if (q.contract.type==='frequency-table') {
-    const cells=frequencyDraft(input,q.contract.counts.length);
+  if (q.id==='OD09' && input==='dd') return dataText('The two lists contain whole numbers. Which quantity could have been between two whole numbers before it was recorded?','兩組記錄都是整數。哪一個量在記錄前可能介乎兩個整數之間？');
+  if (q.contract.counts) {
+    const plan=q.contract.type==='class-plan', entries=frequencyDraft(input,q.contract.counts.length+(plan?1:0));
+    if(plan && entries && classWidthValue(entries[0])!==q.contract.width){
+      return classWidthValue(entries[0])>q.contract.width?dataText('That width covers the records. Try the next smaller whole width and check the last upper limit.','這個組距能涵蓋所有記錄。試把組距減少一個單位，再檢查最後的上界。'):
+        dataText('Check the largest record against your last upper limit. A record on that upper limit falls outside the final class.','把最大記錄值與最後一組的上界比較。剛好等於該上界的記錄屬於組外。');
+    }
+    const cells=plan?entries?.slice(1):entries;
     if (cells && cells.every(v=>odInteger(v)!==null)) {
       const numbers=cells.map(odInteger), total=odSum(numbers);
       if (total!==q.model.values.length) return dataText(`Your frequencies add to ${total}. Check them against the ${q.model.values.length} observations.`,`你填的頻數合共 ${total}。請與 ${q.model.values.length} 項記錄核對。`);
       const wrong=numbers.findIndex((v,i)=>v!==q.contract.counts[i]);
       if (wrong>=0) {
         const row=(q.id==='OD07'?q.model.wideRows:q.model.rows)[wrong];
-        const label=dataRowLabel(organisationContexts[q.model.context],row,q.id==='OD02');
+        const context=organisationContexts[q.model.context];
+        const label=plan?classPlanLabel(context,row):dataRowLabel(context,row,q.id==='OD02'||q.id==='OD10');
         return dataText(`The total agrees. Recheck the row for ${label} and which observations belong there.`,`總頻數相符。再核對 ${label} 這一行及哪些記錄屬於它。`);
       }
     }

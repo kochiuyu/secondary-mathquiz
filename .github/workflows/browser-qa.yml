@@ -155,6 +155,15 @@ jobs:
           path: ${{ runner.temp }}/coordinates-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify Organisation of data worksheets and keys
+        run: node tools/proof-organisation.mjs "$RUNNER_TEMP/organisation-proofs"
+      - name: Upload the four checked Unit 28 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: organisation-pdfs
+          path: ${{ runner.temp }}/organisation-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Record evidence in job log
         if: always()
         run: |

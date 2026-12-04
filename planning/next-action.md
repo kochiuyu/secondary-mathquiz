@@ -1,5 +1,9 @@
 # S1 topic sequence
 
+## Unit 28 review
+
+[Organisation of data](topics/organisation.md) connects the way a quantity is recorded to its data type, asks pupils to repair a frequency table after correcting an observation, and lets them design equal-width classes and tally the records. Each of the four bilingual lessons and the full eleven-question unit have a worksheet and worked key. [Unit 29, Presentation of data](topics/presentation.md), follows in the S1 route.
+
 ## Unit 26 review
 
 [Rectangular coordinates](topics/coordinates.md) now includes plotting a missing endpoint on a scaled grid, enclosing a triangle with three sloping sides, and inferring a translation from two corresponding points. The six bilingual lessons each have a pupil worksheet and worked key. The full worksheet covers eleven question types. [Unit 28, Organisation of data](topics/organisation.md), follows in the S1 route.

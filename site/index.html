@@ -1285,7 +1285,7 @@ function markAnswer(contract,input,lang='en'){
  if (contract?.type === 'linked-ratio') return markLinkedRatio(contract,input,lang);
  if (contract?.type === 'prime-product') return markPrimeProduct(contract,input,lang);
  if (contract?.type === 'mode-list') return markCentralModes(contract,input,lang);
- if (contract?.type === 'frequency-table') return markFrequencyTable(contract,input,lang);
+ if (contract?.type === 'frequency-table' || contract?.type === 'class-plan') return markFrequencyTable(contract,input,lang);
  if (contract?.type === 'ordered-pair') return markCoordinatePair(contract,input,lang);
  return contract?.type==='radix-integer'?markRadixInteger(contract,input,lang):contract?.type==='scientific-notation'?markScientificNotation(contract,input,lang):contract?.type==='index-monomial'?markIndexMonomial(contract,input,lang):contract?.type==='linear-inequality'?markInequality(contract,input,lang):contract?.type==='quadratic-surd'?markSurd(contract,input,lang):mark(contract,input);
 }
@@ -3500,7 +3500,10 @@ const organisationFamilies = [
   ['OD05',3,'frequency-table','Group a list of observations','把原始數據分組'],
   ['OD06',3,'choice','Check whether each observation has one class','檢查每項數據是否恰好屬於一組'],
   ['OD07',3,'frequency-table','Combine neighbouring classes','合併相鄰組別'],
-  ['OD08',3,'choice','Choose a grouping for a question','按問題選用分組方式']
+  ['OD08',3,'choice','Choose a grouping for a question','按問題選用分組方式'],
+  ['OD09',1,'choice','Compare a count with a rounded measurement','比較點算數據與取近似值的量度數據'],
+  ['OD10',2,'frequency-table','Correct a record and update its frequency table','修正一項記錄並更新頻數分佈表'],
+  ['OD11',3,'class-plan','Choose a class width and build the grouped table','選擇組距並製作分組頻數分佈表']
 ].map(([id,objective,contract,en,zh])=>({
   id, topic:'js-28', objective:`JS-28-${objective}`, title:dataText(en,zh),
   contract, classification:'foundation', state:'implemented-author-draft', version:1
@@ -3544,6 +3547,10 @@ function dataRowLabel(context,row,exact=false) {
   if (exact) return left;
   if (context.scale===1) return row.hi-row.lo===1 ? left : `${left}–${dataValue(context,row.hi-1)}`;
   return `${left} ≤ ${context.symbol} < ${dataValue(context,row.hi)}`;
+}
+
+function classPlanLabel(context,row) {
+  return `${dataValue(context,row.lo)} ≤ ${context.symbol} < ${dataValue(context,row.hi)}`;
 }
 
 function dataClasses(start,width,count) {
@@ -3683,12 +3690,79 @@ function odRegroup(id,model,values,int,pick) {
     solution:why[answer],reasonRubric:dataText('Explain whether the cut-off separates whole classes or splits an occupied class.','說明分界值是否把完整的組別分開，還是位於有記錄的組別之內。')};
 }
 
+function odPairedRecords(int,pick) {
+  const cases=[
+    [dataText('the number of books returned','歸還書本的數目'),dataText('waiting time in minutes, rounded to the nearest minute','以分鐘計的輪候時間，取至最接近的一分鐘'),1],
+    [dataText('the number of pencils in a case','筆袋內鉛筆的數目'),dataText('pencil length in centimetres, rounded to the nearest centimetre','以厘米計的鉛筆長度，取至最接近的一厘米'),7],
+    [dataText('the number of completed laps','已完成的圈數'),dataText('running time in minutes, rounded to the nearest minute','以分鐘計的跑步時間，取至最接近的一分鐘'),3]
+  ];
+  const caseIndex=int(cases.length),[count,measurement,start]=cases[caseIndex],countFirst=pick([true,false]);
+  const labels=countFirst?[count,measurement]:[measurement,count], values=Array.from({length:6},()=>start+int(5));
+  const countName=countFirst?'A':'B', measuredName=countFirst?'B':'A', reading=values[0], possible=(reading+0.3).toFixed(1);
+  return {
+    model:{caseIndex,countFirst,values},diagram:{type:'organisation-data'},answer:countFirst?'dc':'cd',
+    exposureKey:`OD09:${caseIndex}:${countFirst}`,
+    options:[odOption('dc','A is discrete and B is continuous','A 是離散數據，B 是連續數據'),odOption('cd','A is continuous and B is discrete','A 是連續數據，B 是離散數據'),
+      odOption('dd','Both are discrete','兩者都是離散數據'),odOption('cc','Both are continuous','兩者都是連續數據')],
+    prompt:dataText(`Two example lists contain the same recorded numbers. A records ${labels[0].en}. B records ${labels[1].en}. Classify the two underlying variables. Could ${possible} give the recorded value ${reading} in either list? Explain.`,
+      `兩組示例記錄的數字相同。A 記錄${labels[0].zh}；B 記錄${labels[1].zh}。判斷兩個變量各屬哪類數據。哪一組可能把 ${possible} 記成 ${reading}？說明理由。`),
+    hint:dataText('Consider how each observation was obtained and which values the quantity could take before recording.','想想每項數據是怎樣取得的，以及記錄前該數量可取哪些數值。'),
+    solution:dataText(`The possible values of ${countName} are whole counts, so ${countName} is discrete. ${measuredName} is a continuous measurement. An actual value of ${possible} rounds to ${reading} in ${measuredName}. Identical recorded lists can therefore have identical frequency tables even when the variables differ.`,
+      `${countName} 的取值都是點算所得的整數，屬離散數據。${measuredName} 是連續的量。在 ${measuredName} 中，實際數值 ${possible} 取近似值後記為 ${reading}。即使變量類別不同，相同的記錄數列仍可得出相同的頻數分佈表。`),
+    reasonRubric:dataText('Identify the variable that allows the intermediate value and explain the effect of rounding.','指出哪個變量可取這個中間值，並說明取近似值的影響。')
+  };
+}
+
+function odCorrection(int,pick,random) {
+  const context=pick(Object.keys(organisationContexts)),meta=organisationContexts[context];
+  const rows=dataClasses(pick(meta.start),1,4+int(2)), from=int(rows.length);
+  const to=pick(rows.map((_,i)=>i).filter(i=>i!==from));
+  const before=rows.map(()=>1+int(4));
+  // Include last-of-a-kind and previously unobserved values in the possible corrections.
+  before[to]=int(4);
+  const counts=before.slice();counts[from]--;counts[to]++;
+  const values=odShuffle(rows.flatMap((row,i)=>Array(counts[i]).fill(row.lo)),random);
+  const wrong=dataValue(meta,rows[from].lo),right=dataValue(meta,rows[to].lo);
+  return {model:{context,rows,values,before,from,to},diagram:{type:'organisation-data'},counts,
+    exposureKey:`OD10:${context}:${rows[0].lo}:${before}:${from}:${to}`,
+    prompt:dataText(`One of the ${values.length} example observations was entered as ${wrong}. The correct value is ${right}. Use the original frequency table to complete the corrected one. Keep every listed row and explain what happens to the total.`,
+      `這 ${values.length} 項示例記錄中，有一項誤記為 ${wrong}，正確數值是 ${right}。根據原有的頻數分佈表，填妥修正後的表。保留表內各行，並說明總頻數有何變化。`),
+    hint:dataText('Move one tally from the incorrectly recorded value to the correct value. Each observation still counts once.','從誤記數值的一行移走一筆，並把它加到正確數值的一行。每項記錄仍只計一次。'),
+    solution:dataText(`At ${wrong} the frequency falls from ${before[from]} to ${counts[from]}. At ${right} it rises from ${before[to]} to ${counts[to]}. The corrected frequencies are ${counts.join(', ')}. Moving one observation between rows leaves the total at ${values.length}.`,
+      `數值 ${wrong} 的頻數由 ${before[from]} 減至 ${counts[from]}，數值 ${right} 的頻數由 ${before[to]} 增至 ${counts[to]}。修正後各行的頻數依次是 ${counts.join('、')}。同一項記錄從一行移到另一行，總頻數仍為 ${values.length}。`),
+    reasonRubric:dataText('Identify the two changed frequencies and account for the total.','指出哪兩行的頻數改變，並解釋總頻數。')
+  };
+}
+
+function odClassPlan(int,pick,random) {
+  const context=pick(Object.keys(organisationContexts)),meta=organisationContexts[context],scale=meta.scale;
+  const start=pick(meta.start),size=pick([3,4]),trial=pick([2,3,4]);
+  const maximum=start+size*trial*scale+pick([-1,0,1]);
+  // All classes include their lower limit and exclude their upper limit.
+  const width=Math.floor((maximum-start)/(size*scale))+1,rows=dataClasses(start,width*scale,size);
+  const values=odShuffle([start,maximum,rows[1].lo,...Array.from({length:8+int(5)},()=>start+int(maximum-start+1))],random);
+  const counts=dataFrequencies(values,rows),max=dataValue(meta,maximum),first=dataValue(meta,start);
+  const previousEnd=dataValue(meta,start+size*(width-1)*scale),end=dataValue(meta,start+size*width*scale);
+  return {model:{context,start,rows,values},diagram:{type:'organisation-data'},counts,width,
+    exposureKey:`OD11:${context}:${start}:${size}:${odSignature(values)}`,
+    prompt:dataText(`Organise the example records into exactly ${size} adjoining classes of equal width, starting at ${first}. Choose the smallest positive whole-number width in the stated units that includes every record. Give each class frequency and explain why a smaller width fails. Each class includes its lower limit and excludes its upper limit.`,
+      `把示例記錄分為恰好 ${size} 組，由 ${first} 起分組，各組相連且組距相同。以所列單位計，選取能涵蓋全部記錄的最小正整數組距。填上各組頻數，並解釋為何較小的組距不適用。每組包括下界，不包括上界。`),
+    hint:dataText('Find the largest record. Try a whole-number width and step forward by that width once per class. The final upper limit must be larger than the largest record.','找出最大記錄值。試選一個正整數組距，每組向前推一個組距。最後一組的上界必須大於最大記錄值。'),
+    solution:dataText(`With width ${width-1}, the last upper limit is ${previousEnd}, which excludes the largest record, ${max}. Width ${width} takes the final upper limit to ${end} and covers all records. The frequencies are ${counts.join(', ')}, totalling ${values.length}.`,
+      `若組距為 ${width-1}，最後一組的上界是 ${previousEnd}，未能包括最大記錄值 ${max}。組距為 ${width} 時，最後一組的上界是 ${end}，足以涵蓋全部記錄。各組頻數依次是 ${counts.join('、')}，總頻數為 ${values.length}。`),
+    reasonRubric:dataText('Compare the largest record with the final upper limits for your width and the next smaller whole-number width.','把最大記錄值分別與所選組距及小一個單位的組距所得的最後上界比較。')
+  };
+}
+
 function generateOrganisation(id,seed,version=1) {
   const family=organisationFamilies.find(f=>f.id===id);
   if (!family || version!==1 || typeof seed!=='string' || seed.length>80) throw Error('Data organisation family or version unavailable.');
   const random=seededRandom(id+':'+seed), int=limit=>Math.floor(random()*limit), pick=list=>list[int(list.length)];
   let fields;
   if (id==='OD01') fields=odTypeTask(int);
+  else if (id==='OD09') fields=odPairedRecords(int,pick);
+  else if (id==='OD10') fields=odCorrection(int,pick,random);
+  else if (id==='OD11') fields=odClassPlan(int,pick,random);
   else if (id==='OD02'||id==='OD03') fields=odValueTask(id,int,pick,random);
   else {
     const context=pick(Object.keys(organisationContexts)), meta=organisationContexts[context];
@@ -3703,9 +3777,10 @@ function generateOrganisation(id,seed,version=1) {
     }
   }
   if(fields.options) odShuffle(fields.options,random);
-  const {counts,...question}=fields;
-  const answer=counts?JSON.stringify(counts.map(String)):question.answer;
-  const contract=counts?{type:'frequency-table',counts}:{type:family.contract,answer};
+  const {counts,width,...question}=fields;
+  const tableValues=width?[width,...counts]:counts;
+  const answer=tableValues?JSON.stringify(tableValues.map(String)):question.answer;
+  const contract=width?{type:'class-plan',width,counts}:counts?{type:'frequency-table',counts}:{type:family.contract,answer};
   if(family.contract==='number') contract.form='number-literal';
   return {id,seed,version,objective:family.objective,classification:'foundation',resourceState:'author-draft',
     math:'',manualReason:true,marks:counts?3:2,lines:2,...question,answer,contract};
@@ -3724,24 +3799,39 @@ function odInteger(text) {
   return /^\d{1,5}$/.test(digits)?Number(digits):null;
 }
 
+function classWidthValue(text) {
+  const value=odInteger(text);
+  return value>0?value:null;
+}
+
 function markFrequencyTable(contract,raw,lang='en') {
-  const cells=frequencyDraft(raw,contract.counts.length);
+  const plan=contract.type==='class-plan', cells=frequencyDraft(raw,contract.counts.length+(plan?1:0));
+  if(plan && cells?.every(s=>!s.trim()))return {status:'empty',message:dataText('Enter a class width and the frequency of each class.','請填上組距和各組頻數。')[lang]};
+  if(plan && (!cells || classWidthValue(cells[0])===null))return {status:'invalid',message:dataText('Enter a positive whole number for the class width.','組距須為正整數。')[lang]};
   if (cells?.every(s=>!s.trim())) return {status:'empty',message:dataText('Enter the frequency in each row.','請在各行填上頻數。')[lang]};
   if (!cells || cells.some(s=>odInteger(s)===null)) return {status:'invalid',message:dataText('Use a nonnegative whole number in every row. Enter 0 for an empty class.','每行請填上一個非負整數。沒有記錄的組別填 0。')[lang]};
-  return {status:cells.every((v,i)=>odInteger(v)===contract.counts[i])?'correct':'incorrect'};
+  const expected=plan?[contract.width,...contract.counts]:contract.counts;
+  return {status:cells.every((v,i)=>odInteger(v)===expected[i])?'correct':'incorrect'};
 }
 
 function organisationFeedback(q,input) {
   if (!q.id.startsWith('OD')) return null;
-  if (q.contract.type==='frequency-table') {
-    const cells=frequencyDraft(input,q.contract.counts.length);
+  if (q.id==='OD09' && input==='dd') return dataText('The two lists contain whole numbers. Which quantity could have been between two whole numbers before it was recorded?','兩組記錄都是整數。哪一個量在記錄前可能介乎兩個整數之間？');
+  if (q.contract.counts) {
+    const plan=q.contract.type==='class-plan', entries=frequencyDraft(input,q.contract.counts.length+(plan?1:0));
+    if(plan && entries && classWidthValue(entries[0])!==q.contract.width){
+      return classWidthValue(entries[0])>q.contract.width?dataText('That width covers the records. Try the next smaller whole width and check the last upper limit.','這個組距能涵蓋所有記錄。試把組距減少一個單位，再檢查最後的上界。'):
+        dataText('Check the largest record against your last upper limit. A record on that upper limit falls outside the final class.','把最大記錄值與最後一組的上界比較。剛好等於該上界的記錄屬於組外。');
+    }
+    const cells=plan?entries?.slice(1):entries;
     if (cells && cells.every(v=>odInteger(v)!==null)) {
       const numbers=cells.map(odInteger), total=odSum(numbers);
       if (total!==q.model.values.length) return dataText(`Your frequencies add to ${total}. Check them against the ${q.model.values.length} observations.`,`你填的頻數合共 ${total}。請與 ${q.model.values.length} 項記錄核對。`);
       const wrong=numbers.findIndex((v,i)=>v!==q.contract.counts[i]);
       if (wrong>=0) {
         const row=(q.id==='OD07'?q.model.wideRows:q.model.rows)[wrong];
-        const label=dataRowLabel(organisationContexts[q.model.context],row,q.id==='OD02');
+        const context=organisationContexts[q.model.context];
+        const label=plan?classPlanLabel(context,row):dataRowLabel(context,row,q.id==='OD02'||q.id==='OD10');
         return dataText(`The total agrees. Recheck the row for ${label} and which observations belong there.`,`總頻數相符。再核對 ${label} 這一行及哪些記錄屬於它。`);
       }
     }
@@ -5676,9 +5766,11 @@ function recordedCoordinateExamples(studied) {
 
 // src/lessons/organisation.mjs
 
+const organisationUnitTitle=dataText('Organisation of data','數據的組織');
+
 const organisationLessons = [
   {
-    id:'OD-L1',classification:'foundation',families:['OD01'],
+    id:'OD-L1',studyVersion:2,classification:'foundation',families:['OD01','OD09'],
     title:dataText('What values are possible?', '數據可以有哪些取值？'),
     intro:dataText('Distinguish a count or a fixed-step score from a measurement by considering how the observation is made.', '從取得記錄的方法，分辨點算或按固定級距所得的數值，以及量度所得的數值。'),
     think:dataText('Two records both say 12. One counts chairs. The other gives the length of a pencil in centimetres, rounded to the nearest centimetre. Could the quantity in either case have been 12.3?', '兩項記錄都是 12：一項是椅子數目，另一項是鉛筆長度，四捨五入至最接近的厘米。哪一項的實際數值可以是 12.3？'),
@@ -5686,12 +5778,13 @@ const organisationLessons = [
     steps:[
       dataText('Name the variable and one observation. For example, each shelf supplies one count of books. Two shelves may supply the same count.', '先說清楚變量和每項記錄的意思。例如，每一層書架提供一個書本數目，兩層書架的書本數目可以相同。'),
       dataText('Discrete data take separate possible values. Counting usually produces whole numbers. A score awarded in half-point steps is also discrete because there are gaps between the permitted scores.', '離散數據只可取某些相隔的數值。點算通常得出整數。每半分為一級的得分也是離散數據，因為相鄰的可取得分之間有間隔。'),
-      dataText('A continuous quantity can take intermediate values throughout an interval. Time, length and mass are examples. Recording to a fixed precision can make several different measurements appear as the same number.', '連續的量可以取一個區間內的任何中間值，例如時間、長度和質量。按指定精確程度記錄時，幾個不同的量度值可以記成同一個數。')
+      dataText('A continuous quantity can take intermediate values throughout an interval. Time, length and mass are examples. Recording to a fixed precision can make several different measurements appear as the same number.', '連續的量可以取一個區間內的任何中間值，例如時間、長度和質量。按指定精確程度記錄時，幾個不同的量度值可以記成同一個數。'),
+      dataText('Two lists may have exactly the same numbers. Ask what was counted or measured and how the value was recorded before you classify the variable.','兩列記錄的數字可以完全相同。判斷變量類別前，先問清點算或量度的對象，以及數值的記錄方法。')
     ],
-    examples:[['OD01',6],['OD01',0]]
+    examples:[['OD01',6],['OD01',0]], addedExamples:[['OD09',2]]
   },
   {
-    id:'OD-L2',classification:'foundation',families:['OD02','OD03'],
+    id:'OD-L2',studyVersion:2,classification:'foundation',families:['OD02','OD03','OD10'],
     title:dataText('Turn a list into a frequency table', '把一列記錄整理成頻數分佈表'),
     intro:dataText('Keep one row for each distinct recorded value. Its frequency tells you how many observations share that value.', '把每個不同的記錄值各列一行。該行的頻數表示有多少項記錄取這個值。'),
     think:dataText('Four pupils return 2, 0, 2 and 1 books. How many observations are there? How many different values need rows?', '四名學生分別歸還 2、0、2 和 1 本書。共有多少項記錄？表中要為多少個不同數值設行？'),
@@ -5699,9 +5792,10 @@ const organisationLessons = [
     steps:[
       dataText('Put the distinct recorded values in order. Use the same unit and precision throughout. An ungrouped table can also list measured values recorded to a stated precision.', '把不同的記錄值順序排列，整個表使用相同的單位及精確程度。按指定精確程度記錄的量度值也可以不分組列出。'),
       dataText('Read the original list once from left to right. Give each observation one tally in its own row. Convert the tallies to frequencies.', '從左至右逐項查看原始記錄，每項都在所屬的一行劃一筆，再把劃記轉為頻數。'),
-      dataText('Add all row frequencies and compare the total with the number of observations. If one frequency is missing and the total is known, subtract the known frequencies from the total.', '把各行頻數相加，與原始記錄的項數核對。若已知總數而遺漏了一行頻數，從總數減去已知頻數的總和即可求得。')
+      dataText('Add all row frequencies and compare the total with the number of observations. If one frequency is missing and the total is known, subtract the known frequencies from the total.', '把各行頻數相加，與原始記錄的項數核對。若已知總數而遺漏了一行頻數，從總數減去已知頻數的總和即可求得。'),
+      dataText('If a recorded value is corrected, move one tally from its old row to its new row. The number of observations stays the same. Keep a requested row when its frequency becomes zero.','若要修正一項記錄，把一筆劃記從原來的一行移到正確的一行。記錄總數不變。若題目要求保留某行，即使其頻數變成零，也要列出。')
     ],
-    examples:[['OD02',0],['OD02',2],['OD03',3]]
+    examples:[['OD02',0],['OD02',2],['OD03',3]], addedExamples:[['OD10',6]]
   },
   {
     id:'OD-L3',classification:'foundation',families:['OD04','OD05','OD06'],
@@ -5717,7 +5811,7 @@ const organisationLessons = [
     examples:[['OD04',2],['OD05',1],['OD06',5]]
   },
   {
-    id:'OD-L4',classification:'foundation',families:['OD07','OD08'],
+    id:'OD-L4',studyVersion:2,classification:'foundation',families:['OD07','OD08','OD11'],
     title:dataText('Choose a grouping that answers the question', '選用能回答問題的組別'),
     intro:dataText('Regroup the same records and see which details remain visible when the classes get wider.', '用不同組距整理同一批記錄，觀察組別變闊後仍能讀出哪些資料。'),
     think:dataText('A group contains pupils who read from 0 to 5 pages. Can its frequency alone tell you how many read exactly 1 page?', '某組包括閱讀 0 至 5 頁的學生。若組內有學生，單憑該組頻數，能確定有多少人恰好閱讀 1 頁嗎？'),
@@ -5725,18 +5819,24 @@ const organisationLessons = [
     steps:[
       dataText('When a wider class is a union of whole narrower classes, add their frequencies. The same observations are present, so the overall total must agree in both tables.', '若一個較闊的組別恰好由數個完整的較窄組別組成，便把這些窄組的頻數相加。兩表記錄的是同一批數據，總頻數必須相同。'),
       dataText('Very wide classes can hide a difference you want to see. Very narrow classes can make a long table with many empty rows. Choose a manageable number of classes for the spread of the data and the question you need to answer.', '組別太闊可能掩蓋想觀察的差異；組別太窄則可能令表格很長，並出現很多空行。按數據的分佈和要回答的問題，選取合適的組數。'),
-      dataText('To find an exact count below a cut-off, check whether the cut-off falls at a class boundary. If it splits an occupied class, return to the original values or use a finer table that separates the two sides.', '要求小於某個分界值的確實項數，先看分界值是否組界。若它位於有記錄的組別之內，可查看原始數值，或選用能把兩側數據分開的較細分組。')
+      dataText('To find an exact count below a cut-off, check whether the cut-off falls at a class boundary. If it splits an occupied class, return to the original values or use a finer table that separates the two sides.', '要求小於某個分界值的確實項數，先看分界值是否組界。若它位於有記錄的組別之內，可查看原始數值，或選用能把兩側數據分開的較細分組。'),
+      dataText('To design equal classes, start at the given lower limit and step forward by one class width for each row. For classes that exclude their upper limit, the last limit must pass the largest record. Test the next smaller permitted width before you tally.','設計等距組別時，從已知下界開始，每一行向前推一個組距。若各組不包括上界，最後的上界必須大於最大記錄值。點算前，可試選下一個較小的容許組距作比較。')
     ],
-    examples:[['OD07',0],['OD08',1]]
+    examples:[['OD07',0],['OD08',1]], addedExamples:[['OD11',0],['OD11',6]]
   }
 ];
 
-function organisationLessonExamples(lesson) {
-  return lesson.examples.map(([id,n])=>generateOrganisation(id,`lesson-${id}-${n}`));
+function organisationLessonExamples(lesson,version=lesson.studyVersion || 1) {
+  const examples=version===1?lesson.examples:lesson.examples.concat(lesson.addedExamples || []);
+  return examples.map(([id,n])=>generateOrganisation(id,`lesson-${id}-${n}`));
 }
 
 function recordedOrganisationExamples(studied) {
-  return organisationLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(organisationLessonExamples);
+  return organisationLessons.flatMap(lesson=>{
+    const prefix='lesson:'+lesson.id+':v';
+    if(lesson.studyVersion && studied.includes(prefix+lesson.studyVersion))return organisationLessonExamples(lesson);
+    return studied.includes(prefix+'1')?organisationLessonExamples(lesson,1):[];
+  });
 }
 
 // src/lessons/central-tendency.mjs
@@ -6451,14 +6551,43 @@ function odSubtotal(cells) {
   return String(filled.reduce((sum,v)=>sum+Number(v.normalize('NFKC')),0));
 }
 
+function odPlanLabels(context,start,size,width,lang) {
+  if(!width) return Array.from({length:size},(_,i)=>lang==='zh'?`第 ${i+1} 組`:`Class ${i+1}`);
+  return dataClasses(start,width*context.scale,size).map(row=>classPlanLabel(context,row));
+}
+
+function odPlanTable(q,lang,worked,entry) {
+  const m=q.model,context=organisationContexts[m.context],z=lang==='zh';
+  const editing=Array.isArray(entry),width=worked?q.contract.width:editing?classWidthValue(entry[0]):null;
+  const labels=odPlanLabels(context,m.start,m.rows.length,width,lang);
+  const widthLabel=z?'組距':'Class width';
+  const prompt=editing?`<label>${widthLabel} <input type="text" data-od-width inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" value="${escape(entry[0])}"></label>`:
+    `<p>${widthLabel} · ${worked?width:'________'}</p>`;
+  const rowLabels=!editing&&!worked?labels.map(label=>label+'  ____________'):labels;
+  return prompt+odTable(z?'自訂組距的頻數分佈表':'Frequency table using your class width',z?'組別界限':'Class limits',
+    rowLabels,worked?q.contract.counts:null,lang,{draft:editing?entry.slice(1):null,total:worked?m.values.length:undefined});
+}
+
 function organisationDiagram(q,lang='en',worked=false,entry=null,includeRecords=true) {
   const m=q.model, context=organisationContexts[m.context], z=lang==='zh';
-  const exact=q.id==='OD02'||q.id==='OD03';
+  if(q.id==='OD09'){
+    const shared={scale:1,label:{en:'Recorded numbers in each list',zh:'兩組各自的記錄數值'}};
+    return `<div class="od-material" data-phase="${worked?'worked':'question'}">${odRawList(shared,m.values,lang)}</div>`;
+  }
+  const exact=['OD02','OD03','OD10'].includes(q.id);
   const labelRows=rows=>rows.map(row=>dataRowLabel(context,row,exact));
   const heading=exact?(z?'記錄值':'Recorded value'):(z?'組別':'Class');
-  const raw=!includeRecords?'':['OD02','OD05','OD06'].includes(q.id)?odRawList(context,m.values,lang):`<p class="od-quantity">${escape(context.label[lang])}</p>`;
+  const raw=!includeRecords?'':['OD02','OD05','OD06','OD11'].includes(q.id)?odRawList(context,m.values,lang):`<p class="od-quantity">${escape(context.label[lang])}</p>`;
   let tables;
-  if(q.id==='OD06'){
+  if(q.id==='OD10'){
+    const labels=labelRows(m.rows);
+    const before=odTable(z?'原有的頻數':'Original frequencies',heading,labels,m.before,lang,{total:m.values.length});
+    const after=odTable(z?'修正後的頻數':'Corrected frequencies',heading,labels,worked?q.contract.counts:null,lang,
+      {draft:entry,total:worked?m.values.length:undefined});
+    tables=`<div class="od-table-pair">${before}${after}</div>`;
+  } else if(q.id==='OD11'){
+    tables=odPlanTable(q,lang,worked,entry);
+  } else if(q.id==='OD06'){
     tables=`<div class="od-proposal"><strong>${z?'建議組別':'Proposed classes'}</strong><ol>${labelRows(m.rows).map(label=>`<li>${escape(label)}</li>`).join('')}</ol></div>`;
   } else if(q.id==='OD07'||q.id==='OD08'){
     const fine=odTable(z?'較窄的組別':'Narrower classes',heading,labelRows(m.rows),dataFrequencies(m.values,m.rows),lang,{total:m.values.length});
@@ -6475,9 +6604,12 @@ function organisationDiagram(q,lang='en',worked=false,entry=null,includeRecords=
 }
 
 function frequencyEntry(q,raw,lang) {
-  const z=lang==='zh', cells=frequencyDraft(raw,q.contract.counts.length)||Array(q.contract.counts.length).fill('');
+  const z=lang==='zh', plan=q.contract.type==='class-plan',size=q.contract.counts.length+(plan?1:0);
+  const cells=frequencyDraft(raw,size)||Array(size).fill('');
   const serial=cells.some(v=>v!=='')?JSON.stringify(cells):'';
-  return `<fieldset class="od-entry"><legend>${z?'填寫各行頻數':'Enter the row frequencies'}</legend>
+  const settings=plan?` data-context="${q.model.context}" data-start="${q.model.start}" data-lang="${lang}"`:'';
+  const legend=plan?(z?'選擇組距並填寫頻數':'Choose a class width and enter the frequencies'):(z?'填寫各行頻數':'Enter the row frequencies');
+  return `<fieldset class="od-entry"${settings}><legend>${legend}</legend>
     ${organisationDiagram(q,lang,false,cells)}<input type="hidden" name="answer" value="${escape(serial)}"></fieldset>`;
 }
 
@@ -6485,18 +6617,33 @@ function updateFrequencyEntry(input) {
   const box=input.closest('.od-entry');
   if(!box)return;
   const cells=[...box.querySelectorAll('[data-od-row]')].map(field=>field.value);
+  const width=box.querySelector('[data-od-width]'),entries=width?[width.value,...cells]:cells;
+  if(width && input===width){
+    const lang=box.dataset.lang,context=organisationContexts[box.dataset.context];
+    const labels=odPlanLabels(context,Number(box.dataset.start),cells.length,classWidthValue(width.value),lang);
+    box.querySelectorAll('tbody tr').forEach((row,i)=>{
+      row.querySelector('th').textContent=labels[i];
+      row.querySelector('.sr-only').textContent=labels[i]+' · '+(lang==='zh'?'頻數':'Frequency');
+    });
+  }
   const answer=box.querySelector('[name="answer"]');
-  answer.value=cells.some(v=>v!=='')?JSON.stringify(cells):'';
+  answer.value=entries.some(v=>v!=='')?JSON.stringify(entries):'';
   box.querySelector('[data-od-subtotal]').textContent=odSubtotal(cells);
   answer.dispatchEvent(new Event('input',{bubbles:true}));
 }
 
 function organisationSolution(q,lang) {
-  return q.contract.type==='frequency-table'||q.id==='OD03'?organisationDiagram(q,lang,true,null,false):'';
+  return q.contract.type==='frequency-table'||q.contract.type==='class-plan'||q.id==='OD03'?organisationDiagram(q,lang,true,null,false):'';
 }
 
 function organisationAnswerText(q,raw,lang) {
   if(q.options) return q.options.find(option=>option.id===raw)?.label[lang]||'—';
+  if(q.contract.type==='class-plan'){
+    const cells=frequencyDraft(raw,q.contract.counts.length+1);
+    if(!cells?.some(s=>s.trim()))return '—';
+    const [width,...counts]=cells.map(v=>v.trim()||'—');
+    return lang==='zh'?`組距 ${width}，頻數 ${counts.join('、')}`:`Width ${width} · Frequencies ${counts.join(', ')}`;
+  }
   if(q.contract.type!=='frequency-table') return raw||'—';
   const cells=frequencyDraft(raw,q.contract.counts.length);
   return cells?.some(v=>v.trim())?cells.map(v=>v.trim()||'—').join(', '):'—';
@@ -6511,6 +6658,20 @@ function groupingExplorerTable(width,lang) {
     z?'閱讀頁數':'Pages read',rows.map(r=>dataRowLabel(context,r)),dataFrequencies(odPageRecords,rows),lang,{total:odPageRecords.length});
 }
 
+function groupingExplorerReason(width,lang) {
+  if(![2,3,6].includes(width))throw Error('Unknown class width.');
+  const rows=dataClasses(0,width,12/width),counts=dataFrequencies(odPageRecords,rows);
+  let below=0,across=0;
+  rows.forEach((row,i)=>{
+    if(row.hi<=4)below+=counts[i];
+    else if(row.lo<4)across+=counts[i];
+  });
+  if(!across)return lang==='zh'?`0–1 和 2–3 兩組都在分界值以下。把頻數相加，得 ${counts[0]} + ${counts[1]} = ${below} 人。`:
+    `The 0–1 and 2–3 rows are wholly below 4. Add their frequencies to get ${counts[0]} + ${counts[1]} = ${below} pupils.`;
+  return lang==='zh'?`有 ${below} 人肯定少於 4 頁。橫跨分界值的一組有 ${across} 人。單看此表，少於 4 頁的人數最少為 ${below}，最多為 ${below+across}。`:
+    `${below} pupils are in classes wholly below 4. The class crossing 4 has ${across} pupils. From this table alone the number below 4 could be anywhere from ${below} to ${below+across}.`;
+}
+
 function groupingExplorer(lang,width) {
   const z=lang==='zh';
   return `<section class="panel od-explorer"><h2>${z?'同一批記錄，不同組距':'Regroup the same records'}</h2>
@@ -6519,7 +6680,7 @@ function groupingExplorer(lang,width) {
     <select id="od-group-width">${[2,3,6].map(n=>`<option value="${n}" ${n===width?'selected':''}>${n}</option>`).join('')}</select>
     <div id="od-group-result" aria-live="polite">${groupingExplorerTable(width,lang)}</div>
     <p>${z?'只看分組後的表，哪種組距讓你確定閱讀少於 4 頁的學生人數？試試三種組距。':'Using the grouped table alone, which width lets you count exactly how many pupils read fewer than 4 pages? Try all three widths.'}</p>
-    <details><summary>${z?'比較你的推理':'Compare your reasoning'}</summary><p>${z?'組距為 2 時，直接把 0–1 和 2–3 兩行相加，得到 3 + 5 = 8 人。組距為 3 或 6 時，有記錄的組別橫跨分界值 4，單看該組頻數無法分辨組內有多少人閱讀少於 4 頁。三種分法的總頻數都是 18。':'With width 2, add the rows 0–1 and 2–3 to get 3 + 5 = 8 pupils. With width 3 or 6 an occupied class crosses the cut-off at 4, so its frequency alone cannot give that count. All three tables account for 18 pupils.'}</p></details></section>`;
+    <details><summary>${z?'比較你的推理':'Compare your reasoning'}</summary><p id="od-group-reason" aria-live="polite">${groupingExplorerReason(width,lang)}</p></details></section>`;
 }
 
 // src/renderers/central-tendency.mjs
@@ -7131,7 +7292,7 @@ function markingGuide(item,lang='en'){
  }
  if(q.contract.type==='manual')return (zh?`全題 ${m} 分需人工評閱。`:m===1?'The single mark requires manual review. ':`All ${marks(m)} require manual review. `)+guidance;
  if(q.manualReason||guidance){
-  const answer=q.contract.type==='linked-ratio'?(zh?'最簡整數比':'Simplest ratio'):q.contract.type==='mode-list'?(zh?'所有眾數':'All modes'):q.contract.type==='frequency-table'?(zh?'各行頻數':'Row frequencies'):q.contract.type==='ordered-pair'?(zh?'序偶':'Ordered pair'):q.contract.type==='linear-inequality'?(zh?'實數不等式':'Real inequality'):zh?(q.options?'選項':'數值'):(q.options?'Selection':'Final value');
+  const answer=q.contract.type==='linked-ratio'?(zh?'最簡整數比':'Simplest ratio'):q.contract.type==='mode-list'?(zh?'所有眾數':'All modes'):q.contract.type==='class-plan'?(zh?'組距及各組頻數':'Class width and row frequencies'):q.contract.type==='frequency-table'?(zh?'各行頻數':'Row frequencies'):q.contract.type==='ordered-pair'?(zh?'序偶':'Ordered pair'):q.contract.type==='linear-inequality'?(zh?'實數不等式':'Real inequality'):zh?(q.options?'選項':'數值'):(q.options?'Selection':'Final value');
   if(m===1)return zh?`${answer}：1 分。書面理由仍需人工評閱；本題未另設理由分。${guidance}`:`${answer}: 1 mark. The written reason still requires manual review; no separate reason mark is allocated. ${guidance}`;
   return zh?`${answer}：${Math.ceil(m/2)} 分；理由：${Math.floor(m/2)} 分（人工評閱）。${guidance}`:`${answer}: ${marks(Math.ceil(m/2))}; reason: ${marks(Math.floor(m/2))} (manual review). ${guidance}`;
  }
@@ -7755,7 +7916,7 @@ function topicLessonHub(topic,lang,studied){
   const core=topic.lessons.filter(l=>l.classification!=='enrichment');
   const optional=topic.lessons.filter(l=>l.classification==='enrichment');
   const cards=(heading,lessons)=>`<section class="section"><h2>${heading}</h2><div class="lesson-grid">${lessons.map(l=>
-    `<a class="panel lesson-card" href="#lesson/${l.id}"><h3>${escape(l.title[lang])}</h3><p>${escape(l.intro[lang])}</p><span class="text-link">${studied.includes('lesson:'+l.id+':v1')?(z?'重溫課節':'Revisit lesson'):(z?'開啟課節':'Open lesson')} →</span></a>`).join('')}</div></section>`;
+    `<a class="panel lesson-card" href="#lesson/${l.id}"><h3>${escape(l.title[lang])}</h3><p>${escape(l.intro[lang])}</p><span class="text-link">${(studied.includes('lesson:'+l.id+':v1')||studied.includes('lesson:'+l.id+':v'+(l.studyVersion || 1)))?(z?'重溫課節':'Revisit lesson'):(z?'開啟課節':'Open lesson')} →</span></a>`).join('')}</div></section>`;
   return `<a class="back-link" href="#year/S1">${z?'中一學習路線':'S1 learning route'}</a>
     <div class="page-heading"><h1>${escape(topic.title[lang])}</h1><p class="lede">${escape(topic.intro[lang])}</p></div>
     ${cards(optional.length?(z?'中一基礎課節':'S1 Foundation lessons'):(z?'中一課節':'S1 lessons'),core)}
@@ -7790,13 +7951,13 @@ function topicLessonView(topic,lesson,lang,activity){
 
 
 const organisationTopic={
-  route:'organisation',unit:28,title:dataText('Organisation of data','數據的組織'),
+  route:'organisation',unit:28,title:organisationUnitTitle,
   intro:dataText('How long was the canteen wait? How many books did pupils borrow? Turn everyday records into frequency tables and choose classes that answer your question.','飯堂輪候了多久？同學借了多少本書？把生活中的記錄整理成頻數分佈表，選擇適合問題的組別。'),
   stepsTitle:dataText('Work with the records','逐步整理數據'),lessons:organisationLessons,examples:organisationLessonExamples,worked:organisationSolution
 };
 
 function organisationHub(lang,studied=[]){
-  return topicLessonHub(organisationTopic,lang,studied);
+  return topicLessonHub(organisationTopic,lang,studied)+`<p><a href="#presentation">${lang==='zh'?'下一個中一課題：數據的表達':'Next S1 topic · Presentation of data'} →</a></p>`;
 }
 
 function organisationLessonView(lesson,lang,width=3){
@@ -7959,7 +8120,7 @@ function paginate(spec,key=false){
 function renderPaper(spec,fingerprint,key=false){
  const explainChoices=spec.items.some(({question})=>question.options&&question.manualReason);
  const zh=spec.lang==='zh',pages=paginate(spec,key),pilot=spec.items.some(i=>i.question.resourceState==='author-draft');
- return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
+ return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
 }
 function printableDocument(spec,fingerprint,key){return `<!doctype html><html lang="${spec.lang==='zh'?'zh-Hant':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(spec.title)} - ${key?'Solutions':'Paper'}</title><style>${paperCSS}</style><div class="print-action"><button onclick="window.print()">Print / Save as PDF · 列印 / 儲存為 PDF</button></div>${renderPaper(spec,fingerprint,key)}</html>`;}
 
@@ -8325,7 +8486,7 @@ function topicView(key){
  const presentationLink=key==='js-29'?`<section class="panel pilot-start"><div><h2>${t('S1 presentation of data','中一數據的表達')}</h2><p>${t('Draw stem-and-leaf diagrams and histograms, read a weather chart and check a headline.','繪畫幹葉圖和直方圖、解讀氣象圖，並用圖中的數據查證標題。')}</p></div><a class="primary" href="#presentation">${t('Open S1 chart lessons','開啟中一統計圖課節')}</a></section>`:'';
  const measurementLink=key==='js-15'?`<section class="panel pilot-start"><div><h2>${t('S1 errors in measurement','中一量度的誤差')}</h2><p>${t('Read a scale, find error bounds and compare precision. An optional lesson explores measuring objects in batches.','讀取刻度、求誤差界限及比較量度的準確度。選修課節探討批量量度。')}</p></div><a class="primary" href="#measurement">${t('Open S1 measurement lessons','開啟中一量度課節')}</a></section>`:'';
  const centralLink=key==='js-30'?`<section class="panel pilot-start"><div><h2>${t('S1 measures of central tendency','中一集中趨勢的度量')}</h2><p>${t('Find a mean, median or mode, interpret a reported modal class and test a claim against the records.','求平均數、中位數和眾數，解讀已知的眾數組，並用數據查證說法。')}</p></div><a class="primary" href="#central-tendency">${t('Open S1 central tendency lessons','開啟中一集中趨勢的課節')}</a></section>`:'';
- const organisationLink = key === 'js-28' ? `<section class="panel pilot-start"><div><h2>${t('S1 organisation of data','中一數據的組織')}</h2><p>${t('Classify observations, complete frequency tables and compare two ways of grouping the same records.','辨別數據類型、填寫頻數分佈表，並比較同一批記錄的兩種分組方法。')}</p></div><a class="primary" href="#organisation">${t('Open data organisation lessons','開啟數據的組織課節')}</a></section>` : '';
+ const organisationLink = key === 'js-28' ? `<section class="panel pilot-start"><div><h2>${t('S1 organisation of data','中一數據的組織')}</h2><p>${t('Compare counts with measurements, correct a frequency table and choose class limits for a set of records.','比較點算和量度數據、修正頻數分佈表，並為一批記錄選擇組別界限。')}</p></div><a class="primary" href="#organisation">${t('Open data organisation lessons','開啟數據的組織課節')}</a></section>` : '';
  const coordinateLink = key === 'js-26' ? `<section class="panel pilot-start"><div><h2>${t('S1 rectangular coordinates', '中一直角坐標')}</h2><p>${t('Read and plot points, measure lengths and areas, and transform points on a grid.', '在方格上讀坐標、標點、量距離、求面積及進行點的變換。')}</p></div><a class="primary" href="#coordinates">${t('Open S1 coordinate lessons', '開啟中一直角坐標課節')}</a></section>` : '';
  const polygonLink = key === 'js-20' ? `<section class="panel pilot-start"><h2>${t('Polygons', '多邊形')}</h2><a class="primary" href="#polygons">${t('Open polygon lessons', '開啟多邊形課節')}</a></section>` : '';
  return inquiryLink+presentationLink+measurementLink+centralLink+organisationLink+coordinateLink+polygonLink+(key==='js-10'?'<section class="panel pilot-start"><div><h2>'+t('Learn integral indices','學習整數指數')+'</h2><p>'+t('Four Foundation lessons, a separate binary lesson and optional hexadecimal enrichment.','四課基礎教材，另設二進制換算及十六進制選修增潤。')+'</p></div><a class="primary" href="#indices">'+t('Open Unit 10 lessons','開啟第十單元課堂')+'</a></section>':'')+(key==='js-14'?`<section class="panel pilot-start"><div><h2>${t('Understand inequalities','理解不等式')}</h2><p>${t('Two bilingual concept lessons and four choice families; solving lessons follow later.','兩課雙語概念教材及四類選擇題；解不等式將在後續加入。')}</p></div><a class="primary" href="#inequalities">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-4'?`<section class="panel pilot-start"><div><h2>${t('Learn roots and number types','學習方根與數的分類')}</h2><p>${t('Two foundation lessons, two additional surd lessons and one optional, manually reviewed construction investigation.','兩節基礎課、兩節額外根式課，以及一項須人手評閱的選修構作探究。')}</p></div><a class="primary" href="#rational">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-3'?`<section class="panel pilot-start"><div><h2>${t('Learn approximation and estimation','學習近似值與估算')}</h2><p>${t('Three core bilingual lessons and an optional, wholly manual investigation.','三課雙語核心教材，以及全題人工評閱的選修探究。')}</p></div><a class="primary" href="#estimation">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-6'?`<section class="panel pilot-start"><div><h2>${t('Learn rates, ratios and proportions','學習率、比及比例')}</h2><p>${t('Four lessons and eleven question sets cover linked ratios, direct and inverse proportion, and park plans.','四課雙語教材及十一類題目涵蓋合併比、正反比例及公園平面圖。')}</p></div><a class="primary" href="#ratios">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-5'?`<section class="panel pilot-start"><div><h2>${t('Learn percentages','學習百分法')}</h2><p>${t('Four bilingual lessons cover changes of base, shop offers, growth and depreciation.','四課雙語教材涵蓋基準量的改變、折扣優惠、增長及折舊。')}</p></div><a class="primary" href="#percentages">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-1'?`<section class="panel pilot-start"><div><h2>${t('Learn basic computation','學習基礎計算')}</h2><p>${t('Four bilingual lessons and eleven question sets cover divisibility, powers, prime factors, short division and exact arithmetic.','四課雙語教材及十一類題目涵蓋整除性、乘方、質因數分解、短除法及準確運算。')}</p></div><a class="primary" href="#basic">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-19'?`<section class="panel pilot-start"><div><h2>${t('Learn angles and parallel lines','學習角與平行線')}</h2><p>${t('Three bilingual lessons and nine question types include angle deductions, auxiliary parallels and a teacher-reviewed proof.','三節雙語課共九類題目，包括角的推論、輔助平行線及由教師評閱的證明。')}</p></div><a class="primary" href="#angles">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-8'?`<section class="panel pilot-start"><div><h2>${t('Learn equations','學習方程')}</h2><p>${t('Solve and check equations, write a model for a book transfer and use a perimeter to find a length.','解方程並檢驗，為書本調動列方程，再由周界求長。')}</p></div><a class="primary" href="#equations">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-7'?`<section class="panel pilot-start"><div><h2>${t('Learn expressions','學習代數式')}</h2><p>${t('Three lessons and nine question types cover words, formulas, growing patterns and input–output rules.','三節課及九類題目涵蓋文字、公式、增長圖案及輸入輸出規則。')}</p></div><a class="primary" href="#expressions">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-2'?`<section class="panel pilot-start"><div><h2>${t('Learn directed numbers','學習有向數')}</h2><p>${t('Four bilingual lessons and nine question sets cover number-line placement, nested operations and signed changes.','四課雙語教材及九類題目涵蓋數線標點、多重括號運算和有向變化。')}</p></div><a class="primary" href="#signed">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+`<a class="back-link" href="#catalogue">${t('Curriculum','課程目錄')}</a>`+title(u.title.en,u.title['zh-Hant'],t('See the goals, preparation and next connections for this topic.','查看學習目標、預備知識及相關課題。'))+`<div class="topic-layout"><div><section class="panel"><div class="section-heading"><h2>${t('What you will work towards','學習目標')}</h2><span class="pill">${t('Content planned','教材規劃中')}</span></div><ul class="objective-list">${u.records.map(r=>`<li><div><strong>${esc(r.description[lang==='zh'?'zh-Hant':'en'])}</strong><small>${esc(r.official_reference||t('Integrated statement','綜合陳述'))} · ${statusLabel(r.official_classification)}${hasS1Subset?' · '+esc(r.suggested_route):''}</small>${r.classification_components?.length?`<ul>${r.classification_components.map(c=>`<li>${esc(c.description[lang==='zh'?'zh-Hant':'en'])} <small>${statusLabel(c.classification)}</small></li>`).join('')}</ul>`:''}</div></li>`).join('')}</ul></section><details class="panel scope"><summary>${t('Scope and source notes','範圍及資料來源')}</summary><p>${esc(u.records[0].scope.site_unit_boundary_summary)}</p><p>${t('The scope summary is an English planning note. Official English and Chinese objective wording is paired in the catalogue.','以上範圍摘要為英文規劃筆記；目錄中的學習重點已配對官方中英文版本。')}</p><a href="planning/source-register.md" target="_blank" rel="noopener">${t('Source register','資料來源記錄')}</a></details></div><aside><section class="panel topic-action"><span class="activity-icon">${icon('practice')}</span><h2>${fs.length?t('Try this topic','試做這個課題'):t('On the learning map','已加入學習地圖')}</h2><p>${fs.length?t('Use a sample session to try the practice workflow.','透過示例題目，體驗練習流程。'):t('Lessons and questions will be authored after the prototype is checked.','原型檢查後，將按規劃編寫教材及題目。')}</p>${fs.length?button(t('Start sample practice','開始示例練習'),'start-topic',`data-topic="${key}"`):`<a class="secondary" href="#setup/practice">${t('Explore sample practice','查看示例練習')}</a>`}</section><section class="panel"><h3>${key==='js-29'?t('Before S1 chart practice','中一統計圖練習的預備知識'):key==='js-30'?t('Before S1 central tendency practice','中一集中趨勢練習的預備知識'):key==='js-26'?t('Before S1 coordinate practice','中一直角坐標練習的預備知識'):t('Before this','預備知識')}</h3>${prereqs.length?`<ul class="link-list">${prereqs.map(r=>`<li><a href="#topic/${r.stage}-${r.unit}">${esc(r.unit_title[lang==='zh'?'zh-Hant':'en'])}</a></li>`).join('')}</ul>`:`<p>${t('Check arithmetic, measurement and vocabulary readiness as needed.','按需要重溫計算、度量及詞彙。')}</p>`}<p class="muted">${t('Preparation helps; it never locks a topic.','預備知識有助學習，但不會限制課題存取。')}</p></section></aside></div>`;
@@ -8342,10 +8503,10 @@ function learnView(id){
 function reasonReviewText(r){return r.manualReview==='self'&&r.reason.trim()?t('Reasoning: self-reviewed, not teacher-verified.','理由：已自行評閱，並未經教師核實。'):t('Your written reason still needs review.','書面理由仍需評閱。');}
 function feedbackHTML(result,q,r){
  if(!result)return '';
- if(['linked-ratio','prime-product','mode-list','frequency-table','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type))result={...result,...markAnswer(q.contract,result.input??r.input,lang)};
+ if(['linked-ratio','prime-product','mode-list','frequency-table','class-plan','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type))result={...result,...markAnswer(q.contract,result.input??r.input,lang)};
  const words={correct:t('Correct answer','答案正確'),incorrect:t('Try another approach','再試一個方法'),'wrong-form':q.contract.type==='linked-ratio'?t('Reduce all three terms','請將三項一同約簡'):q.contract.type==='prime-product'?t('Complete the prime factorisation','完成質因數分解'):q.contract.type==='scientific-notation'?t('Right value; use the requested form','數值正確；請按要求改寫'):q.contract.type==='index-monomial'?t('Equivalent expression; use collected positive indices','算式等價；請合併因式並用正整數指數'):q.contract.type==='linear-inequality'?t('Equivalent values — isolate x','範圍相同，請把 x 獨立放在一邊'):q.contract.type==='quadratic-surd'?t('Equivalent value — simplify the form','數值相等，請化簡形式'):q.contract.type==='number'?t('Give a final number or fraction','請填寫最終數值或分數'):t('Equivalent value — expand the brackets','數值等價；請展開括號'),invalid:t('Check the input','檢查輸入'),unsupported:t('This input needs another form','請使用支援的輸入形式'),empty:t('Enter your answer','請輸入答案'),manual:t('Ready for review','待評閱')};
  const explanations={manual:t('Recorded for model/rubric review. This response has not been automatically judged correct or incorrect.','已記錄，待按參考例子及評準評閱；系統並未自動判定此作答正確或錯誤。'),correct:t('Your final answer matches.','你的最終答案相符。'),incorrect:t('Check the signs, operations and question conditions.','請檢查正負號、運算及題目條件。'),'wrong-form':q.contract.type==='linked-ratio'?t('Reduce all three terms','請將三項一同約簡'):q.contract.type==='prime-product'?t('Complete the prime factorisation','完成質因數分解'):q.contract.type==='scientific-notation'?t('Right value; use the requested form','數值正確；請按要求改寫'):q.contract.type==='index-monomial'?t('Equivalent expression; use collected positive indices','算式等價；請合併因式並用正整數指數'):q.contract.type==='linear-inequality'?t('Equivalent values — isolate x','範圍相同，請把 x 獨立放在一邊'):q.contract.type==='quadratic-surd'?t('Equivalent value — simplify the form','數值相等，請化簡形式'):q.contract.type==='number'?t('The calculation has the right value. Work it out and enter a final number or fraction.','此算式的值相符。請完成計算，並輸入最終數值或分數。'):t('Your expression is equivalent, but the question asks for an expanded expression.','你的代數式等價，但題目要求展開形式。'),invalid:t('Use a number, fraction or the supported expression notation.','請使用數、分數或支援的代數式格式。'),unsupported:t('Supported here: numbers, fractions, x, +, −, ×, /, brackets and powers 0–2. Variable denominators are not supported.','目前支援數、分數、x、+、−、×、/、括號及 0–2 次方；不支援含變量的分母。'),empty:t('Add an answer before checking.','請先輸入答案，再檢查。')};
- return `<div class="feedback ${result.status==='correct'?'success':'attention'}" role="status" tabindex="-1"><strong>${words[result.status]||words.invalid}</strong><p>${esc(['linked-ratio','prime-product','mode-list','frequency-table','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type)&&result.message?result.message:result.status==='wrong-form'&&Number.isInteger(q.contract.decimalPlaces)?estimationFeedback(q,r.input)?.[lang]:result.status==='incorrect'?(presentationFeedback(q,r.input)?.[lang]||measurementFeedback(q,r.input)?.[lang]||centralFeedback(q,r.input)?.[lang]||organisationFeedback(q,r.input)?.[lang]||coordinateFeedback(q,r.input)?.[lang]||polygonFeedback(q,r.input)?.[lang]||rationalFeedback(q,r.input)?.[lang]||estimationFeedback(q,r.input)?.[lang]||ratioFeedback(q,r.input)?.[lang]||percentageFeedback(q,r.input)?.[lang]||basicFeedback(q,r.input)?.[lang]||signedFeedback(q,r.input)?.[lang]||explanations.incorrect):(explanations[result.status]||''))}</p></div>`;
+ return `<div class="feedback ${result.status==='correct'?'success':'attention'}" role="status" tabindex="-1"><strong>${words[result.status]||words.invalid}</strong><p>${esc(['linked-ratio','prime-product','mode-list','frequency-table','class-plan','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type)&&result.message?result.message:result.status==='wrong-form'&&Number.isInteger(q.contract.decimalPlaces)?estimationFeedback(q,r.input)?.[lang]:result.status==='incorrect'?(presentationFeedback(q,r.input)?.[lang]||measurementFeedback(q,r.input)?.[lang]||centralFeedback(q,r.input)?.[lang]||organisationFeedback(q,r.input)?.[lang]||coordinateFeedback(q,r.input)?.[lang]||polygonFeedback(q,r.input)?.[lang]||rationalFeedback(q,r.input)?.[lang]||estimationFeedback(q,r.input)?.[lang]||ratioFeedback(q,r.input)?.[lang]||percentageFeedback(q,r.input)?.[lang]||basicFeedback(q,r.input)?.[lang]||signedFeedback(q,r.input)?.[lang]||explanations.incorrect):(explanations[result.status]||''))}</p></div>`;
 }
 function scientificFields(raw,help){
  const parts=splitSciDraft(raw),[coeff,exp]=parts||['',''];
@@ -8367,7 +8528,7 @@ function sessionView(s){
  const primeProduct=q.contract.type==='prime-product';
  const linkedRatio=q.contract.type==='linked-ratio';
  const help=linkedRatio?t('Enter three positive whole numbers separated by colons, for example 2:3:4.','請用冒號分隔三個正整數，例如 2:3:4。'):primeProduct?t('Use × or * between factors and ^ or raised digits for powers. Enter the product only.','用 × 或 * 分隔因數，以 ^ 或上標數字表示乘方。只須輸入乘積。'):investigation?t('Record your conjecture or conclusion here. In the investigation notes, describe your method, cases, reasoning and any limits. A teacher reviews the whole report.','在此寫下猜想或結論。在下方的研究記錄說明方法、例子、理據及限制，整份報告由教師評閱。'):q.contract.unit==='percent'?t('Enter the percentage as an exact number. The % sign is optional.','請以準確的數值輸入百分數，可加上 % 號。'):modeList?t('List every mode, separated by commas, or select No mode (∅).','列出所有眾數，以逗號分隔，或選「沒有眾數」（∅）。'):pairEntry?t('Enter the horizontal coordinate first, then the vertical coordinate, for example (−3, 2).','先輸入橫坐標，再輸入縱坐標，例如 (−3, 2)。'):radix?(q.contract.outputBase===16?t('Use 0–9 and A–F. Lowercase letters are accepted. Enter only the digits, without a prefix.','可用 0 至 9 及 A 至 F，大小寫皆可。只輸入數字與字母，不用加前綴。'):q.contract.outputBase===2?t('Use only 0 and 1. Enter the digits, without a base label.','只可用 0 和 1。只輸入數字，不用標示進制。'):t('Enter ordinary whole-number digits, without a base label.','只輸入十進數的數字，不用標示進制。')):sciFields?t('Use a coefficient from 1 up to, but not including, 10 and a whole-number exponent. In the single field, use 4.2 × 10^-3 or 4.2*10^-3. E notation is not used.','系數須大於或等於 1 而小於 10，指數須為整數。使用單一欄位時，可輸入 4.2 × 10^-3 或 4.2*10^-3；本課不使用 E 記法。'):scientific?t('Use ordinary decimal digits and a decimal point if needed. Do not round or use a power of 10.','請用普通十進數書寫，需要時加小數點。不要捨入，也不要用 10 的次方。'):indexEntry?t('Use a and b, ^ for integer indices, and brackets for a compound denominator. Give each variable once, using positive indices. For example, b^2/(2*a^3).','使用 a、b 及 ^ 表示整數指數；分母含多個因式時加上括號。合併同一變量，只用正整數指數，例如 b^2/(2*a^3)。'):inequality?t('Enter all real x as an inequality, for example x >= -3/2 or -3/2 <= x. Isolate x and use an exact number or fraction. Draw on paper and keep the sketch separately.','請輸入所有符合條件的實數 x，例如 x >= -3/2 或 -3/2 <= x。把 x 獨立放在一邊，使用準確數值或分數；繪圖請在紙上另行保存。'):(q.id==='RI09'||(manual&&q.id.startsWith('PG')))?t('Draw on paper and keep the drawing separately. Enter a short summary here and the construction steps/justification below. The whole activity requires manual review.','請在紙上繪圖並另行保存；在此填寫摘要，在下方記錄構作步驟及論證。整項活動均須人手評閱。'):surd?t('Use sqrt(2), 2*sqrt(3), sqrt(3)/2 or sqrt(2)+sqrt(3). Give a simplest exact answer; no variables or binomial denominators.','可輸入 sqrt(2)、2*sqrt(3)、sqrt(3)/2 或 sqrt(2)+sqrt(3)。須給出最簡的準確答案；不支援變量或二項式分母。'):manual&&q.id==='GE06'?t('Record a short proof outline here and explain each step below. The whole proof requires manual review.','先記錄簡短證明提綱，再在下方逐步解釋；全題均需人工評閱。'):q.id==='EQ08'?t('Enter your equation here. Explain the two book counts below. Your teacher reviews your model.','在這裏輸入方程，並在下方解釋兩個書本數量。方程由教師評閱。'):manual?t('Record your formula or proposed term here, then explain below. It is not automatically marked correct or incorrect.','先記錄公式或所提下一項，再在下方解釋；此題不會自動判定正確或錯誤。'):q.contract.type==='expression'?t('Use x, brackets and ordinary notation such as 3(x+2). Equivalent forms are accepted; expansion is not required unless stated.','可用 x、括號及一般格式，如 3(x+2)。接受等價式；除非題目要求，否則不必展開。'):t('Exact fractions such as 3/2 and exact decimals are accepted.','支援準確分數（如 3/2）及準確小數。');
- const tableEntry=q.contract.type==='frequency-table';
+ const tableEntry=q.contract.type==='frequency-table'||q.contract.type==='class-plan';
  const placement=q.diagram?.type==='signed-placement';
  const input=placement?signedPlacementControl(q,r.input,lang):tableEntry?frequencyEntry(q,r.input,lang):plotting?coordinatePlotControl(q,r.input,lang):sciFields?scientificFields(r.input,help):q.options?`<fieldset class="answer-options"><legend>${t('Your answer','你的答案')}</legend>${q.options.map(o=>`<label><input type="radio" name="answer" value="${o.id}" ${r.input===o.id?'checked':''}><span>${optionContent(o,lang)}</span></label>`).join('')}</fieldset>`:`<label class="answer-label" for="answer-input">${inequality?t('All real x satisfying your answer','你的答案：所有符合下列條件的實數 x'):investigation?t('My conjecture or conclusion','我的猜想或結論'):manual?t('Your response (manual review)','你的作答（人工評閱）'):t('Your answer','你的答案')}${q.answerUnit?' ('+esc(q.answerUnit[lang])+')':q.contract.unit==='degree'?t(' (degrees)','（度）'):''}</label><input id="answer-input" name="answer" class="answer-input" value="${esc(r.input)}" autocomplete="off" spellcheck="false" maxlength="${radix?64:manual?200:160}" inputmode="${radix&&q.contract.outputBase!==16?'numeric':'text'}" aria-describedby="input-help"><p id="input-help" class="muted">${help}</p>${modeList?button(t('No mode (∅)','沒有眾數（∅）'),'no-mode','',true):manual||radix?'':`<details class="math-pad"><summary>${t('Maths pad','數學鍵盤')}</summary><div>${(linkedRatio?[':']:primeProduct?['×','^']:pairEntry?['−','(', ',',')']:indexEntry?['a','b','^','-','/','*','(',')']:inequality?['x','<','<=','>','>=','-','/','(',')']:surd?['-','+','*','/','(',')','sqrt(']:['−','+','×','/','(',')','x','^2']).map(v=>`<button type="button" class="key" data-action="key" data-key="${v}">${v}</button>`).join('')}</div></details>`}`;
 
@@ -8427,7 +8588,7 @@ root.addEventListener('submit',e=>{
  }catch(err){error(err.message);}
 });
 root.addEventListener('input',e=>{
- if(e.target.dataset?.odRow!==undefined){updateFrequencyEntry(e.target);return;}
+ if(e.target.dataset?.odRow!==undefined||e.target.dataset?.odWidth!==undefined){updateFrequencyEntry(e.target);return;}
  if(e.target.id==='progress-import'){
   document.querySelector('#progress-import-file').value='';
   clearBackupReview();
@@ -8484,6 +8645,7 @@ root.addEventListener('change',e=>{
   if(e.target.id==='od-group-width'){
    groupingWidth=Number(e.target.value);
    document.querySelector('#od-group-result').innerHTML=groupingExplorerTable(groupingWidth,lang);
+   document.querySelector('#od-group-reason').textContent=groupingExplorerReason(groupingWidth,lang);
   }
   if(e.target.id==='rc-mirror' && coordinateMirrors.includes(Number(e.target.value))){
    coordinateMirror=Number(e.target.value);
@@ -8507,7 +8669,9 @@ root.addEventListener('change',e=>{
        ?localizedPaperTitle(paper,e.target.value,'PG',[...Object.values(polygonPaperTitles),...polygonLessons.map(lesson=>lesson.title)])
        :paper.items[0]?.question.id.startsWith('RC')
          ?localizedPaperTitle(paper,e.target.value,'RC',[coordinateUnitTitle,...coordinateLessons.map(lesson=>lesson.title)])
-         :expressionPaperTitle(paper,e.target.value);
+         :paper.items[0]?.question.id.startsWith('OD')
+           ?localizedPaperTitle(paper,e.target.value,'OD',[organisationUnitTitle,...organisationLessons.map(lesson=>lesson.title)])
+           :expressionPaperTitle(paper,e.target.value);
    if(titleInput)titleInput.value=paper.title;
    paper.lang=e.target.value;save();refreshPaper().catch(err=>error(err.message));
   }
@@ -8531,8 +8695,8 @@ root.addEventListener('click',async e=>{
    const available=families.filter(f=>f.topic===topic&&defaultFamily(f));
    const authored=available.filter(f=>!f.development);
    const ids=(authored.length?authored:available).map(f=>f.id);
-   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-19','js-20','js-26','js-29','js-32'].includes(topic);
-   const count=fullTopic?ids.length:['js-14','js-15','js-28','js-30'].includes(topic)?8:4;
+   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-19','js-20','js-26','js-28','js-29','js-32'].includes(topic);
+   const count=fullTopic?ids.length:['js-14','js-15','js-30'].includes(topic)?8:4;
    start(ids,'practice',count);
   }
   if(action==='indices-practice'||action==='indices-check')start([...indexFamilies,...scientificFamilies].map(f=>f.id),action==='indices-check'?'check':'practice',8);
@@ -8602,7 +8766,8 @@ root.addEventListener('click',async e=>{
     const ids = lesson ? lesson.families : topic.families.filter(defaultFamily).map(f => f.id);
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
-      profile.paper = createPaper(ids, seed(), ['coordinates','polygons'].includes(topic.route) ? ids.length : count, lang);
+      profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation'].includes(topic.route) ? ids.length : count, lang);
+      if (topic.route === 'organisation') profile.paper.title = (lesson?.title || organisationUnitTitle)[lang];
       if (topic.route === 'coordinates') profile.paper.title = (lesson?.title || coordinateUnitTitle)[lang];
       if (topic.route === 'polygons') profile.paper.title = (lesson?.title || polygonPaperTitles.foundation)[lang];
       save(); go('paper');
