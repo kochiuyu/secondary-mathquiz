@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {generateRatio} from '../src/math/ratios.mjs';
 import {markAnswer} from '../src/math/marking.mjs';
 import {recordedRatioExamples} from '../src/lessons/ratios.mjs';
-import {diagram} from '../src/renderers/math.mjs';
+import {diagram,math} from '../src/renderers/math.mjs';
 import {validatePaper} from '../src/papers/paper.mjs';
 
 function lastRow(html){
@@ -68,6 +68,12 @@ test('400 calibrated plans reproduce the unitless scale and the missing length i
   const raw=[String(m.given),''];if(m.mode==='plan')raw.reverse();
   const solved=raw.map(s=>s||q.answer);
   for(const lang of ['en','zh']){
+   const figure=diagram(q,lang);
+   const [,x1,x2]=/data-rp-reference x1="([^"]+)" x2="([^"]+)"/.exec(figure);
+   const points=/data-rp-path points="([^"]+)"/.exec(figure)[1].split(' ').map(point=>point.split(',').map(Number));
+   const drawnPath=points.slice(1).reduce((length,[x,y],i)=>length+Math.hypot(x-points[i][0],y-points[i][1]),0);
+   const expectedRatio=m.mode==='ground'?m.given/m.referenceCm:m.given/m.referenceMetres;
+   assert.ok(Math.abs(drawnPath/(Number(x2)-Number(x1))-expectedRatio)<0.0003);
    assert.deepEqual(lastRow(diagram(q,lang)),raw);assert.deepEqual(lastRow(diagram(q,lang,true)),solved);
    assert.ok(q.solution[lang].includes('1:'+denominator));assert.ok(diagram(q,lang).includes('role="img"'));
   }
@@ -79,6 +85,10 @@ test('original eight-question bilingual snapshots reopen and new worked examples
  for(const lang of ['en','zh']){
   const old=JSON.parse(readFileSync(new URL('../samples/ratios/'+lang+'_Specification.json',import.meta.url),'utf8'));
   assert.equal(validatePaper(old).items.length,8);
+  const worker=old.items.find(item=>item.question.id==='RP06').question;
+  const display=math(worker.math,worker.id,lang);
+  assert.ok(display.includes(lang==='zh'?'<mtext>人</mtext>':'<mtext> workers</mtext>'));
+  if(lang==='zh')assert.doesNotMatch(display,/workers/);
  }
  const exposed=recordedRatioExamples(['lesson:RP-L1:v1','lesson:RP-L3:v1','lesson:RP-L4:v1']);
  for(const [id,model] of [

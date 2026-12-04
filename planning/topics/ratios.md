@@ -13,7 +13,7 @@ In the linked-ratio lesson, A:B = 2:3 and B:C = 4:5 give 8:12 and 12:15, so A:B:
 
 The printer example produces 14 more pages in five minutes than in three. The extra two minutes give a rate of seven pages per minute. Pupils may solve the same problem using x/3 = (x + 14)/5. The material problems use two solid blocks of the same uniform material, with mass proportional to volume. The smaller or larger block can be requested.
 
-In the park-plan activity, four plan centimetres represent 20 ground metres. Express both lengths in centimetres to obtain a scale of 1:500. A 2.5 cm path then represents 12.5 m. The new generated problems supply the labelled reference lengths and one path length. The diagram can resize on screen or in print. The worked table supplies the missing value and explains the conversion.
+In the park-plan activity, four plan centimetres represent 20 ground metres. Express both lengths in centimetres to obtain a scale of 1:500. A 2.5 cm path then represents 12.5 m. The new generated problems supply the labelled reference lengths and one path length. The reference line and the bent path use the same drawing scale, including when the diagram resizes on screen or in print. The worked table supplies the missing value and explains the conversion.
 
 The four lessons and the full eleven-question topic each have an English and Traditional Chinese pupil worksheet and worked key. The full sample allows six lines of working per question. Numeric answers and choices are marked automatically. Written methods are reviewed separately. The original eight-question papers and their stored versions can still be opened.
 

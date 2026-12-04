@@ -26,6 +26,14 @@ export const optionLabel=(o,lang='en')=>typeof o.label==='string'?o.label:o.labe
 export const optionContent=(o,lang='en')=>o.notation==='index'?indexMath(optionLabel(o,lang)):o.diagram?.type==='inequality-line'?inequalityLine(o.diagram,lang)+`<span class="inequality-graph-description">${escape(optionLabel(o,lang))}</span>`:escape(optionLabel(o,lang));
 export function math(text,id='',lang='en'){
  if (text === '') return '';
+ if(id==='RP06'){
+  const workers=/^(\d+) workers → (\d+) h; (\d+) workers → \?$/.exec(text);
+  if(workers){
+   const [,first,hours,second]=workers,zh=lang==='zh',label=zh?'人':' workers',hourUnit=zh?'小時':' h';
+   const description=zh?`${first} 人需 ${hours} 小時。${second} 人需要多少小時？`:text;
+   return `<math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="${escape(description)}"><mrow><mn>${first}</mn><mtext>${label}</mtext><mo>→</mo><mn>${hours}</mn><mtext>${hourUnit}</mtext><mo>;</mo><mn>${second}</mn><mtext>${label}</mtext><mo>→</mo><mo>?</mo></mrow></math>`;
+  }
+ }
  if(/^(?:IX08|IX09|IX10)$/.test(id))return radixMath(text,lang);
  if(id.startsWith('IX'))return indexMath(text);
  const surdNotation=surdMath(text);if(surdNotation)return surdNotation;

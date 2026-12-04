@@ -14,7 +14,16 @@ export function ratioWorkTable(q,lang,worked=false){
   const values=planKeyValues(m);
   rows=[[zh?'參考線':'Reference line',m.referenceCm,m.referenceMetres],
    [zh?'小徑':'Path',worked||m.mode==='ground'?values.plan:'',worked||m.mode==='plan'?values.ground:'']];
-  plan=`<svg class="rp-plan" viewBox="0 0 420 80" role="img" aria-label="${zh?'公園示意圖，長度見下表。':'Schematic park plan. The table gives the labelled lengths.'}"><rect x="1" y="1" width="418" height="78" rx="5" fill="#f2f7f5" stroke="#9cb6ac"/><g fill="none" stroke="#235b55" stroke-width="3"><path d="M22 42h98m-98-6v12m98-12v12"/><path d="M195 56l40-25 49 18 42-27h66" stroke-dasharray="6 3"/></g><g fill="#183a38" font-size="14"><text x="22" y="25">${zh?'參考線':'Reference line'}</text><text x="290" y="69">${zh?'小徑':'Path'}</text></g></svg>`;
+  const planCm=m.mode==='ground'?m.given:m.given*m.referenceCm/m.referenceMetres;
+  const pixelsPerCm=145/Math.max(m.referenceCm,planCm);
+  const referenceWidth=m.referenceCm*pixelsPerCm,pathLength=planCm*pixelsPerCm;
+  const left=105-referenceWidth/2,right=105+referenceWidth/2;
+  // Four equal legs. The diagonals use a 3:4:5 triangle, so the whole path
+  // and the reference line keep their labelled length ratio at every zoom.
+  const pathStart=310-.45*pathLength;
+  const pathPoints=[[0,0],[.2,-.15],[.45,-.15],[.65,0],[.9,0]]
+   .map(([x,y])=>(pathStart+x*pathLength).toFixed(3)+','+(58+y*pathLength).toFixed(3)).join(' ');
+  plan=`<svg class="rp-plan" viewBox="0 0 420 80" role="img" aria-label="${zh?'公園示意圖，長度見下表。':'Schematic park plan. The table gives the labelled lengths.'}"><rect x="1" y="1" width="418" height="78" rx="5" fill="#f2f7f5" stroke="#9cb6ac"/><g fill="none" stroke="#235b55" stroke-width="3"><line data-rp-reference x1="${left}" x2="${right}" y1="51" y2="51"/><path d="M${left} 46v10M${right} 46v10"/><polyline data-rp-path points="${pathPoints}"/></g><g fill="#183a38" font-size="14" text-anchor="middle"><text x="105" y="23">${zh?'參考線':'Reference line'}</text><text x="310" y="23">${zh?'小徑':'Path'}</text></g></svg>`;
  }
  return plan+`<table class="rp-worktable" data-rp-table="${worked?'worked':'pupil'}"><caption>${caption}</caption><thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([label,...cells])=>`<tr><th scope="row">${label}</th>${cells.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
