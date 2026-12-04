@@ -17,7 +17,7 @@ function perimeterFigure(q,zh,worked){
  const width=worked?(Number(perimeter)-2*extra)/4:'x',length=worked?q.answer:'?';
  const w=(zh?'闊 ':'Width ')+width+' cm',l=(zh?'長 ':'Length ')+length+' cm';
  const caption=zh?`長比闊多 ${extra} 厘米。周界為 ${perimeter} 厘米。示意圖。`:`Length exceeds width by ${extra} cm. Perimeter is ${perimeter} cm. Diagram for reference.`;
- return `<figure class="eq-rectangle" data-perimeter="${worked?'worked':'pupil'}"><svg viewBox="0 0 350 135" aria-label="${escape(l+', '+w)}" role="img"><rect x="40" y="33" width="174" height="79" fill="none" stroke="currentColor" stroke-width="2"/><text x="127" y="23" text-anchor="middle">${escape(l)}</text><text x="224" y="78">${escape(w)}</text></svg><figcaption>${escape(caption)}</figcaption></figure>`;
+ return `<figure class="eq-rectangle" data-perimeter="${worked?'worked':'pupil'}"><svg viewBox="0 0 350 135" aria-label="${escape(l+', '+w)}" role="img"><rect x="40" y="33" width="174" height="79" fill="none" stroke="currentColor" stroke-width="2"/><text x="127" y="23" text-anchor="middle">${escape(l)}</text><text x="277" y="78" text-anchor="middle">${escape(w)}</text></svg><figcaption>${escape(caption)}</figcaption></figure>`;
 }
 
 export function equationDiagram(q,lang='en',worked=false){

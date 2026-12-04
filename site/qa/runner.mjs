@@ -1910,7 +1910,11 @@ await step('A67',async()=>{
         if(worked)assert(task.querySelector('.solution').textContent.includes(q.solution[lang]),'Missing equation solution');
         if(q.id==='EQ07')assert(task.querySelectorAll('math > mrow > mfrac').length===2,'Fraction numerator grouping lost');
         if(q.id==='EQ08')assert(task.querySelector('[data-shelf-transfer]').dataset.shelfTransfer===(worked?'worked':'pupil'),'Missing transfer table');
-        if(q.id==='EQ09')assert(task.querySelector('svg').textContent.includes((worked?q.answer:'?')+' cm'),'Rectangle length is wrong');
+        if(q.id==='EQ09'){
+         const figure=task.querySelector('[data-perimeter] svg'),box=figure.querySelector('rect').getBBox(),label=figure.querySelector('text:last-child').getBBox();
+         assert(figure.textContent.includes((worked?q.answer:'?')+' cm'),'Rectangle length is wrong');
+         assert(label.x>=box.x+box.width+4&&label.x+label.width<figure.viewBox.baseVal.width,'Width label touches the rectangle or leaves the diagram');
+        }
        }
       }
      }
