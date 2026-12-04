@@ -7959,7 +7959,15 @@ root.addEventListener('click',async e=>{
   if(action==='language'){lang=lang==='en'?'zh':'en';const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();}
   if(action==='menu')setMenu(!menuOpen);
   if(action==='clear-filters'){filters={q:'',year:'all',classification:'all'};saveFilters();go('catalogue');render();}
-  if(action==='start-topic'){const fs=families.filter(f=>f.topic===control.dataset.topic&&defaultFamily(f));start((fs.some(f=>!f.development)?fs.filter(f=>!f.development):fs).map(f=>f.id),'practice',control.dataset.topic==='js-1'?basicFamilies.length:control.dataset.topic==='js-2'?curriculumFamilies.length:['js-3','js-5','js-6','js-7','js-8','js-29','js-32'].includes(control.dataset.topic)?fs.length:['js-14','js-15','js-26','js-28','js-30'].includes(control.dataset.topic)?8:4);}
+  if(action==='start-topic'){
+   const topic=control.dataset.topic;
+   const available=families.filter(f=>f.topic===topic&&defaultFamily(f));
+   const authored=available.filter(f=>!f.development);
+   const ids=(authored.length?authored:available).map(f=>f.id);
+   const fullTopic=['js-1','js-2','js-3','js-5','js-6','js-7','js-8','js-29','js-32'].includes(topic);
+   const count=fullTopic?ids.length:['js-14','js-15','js-26','js-28','js-30'].includes(topic)?8:4;
+   start(ids,'practice',count);
+  }
   if(action==='indices-practice'||action==='indices-check')start([...indexFamilies,...scientificFamilies].map(f=>f.id),action==='indices-check'?'check':'practice',8);
   if(action==='indices-paper'){profile.paper=createPaper([...indexFamilies,...scientificFamilies].map(f=>f.id),seed(),8,lang);save();go('paper');}
   if(action==='hex-paper'){profile.paper=createPaper(['IX10'],seed(),6,lang);save();go('paper');}

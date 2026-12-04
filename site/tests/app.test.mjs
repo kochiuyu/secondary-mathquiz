@@ -106,7 +106,9 @@ test('expression routes, bilingual manual drafts, review invalidation and automa
 test('equation lesson routes, nine-family checks, reviewed reasoning and paper integrate with retained app',async()=>{
  location.hash='equations';assert.match(root.innerHTML,/Preserve equality/);location.hash='lesson/EQ-L1';assert.match(root.innerHTML,/What counts as a solution/);
  const reg=()=>JSON.parse(memory.get(PREFIX+'profiles')),current=()=>JSON.parse(memory.get(PREFIX+reg().active));assert.ok(current().studied.includes('lesson:EQ-L1:v2'));
- await click('equations-check');assert.deepEqual(current().sessions.at(-1).items.map(q=>q.id),['EQ01','EQ02','EQ03','EQ04','EQ05','EQ06','EQ07','EQ08','EQ09']);
+ location.hash='topic/js-8';await click('start-topic',{topic:'js-8'});
+ assert.deepEqual(current().sessions.at(-1).items.map(q=>q.id),['EQ01','EQ02','EQ03','EQ04','EQ05','EQ06','EQ07','EQ08','EQ09']);
+ location.hash='equations';await click('equations-check');assert.deepEqual(current().sessions.at(-1).items.map(q=>q.id),['EQ01','EQ02','EQ03','EQ04','EQ05','EQ06','EQ07','EQ08','EQ09']);
  for(let i=0;i<9;i++){
   const q=current().sessions.at(-1).items[i];submit('answer-form',{answer:q.answer,reason:q.manualReason?'I check the original equality and interpret the units.':''});
   if(q.manualReason){assert.match(root.innerHTML,q.id==='EQ08'?/not been automatically judged correct/:/still needs review/);await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[i].manualReview,'self');input('reason-input','reason','Revised reasoning');assert.equal(current().sessions.at(-1).responses[i].manualReview,null);}
