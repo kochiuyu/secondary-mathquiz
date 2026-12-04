@@ -1851,7 +1851,11 @@ await step('A67',async()=>{
       assert(paper.title===title&&paper.lang===lang,'Lesson worksheet lost its title or language');
       for(const worked of [false,true]){
        if(!!appDocument().querySelector('#paper-pages .solution')!==worked)click('[data-action="toggle-key"]');
-       await waitFor(()=>!!appDocument()?.querySelector('#paper-pages .solution')===worked,'worked expression worksheet');
+       await waitFor(()=>{
+        const pages=appDocument()?.querySelector('#paper-pages');
+        return pages?.querySelectorAll('.paper-question').length===paper.items.length&&
+         !!pages.querySelector('.solution')===worked&&appDocument().querySelector('#paper-id')?.textContent===hash.slice(0,12);
+       },'rendered expression worksheet and matching paper ID');
        const tasks=[...el('#paper-pages').querySelectorAll('.paper-question')];
        assert(tasks.length===paper.items.length,'Missing worksheet question');
        for(const [i,task] of tasks.entries()){
