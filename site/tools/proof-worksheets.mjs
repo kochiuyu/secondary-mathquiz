@@ -44,6 +44,17 @@ export async function proofWorksheets({ids,seed,titles,tag},directory=process.ar
      const prefix=compact(item.question.prompt[lang]).slice(0,lang==='en'?23:11);
      const heading=number+'.'+prefix;
      assert.ok(text.includes(heading)||raw.includes(heading),`${name} question ${number} on page ${i+1}, expected ${heading}. Extracted text: ${raw.slice(0,850)}`);
+     if(item.question.id.startsWith('OD')){
+      const q=item.question, printed=value=>raw.includes(compact(value))||text.includes(compact(value));
+      assert.equal(printed(q.solution[lang]),key,name+' solution for '+q.id);
+      const captions={
+       OD09:lang==='en'?['Recorded numbers in each list']:['兩組各自的記錄數值'],
+       OD10:lang==='en'?['Original frequencies','Corrected frequencies']:['原有的頻數','修正後的頻數'],
+       OD11:lang==='en'?['Class width','Frequency table using your class width']:['組距','自訂組距的頻數分佈表']
+      };
+      for(const caption of captions[q.id]||[])assert.ok(printed(caption),name+' '+q.id+' figure caption');
+      if(q.options)for(const option of q.options)assert.ok(printed(option.label[lang]),name+' choice for '+q.id);
+     }
      if(item.question.id.startsWith('RC')){
       const q=item.question, printed=value=>raw.includes(compact(value))||text.includes(compact(value));
       assert.equal(printed(q.solution[lang]),key,name+' worked coordinate solution for '+q.id);

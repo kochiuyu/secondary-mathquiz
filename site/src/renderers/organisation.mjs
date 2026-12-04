@@ -1,4 +1,4 @@
-import {dataClasses, dataFrequencies, dataRowLabel, dataValue, frequencyDraft, organisationContexts} from '../math/organisation.mjs';
+import {dataClasses, dataFrequencies, dataRowLabel, dataValue, classPlanLabel, classWidthValue, frequencyDraft, organisationContexts} from '../math/organisation.mjs';
 import {escape} from './math.mjs';
 
 function odRawList(context,values,lang) {
@@ -29,14 +29,43 @@ function odSubtotal(cells) {
   return String(filled.reduce((sum,v)=>sum+Number(v.normalize('NFKC')),0));
 }
 
+function odPlanLabels(context,start,size,width,lang) {
+  if(!width) return Array.from({length:size},(_,i)=>lang==='zh'?`第 ${i+1} 組`:`Class ${i+1}`);
+  return dataClasses(start,width*context.scale,size).map(row=>classPlanLabel(context,row));
+}
+
+function odPlanTable(q,lang,worked,entry) {
+  const m=q.model,context=organisationContexts[m.context],z=lang==='zh';
+  const editing=Array.isArray(entry),width=worked?q.contract.width:editing?classWidthValue(entry[0]):null;
+  const labels=odPlanLabels(context,m.start,m.rows.length,width,lang);
+  const widthLabel=z?'組距':'Class width';
+  const prompt=editing?`<label>${widthLabel} <input type="text" data-od-width inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" value="${escape(entry[0])}"></label>`:
+    `<p>${widthLabel} · ${worked?width:'________'}</p>`;
+  const rowLabels=!editing&&!worked?labels.map(label=>label+'  ____________'):labels;
+  return prompt+odTable(z?'自訂組距的頻數分佈表':'Frequency table using your class width',z?'組別界限':'Class limits',
+    rowLabels,worked?q.contract.counts:null,lang,{draft:editing?entry.slice(1):null,total:worked?m.values.length:undefined});
+}
+
 export function organisationDiagram(q,lang='en',worked=false,entry=null,includeRecords=true) {
   const m=q.model, context=organisationContexts[m.context], z=lang==='zh';
-  const exact=q.id==='OD02'||q.id==='OD03';
+  if(q.id==='OD09'){
+    const shared={scale:1,label:{en:'Recorded numbers in each list',zh:'兩組各自的記錄數值'}};
+    return `<div class="od-material" data-phase="${worked?'worked':'question'}">${odRawList(shared,m.values,lang)}</div>`;
+  }
+  const exact=['OD02','OD03','OD10'].includes(q.id);
   const labelRows=rows=>rows.map(row=>dataRowLabel(context,row,exact));
   const heading=exact?(z?'記錄值':'Recorded value'):(z?'組別':'Class');
-  const raw=!includeRecords?'':['OD02','OD05','OD06'].includes(q.id)?odRawList(context,m.values,lang):`<p class="od-quantity">${escape(context.label[lang])}</p>`;
+  const raw=!includeRecords?'':['OD02','OD05','OD06','OD11'].includes(q.id)?odRawList(context,m.values,lang):`<p class="od-quantity">${escape(context.label[lang])}</p>`;
   let tables;
-  if(q.id==='OD06'){
+  if(q.id==='OD10'){
+    const labels=labelRows(m.rows);
+    const before=odTable(z?'原有的頻數':'Original frequencies',heading,labels,m.before,lang,{total:m.values.length});
+    const after=odTable(z?'修正後的頻數':'Corrected frequencies',heading,labels,worked?q.contract.counts:null,lang,
+      {draft:entry,total:worked?m.values.length:undefined});
+    tables=`<div class="od-table-pair">${before}${after}</div>`;
+  } else if(q.id==='OD11'){
+    tables=odPlanTable(q,lang,worked,entry);
+  } else if(q.id==='OD06'){
     tables=`<div class="od-proposal"><strong>${z?'建議組別':'Proposed classes'}</strong><ol>${labelRows(m.rows).map(label=>`<li>${escape(label)}</li>`).join('')}</ol></div>`;
   } else if(q.id==='OD07'||q.id==='OD08'){
     const fine=odTable(z?'較窄的組別':'Narrower classes',heading,labelRows(m.rows),dataFrequencies(m.values,m.rows),lang,{total:m.values.length});
@@ -53,9 +82,12 @@ export function organisationDiagram(q,lang='en',worked=false,entry=null,includeR
 }
 
 export function frequencyEntry(q,raw,lang) {
-  const z=lang==='zh', cells=frequencyDraft(raw,q.contract.counts.length)||Array(q.contract.counts.length).fill('');
+  const z=lang==='zh', plan=q.contract.type==='class-plan',size=q.contract.counts.length+(plan?1:0);
+  const cells=frequencyDraft(raw,size)||Array(size).fill('');
   const serial=cells.some(v=>v!=='')?JSON.stringify(cells):'';
-  return `<fieldset class="od-entry"><legend>${z?'填寫各行頻數':'Enter the row frequencies'}</legend>
+  const settings=plan?` data-context="${q.model.context}" data-start="${q.model.start}" data-lang="${lang}"`:'';
+  const legend=plan?(z?'選擇組距並填寫頻數':'Choose a class width and enter the frequencies'):(z?'填寫各行頻數':'Enter the row frequencies');
+  return `<fieldset class="od-entry"${settings}><legend>${legend}</legend>
     ${organisationDiagram(q,lang,false,cells)}<input type="hidden" name="answer" value="${escape(serial)}"></fieldset>`;
 }
 
@@ -63,18 +95,33 @@ export function updateFrequencyEntry(input) {
   const box=input.closest('.od-entry');
   if(!box)return;
   const cells=[...box.querySelectorAll('[data-od-row]')].map(field=>field.value);
+  const width=box.querySelector('[data-od-width]'),entries=width?[width.value,...cells]:cells;
+  if(width && input===width){
+    const lang=box.dataset.lang,context=organisationContexts[box.dataset.context];
+    const labels=odPlanLabels(context,Number(box.dataset.start),cells.length,classWidthValue(width.value),lang);
+    box.querySelectorAll('tbody tr').forEach((row,i)=>{
+      row.querySelector('th').textContent=labels[i];
+      row.querySelector('.sr-only').textContent=labels[i]+' · '+(lang==='zh'?'頻數':'Frequency');
+    });
+  }
   const answer=box.querySelector('[name="answer"]');
-  answer.value=cells.some(v=>v!=='')?JSON.stringify(cells):'';
+  answer.value=entries.some(v=>v!=='')?JSON.stringify(entries):'';
   box.querySelector('[data-od-subtotal]').textContent=odSubtotal(cells);
   answer.dispatchEvent(new Event('input',{bubbles:true}));
 }
 
 export function organisationSolution(q,lang) {
-  return q.contract.type==='frequency-table'||q.id==='OD03'?organisationDiagram(q,lang,true,null,false):'';
+  return q.contract.type==='frequency-table'||q.contract.type==='class-plan'||q.id==='OD03'?organisationDiagram(q,lang,true,null,false):'';
 }
 
 export function organisationAnswerText(q,raw,lang) {
   if(q.options) return q.options.find(option=>option.id===raw)?.label[lang]||'—';
+  if(q.contract.type==='class-plan'){
+    const cells=frequencyDraft(raw,q.contract.counts.length+1);
+    if(!cells?.some(s=>s.trim()))return '—';
+    const [width,...counts]=cells.map(v=>v.trim()||'—');
+    return lang==='zh'?`組距 ${width}，頻數 ${counts.join('、')}`:`Width ${width} · Frequencies ${counts.join(', ')}`;
+  }
   if(q.contract.type!=='frequency-table') return raw||'—';
   const cells=frequencyDraft(raw,q.contract.counts.length);
   return cells?.some(v=>v.trim())?cells.map(v=>v.trim()||'—').join(', '):'—';
@@ -89,6 +136,20 @@ export function groupingExplorerTable(width,lang) {
     z?'閱讀頁數':'Pages read',rows.map(r=>dataRowLabel(context,r)),dataFrequencies(odPageRecords,rows),lang,{total:odPageRecords.length});
 }
 
+export function groupingExplorerReason(width,lang) {
+  if(![2,3,6].includes(width))throw Error('Unknown class width.');
+  const rows=dataClasses(0,width,12/width),counts=dataFrequencies(odPageRecords,rows);
+  let below=0,across=0;
+  rows.forEach((row,i)=>{
+    if(row.hi<=4)below+=counts[i];
+    else if(row.lo<4)across+=counts[i];
+  });
+  if(!across)return lang==='zh'?`0–1 和 2–3 兩組都在分界值以下。把頻數相加，得 ${counts[0]} + ${counts[1]} = ${below} 人。`:
+    `The 0–1 and 2–3 rows are wholly below 4. Add their frequencies to get ${counts[0]} + ${counts[1]} = ${below} pupils.`;
+  return lang==='zh'?`有 ${below} 人肯定少於 4 頁。橫跨分界值的一組有 ${across} 人。單看此表，少於 4 頁的人數最少為 ${below}，最多為 ${below+across}。`:
+    `${below} pupils are in classes wholly below 4. The class crossing 4 has ${across} pupils. From this table alone the number below 4 could be anywhere from ${below} to ${below+across}.`;
+}
+
 export function groupingExplorer(lang,width) {
   const z=lang==='zh';
   return `<section class="panel od-explorer"><h2>${z?'同一批記錄，不同組距':'Regroup the same records'}</h2>
@@ -97,5 +158,5 @@ export function groupingExplorer(lang,width) {
     <select id="od-group-width">${[2,3,6].map(n=>`<option value="${n}" ${n===width?'selected':''}>${n}</option>`).join('')}</select>
     <div id="od-group-result" aria-live="polite">${groupingExplorerTable(width,lang)}</div>
     <p>${z?'只看分組後的表，哪種組距讓你確定閱讀少於 4 頁的學生人數？試試三種組距。':'Using the grouped table alone, which width lets you count exactly how many pupils read fewer than 4 pages? Try all three widths.'}</p>
-    <details><summary>${z?'比較你的推理':'Compare your reasoning'}</summary><p>${z?'組距為 2 時，直接把 0–1 和 2–3 兩行相加，得到 3 + 5 = 8 人。組距為 3 或 6 時，有記錄的組別橫跨分界值 4，單看該組頻數無法分辨組內有多少人閱讀少於 4 頁。三種分法的總頻數都是 18。':'With width 2, add the rows 0–1 and 2–3 to get 3 + 5 = 8 pupils. With width 3 or 6 an occupied class crosses the cut-off at 4, so its frequency alone cannot give that count. All three tables account for 18 pupils.'}</p></details></section>`;
+    <details><summary>${z?'比較你的推理':'Compare your reasoning'}</summary><p id="od-group-reason" aria-live="polite">${groupingExplorerReason(width,lang)}</p></details></section>`;
 }

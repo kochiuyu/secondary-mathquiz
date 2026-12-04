@@ -1,8 +1,9 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=6589fb60fc71';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=94560be0bfc5';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
+import {organisationLessons, organisationUnitTitle} from '../src/lessons/organisation.mjs';
 import {coordinateLessons, coordinateUnitTitle} from '../src/lessons/coordinates.mjs';
 import {polygonLessons, polygonPaperTitles} from '../src/lessons/polygons.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
@@ -1099,12 +1100,12 @@ await step('A65', async () => {
     await go('organisation','[data-action="organisation-check"]:not([data-lesson])');
     click('[data-action="organisation-check"]');
     await waitFor(()=>latestSession().items[0].id==='OD01'&&appDocument()?.querySelector('#answer-form'),'new data organisation check');
-    assert(latestSession().items.map(q=>q.id).join()==='OD01,OD02,OD03,OD04,OD05,OD06,OD07,OD08','Wrong check families');
+    assert(latestSession().items.map(q=>q.id).join()==='OD01,OD02,OD03,OD04,OD05,OD06,OD07,OD08,OD09,OD10,OD11','Wrong check families');
     const reason='I checked the classes and the total.';
     const rowSelector=i=>`[data-od-row="${i}"]`;
-    for(let i=0;i<8;i++){
+    for(let i=0;i<11;i++){
      const q=latestSession().items[i];
-     if(q.contract.type==='frequency-table'){
+     if(q.contract.type==='frequency-table'||q.contract.type==='class-plan'){
       const box=el('.od-entry');
       assert(box.querySelectorAll('input[data-od-row]').length===q.contract.counts.length,'Missing editable frequency');
       assert([...box.querySelectorAll('input[data-od-row]')].every(field=>field.labels[0]?.textContent.trim()),'Unlabelled table cell');
@@ -1124,6 +1125,18 @@ await step('A65', async () => {
        el('#answer-form').requestSubmit();
        assert(el('.feedback').textContent.includes('Recheck the row'),'Misplaced counts with correct total were not diagnosed');
       }
+      if(q.id==='OD11'){
+       assert(!box.querySelector('tbody th').textContent.includes('≤'),'Class limits reveal the correct width in advance');
+       input('[data-od-width]',String(q.contract.width-1));
+       q.contract.counts.forEach((n,j)=>input(rowSelector(j),String(n)));
+       el('#answer-form').requestSubmit();
+       assert(el('.feedback').textContent.includes('upper limit'),'Missing excluded-endpoint feedback');
+       input('[data-od-width]',String(q.contract.width).replace(/\d/g,d=>String.fromCharCode(0xff10+Number(d))));
+       assert(el('.od-entry tbody th').textContent.includes('≤'),'Class limits did not update with the width');
+       input(rowSelector(0),'０');click('[data-action="language"]');await reloadApplication();
+       assert(el(rowSelector(0)).value==='０' && el('[data-od-width]').value.normalize('NFKC')===String(q.contract.width),'Class width or frequency lost after reload');
+       click('[data-action="language"]');
+      }
       q.contract.counts.forEach((n,j)=>input(rowSelector(j),String(n).replace(/\d/g,d=>String.fromCharCode(0xff10+Number(d)))));
       assert(Number(el('[data-od-subtotal]').textContent)===q.model.values.length,'Entered subtotal does not agree with observations');
       input('#reason-input',reason);
@@ -1134,16 +1147,16 @@ await step('A65', async () => {
      click('[data-action="next"]');
     }
     await waitFor(()=>appDocument()?.querySelector('#main a[href="#organisation"]')&&latestSession().completedAt,'frequency table results');
-    assert(el('.metric').textContent.includes('8 / 8'),'Incorrect final answers total');
+    assert(el('.metric').textContent.includes('11 / 11'),'Incorrect final answers total');
     assert(!el('#main').textContent.includes('["'),'Results show a serialised table response');
    } finally {frame.width='1120';}
-   return 'Four bilingual mobile lessons, all three class widths, labelled table cells, partial drafts after reload, two types of feedback, and eight submitted answers.';
+   return 'Four bilingual mobile lessons, all three class widths, labelled table cells, partial drafts after reload, two types of feedback, and eleven submitted answers.';
   });
   await step('A66', async () => {
    await go('organisation','[data-action="organisation-paper"]:not([data-lesson])');
    click('[data-action="organisation-paper"]');
    await waitFor(()=>currentProfile().paper?.items[0]?.question.id==='OD01'&&appDocument()?.querySelector('#paper-lang'),'data organisation worksheet');
-   for(let i=0;i<8;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
+   for(let i=0;i<11;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
    assert(currentProfile().paper.items.every(item=>item.lines===6),'Maximum working lines did not persist');
    let measured=0;
    for(const lang of ['en','zh']){
@@ -1153,17 +1166,21 @@ await step('A65', async () => {
     const blanks=spec.items.reduce((n,item)=>n+(item.question.contract.counts?.length||0),0);
     function checkSheet(doc,key){
      const questions=doc.querySelectorAll('.paper-question');
-     assert(questions.length===8&&doc.querySelectorAll('.solution').length===(key?8:0),'Wrong worksheet questions or solutions');
+     assert(questions.length===11&&doc.querySelectorAll('.solution').length===(key?11:0),'Wrong worksheet questions or solutions');
      assert(doc.querySelectorAll('.od-blank').length===(key?0:blanks)&&doc.querySelectorAll('.od-missing').length===(key?0:1),'Student/key missing counts incorrect');
-     assert(doc.querySelectorAll('.paper-work').length===(key?0:48),'Writing space does not match the selected line count');
-     assert(doc.querySelectorAll('.od-values').length===3&&!doc.querySelector('input[data-od-row]'),'Raw example records or printed answer cells incorrect');
+     assert(doc.querySelectorAll('.paper-work').length===(key?0:66),'Writing space does not match the selected line count');
+     assert(doc.querySelectorAll('.od-values').length===5&&!doc.querySelector('input[data-od-row]'),'Raw example records or printed answer cells incorrect');
      for(const table of doc.querySelectorAll('.od-table'))assert(table.caption?.textContent&&table.querySelector('th[scope="row"]')&&table.querySelector('th[scope="col"]'),'Missing caption or headers');
+     assert(questions[8].querySelectorAll('.paper-reading-choices li').length===4,'Paired variables need four visible choices');
+     assert(questions[9].querySelectorAll('table').length===2,'Original and corrected tables required');
+     const plan=questions[10].querySelector('.od-table');
+     assert(plan.tHead.rows[0].cells.length===2 && plan.tBodies[0].rows[0].cells[0].textContent.includes('≤')===key,'Class limits leaked or missing');
      for(const j of [6,7])assert(questions[j].querySelectorAll('.od-table').length===2,'Regrouping requires both tables');
      for(const [i,question] of [...questions].entries())assert(question.textContent.includes(spec.items[i].question.prompt[lang]),'Wrong question language or seed');
     }
     for(const key of [false,true]){
      if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
-     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .od-table').length===7&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?8:0),'worksheet mode');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .od-table').length===10&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?11:0),'worksheet mode');
      checkSheet(el('#paper-pages'),key);
      const printFrame=document.createElement('iframe');
      printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
@@ -1184,7 +1201,7 @@ await step('A65', async () => {
      } finally {printFrame.remove();}
     }
    }
-   return 'Eight matched questions with blank pupil tables, six working lines, complete worked keys and original records in both languages. '+measured+' A4 HTML pages measured.';
+   return 'Eleven matched questions with blank pupil tables, six working lines, complete worked keys and original records in both languages. '+measured+' A4 HTML pages measured.';
   });
 await step('A67',async()=>{
    const card='#catalogue-grid [href="#topic/js-30"]';
@@ -2180,6 +2197,38 @@ await step('A67',async()=>{
     await waitFor(()=>appDocument()?.querySelector('#answer-form') && latestSession().items.length===11,'complete Unit 26 catalogue practice');
    } finally {frame.width='1120';}
    return 'Both languages, six lesson worksheets, teacher-entered titles, four movable mirrors and the full catalogue practice.';
+  });
+  await step('A86',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const lesson of organisationLessons){
+      const button='[data-action="organisation-paper"][data-lesson="'+lesson.id+'"]';
+      await go('lesson/'+lesson.id,button);
+      if(lesson.id==='OD-L4'){
+       el('#od-group-reason').closest('details').open=true;
+       for(const [width,en,zh] of [[2,'3 + 5 = 8','3 + 5 = 8'],[3,'6 to 12','最少為 6，最多為 12'],[6,'0 to 12','最少為 0，最多為 12']]){
+        change('#od-group-width',String(width));
+        assert(el('#od-group-reason').textContent.includes(lang==='en'?en:zh),'The conclusion does not match the selected class width');
+       }
+      }
+      click(button);
+      await waitFor(()=>currentProfile().paper?.title===lesson.title[lang] && appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'data lesson worksheet title');
+      assert(currentProfile().paper.items.map(v=>v.question.id).join()===lesson.families.join(),'Wrong families on data lesson worksheet');
+      const other=lang==='en'?'zh':'en';
+      change('#paper-lang',other);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[other],'translated data worksheet title');
+     }
+    }
+    await go('organisation','[data-action="organisation-paper"]');click('[data-action="organisation-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===organisationUnitTitle.zh,'Unit 28 paper title');
+    input('#paper-title','Class 1B');change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Class 1B','preserved custom data worksheet title');
+    await go('topic/js-28','[data-action="start-topic"][data-topic="js-28"]');click('[data-action="start-topic"][data-topic="js-28"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form') && latestSession().items.length===11,'full Unit 28 catalogue practice');
+   }finally{frame.width='1120';}
+   return 'Four bilingual lesson papers, eleven question types, custom titles and the lower and upper counts for all three class widths.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

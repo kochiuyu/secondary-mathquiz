@@ -14,7 +14,7 @@ export function markAnswer(contract,input,lang='en'){
  if (contract?.type === 'linked-ratio') return markLinkedRatio(contract,input,lang);
  if (contract?.type === 'prime-product') return markPrimeProduct(contract,input,lang);
  if (contract?.type === 'mode-list') return markCentralModes(contract,input,lang);
- if (contract?.type === 'frequency-table') return markFrequencyTable(contract,input,lang);
+ if (contract?.type === 'frequency-table' || contract?.type === 'class-plan') return markFrequencyTable(contract,input,lang);
  if (contract?.type === 'ordered-pair') return markCoordinatePair(contract,input,lang);
  return contract?.type==='radix-integer'?markRadixInteger(contract,input,lang):contract?.type==='scientific-notation'?markScientificNotation(contract,input,lang):contract?.type==='index-monomial'?markIndexMonomial(contract,input,lang):contract?.type==='linear-inequality'?markInequality(contract,input,lang):contract?.type==='quadratic-surd'?markSurd(contract,input,lang):mark(contract,input);
 }
