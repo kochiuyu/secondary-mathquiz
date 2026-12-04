@@ -73,6 +73,10 @@ test('expression papers retain all nine versioned models, translated choices and
  for(const lang of ['en','zh']){
   const p=createPaper(expressionFamilies.map(f=>f.id),'expressions-paper',expressionFamilies.length,lang);p.items.forEach(i=>i.lines=6);validatePaper(p);const hash=await identity(p);assert.equal(hash,await identity(structuredClone(p)));
   const student=renderPaper(p,hash),key=renderPaper(p,hash,true);assert.equal((student.match(/paper-question/g)||[]).length,9);assert.equal((key.match(/paper-question/g)||[]).length,9);
+  for(const html of [student,key]){
+   const lists=[...html.matchAll(/<ol type="A" class="expression-paper-choices">(.+?)<\/ol>/g)];
+   assert.deepEqual(lists.map(m=>(m[1].match(/<li>/g)||[]).length),p.items.filter(i=>i.question.options).map(i=>i.question.options.length));
+  }
   assert.ok(!student.includes('[object Object]'));assert.ok(key.includes(lang==='zh'?'全題 3 分需人工評閱':'All 3 marks require manual review'));assert.ok(!key.includes('180° straight-line'));
   for(const item of p.items){assert.ok(key.includes(escape(item.question.solution[lang])));if(item.question.options)for(const option of item.question.options)assert.ok(student.includes(escape(optionLabel(option,lang))));}
   const bad=structuredClone(p);bad.items[3].question.nonUnique=false;assert.throws(()=>validatePaper(bad),/snapshot/);

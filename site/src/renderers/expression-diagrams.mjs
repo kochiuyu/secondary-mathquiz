@@ -44,7 +44,7 @@ export function expressionDiagram(q,lang='en',worked=false){
  if(d.type==='area-formula'){
   const triangle=d.shape==='triangle',description=triangle?(zh?'底為 b、垂直高度為 h 的三角形；高度垂足有直角記號。':'Triangle with base b and perpendicular height h; the height foot has a right-angle marker.'):(zh?'長為 b、闊為 h 的長方形。':'Rectangle of length b and width h.');
   const shape=triangle?'<path d="M55 155H355L225 35Z"/><path d="M225 35V155" stroke-dasharray="5 4"/><path d="M225 141H239V155"/>':'<path d="M65 40H350V155H65ZM65 141H79V155"/>';
-  return `<figure class="expression-figure"><svg viewBox="0 0 420 205" role="img" aria-label="${escape(description)}"><g class="ink">${shape}</g><text x="205" y="185">b</text><text x="${triangle?245:375}" y="100">h</text></svg><figcaption>${escape(description)}</figcaption></figure>`;
+  return `<figure class="expression-figure"><svg viewBox="0 0 420 205" role="img" aria-label="${escape(description)}"><g class="ink">${shape}</g><text x="205" y="185" style="font-size:23px">b</text><text x="${triangle?245:375}" y="100" style="font-size:23px">h</text></svg><figcaption>${escape(description)}</figcaption></figure>`;
  }
  if(d.type==='sequence-cards'){
   const description=worked?(zh?'其中一個可能的延伸為 '+q.answer+'。':'One possible continuation is '+q.answer+'.'):(zh?'已知四項依次為 '+d.terms.join('、')+'；下一項未知。':'The four given terms are '+d.terms.join(', ')+'. The next term is not supplied.');
