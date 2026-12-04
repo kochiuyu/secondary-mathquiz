@@ -85,9 +85,9 @@ test('signed lessons, exposure-aware check, bilingual resume, manual reason and 
 test('expression routes, bilingual manual drafts, review invalidation and automatic-score denominator integrate',async()=>{
  location.hash='expressions';assert.match(root.innerHTML,/Make meaning clear/);location.hash='lesson/EX-L2';assert.match(root.innerHTML,/A pattern is a proposal/);
  const reg=()=>JSON.parse(memory.get(PREFIX+'profiles')),current=()=>JSON.parse(memory.get(PREFIX+reg().active));
- assert.ok(current().studied.includes('lesson:EX-L2:v1'));
- await click('expressions-check');assert.deepEqual(current().sessions.at(-1).items.map(q=>q.id),['EX01','EX02','EX03','EX04','EX05','EX06']);
- for(let i=0;i<6;i++){
+ assert.ok(current().studied.includes('lesson:EX-L2:v2'));
+ await click('expressions-check');assert.deepEqual(current().sessions.at(-1).items.map(q=>q.id),['EX01','EX02','EX03','EX04','EX05','EX06','EX07','EX08','EX09']);
+ for(let i=0;i<9;i++){
   const q=current().sessions.at(-1).items[i];submit('answer-form',{answer:q.answer,reason:q.manualReason?'This formula or proposed rule models every stated quantity.':''});
   if(q.contract.type==='manual'){
    assert.match(root.innerHTML,/not been automatically judged correct/);assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'manual');
@@ -99,8 +99,8 @@ test('expression routes, bilingual manual drafts, review invalidation and automa
   }
   await click('next');
  }
- assert.match(root.innerHTML,/4 \/ 4/);assert.match(root.innerHTML,/excluded from the automatic-score denominator/);assert.match(root.innerHTML,/Keep the meaning/);
- location.hash='expressions';await click('expressions-paper');await waitForPaper();assert.equal(current().paper.items.length,6);assert.ok(current().paper.items.every(i=>i.question.id.startsWith('EX')));assert.ok(!node('#paper-pages').innerHTML.includes('[object Object]'));
+ assert.match(root.innerHTML,/7 \/ 7/);assert.match(root.innerHTML,/excluded from the automatic-score denominator/);assert.match(root.innerHTML,/Keep the meaning/);
+ location.hash='expressions';await click('expressions-paper');await waitForPaper();assert.equal(current().paper.items.length,9);assert.ok(current().paper.items.every(i=>i.question.id.startsWith('EX')));assert.ok(!node('#paper-pages').innerHTML.includes('[object Object]'));
 });
 
 test('equation lesson routes, six-family checks, reviewed reasoning and paper integrate with retained app',async()=>{

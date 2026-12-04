@@ -1,4 +1,4 @@
-import {Q} from './exact.mjs';
+import {groupedReading,beadPattern,squareContexts} from './expression-patterns.mjs';
 const eb=(en,zh)=>({en,zh});
 export const expressionFamilies=[
  {id:'EX01',title:eb('Words to an expression','由文字寫出代數式'),objective:'JS-7-1',contract:'expression'},
@@ -6,13 +6,21 @@ export const expressionFamilies=[
  {id:'EX03',title:eb('Write a formula with two quantities','用兩個量寫公式'),objective:'JS-7-1',contract:'manual'},
  {id:'EX04',title:eb('Propose and explain a sequence pattern','提出並解釋數列規律'),objective:'JS-7-3',contract:'manual'},
  {id:'EX05',title:eb('Evaluate a supplied general term','由已知通項求指定項'),objective:'JS-7-3',contract:'number'},
- {id:'EX06',title:eb('Follow an input–output rule','依輸入輸出規則計算'),objective:'JS-7-4',contract:'number'}
-].map(f=>({...f,topic:'js-7',version:1,state:'implemented-author-draft',source:'EDB JS 2017; explanatory notes 2020; independent review pending'}));
+ {id:'EX06',title:eb('Follow an input–output rule','依輸入輸出規則計算'),objective:'JS-7-4',contract:'number'},
+ {id:'EX07',title:eb('Read a fraction bar or a square','讀懂分數線或平方的意思'),objective:'JS-7-2',contract:'choice'},
+ {id:'EX08',title:eb('Write a rule for a growing bead pattern','寫出珠飾圖案的規則'),objective:'JS-7-1',contract:'expression'},
+ {id:'EX09',title:eb('Use the square rule in two settings','在兩種情況下運用平方規則'),objective:'JS-7-4',contract:'choice'}
+].map(f=>({...f,topic:'js-7',version:f.id==='EX05'?2:1,state:'implemented-author-draft',source:'EDB JS 2017; explanatory notes 2020; independent review pending'}));
 function expressionRandom(seed){let state=2166136261;for(const c of seed)state=Math.imul(state^c.charCodeAt(0),16777619);return()=>{state+=0x6d2b79f5;let t=state;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 export function sequenceValue(rule,n){if(!Number.isInteger(n)||n<1||n>20)throw Error('Unsupported sequence index.');const rules={odd:()=>2*n-1,even:()=>2*n,square:()=>n*n,triangular:()=>n*(n+1)/2};if(!rules[rule])throw Error('Unknown sequence rule.');return rules[rule]();}
 export function sequenceFormula(rule){return {odd:'2n − 1',even:'2n',square:'n²',triangular:'n(n + 1)/2'}[rule];}
-export function generateExpression(id,seed,version=1){
- if(version!==1)throw Error('This expression-family version is unavailable.');
+export function expressionExposureKey(id,model){
+ // Changing one negative input to another repeats the same decision in both settings.
+ const observed=id==='EX09'&&model.halves<0?{kind:model.kind,input:'negative'}:model;
+ return id+':'+JSON.stringify(observed);
+}
+export function generateExpression(id,seed,version=id==='EX05'?2:1){
+ if(version!==1&&!(id==='EX05'&&version===2))throw Error('This expression-family version is unavailable.');
  if(typeof seed!=='string'||seed.length>80)throw Error('Invalid seed.');
  const family=expressionFamilies.find(f=>f.id===id);if(!family)throw Error('Unknown expression family.');
  const random=expressionRandom(id+':'+seed),int=(a,b)=>Math.floor(random()*(b-a+1))+a,pick=a=>a[int(0,a.length-1)];
@@ -53,6 +61,18 @@ export function generateExpression(id,seed,version=1){
   const rule=pick(['odd','even','square','triangular']),n=int(1,12);q.model={kind:'general-term',rule,n};q.answer=String(sequenceValue(rule,n));q.math=`aₙ = ${sequenceFormula(rule)}; n = ${n}`;q.contract={type:'number',answer:q.answer,form:'number-literal'};
   q.prompt=eb(`The general term is supplied. Find a${n}, the term at position ${n}.`,`已給定數列通項。求第 ${n} 項 a${n}。`);q.hint=eb('Replace every n in the supplied rule by the requested position. The index and the term value are different roles.','把規則中的每個 n 都換成指定項的位置；項的位置和項的值作用不同。');
   q.solution=eb(`Use n = ${n} in ${sequenceFormula(rule)} to obtain ${q.answer}. The explicit general term determines this value; it is not a guess from a prefix.`,`把 n = ${n} 代入 ${sequenceFormula(rule)}，得 ${q.answer}。這個值由已知通項決定，不是僅憑前幾項猜測。`);q.diagram={type:'term-table',n};
+  if(version===2){
+   const subscript=String(n).replace(/\d/g,digit=>'₀₁₂₃₄₅₆₇₈₉'[Number(digit)]);
+   const substitution={odd:`2 × ${n} − 1`,even:`2 × ${n}`,square:`${n} × ${n}`,triangular:`${n} × (${n} + 1) / 2`}[rule];
+   q.prompt=eb(`Use the given general term to find a${subscript}, the term at position ${n}.`,`根據已知通項，求第 ${n} 項 a${subscript}。`);
+   q.solution=eb(`Replace each n with ${n}. Then a${subscript} = ${substitution} = ${q.answer}.`,`把每個 n 換成 ${n}，得 a${subscript} = ${substitution} = ${q.answer}。`);
+  }
+ }else if(id==='EX07'){
+  groupedReading(q,int,pick);
+ }else if(id==='EX08'){
+  beadPattern(q,int);
+ }else if(id==='EX09'){
+  squareContexts(q,int,pick);
  }else{
   const rule=pick(['affine','square-plus']),a=int(2,6),b=int(-4,4),input=int(-5,5);q.model=rule==='affine'?{kind:'machine',rule,a,b,input}:{kind:'machine',rule,b,input};q.answer=String((rule==='affine'?a*input:input*input)+b);q.contract={type:'number',answer:q.answer,form:'number-literal'};
   const processing=rule==='affine'?eb(`multiply by ${a}, then ${b<0?'subtract':'add'} ${Math.abs(b)}`,`先乘以 ${a}，再${b<0?'減去':'加上'} ${Math.abs(b)}`):eb(`square the whole input, then ${b<0?'subtract':'add'} ${Math.abs(b)}`,`先把整個輸入值平方，再${b<0?'減去':'加上'} ${Math.abs(b)}`);
@@ -61,5 +81,5 @@ export function generateExpression(id,seed,version=1){
   q.solution=eb(`For input ${input}, the first operation gives ${rule==='affine'?a*input:input*input}; applying the remaining ${b<0?'subtraction':'addition'} gives ${q.answer}. The same input under the same rule gives the same output.`,`輸入 ${input}，第一步得 ${rule==='affine'?a*input:input*input}；再${b<0?'減去':'加上'} ${Math.abs(b)}，得 ${q.answer}。相同輸入按同一規則會得到相同輸出。`);
   q.diagram={type:'input-output',input,processing};
  }
- q.exposureKey=id+':'+JSON.stringify(q.model);return q;
+ q.exposureKey=expressionExposureKey(id,q.model);return q;
 }
