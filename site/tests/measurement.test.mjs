@@ -9,7 +9,7 @@ import {measurementHub,measurementLessonView} from '../src/app/measurement-views
 import {meGraduationResult,meStackResult} from '../src/renderers/measurement.mjs';
 import {escape} from '../src/renderers/math.mjs';
 import {createSession,avoidExposedExamples,answer,setReason,evidenceSummary,validateBackup} from '../src/app/session.mjs';
-import {createPaper,questionSnapshotMatches,validatePaper} from '../src/papers/paper.mjs';
+import {createPaper,identity,questionSnapshotMatches,validatePaper} from '../src/papers/paper.mjs';
 import {renderPaper,printableDocument} from '../src/papers/render.mjs';
 
 const ids=measurementFamilies.map(f=>f.id);
@@ -50,6 +50,21 @@ test('Unit 15 maps three Foundation objectives and one optional enrichment objec
   }
   assert.deepEqual(recordedMeasurementExamples([]),[]);
   assert.throws(()=>generate('ME01','seed',2));assert.throws(()=>generate('ME01','x'.repeat(81)));
+});
+
+test('previous measurement papers keep their original identities and acquire the current unit labels',async()=>{
+  const oldIds={en:'b82640c5f55dbf74dda1564c0908c8c22face2686c4486fa893ebad6196552a3',zh:'e276a6fca1c8766c22e788f615c5e69cac460cf721044fb306049f57d5b81b74'};
+  const core=measurementFamilies.filter(f=>f.classification==='foundation').map(f=>f.id);
+  for(const [lang,digest] of Object.entries(oldIds)){
+    const saved=JSON.parse(JSON.stringify(createPaper(core,'measurement-legacy',8,lang)));
+    assert.equal(await identity(validatePaper(saved)),digest);
+    const paper=renderPaper(saved,digest);
+    for(const {question:q} of saved.items){
+      if(q.answerUnit)assert.ok(paper.includes('____________________ '+q.answerUnit[lang]));
+    }
+    assert.equal((paper.match(/class="paper-reading-choices"/g)||[]).length,2);
+    assert.equal(await identity(saved),digest);
+  }
 });
 
 test('every candidate is checked against halfway-up rounding, with both adjacent midpoints exercised',()=>{

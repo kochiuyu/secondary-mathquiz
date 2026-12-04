@@ -2,6 +2,7 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
+- [S1 Errors in measurement, Foundation and optional investigation worksheets](planning/topics/measurement.md)
 - [S1 Inquiry and investigation, shared edges, limited fencing and fair queue comparisons](planning/topics/inquiry.md)
 - [S1 Measures of central tendency, missing waits and counterexamples](planning/topics/central-tendency.md)
 - [S1 Presentation of data, raw histograms, dual-axis readings and survey percentages](planning/topics/presentation.md)
@@ -15,7 +16,6 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [S1 Using percentages lessons, Hong Kong shop signs and repeated changes](planning/topics/percentages.md)
 - [S1 Directed Numbers lessons, number-line placement and lift problems](planning/topics/signed.md)
 - [S1 Basic computation lessons, prime factorisation and short-division practice](planning/topics/basic.md)
-- [S1 Errors in measurement lessons, activities and source references](planning/topics/measurement.md)
 - [Live site](https://kochiuyu.github.io/secondary-mathquiz/)
 - [Development instructions](site/README.md)
 - [Integral indices author-draft checkpoint](site/planning/release-indices-v1.md)
@@ -29,7 +29,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.44.0 draft contains 183 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. In Unit 32 pupils investigate how an extra table changes seating, find all the best gardens beside a wall, and test queue recommendations using comparable arrival periods. Each of its three lessons and the full nine-report unit have English and Traditional Chinese pupil worksheets and worked keys. All nine investigation reports require human review. All 54 numbered objectives and the shared integrated statement on the suggested S1 route have draft tasks. The 237 curriculum records retain their planned review status.
+The v0.44.1 draft contains 183 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. The Unit 15 print pack covers all ten measurement question types, with separate Foundation and optional investigation papers. All 15 units on the suggested S1 route have printable pupil sheets and worked keys checked in English and Traditional Chinese. All 54 numbered S1 objectives and the shared investigation statement have draft tasks. The 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

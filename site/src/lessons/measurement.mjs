@@ -1,6 +1,8 @@
 import {dataText} from '../math/organisation.mjs';
 import {generateMeasurement} from '../math/measurement.mjs';
 
+export const measurementFoundationTitle=dataText('Errors in measurement (Foundation)','量度的誤差（基礎）');
+
 export const measurementLessons=[
   {
     id:'ME-L1',classification:'foundation',families:['ME01','ME02'],
@@ -37,8 +39,9 @@ export const measurementLessons=[
     ],examples:[['ME06',0],['ME07',0],['ME08',2]]
   },{
     id:'ME-L4',classification:'enrichment',families:['ME09','ME10'],
-    title:dataText('Measure a stack of identical objects','量度一疊相同的物件'),
-    intro:dataText('Plan a measurement for an object thinner than one scale division and check whether the estimate makes sense.','物件的厚度小於一個刻度間距時，試設計量度方法，並檢查估算是否合理。'),
+    title:dataText('Measuring identical objects together','整批量度相同物件'),
+    paperTitle:dataText('Measuring identical objects together (optional investigation)','整批量度相同物件（選修探究）'),
+    intro:dataText('Estimate the thickness of one sheet or the mass of one counter by measuring a batch. Use a reference range to decide whether your result is reasonable.','整批量度硬卡紙或棋子，估算一張紙的厚度或一個棋子的質量，再與參考範圍比較，判斷結果是否合理。'),
     think:dataText('Your ruler has millimetre marks. How could it help you estimate the thickness of one sheet of card more precisely than measuring a single sheet?','你的尺以毫米為刻度。怎樣用它估算一張硬卡紙的厚度，使結果比只量一張更準確？'),
     reveal:dataText('Count equal sheets, line them up without gaps or squeezing, measure the whole stack, then divide by the count. A 0.5 mm rounding allowance for a stack of 50 sheets gives 0.01 mm per sheet.','點算厚度相同的硬卡紙，疊齊並避免空隙或擠壓。量度整疊的厚度，再除以張數。若有 50 張，整疊的捨入誤差界限為 0.5 毫米，則每張分攤 0.01 毫米。'),
     steps:[

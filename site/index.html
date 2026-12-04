@@ -6155,6 +6155,8 @@ function recordedCentralExamples(studied){
 // src/lessons/measurement.mjs
 
 
+const measurementFoundationTitle=dataText('Errors in measurement (Foundation)','量度的誤差（基礎）');
+
 const measurementLessons=[
   {
     id:'ME-L1',classification:'foundation',families:['ME01','ME02'],
@@ -6191,8 +6193,9 @@ const measurementLessons=[
     ],examples:[['ME06',0],['ME07',0],['ME08',2]]
   },{
     id:'ME-L4',classification:'enrichment',families:['ME09','ME10'],
-    title:dataText('Measure a stack of identical objects','量度一疊相同的物件'),
-    intro:dataText('Plan a measurement for an object thinner than one scale division and check whether the estimate makes sense.','物件的厚度小於一個刻度間距時，試設計量度方法，並檢查估算是否合理。'),
+    title:dataText('Measuring identical objects together','整批量度相同物件'),
+    paperTitle:dataText('Measuring identical objects together (optional investigation)','整批量度相同物件（選修探究）'),
+    intro:dataText('Estimate the thickness of one sheet or the mass of one counter by measuring a batch. Use a reference range to decide whether your result is reasonable.','整批量度硬卡紙或棋子，估算一張紙的厚度或一個棋子的質量，再與參考範圍比較，判斷結果是否合理。'),
     think:dataText('Your ruler has millimetre marks. How could it help you estimate the thickness of one sheet of card more precisely than measuring a single sheet?','你的尺以毫米為刻度。怎樣用它估算一張硬卡紙的厚度，使結果比只量一張更準確？'),
     reveal:dataText('Count equal sheets, line them up without gaps or squeezing, measure the whole stack, then divide by the count. A 0.5 mm rounding allowance for a stack of 50 sheets gives 0.01 mm per sheet.','點算厚度相同的硬卡紙，疊齊並避免空隙或擠壓。量度整疊的厚度，再除以張數。若有 50 張，整疊的捨入誤差界限為 0.5 毫米，則每張分攤 0.01 毫米。'),
     steps:[
@@ -7111,7 +7114,7 @@ function meRectangle(m,lang){
   const caption=z?'長方形板（示意圖）':'Rectangular panel (sketch)';
   return `<figure class="me-rectangle"><figcaption>${caption}</figcaption>
     <svg viewBox="0 0 320 95" width="320" height="95" role="img" aria-label="${escape(l+', '+w)}"><rect x="25" y="30" width="150" height="52" rx="1"/><path d="M25 72h10v10"/><text x="100" y="21" text-anchor="middle">${escape(l)}</text><text class="me-side-label" x="184" y="60">${escape(w)}</text></svg>
-    <p>${z?'長和闊分別取至最接近的':'Round L and W respectively to the nearest'} ${meFormat(m.length.step)} ${u}${z?' 和 ':' and '}${meFormat(m.width.step)} ${u}${z?'，中點向上取。':', with ties rounded up.'}</p></figure>`;
+    <p>${z?'長和闊分別取至最接近的':'L and W were rounded respectively to the nearest'} ${meFormat(m.length.step)} ${u}${z?' 和 ':' and '}${meFormat(m.width.step)} ${u}${z?'，中點向上取。':', with ties rounded up.'}</p></figure>`;
 }
 
 function measurementWorked(q,lang){
@@ -8564,11 +8567,24 @@ function paginate(spec,key=false){
  }
  if(current.length)pages.push({items:current,start});return pages;
 }
+function paperAnswerLine(q,lang){
+ const zh=lang==='zh';
+ if(q.diagram?.type==='measurement'&&q.contract.type==='manual'){
+  return zh?'結論及覆核方法：____________________':'Conclusion and repeat check: ____________________';
+ }
+ const label=q.diagram?.type==='inquiry'?(zh?'猜想或結論':'Conjecture or conclusion'):
+  q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer');
+ const unit=q.diagram?.type==='measurement'?q.answerUnit?.[lang]:'';
+ const reason=q.manualReason&&q.diagram?.type!=='inquiry'?(zh?'　理由：____________________':'　Reason: ____________________'):'';
+ return label+': ____________________'+(unit?' '+escape(unit):'')+reason;
+}
+
 function renderPaper(spec,fingerprint,key=false){
  const investigationPaper=spec.items.every(({question})=>question.diagram?.type==='inquiry');
+ const measurementPaper=spec.items.every(({question})=>question.diagram?.type==='measurement');
  const explainChoices=spec.items.some(({question})=>question.options&&question.manualReason);
  const zh=spec.lang==='zh',pages=paginate(spec,key),pilot=spec.items.some(i=>i.question.resourceState==='author-draft');
- return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${investigationPaper?(zh?'寫下猜想、試過的情況及支持結論的證據。':'Record your conjecture, the cases you tried and the evidence for your conclusion.'):explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD')||q.id.startsWith('PD')||q.id.startsWith('CT'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.diagram?.type==='inquiry'?(zh?'猜想或結論':'Conjecture or conclusion'):q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason&&q.diagram?.type!=='inquiry'?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
+ return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${investigationPaper?(zh?'寫下猜想、試過的情況及支持結論的證據。':'Record your conjecture, the cases you tried and the evidence for your conclusion.'):measurementPaper?(zh?'寫出計算步驟，並用量度記錄說明你的答案。':'Show your calculations and use the measurements to explain your answers.'):explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD')||q.id.startsWith('PD')||q.id.startsWith('CT')||q.diagram?.type==='measurement')?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${paperAnswerLine(q,spec.lang)}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
 }
 function printableDocument(spec,fingerprint,key){return `<!doctype html><html lang="${spec.lang==='zh'?'zh-Hant':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(spec.title)} - ${key?'Solutions':'Paper'}</title><style>${paperCSS}</style><div class="print-action"><button onclick="window.print()">Print / Save as PDF · 列印 / 儲存為 PDF</button></div>${renderPaper(spec,fingerprint,key)}</html>`;}
 
@@ -8834,6 +8850,16 @@ const lessonTopics=[
  {route:'polygons',en:'Polygons',zh:'多邊形',lessons:polygonLessons,families:polygonFamilies},
  {route:'angles',en:'Angles and parallel lines',zh:'角與平行線',lessons:angleLessons},
 ];
+const worksheetTitles={};
+for(const [prefix,unitTitles,lessons] of [
+ ['EX',[expressionUnitTitle],expressionLessons], ['EQ',[equationUnitTitle],equationLessons],
+ ['GE',[angleUnitTitle],angleLessons], ['PG',Object.values(polygonPaperTitles),polygonLessons],
+ ['RC',[coordinateUnitTitle],coordinateLessons], ['OD',[organisationUnitTitle],organisationLessons],
+ ['PD',[presentationUnitTitle],presentationLessons], ['CT',[centralUnitTitle],centralLessons],
+ ['IQ',[inquiryUnitTitle],inquiryLessons], ['ME',[measurementFoundationTitle],measurementLessons]
+]){
+ worksheetTitles[prefix]=[...unitTitles,...lessons.map(lesson=>lesson.paperTitle||lesson.title)];
+}
 const authoredLessons=lessonTopics.flatMap(topic=>topic.lessons);
 const authoredFamilies=families.filter(family=>!family.development);
 const t=(en,zh)=>lang==='zh'?zh:en;
@@ -9119,23 +9145,9 @@ root.addEventListener('change',e=>{
   if(e.target.id==='class-filter'){filters.classification=e.target.value;saveFilters();filterCatalogue();}
   if(e.target.id==='paper-lang'){
    const paper=profile.paper,titleInput=document.querySelector('#paper-title');
-   paper.title=paper.items[0]?.question.id.startsWith('EQ')
-    ?localizedPaperTitle(paper,e.target.value,'EQ',[equationUnitTitle,...equationLessons.map(lesson=>lesson.title)])
-    :paper.items[0]?.question.id.startsWith('GE')
-     ?localizedPaperTitle(paper,e.target.value,'GE',[angleUnitTitle,...angleLessons.map(lesson=>lesson.title)])
-     :paper.items[0]?.question.id.startsWith('PG')
-       ?localizedPaperTitle(paper,e.target.value,'PG',[...Object.values(polygonPaperTitles),...polygonLessons.map(lesson=>lesson.title)])
-       :paper.items[0]?.question.id.startsWith('RC')
-         ?localizedPaperTitle(paper,e.target.value,'RC',[coordinateUnitTitle,...coordinateLessons.map(lesson=>lesson.title)])
-         :paper.items[0]?.question.id.startsWith('OD')
-           ?localizedPaperTitle(paper,e.target.value,'OD',[organisationUnitTitle,...organisationLessons.map(lesson=>lesson.title)])
-           :paper.items[0]?.question.id.startsWith('PD')
-             ?localizedPaperTitle(paper,e.target.value,'PD',[presentationUnitTitle,...presentationLessons.map(lesson=>lesson.title)])
-             :paper.items[0]?.question.id.startsWith('CT')
-               ?localizedPaperTitle(paper,e.target.value,'CT',[centralUnitTitle,...centralLessons.map(lesson=>lesson.title)])
-               :paper.items[0]?.question.id.startsWith('IQ')
-                 ?localizedPaperTitle(paper,e.target.value,'IQ',[inquiryUnitTitle,...inquiryLessons.map(lesson=>lesson.title)])
-                 :expressionPaperTitle(paper,e.target.value);
+   const prefix=paper.items[0].question.id.slice(0,2);
+   const titles=worksheetTitles[prefix];
+   if(titles)paper.title=localizedPaperTitle(paper,e.target.value,prefix,titles);
    if(titleInput)titleInput.value=paper.title;
    paper.lang=e.target.value;save();refreshPaper().catch(err=>error(err.message));
   }
@@ -9230,7 +9242,8 @@ root.addEventListener('click',async e=>{
     const ids = lesson ? lesson.families : topic.families.filter(defaultFamily).map(f => f.id);
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
-      profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation','presentation','central-tendency'].includes(topic.route) ? ids.length : count, lang);
+      profile.paper = createPaper(ids, seed(), ['coordinates','polygons','organisation','presentation','central-tendency','measurement'].includes(topic.route) ? ids.length : count, lang);
+      if (topic.route === 'measurement') profile.paper.title = (lesson?.paperTitle || lesson?.title || measurementFoundationTitle)[lang];
       if (topic.route === 'inquiry') profile.paper.title = (lesson?.title || inquiryUnitTitle)[lang];
       if (topic.route === 'central-tendency') profile.paper.title = (lesson?.title || centralUnitTitle)[lang];
       if (topic.route === 'presentation') profile.paper.title = (lesson?.title || presentationUnitTitle)[lang];

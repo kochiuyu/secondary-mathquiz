@@ -26,7 +26,7 @@ function meRectangle(m,lang){
   const caption=z?'長方形板（示意圖）':'Rectangular panel (sketch)';
   return `<figure class="me-rectangle"><figcaption>${caption}</figcaption>
     <svg viewBox="0 0 320 95" width="320" height="95" role="img" aria-label="${escape(l+', '+w)}"><rect x="25" y="30" width="150" height="52" rx="1"/><path d="M25 72h10v10"/><text x="100" y="21" text-anchor="middle">${escape(l)}</text><text class="me-side-label" x="184" y="60">${escape(w)}</text></svg>
-    <p>${z?'長和闊分別取至最接近的':'Round L and W respectively to the nearest'} ${meFormat(m.length.step)} ${u}${z?' 和 ':' and '}${meFormat(m.width.step)} ${u}${z?'，中點向上取。':', with ties rounded up.'}</p></figure>`;
+    <p>${z?'長和闊分別取至最接近的':'L and W were rounded respectively to the nearest'} ${meFormat(m.length.step)} ${u}${z?' 和 ':' and '}${meFormat(m.width.step)} ${u}${z?'，中點向上取。':', with ties rounded up.'}</p></figure>`;
 }
 
 export function measurementWorked(q,lang){
