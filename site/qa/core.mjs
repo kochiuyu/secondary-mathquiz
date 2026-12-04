@@ -37,7 +37,8 @@ export const automaticChecks=[
  ['A79','Linked ratio input, scale choices and worked Unit 6 worksheets in both languages'],
  ['A80','Expression notation, growing bead designs, square inputs and bilingual Unit 7 worksheets'],
  ['A81','Equation models, fractional solutions and bilingual Unit 8 worksheets'],
- ['A82','Angle deductions, auxiliary parallels and bilingual Unit 19 worksheets']
+ ['A82','Angle deductions, auxiliary parallels and bilingual Unit 19 worksheets'],
+ ['A83','Printed Unit 19 diagram labels and lines in both languages']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

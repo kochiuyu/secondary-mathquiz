@@ -1,6 +1,8 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=7980d4aaca68';
-import {identity} from '../src/papers/paper.mjs';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=ae86e1914280';
+import {createPaper,identity} from '../src/papers/paper.mjs';
+import {angleFamilies} from '../src/math/angles.mjs';
+import {angleUnitTitle} from '../src/lessons/angles.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
@@ -1985,6 +1987,44 @@ await step('A67',async()=>{
     await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Class 1A geometry'&&currentProfile().paper?.lang==='zh','custom geometry title');
    }finally{frame.width='1120';}
    return 'All nine catalogue questions, three bilingual lesson papers, pupil and worked diagrams, triangle boundary examples and custom worksheet titles checked.';
+  });
+  await step('A83',async()=>{
+   const ids=angleFamilies.map(f=>f.id);
+   for(const lang of ['en','zh']){
+    const spec=createPaper(ids,'angles-review-19',ids.length,lang);spec.title=angleUnitTitle[lang];
+    for(const item of spec.items)item.lines=6;
+    const digest=await identity(spec);
+    for(const key of [false,true]){
+     const probe=document.createElement('iframe');
+     probe.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     probe.srcdoc=printableDocument(spec,digest,key);document.body.append(probe);
+     try{
+      await waitFor(()=>probe.contentDocument?.querySelectorAll('.angle-geometry').length===9,'printable angle diagrams');
+      await probe.contentDocument.fonts.ready;
+      for(const [index,svg] of [...probe.contentDocument.querySelectorAll('.angle-geometry')].entries()){
+       const labels=[...svg.querySelectorAll('text')].map(text=>({text:text.textContent,box:text.getBBox()}));
+       const desc=lang+' Q'+(index+1)+(key?' key':' pupil');
+       for(const [i,{text,box}] of labels.entries()){
+        for(const other of labels.slice(i+1)){
+         const b=other.box;
+         const w=Math.min(box.x+box.width,b.x+b.width)-Math.max(box.x,b.x);
+         const h=Math.min(box.y+box.height,b.y+b.height)-Math.max(box.y,b.y);
+         assert(w<=.5||h<=.5,desc+' labels overlap: '+text+' and '+other.text);
+        }
+        for(const path of svg.querySelectorAll('path')){
+         const length=path.getTotalLength();
+         for(let d=0;d<=length;d+=2){
+          const pt=path.getPointAtLength(d);
+          const inside=pt.x>box.x+.5&&pt.x<box.x+box.width-.5&&pt.y>box.y+1&&pt.y<box.y+box.height-1;
+          assert(!inside,desc+' geometry stroke covers label '+text);
+         }
+        }
+       }
+      }
+     }finally{probe.remove();}
+    }
+   }
+   return 'All 36 printable geometry figures checked for overlapping labels and strokes on the pupil sheets and keys.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

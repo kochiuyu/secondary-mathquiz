@@ -136,6 +136,7 @@ test('revised study records flag taught angle models without adding new material
  for(const lang of ['en','zh']){
   const spec=createPaper(ids,'angles-review-19',ids.length,lang);validatePaper(spec);
   assert.deepEqual(spec.items.map(i=>i.question.id),ids);
+  assert.ok(renderPaper(spec,'review',false).includes(lang==='en'?'explain your choice':'也須寫出理由'));
   assert.match(renderPaper(spec,'review',false),/data-angle-model="parallel-bend" data-angle-phase="pupil"/);
   assert.match(renderPaper(spec,'review',true),/data-angle-model="parallel-bend" data-angle-phase="worked"/);
  }

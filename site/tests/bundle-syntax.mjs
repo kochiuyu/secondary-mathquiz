@@ -6747,23 +6747,83 @@ function markingGuide(item,lang='en'){
 // src/renderers/angles.mjs
 
 
+// The text stays upright when the rays rotate. Check each candidate label box
+// against the projected drawing in SVG coordinates, where its font size is fixed.
+function touchesBox([a,b],box){
+ const dx=(b[0]-a[0])/2,dy=(b[1]-a[1])/2;
+ const x=a[0]+dx-box.x,y=a[1]+dy-box.y;
+ return Math.abs(x)<=box.w+Math.abs(dx)&&Math.abs(y)<=box.h+Math.abs(dy)&&
+  Math.abs(dx*y-dy*x)<=box.h*Math.abs(dx)+box.w*Math.abs(dy);
+}
+function crossesSegment(from,to,[a,b]){
+ const dx=to[0]-from[0],dy=to[1]-from[1],sx=b[0]-a[0],sy=b[1]-a[1];
+ const det=dx*sy-dy*sx;
+ if(Math.abs(det)<1e-7)return false;
+ const ax=a[0]-from[0],ay=a[1]-from[1],t=(ax*sy-ay*sx)/det,u=(ax*dy-ay*dx)/det;
+ return t>.001&&t<1&&u>=0&&u<=1;
+}
+function geometryLabels(lines,strokes){
+ const placed=[];
+ return (value,cls,candidates,vertex)=>{
+  const w=2+Array.from(value).reduce((width,ch)=>width+(ch==='°'?9:/[il]/.test(ch)?6:/[mQ]/.test(ch)?18:14),0)/2;
+  let best,penalty=Infinity;
+  for(const [x,y] of candidates){
+   if(x<35||x>445||y<29||y>301)continue;
+   if(vertex&&lines.some(line=>crossesSegment(vertex,[x,y],line)))continue;
+   const box={x,y,w,h:15.5};
+   const conflict=placed.filter(p=>Math.abs(x-p.x)<w+p.w&&Math.abs(y-p.y)<box.h+p.h).length;
+   const score=conflict*30+strokes.reduce((n,line)=>n+Number(touchesBox(line,box)),0);
+   if(score<penalty){best=box;penalty=score;}
+   if(!score)break;
+  }
+  if(!best){const [x,y]=candidates[0];best={x:Math.max(35,Math.min(445,x)),y:Math.max(29,Math.min(301,y)),w,h:15.5};}
+  placed.push(best);
+  return `<text x="${best.x.toFixed(2)}" y="${(best.y+9).toFixed(2)}" class="${cls}">${escape(value)}</text>`;
+ };
+}
 function angleDiagram(question,lang='en',worked=false){
  const m=question.diagram.model,s=geometryScene(m,worked),z=lang==='zh',move=p=>geometryTransform(p,m.rotation,m.reflected),polar=(a,t,r)=>[a[0]+r*Math.cos(t*Math.PI/180),a[1]+r*Math.sin(t*Math.PI/180)];
  const cloud=[...s.segments.flatMap(x=>[x.from,x.to]),...s.labels.map(x=>x.point),...s.arcs.flatMap(a=>[polar(a.center,(a.start+a.end)/2,a.radius+20)])].map(move);
  const xs=cloud.map(p=>p[0]),ys=cloud.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),scale=Math.min(390/(maxX-minX||1),255/(maxY-minY||1));
  const project=p=>{const [x,y]=move(p);return [240+(x-(minX+maxX)/2)*scale,170-(y-(minY+maxY)/2)*scale];};
- const pos=p=>project(p).map(x=>x.toFixed(2)).join(' '),text=(p,label,cls='')=>{const [x,y]=project(p);return `<text x="${x.toFixed(2)}" y="${(y+6).toFixed(2)}" class="${cls}">${escape(label)}</text>`;};
+ const pos=p=>project(p).map(x=>x.toFixed(2)).join(' ');
+ const lines=s.segments.map(segment=>[project(segment.from),project(segment.to)]),strokes=[...lines];
+ const addStroke=points=>{for(let i=1;i<points.length;i++)strokes.push([project(points[i-1]),project(points[i])]);};
  const segments=s.segments.map(a=>`<path d="M${pos(a.from)}L${pos(a.to)}" class="geometry-line" ${a.dashed?'stroke-dasharray="6 5"':''}/>`).join('');
- const arcs=s.arcs.map(a=>{const r=a.radius*scale,start=polar(a.center,a.start,a.radius),end=polar(a.center,a.end,a.radius),large=a.end-a.start>180?1:0,sweep=m.reflected?1:0;return `<path d="M${pos(start)}A${r.toFixed(2)} ${r.toFixed(2)} 0 ${large} ${sweep} ${pos(end)}" class="geometry-arc"/>${text(polar(a.center,(a.start+a.end)/2,a.radius+21),a.label,'geometry-angle-label')}`;}).join('');
- const marks=s.parallel.map(a=>[0,8].map(offset=>{const c=polar(a.point,a.angle,offset),back=polar(c,a.angle+180,9),one=polar(back,a.angle+90,5),two=polar(back,a.angle-90,5);return `<path d="M${pos(one)}L${pos(c)}L${pos(two)}" class="geometry-parallel"/>`;}).join('')).join('');
- const right=s.markers.map(points=>`<path d="M${points.map(pos).join('L')}" class="geometry-arc"/>`).join('');
+ const arcs=s.arcs.map(a=>{
+  const steps=Math.ceil((a.end-a.start)/12);
+  const points=Array.from({length:steps+1},(_,i)=>polar(a.center,a.start+(a.end-a.start)*i/steps,a.radius));
+  addStroke(points);
+  const r=(a.radius*scale).toFixed(2),large=a.end-a.start>180?1:0,sweep=m.reflected?1:0;
+  return `<path d="M${pos(points[0])}A${r} ${r} 0 ${large} ${sweep} ${pos(points.at(-1))}" class="geometry-arc"/>`;
+ }).join('');
+ const marks=s.parallel.map(a=>[0,8].map(offset=>{
+  const c=polar(a.point,a.angle,offset),back=polar(c,a.angle+180,9);
+  const points=[polar(back,a.angle+90,5),c,polar(back,a.angle-90,5)];
+  addStroke(points);return `<path d="M${points.map(pos).join('L')}" class="geometry-parallel"/>`;
+ }).join('')).join('');
+ const right=s.markers.map(points=>{addStroke(points);return `<path d="M${points.map(pos).join('L')}" class="geometry-arc"/>`;}).join('');
+ const place=geometryLabels(lines,strokes);
+ const angleText=s.arcs.map(a=>{
+  const mid=(a.start+a.end)/2,step=Math.min(14,(a.end-a.start)/6),candidates=[];
+  for(const gap of [18,26,34,11,43,54,68,82]){
+   for(const offset of [0,-step,step])candidates.push(project(polar(a.center,mid+offset,a.radius+gap/scale)));
+  }
+  return place(a.label,'geometry-angle-label',candidates,project(a.center));
+ }).join('');
+ const pointText=s.labels.map(l=>{
+  const anchor=project(l.point),candidates=[anchor];
+  for(const radius of [6,12,19,26,34,43])for(let angle=0;angle<360;angle+=30)candidates.push(polar(anchor,angle,radius));
+  return place(l.text,'geometry-point-label',candidates);
+ }).join('');
  const captions={
+  'triangle-proof':z?'p 是 ∠uAB，q 是 ∠CAv。A、B、C 的內角依次為 α、β、γ，外角 E 是 ∠ACD。':'On line uAv, p is ∠uAB and q is ∠CAv. The angles at A, B and C are α, β and γ. Exterior angle E is ∠ACD.',
   'crossing-deduction':z?'兩直線相交於 O，四角依次為 p、r、q、s。':'The lines cross at O. The four sectors in order are p, r, q and s.',
   'parallel-bend':worked?(z?'虛線是過 P 所作的平行射線。':'The dashed ray is the parallel drawn through P.'):(z?'箭咀標示 AU 和 BV 平行。x 位於 PA 和 PB 之間。':'Matching arrows mark AU and BV as parallel. The angle x lies between PA and PB.'),
   'triangle-classification':z?'B、C、D 依次在同一直線上。C 點的外角在 CA 與 CD 之間。':'B, C and D lie in that order on a straight line. The exterior angle at C is between CA and CD.'
  };
  const alternative=captions[m.kind]??(z?'角區域、點及直線以字母標示；完整的已知條件和所求角均見題目。只在已知或所作平行時標上平行記號，勿以外觀代替理由。':'Letters identify sectors, vertices and lines. The question gives the complete conditions and requested angle. Parallel marks appear only for a given or constructed parallel premise; appearance is not a reason.');
- return `<figure class="angle-figure" data-angle-model="${escape(m.kind)}" data-angle-phase="${worked?'worked':'pupil'}"><svg class="angle-geometry" viewBox="0 0 480 340" role="img" aria-label="${escape(alternative)}">${segments}${right}${marks}${arcs}${s.labels.map(l=>text(l.point,l.text,'geometry-point-label')).join('')}</svg><figcaption>${alternative}</figcaption></figure>`;
+ return `<figure class="angle-figure" data-angle-model="${escape(m.kind)}" data-angle-phase="${worked?'worked':'pupil'}"><svg class="angle-geometry" viewBox="0 0 480 340" role="img" aria-label="${escape(alternative)}">${segments}${right}${marks}${arcs}${angleText}${pointText}</svg><figcaption>${alternative}</figcaption></figure>`;
 }
 
 // src/renderers/equation-diagrams.mjs
@@ -7460,8 +7520,9 @@ function paginate(spec,key=false){
  if(current.length)pages.push({items:current,start});return pages;
 }
 function renderPaper(spec,fingerprint,key=false){
+ const explainChoices=spec.items.some(({question})=>question.options&&question.manualReason);
  const zh=spec.lang==='zh',pages=paginate(spec,key),pilot=spec.items.some(i=>i.question.resourceState==='author-draft');
- return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.'}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
+ return pages.map(({items,start},pi)=>`<section class="paper-page"><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question;return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE'))?`<ol type="A" class="paper-reading-choices">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${String.fromCharCode(65+q.options.findIndex(o=>o.id===q.answer))}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${q.id.startsWith('PG')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer')}: ____________________${q.manualReason?`　${zh?'理由：____________________':'Reason: ____________________'}`:''}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
 }
 function printableDocument(spec,fingerprint,key){return `<!doctype html><html lang="${spec.lang==='zh'?'zh-Hant':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(spec.title)} - ${key?'Solutions':'Paper'}</title><style>${paperCSS}</style><div class="print-action"><button onclick="window.print()">Print / Save as PDF · 列印 / 儲存為 PDF</button></div>${renderPaper(spec,fingerprint,key)}</html>`;}
 
