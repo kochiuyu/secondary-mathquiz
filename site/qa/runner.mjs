@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=36f7329d7cd8';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=1280889832dc';
 import {identity} from '../src/papers/paper.mjs';
 import {printableDocument} from '../src/papers/render.mjs';
 
@@ -407,27 +407,27 @@ document.querySelector('#run').addEventListener('click',async()=>{
   });
   await step('A32',async()=>{
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
-   await go('ratios','[data-action="ratios-check"]');click('[data-action="ratios-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eight-family ratios check');
-   const s=latestSession();assert(s.responses[6].priorExposure===true,'Studied ratio rule was relabelled fresh.');assert(s.items.length===8&&new Set(s.items.map(q=>q.id)).size===8,'Not all eight families present.');
+   await go('ratios','[data-action="ratios-check"]');click('[data-action="ratios-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eleven-family ratios check');
+   const s=latestSession();assert(s.responses[6].priorExposure===true,'Studied ratio rule was relabelled fresh.');assert(s.items.length===11&&new Set(s.items.map(q=>q.id)).size===11,'Not all eleven families present.');
    click('input[name="answer"][value="simplest"]');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('input[name="answer"][value="simplest"]'),'ratios draft reload');assert(el('input[name="answer"][value="simplest"]').checked&&latestSession().responses[0].input==='simplest'&&latestSession().id===s.id,'Rate/ratio draft changed on reload.');click('[data-action="language"]');
-   for(let i=0;i<8;i++){
+   for(let i=0;i<11;i++){
     const q=latestSession().items[i];checkAnswer(q.answer,q.manualReason?'Base quantity and interpretation need review.':'');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rate/ratio answer not accepted.');
     if(q.manualReason){assert(latestSession().responses[i].manualReview===null,'Reason automatically verified.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Edited method');assert(latestSession().responses[i].manualReview===null,'Reason edit retained review.');}
     click('[data-action="next"]');
    }
-   assert(el('.result-grid').textContent.includes('8 / 8'),'Rate/ratio automatic denominator wrong.');return 'All eight families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
+   assert(el('.result-grid').textContent.includes('11 / 11'),'Rate/ratio automatic denominator wrong.');return 'All eleven families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
   });
   await step('A33',async()=>{
    await go('ratios','[data-action="ratios-paper"]');click('[data-action="ratios-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'ratios paper');
-   assert(currentProfile().paper.items.length===8,'Rate/ratio paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
+   assert(currentProfile().paper.items.length===11,'Rate/ratio paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
    await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'ratios paper reopen');assert(JSON.stringify(currentProfile().paper)===snapshot,'Rate/ratio paper snapshots changed on reload.');
    if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
    for(const language of ['en','zh']){
     change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'ratios paper identity');
-    assert(el('#paper-pages').querySelectorAll('.paper-question').length===8,'Rate/ratio question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===8,'Rate/ratio key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('.ratio-model').length>=1,'Rate/ratio reference diagrams missing.');
+    assert(el('#paper-pages').querySelectorAll('.paper-question').length===11,'Rate/ratio question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===11,'Rate/ratio key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('.ratio-model').length>=1,'Rate/ratio reference diagrams missing.');
     const reason=el('#paper-pages .paper-question .solution').textContent;assert(reason.includes(language==='en'?'manual review':'人工'),'Rate/ratio reason lost manual status.');
    }
-   return 'Eight snapshots survived reload; language-sensitive identities, MathML reference diagrams, values and manual criteria passed.';
+   return 'Eleven snapshots survived reload; language-sensitive identities, MathML reference diagrams, values and manual criteria passed.';
   });
   await step('A34',async()=>{
    for(const language of ['en','zh']){
@@ -1772,6 +1772,61 @@ await step('A67',async()=>{
     assert(latestSession().items.map(q=>q.id).join()==='PC01,PC02,PC03,PC04,PC05,PC06,PC07,PC08,PC09,PC10,PC11','Catalogue practice omitted a percentage skill');
    }finally{frame.width='1120';}
    return 'Opened all three HK$200 offers at mobile width, checked pupil and worked tables in both languages, and started all eleven skills from the catalogue.';
+  });
+  await step('A79',async()=>{
+   frame.width='390';
+   try{
+    await go('lesson/RP-L1','[data-action="ratios-lesson-check"][data-lesson="RP-L1"]');
+    click('[data-action="ratios-lesson-check"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items[0].id==='RP01','ratio lesson check');
+    for(const expected of ['RP01','RP02']){
+     const s=latestSession(),q=s.items[s.index];assert(q.id===expected,'Unexpected task before linked ratios');
+     checkAnswer(q.answer,'I checked the units.');click('[data-action="next"]');
+    }
+    const s=latestSession(),q=s.items[s.index];assert(q.id==='RP09','Linked ratio missing');
+    const unreduced=q.answer.split(':').map(v=>Number(v)*2).join(':');
+    checkAnswer(unreduced,'I aligned the common term.');
+    assert(latestSession().responses[s.index].attempts.at(-1).status==='wrong-form','Equivalent but unreduced ratio accepted');
+    click('[data-action="language"]');await reloadApplication();
+    await waitFor(()=>appDocument()?.querySelector('#answer-input')?.value===unreduced,'retained ratio across language and reload');
+    const wide=q.answer.replace(/\d/g,v=>String.fromCharCode(0xff10+Number(v))).replaceAll(':','：');
+    checkAnswer(wide,'I divided all three terms by the common factor.');
+    assert(latestSession().responses[s.index].attempts.at(-1).status==='correct','Full-width ratio input was not accepted');
+    assert(latestSession().responses[s.index].manualReview===null,'Written ratio explanation was graded automatically');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
+     await go('lesson/RP-L4','[data-rp-scale-study]');
+     const choices=[...el('[data-rp-scale-study]').querySelectorAll('details')];assert(choices.length===3,'Missing scale choices');
+     const correct=choices.find(d=>d.querySelector('summary').textContent==='1:500');correct.querySelector('summary').click();
+     assert(correct.open&&correct.textContent.includes('12.5'),'The worked path length is missing');
+     assert(appDocument().documentElement.scrollWidth<=391,'The scale activity overflows the mobile lesson');
+     for(const lesson of ['RP-L1','RP-L4']){
+      const button='[data-action="ratios-lesson-paper"][data-lesson="'+lesson+'"]';
+      await go('lesson/'+lesson,button);click(button);
+      const ids=lesson==='RP-L1'?'RP01,RP02,RP09':'RP08,RP11';
+      await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.map(i=>i.question.id).join()===ids,'selected ratio worksheet');
+      change('#paper-lang',lang);
+      const spec=currentProfile().paper,hash=await identity(spec),task=spec.items.at(-1).question;
+      await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'worksheet identity in chosen language');
+      for(const key of [false,true]){
+       if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+       const selector='#paper-pages [data-rp-table="'+(key?'worked':'pupil')+'"]';
+       await waitFor(()=>appDocument()?.querySelector(selector),'ratio working table');
+       const row=[...el(selector).tBodies[0].rows].at(-1),cells=[...row.querySelectorAll('td')].map(td=>td.textContent);
+       if(task.id==='RP09')assert(cells.join(':')===(key?task.answer:'::'),'Shared-term table discloses the wrong information');
+       else{
+        const m=task.model,expected=[String(m.given),key?task.answer:''];if(m.mode==='plan')expected.reverse();
+        assert(JSON.stringify(cells)===JSON.stringify(expected),'Park path has the wrong given or answer');
+       }
+       if(key)assert(el('#paper-pages').textContent.includes(task.solution[lang]),'Worked explanation missing');
+      }
+     }
+    }
+    await go('topic/js-6','[data-action="start-topic"][data-topic="js-6"]');click('[data-action="start-topic"][data-topic="js-6"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===11,'whole-unit catalogue practice');
+    assert(latestSession().items.map(q=>q.id).join()==='RP01,RP02,RP03,RP04,RP05,RP06,RP07,RP08,RP09,RP10,RP11','Unit 6 catalogue coverage is incomplete');
+   }finally{frame.width='1120';}
+   return 'Checked a typed three-term ratio, its retained draft, full-width input, the mobile scale activity, bilingual pupil and worked tables, and all eleven catalogue tasks.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

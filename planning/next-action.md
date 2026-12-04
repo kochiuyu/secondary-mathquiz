@@ -1,8 +1,12 @@
 # S1 topic sequence
 
+## Unit 6 review
+
+[Rates, ratios and proportions](topics/ratios.md) now asks pupils to combine two pairwise ratios, recover a quantity from a known difference at a constant rate, and derive a park plan’s scale before calculating a path length. Each of the four lessons has a bilingual worksheet and worked key, as does the full eleven-question topic. The next S1 topic in unit-number order is **Unit 7, Algebraic expressions**. [Year route](../site/curriculum/routes.json)
+
 ## Unit 5 review
 
-[Using percentages](topics/percentages.md) now asks pupils to find the change needed to return to the starting value, interpret Hong Kong sale signs, and work forwards or backwards through repeated growth or depreciation. Each of the four lessons and the full topic offers an English or Traditional Chinese worksheet and a worked key. The next S1 topic in unit-number order is **Unit 6, Rates, ratios and proportions**. [Year route](../site/curriculum/routes.json)
+[Using percentages](topics/percentages.md) now asks pupils to find the change needed to return to the starting value, interpret Hong Kong sale signs, and work forwards or backwards through repeated growth or depreciation. Each of the four lessons and the full topic offers an English or Traditional Chinese worksheet and a worked key. Unit 6 followed this review. [Year route](../site/curriculum/routes.json)
 
 ## Unit 3 review
 

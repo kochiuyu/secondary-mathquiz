@@ -1,3 +1,4 @@
+import {markLinkedRatio} from './ratio-applications.mjs';
 import {markPrimeProduct} from './basic-methods.mjs';
 import {markCentralModes} from './central-tendency.mjs';
 import {markFrequencyTable} from './organisation.mjs';
@@ -10,6 +11,7 @@ import {markInequality} from './inequalities.mjs';
 import {markSurd} from './quadratic-surds.mjs';
 // New contracts opt in here; legacy parsers and stored snapshots remain unchanged.
 export function markAnswer(contract,input,lang='en'){
+ if (contract?.type === 'linked-ratio') return markLinkedRatio(contract,input,lang);
  if (contract?.type === 'prime-product') return markPrimeProduct(contract,input,lang);
  if (contract?.type === 'mode-list') return markCentralModes(contract,input,lang);
  if (contract?.type === 'frequency-table') return markFrequencyTable(contract,input,lang);

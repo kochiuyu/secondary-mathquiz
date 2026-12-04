@@ -5,7 +5,7 @@ import {constructionDiagram} from './construction.mjs';
 import {surdMath} from './surds.mjs';
 import {rationalMath,rationalDiagram} from './rational-diagrams.mjs';
 import {estimationDiagram,estimationReceipt} from './estimation-diagrams.mjs';
-import {ratioDiagram} from './ratio-diagrams.mjs';
+import {ratioDiagram,ratioWorkTable} from './ratio-diagrams.mjs';
 import {percentageDiagram,percentageWorkTable} from './percentage-diagrams.mjs';
 import {basicLadderDiagram} from './basic-ladder.mjs';
 import {basicDiagram} from './basic-diagrams.mjs';
@@ -54,6 +54,7 @@ export function diagram(q,lang='en',worked=false){
  if(d.type==='rational-model')return rationalDiagram(d,lang);
  if(d.type==='estimation-receipt')return estimationReceipt(d,lang,worked);
  if(d.type==='estimation-model')return estimationDiagram(d,lang);
+ if(d.type==='ratio-link'||d.type==='ratio-plan-key')return ratioWorkTable(q,lang,worked);
  if(d.type==='ratio-model')return ratioDiagram(d,lang);
  if(d.type==='percentage-offers'||d.type==='percentage-periods')return percentageWorkTable(q,lang,worked);
  if(d.type==='percentage-model')return percentageDiagram(d,lang);
