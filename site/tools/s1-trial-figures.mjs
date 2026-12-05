@@ -36,14 +36,15 @@ function surveyGrid(zh) {
   const names = zh ? ['足球', '舞蹈', '遠足'] : ['Football', 'Dance', 'Hiking'];
   let drawing = '';
   for (let value = 0; value <= 100; value += 10) {
-    const y = 130 - value;
-    drawing += `<path class="gridline" d="M 50 ${y} H 355"/><text x="30" y="${y + 4}">${value}</text>`;
+    const y = 170 - 1.4 * value;
+    drawing += `<path class="gridline" d="M 50 ${y} H 355"/>`;
+    if (value % 20 === 0) drawing += `<text x="30" y="${y + 4}">${value}</text>`;
   }
-  drawing += '<path d="M 50 29 V 130 H 355"/>';
-  drawing += names.map((name, i) => `<text x="${108 + i * 96}" y="146">${name}</text>`).join('');
+  drawing += '<path d="M 50 29 V 170 H 355"/>';
+  drawing += names.map((name, i) => `<text x="${108 + i * 96}" y="186">${name}</text>`).join('');
   drawing += `<text x="202" y="17">${zh ? '選擇該活動的學生百分比（%）' : 'Pupils choosing the activity (%)'}</text>`;
   return figure(zh ? '每條橫線相差 10 個百分點。' : 'Adjacent horizontal lines are 10 percentage points apart.',
-    drawing, '0 0 382 154', 'trial-bars');
+    drawing, '0 0 382 194', 'trial-bars');
 }
 
 export function transferFigure(name, lang) {
