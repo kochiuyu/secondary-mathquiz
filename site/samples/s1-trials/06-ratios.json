@@ -1,0 +1,89 @@
+{
+  "unit": 6,
+  "slug": "ratios",
+  "topic": {
+    "en": "Rates, ratios and proportions",
+    "zh": "率、比及比例"
+  },
+  "title": {
+    "en": "Make the middle quantity match",
+    "zh": "統一中間一項的份數"
+  },
+  "source": {
+    "family": "RP09",
+    "seed": "ratios-review-1048:8",
+    "answer": "9:12:16"
+  },
+  "sourceKey": {
+    "en": "Scale 3:4 to 9:12 and the second 3:4 to 12:16. Both now give B as 12 parts. The combined ratio is 9:12:16.",
+    "zh": "將第一組 3:4 化為 9:12，第二組 3:4 化為 12:16。兩組中 B 都佔 12 份，故合併比為 9:12:16。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "If B actually holds 24 counters, find the number in A and in C. Check one original comparison.",
+      "zh": "若 B 袋實有 24 枚籌碼，A 和 C 袋各有多少枚？以其中一組原有的比核對。"
+    },
+    "key": {
+      "en": "B is doubled from 12 to 24, so A = 18 and C = 32. Either 18:24 or 24:32 simplifies to 3:4.",
+      "zh": "B 由 12 倍增至 24，故 A 有 18 枚，C 有 32 枚。18:24 和 24:32 均可約簡為 3:4。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Mix a drink from two recipes",
+      "zh": "從兩組比例調配飲品"
+    },
+    "context": {
+      "en": "A drink uses syrup, juice and water. By volume, syrup:juice is 2:3 and juice:water is 4:5. The final jug holds 700 mL. Volumes add.",
+      "zh": "飲品由糖漿、果汁和水調配而成。體積比為糖漿:果汁 = 2:3，果汁:水 = 4:5。調配後共 700 毫升，各成分體積可直接相加。"
+    },
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Write the combined ratio in the order syrup, juice, water. Show the common number of juice parts.",
+          "zh": "按糖漿、果汁、水的次序，寫出合併比。列出統一後果汁所佔的份數。"
+        },
+        "key": {
+          "en": "Use 12 juice parts. The two ratios become 8:12 and 12:15, giving 8:12:15.",
+          "zh": "以果汁佔 12 份作比較，兩組比分別為 8:12 和 12:15，合併得 8:12:15。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "Find all three volumes in mL. Check the total and one of the given ratios.",
+          "zh": "求三種成分各有多少毫升。核對總體積及其中一組已知的比。"
+        },
+        "key": {
+          "en": "There are 35 parts, so each part is 700 ÷ 35 = 20 mL. The volumes are 160, 240 and 300 mL. They total 700 mL and 240:300 = 4:5.",
+          "zh": "共有 35 份，每份為 700 ÷ 35 = 20 毫升。三種成分依次為 160、240、300 毫升，總和是 700 毫升，而 240:300 = 4:5。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "Where does the same ingredient appear in both ratios?",
+    "zh": "兩組比中哪一項代表同一種成分？"
+  },
+  "criteria": [
+    {
+      "en": "Matches B before combining the ratios",
+      "zh": "先統一 B 的份數"
+    },
+    {
+      "en": "Preserves the order A, B, C",
+      "zh": "保留 A、B、C 的次序"
+    },
+    {
+      "en": "Scales parts to actual counter counts",
+      "zh": "按份數換算實際籌碼數"
+    },
+    {
+      "en": "Matches the juice in both ratios",
+      "zh": "統一兩組比中果汁的份數"
+    },
+    {
+      "en": "Checks the volumes against both a total and a ratio",
+      "zh": "以總體積及一組比核對結果"
+    }
+  ]
+}

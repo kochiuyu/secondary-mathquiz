@@ -1,0 +1,89 @@
+{
+  "unit": 8,
+  "slug": "equations",
+  "topic": {
+    "en": "Linear equations in one unknown",
+    "zh": "一元一次方程"
+  },
+  "title": {
+    "en": "Which counts are equal?",
+    "zh": "哪兩個數量相等？"
+  },
+  "source": {
+    "family": "EQ08",
+    "seed": "equations-review-47:7",
+    "answer": "x - 4 = 15 + 4"
+  },
+  "sourceKey": {
+    "en": "The upper shelf loses four books and the lower gains four. After the move the counts are equal, so x − 4 = 15 + 4. Reversing the sides gives the same equation.",
+    "zh": "上層少了 4 本，下層多了 4 本。移動後兩層數目相同，所以 x − 4 = 15 + 4。等號兩邊對調也可。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "Solve your equation. Give the number on each shelf after the move and check the total number of books.",
+      "zh": "解方程。寫出移動後每層各有多少本，並核對書本總數。"
+    },
+    "key": {
+      "en": "x = 23. Both shelves now hold 19. The total is 23 + 15 = 38 before and 19 + 19 = 38 after.",
+      "zh": "x = 23。移動後每層有 19 本。前後總數分別為 23 + 15 = 38 及 19 + 19 = 38。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Move the books the other way",
+      "zh": "把書往相反方向移動"
+    },
+    "context": {
+      "en": "A different lower shelf starts with 20 books. Move 4 from the lower shelf to the upper. Afterwards the upper shelf holds twice as many books as the lower shelf. Let x be the original upper count.",
+      "zh": "另一個下層書架原有 20 本書。把 4 本書從下層移到上層後，上層的書本數目是下層的兩倍。設上層原有 x 本書。"
+    },
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Write the two counts after the move. Use the ‘twice as many’ condition to form an equation.",
+          "zh": "寫出移動後兩層各有多少本書，並利用「兩倍」這個條件列方程。"
+        },
+        "key": {
+          "en": "After the move the upper count is x + 4 and the lower count is 20 − 4 = 16. Hence x + 4 = 2(20 − 4).",
+          "zh": "移動後上層有 x + 4 本，下層有 20 − 4 = 16 本，故 x + 4 = 2(20 − 4)。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "Solve for the original upper count. Check the ratio after the move and the total before and after.",
+          "zh": "求上層原有的書本數目。核對移動後的倍數關係及前後的書本總數。"
+        },
+        "key": {
+          "en": "x + 4 = 32, so x = 28. Afterwards 32 = 2 × 16. The total stays at 48 books (28 + 20 = 32 + 16).",
+          "zh": "x + 4 = 32，故 x = 28。移動後 32 = 2 × 16。前後總數均是 48 本（28 + 20 = 32 + 16）。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "Does your x count books before the move or after it?",
+    "zh": "你所寫的 x 代表移動前還是移動後的數目？"
+  },
+  "criteria": [
+    {
+      "en": "Models the loss and gain on opposite shelves",
+      "zh": "以一減一加表示兩層的變化"
+    },
+    {
+      "en": "Solves and checks the equal-shelf case",
+      "zh": "解出並核對兩層相等的情況"
+    },
+    {
+      "en": "Reverses the signs for the second move",
+      "zh": "因應第二次移動方向改變正負號"
+    },
+    {
+      "en": "Applies the factor two to the lower count after moving",
+      "zh": "把兩倍套用於移動後的下層數目"
+    },
+    {
+      "en": "Checks the original count using both conditions",
+      "zh": "用倍數和總數核對上層原有的數目"
+    }
+  ]
+}

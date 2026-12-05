@@ -1,0 +1,89 @@
+{
+  "unit": 15,
+  "slug": "measurement",
+  "topic": {
+    "en": "Errors in measurement",
+    "zh": "量度的誤差"
+  },
+  "title": {
+    "en": "Which measurements could round to this?",
+    "zh": "哪些量度值可捨入至這個讀數？"
+  },
+  "source": {
+    "family": "ME03",
+    "seed": "measurement-core-38:2",
+    "answer": "0.05"
+  },
+  "sourceKey": {
+    "en": "Both limits are 0.05 cm from 2.0 cm. The maximum absolute error is 0.05 cm. An actual length of 1.95 cm attains it under the stated rounding convention.",
+    "zh": "上、下限與 2.0 厘米都相差 0.05 厘米，所以最大絕對誤差是 0.05 厘米。按題設捨入方法，實際長度為 1.95 厘米時可達到此誤差。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "The scale rounds to the nearest 0.1 cm, with halfway values rounded up. Decide separately whether 1.95 cm and 2.05 cm could give the displayed reading. Explain the endpoints.",
+      "zh": "刻度讀數取至最接近的 0.1 厘米，正好居中時向上捨入。1.95 厘米及 2.05 厘米可否分別得出所示讀數？解釋兩個端點。"
+    },
+    "key": {
+      "en": "1.95 rounds up to 2.0 and is included. 2.05 rounds up to 2.1 and is excluded. The interval is 1.95 ≤ x < 2.05.",
+      "zh": "1.95 捨入為 2.0，故包括下限。2.05 捨入為 2.1，故不包括上限。區間為 1.95 ≤ x < 2.05。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Cutting a rectangular card",
+      "zh": "裁剪長方形卡紙"
+    },
+    "context": {
+      "en": "A rectangular card measures 8 cm by 5 cm. Each side was rounded to the nearest centimetre, with halfway values rounded up. The card is flat and both lengths are positive.",
+      "zh": "一張長方形卡紙的長和闊讀數分別為 8 厘米和 5 厘米。各邊取至最接近的厘米，正好居中時向上捨入。卡紙平放，兩邊長度均為正數。"
+    },
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Write the intervals for the actual length L and width W in centimetres. Show which endpoints are included.",
+          "zh": "用不等式寫出實際長度 L 和闊度 W 的範圍（厘米），顯示哪些端點可取。"
+        },
+        "key": {
+          "en": "7.5 ≤ L < 8.5 and 4.5 ≤ W < 5.5. Both lower limits are included, and both upper limits are excluded.",
+          "zh": "7.5 ≤ L < 8.5，4.5 ≤ W < 5.5。兩個下限均可取，兩個上限均不可取。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "Find the lower and upper limits for the area A. Can a card with these readings have area exactly 46.75 cm²? Explain.",
+          "zh": "求面積 A 的下限和上限。有這些讀數的卡紙，面積可否恰好為 46.75 平方厘米？解釋原因。"
+        },
+        "key": {
+          "en": "Using positive lengths, 7.5 × 4.5 = 33.75 and 8.5 × 5.5 = 46.75. Thus 33.75 ≤ A < 46.75 cm². The upper limit cannot be attained.",
+          "zh": "兩邊為正，故兩下限相乘得 33.75，兩上限相乘得 46.75。即 33.75 ≤ A < 46.75（平方厘米），面積不可達到上限。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "What happens to a value exactly halfway between two marks?",
+    "zh": "數值若正好在兩個刻度的中間，會怎樣捨入？"
+  },
+  "criteria": [
+    {
+      "en": "Measures the error from the reading to a limit",
+      "zh": "求出讀數與界限的距離"
+    },
+    {
+      "en": "Explains the two halfway cases",
+      "zh": "解釋兩個正好居中的情況"
+    },
+    {
+      "en": "Writes both length intervals with correct endpoints",
+      "zh": "正確表示兩邊的區間及端點"
+    },
+    {
+      "en": "Multiplies matching lower and upper limits",
+      "zh": "分別將兩個下限、兩個上限相乘"
+    },
+    {
+      "en": "Distinguishes an upper limit from an attainable area",
+      "zh": "區分面積的上限與可取的面積"
+    }
+  ]
+}

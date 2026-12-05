@@ -1,0 +1,69 @@
+/* Keep the two-page classroom format and the app's subject-specific diagram styles. */
+.sheet { padding: 12mm 15mm 10mm; }
+.sheet > header { margin-bottom: 3mm; }
+.sheet h1 { font-size: 20pt; }
+.sheet h2 { line-height: 1.28; }
+.sheet .meta { align-items: baseline; }
+.meta .code { white-space: nowrap; }
+.start .problem { margin: 2mm 0 4mm; }
+.start .student-prompt, .exit .student-prompt { font-size: 12pt; font-weight: 550; line-height: 1.4; }
+.task-no { color: #22534b; margin-inline-end: 2mm; font-weight: 700; }
+.start .source-material { margin: 2mm 0; }
+.source-material table, .trial-data { font-size: 10.25pt; }
+.source-material caption, .trial-data caption { padding-bottom: 1mm; }
+.source-material figure { margin: 2mm 0; }
+.source-material :is(.expression-figure,.angle-figure,.coordinate-figure) svg { display:block; margin: 0 auto; width:100%; }
+.source-material .expression-figure svg { height: 29mm !important; }
+.source-material .angle-figure svg { height: 45mm !important; }
+.source-material .coordinate-figure svg { height: 54mm !important; }
+.source-material .percentage-model { display:block; max-width: 100%; width: 112mm; height: 33mm; margin: 2mm auto; }
+.source-material .od-table-pair { display: flex; gap: 4mm; align-items: start; }
+.source-material .od-table-pair table { flex: 1; width: 48%; margin-top: 1mm; }
+.source-material .pd-material { display:grid; grid-template-columns: 1fr 1fr; gap: 4mm; align-items:start; }
+.source-material .pd-material > table { width:100%; margin-top:2mm; }
+.source-material .pd-plot { max-height:46mm; }
+.source-material .pd-alternative { margin-top: 1mm; }
+.source-material .pd-alternative table { font-size: 9pt; }
+.source-material figure figcaption { font-size: 9.5pt; margin-top: 1mm; }
+.source-material .iq-grids { margin:1mm 0; }
+.source-material .iq-table :is(th,td) { padding: .75mm 2mm; }
+.source-material .iq-grid svg { max-height: 16mm; }
+.source-material .od-values { margin: 1mm 0 3mm; }
+.choices { margin: 1mm 0 2mm; padding-left: 7mm; font-size: 10.5pt; }
+.choices li { margin: .5mm 0; }
+.line { height: 8mm; }
+.exit .problem { margin: 2mm 0 3mm; }
+.exit .line { height: 8mm; }
+.exit .reflection { margin-top: 3mm; padding-top: 2mm; }
+.exit .reflection .line { height: 7mm; }
+.exit .trial-data { max-width: 150mm; margin: 2mm 0 3mm; table-layout: fixed; }
+.trial-data td { height: 8mm; }
+.trial-figure { margin: 2mm 0 3mm; }
+.trial-figure svg { display:block; max-width:100%; height:auto; margin:0 auto; }
+.trial-figure svg path { fill:none; stroke:#203c43; stroke-width:1.5; }
+.trial-figure svg .gridline { stroke:#97a8ab; stroke-width:.8; }
+.trial-figure svg .arc { stroke:#32645b; stroke-width:1.3; }
+.trial-figure svg text { font: 12px "Segoe UI","Noto Sans CJK HK","Microsoft JhengHei",sans-serif; fill:#162f38; text-anchor:middle; }
+.trial-figure figcaption { text-align:center; font-size:9.5pt; }
+.trial-squares svg { width:87mm; }
+.trial-layouts svg { width:106mm; }
+.trial-grid svg { width:72mm; }
+.trial-bars svg { width:126mm; }
+.trial-triangle svg { width:94mm; }
+.run .key { margin: 2mm 0 0; padding-top:2mm; }
+.run .key h2 { margin:0 0 1mm; }
+.run .key p { margin:0 0 1.5mm; }
+.run .probe { border-left:2pt solid #436b62; padding:1mm 0 1mm 3mm; margin:3mm 0; }
+.record .tally { margin:2mm 0 4mm; }
+.record .tally td { height:10mm; }
+.record .answer::after { height:8mm; }
+.record .review td { height:9mm; }
+.record .notes { margin-bottom:4mm; }
+@media print {
+  /* The printed legend already contains the three values; a disclosure needs a screen. */
+  .source-material .pd-alternative { display: none; }
+}
+@media screen and (max-width: 680px) {
+  .source-material .pd-material { display:block; }
+  .source-material .od-table-pair { flex-wrap:wrap; }
+}

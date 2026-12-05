@@ -1,0 +1,89 @@
+{
+  "unit": 30,
+  "slug": "central-tendency",
+  "topic": {
+    "en": "Measures of central tendency",
+    "zh": "集中趨勢的度量"
+  },
+  "title": {
+    "en": "What does the middle value tell us?",
+    "zh": "中間的數值告訴我們甚麼？"
+  },
+  "source": {
+    "family": "CT10",
+    "seed": "central-30-30:9",
+    "answer": "8, 9, 10"
+  },
+  "sourceKey": {
+    "en": "The known times in order are 4, 5, 8, 9. A fifth wait below 8 puts 8 in fourth place. A fifth wait of 8 or more leaves 8 in third place. The candidates that work are 8, 9 and 10 minutes.",
+    "zh": "已知時間依次為 4、5、8、9。若第五項小於 8，8 會排第四；若第五項不少於 8，第三項仍為 8。合適的候選值為 8、9、10 分鐘。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "Choose the smallest and the largest valid candidates. For each, calculate the mean of all five waits. What stays the same?",
+      "zh": "分別選取最小及最大的合適候選值，計算兩組五個時間的平均數。哪個量不變？"
+    },
+    "key": {
+      "en": "With 8, the total is 34 and the mean is 6.8 min. With 10, the total is 36 and the mean is 7.2 min. The median stays at 8 min.",
+      "zh": "選 8 時總和是 34，平均數是 6.8 分鐘；選 10 時總和是 36，平均數是 7.2 分鐘。中位數均為 8 分鐘。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Same mean, different median",
+      "zh": "平均數相同，中位數可以不同嗎？"
+    },
+    "context": {
+      "en": "Group A has five waits of 2, 4, 6, 8 and 10 minutes. A pupil claims that every group of five with the same mean as A must also have the same median.",
+      "zh": "甲組有五項輪候時間：2、4、6、8、10 分鐘。有學生指，任何五項輪候時間，只要平均數與甲組相同，中位數就一定相同。"
+    },
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Find the mean and median for group A. What total must a second group of five have to keep that mean?",
+          "zh": "求甲組的平均數和中位數。另一組若同樣有五項時間，要保持相同平均數，總和須是多少？"
+        },
+        "key": {
+          "en": "The total is 30 minutes. The mean is 30 ÷ 5 = 6 minutes and the middle (third) wait is 6 minutes. A second group needs the same total of 30.",
+          "zh": "總和為 30 分鐘，平均數是 30 ÷ 5 = 6 分鐘，排第三的時間亦是 6 分鐘。第二組的總和須為 30 分鐘。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "Build a second group of five nonnegative whole-minute waits with that same mean but a median below 6. Put them in order, check both measures and use your example to judge the claim.",
+          "zh": "用五個非負整數分鐘組成第二組，使平均數相同而中位數小於 6。依次排列數據，核對兩個量，再用這個例子判斷該說法。"
+        },
+        "key": {
+          "en": "For example, 2, 2, 4, 10, 12 sum to 30, so the mean is 6. The third value is 4, so this is a counterexample. Accept any five valid waits satisfying both conditions.",
+          "zh": "例如 2、2、4、10、12 的總和為 30，平均數是 6。第三項是 4，故此例足以推翻該說法。其他符合兩項條件的例子亦可。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "Which fact depends on the sum, and which depends on the order?",
+    "zh": "哪一個量取決於總和，哪一個取決於排列位置？"
+  },
+  "criteria": [
+    {
+      "en": "Uses the third ordered value for the median",
+      "zh": "以排序後的第三項找中位數"
+    },
+    {
+      "en": "Finds every valid candidate",
+      "zh": "找出所有合適的候選值"
+    },
+    {
+      "en": "Calculates the two means without changing the median",
+      "zh": "正確計算兩個平均數且中位數不變"
+    },
+    {
+      "en": "Keeps the total and sample size fixed",
+      "zh": "保持總和及項數不變"
+    },
+    {
+      "en": "Builds and verifies a counterexample",
+      "zh": "構作反例並加以核對"
+    }
+  ]
+}
