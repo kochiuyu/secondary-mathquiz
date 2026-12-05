@@ -1,5 +1,11 @@
 # S1 topic sequence
 
+## Unit 2 classroom trial
+
+The [Directed numbers classroom trial](topics/signed.md#classroom-trial-a) is prepared in English and Traditional Chinese. Pupils place a negative fraction, find a temperature change and reason backwards through a lift journey. A second journey gives distinct values for the starting floor, the signed change and the total number of floors travelled.
+
+Try the two pupil pages in sequence and use the teacher record for actual responses, independent review and physical print findings. Both the Unit 1 and Unit 2 trials await observations. [Unit 3, Approximate values and numerical estimation](topics/estimation.md), follows for trial preparation.
+
 ## Unit 1 classroom trial
 
 The first [Basic computation classroom trial](topics/basic.md#classroom-trial-a) is prepared in English and Traditional Chinese. Its two pupil pages and teacher record address prime factorisation and the difference between the GCD and LCM stopping rules. The final example checks whether a pupil includes non-unit entries from the last row in the LCM.
