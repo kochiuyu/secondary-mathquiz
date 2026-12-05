@@ -1,0 +1,94 @@
+{
+  "unit": 32,
+  "slug": "inquiry",
+  "topic": {
+    "en": "Inquiry and investigation",
+    "zh": "探索與研究"
+  },
+  "title": {
+    "en": "How many seats does one more table add?",
+    "zh": "多放一張桌子可增加多少個座位？"
+  },
+  "source": {
+    "family": "IQ01",
+    "seed": "inquiry-32-70:0",
+    "answer": ""
+  },
+  "sourceKey": {
+    "en": "One possible test is a row of 3 tables. It has 8 exposed edges and 16 seats. A row of n has n edges on each long side and one at each end, giving 2(2n + 2) seats. For 10 tables this is 44. Accept another tested case or an equivalent rule with a reason.",
+    "zh": "例如試排 3 張桌子，有 8 條外露邊和 16 個座位。一排 n 張的兩側各有 n 條邊，兩端各一條，座位數為 2(2n + 2)。10 張可設 44 個座位。其他經檢驗的例子或有理據的等價規律亦可。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "Attach one more table at the end of a straight row. Explain the change in seats by counting newly exposed edges and the old edge that becomes shared.",
+      "zh": "在一排桌子的末端加一張桌子。點算新露出的桌邊和原來變為共用的桌邊，解釋座位數的改變。"
+    },
+    "key": {
+      "en": "Three new outer edges appear, and one old outer edge disappears. The net change is two exposed edges, or four seats.",
+      "zh": "新桌多出 3 條外露邊，原有桌子少了 1 條外露邊，淨增 2 條，故增加 4 個座位。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Test a seating claim",
+      "zh": "檢驗一個座位數猜想"
+    },
+    "context": {
+      "en": "Use six square tables. Layout A is one row of six. Layout B is a rectangle of two rows of three. Each exposed edge seats two, and shared edges and corners seat nobody. A pupil says both layouts seat the same number because they use six tables.",
+      "zh": "用六張正方形桌子。甲排成一行六張，乙排成兩行、每行三張的長方形。每條外露邊設兩個座位，共用邊和桌角均不設座位。有學生認為兩種排法都用六張桌子，所以座位數相同。"
+    },
+    "visual": "table-layouts",
+    "prediction": {
+      "en": "My prediction before counting",
+      "zh": "我在點算前的預測"
+    },
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Make a prediction before counting. Trace or mark the exposed edges for both layouts. Record the edge and seat counts, then use your evidence to judge the claim.",
+          "zh": "先作預測，再描出或標記兩種排法的外露邊。記下各自的外露邊數和座位數，用所得證據判斷該說法。"
+        },
+        "key": {
+          "en": "The 1 × 6 row has 14 exposed edges and 28 seats. The 2 × 3 rectangle has 10 exposed edges and 20 seats. Equal table counts can give different seat counts.",
+          "zh": "1 × 6 的排列有 14 條外露邊、28 個座位。2 × 3 的排列有 10 條外露邊、20 個座位。桌數相同，座位數仍可不同。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "In another layout, one new table touches two old tables along two whole sides. Predict the change in seats and explain what happens to the old and new edges. A sketch is welcome.",
+          "zh": "在另一種排法中，新增的一張桌子有兩整條邊分別與兩張舊桌相接。預測座位數會怎樣改變，並解釋新舊外露邊的變化。可畫圖說明。"
+        },
+        "key": {
+          "en": "Two new outer edges appear and two old outer edges become shared. The net change is zero edges and zero seats. Accept a labelled sketch or another equivalent argument.",
+          "zh": "新桌有兩條外露邊，原有桌子則有兩條外露邊變為共用。外露邊數淨變化是零，座位數不變。有標示的圖或其他等價解釋亦可。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "Which exposed edges did your layout gain and which did it lose?",
+    "zh": "你的排法增加了哪些外露邊，又失去了哪些？"
+  },
+  "criteria": [
+    {
+      "en": "Records a prediction and tests a shorter row",
+      "zh": "記下預測並自選較短的一排檢驗"
+    },
+    {
+      "en": "Justifies a rule for any positive row length",
+      "zh": "解釋適用於任意正整數桌數的規律"
+    },
+    {
+      "en": "Accounts for old and new edges at a row end",
+      "zh": "點算在行末加桌後新舊外露邊的變化"
+    },
+    {
+      "en": "Uses two layouts as evidence for a conclusion",
+      "zh": "以兩種排列的數據作出結論"
+    },
+    {
+      "en": "Explains the zero change when two sides touch",
+      "zh": "解釋兩邊相接時座位數不變的原因"
+    }
+  ]
+}

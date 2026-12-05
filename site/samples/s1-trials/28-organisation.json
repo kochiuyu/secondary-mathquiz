@@ -1,0 +1,126 @@
+{
+  "unit": 28,
+  "slug": "organisation",
+  "topic": {
+    "en": "Organisation of data",
+    "zh": "數據的組織"
+  },
+  "title": {
+    "en": "What changes when a record is corrected?",
+    "zh": "修正一項記錄後，甚麼會改變？"
+  },
+  "source": {
+    "family": "OD10",
+    "seed": "organisation-28-18:9",
+    "answer": "[\"0\",\"2\",\"3\",\"1\",\"1\"]"
+  },
+  "sourceKey": {
+    "en": "In ascending value order the corrected frequencies are 0, 2, 3, 1, 1. Subtract one from the 3.0 row and add one to the 3.3 row. The seven pupils are still the same seven pupils.",
+    "zh": "按數值遞增排列，修正後的頻數為 0、2、3、1、1。3.0 一行減一，3.3 一行加一，仍然是同一批 7 名學生。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "Using the corrected table, how many waits are at least 3.2 minutes? State which rows you used.",
+      "zh": "根據修正後的表，輪候時間不少於 3.2 分鐘的有多少項？寫出所用的各行。"
+    },
+    "key": {
+      "en": "Include 3.2, 3.3 and 3.4 minutes. Their frequencies give 3 + 1 + 1 = 5.",
+      "zh": "包括 3.2、3.3、3.4 分鐘三行，頻數合共是 3 + 1 + 1 = 5。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Which class owns the boundary?",
+      "zh": "組界的數值屬於哪一組？"
+    },
+    "context": {
+      "en": "Eight example journey times, in minutes, were recorded as 0, 1, 2, 2, 3, 4, 4, 5. Use the three classes in the table. Later the record of 3 minutes is corrected to 4 minutes.",
+      "zh": "八個示例行程時間記為 0、1、2、2、3、4、4、5 分鐘。採用表內三組。其後原記為 3 分鐘的一項修正為 4 分鐘。"
+    },
+    "table": {
+      "caption": {
+        "en": "Frequency by journey time",
+        "zh": "按行程時間分組的頻數"
+      },
+      "head": [
+        {
+          "en": "Time t (min)",
+          "zh": "時間 t（分鐘）"
+        },
+        {
+          "en": "Before correction",
+          "zh": "修正前"
+        },
+        {
+          "en": "After correction",
+          "zh": "修正後"
+        }
+      ],
+      "rows": [
+        [
+          "0 ≤ t < 2",
+          "",
+          ""
+        ],
+        [
+          "2 ≤ t < 4",
+          "",
+          ""
+        ],
+        [
+          "4 ≤ t < 6",
+          "",
+          ""
+        ]
+      ]
+    },
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Fill in the ‘before’ column. Explain why a record of exactly 2 minutes belongs in one class only.",
+          "zh": "填妥「修正前」一欄，並說明恰好 2 分鐘的記錄為何只屬於一組。"
+        },
+        "key": {
+          "en": "The frequencies are 2, 3, 3. Exactly 2 is excluded by t < 2 and included by 2 ≤ t < 4.",
+          "zh": "頻數為 2、3、3。恰好 2 分鐘不符合 t < 2，但符合 2 ≤ t < 4，故只計入第二組。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "Complete the ‘after’ column. Explain which two frequencies change and verify the total.",
+          "zh": "填妥「修正後」一欄。說明哪兩個頻數有變，並核對總頻數。"
+        },
+        "key": {
+          "en": "The corrected frequencies are 2, 2, 4. The middle class loses one and the last gains one. Both totals are 8.",
+          "zh": "修正後的頻數為 2、2、4。中間一組減一，最後一組加一，前後總頻數均為 8。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "What do the two inequality signs say about the boundary value?",
+    "zh": "兩個不等號告訴你組界的數值應歸入哪一組？"
+  },
+  "criteria": [
+    {
+      "en": "Moves one observation between two rows",
+      "zh": "把一項記錄從一行移到另一行"
+    },
+    {
+      "en": "Retains rows even when their frequency is zero",
+      "zh": "保留頻數為零的行"
+    },
+    {
+      "en": "Includes the cutoff in ‘at least’",
+      "zh": "點算「不少於」時包括界限值"
+    },
+    {
+      "en": "Places a boundary observation exactly once",
+      "zh": "界限上的記錄只點算一次"
+    },
+    {
+      "en": "Checks the grouped totals before and after correction",
+      "zh": "核對修正前後的分組總頻數"
+    }
+  ]
+}

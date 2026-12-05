@@ -16,7 +16,7 @@ concurrency:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: site
@@ -99,6 +99,15 @@ jobs:
         with:
           name: directed-numbers-classroom-trial
           path: ${{ runner.temp }}/directed-trial/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify the other thirteen S1 classroom trials
+        run: node tools/proof-s1-trials.mjs "$RUNNER_TEMP/s1-classroom-trials"
+      - name: Upload the 52 checked classroom PDFs in unit folders
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: s1-remaining-classroom-trials
+          path: ${{ runner.temp }}/s1-classroom-trials/*/*.pdf
           if-no-files-found: error
           retention-days: 30
       - name: Print and verify the core and optional Unit 3 worksheets

@@ -1,0 +1,90 @@
+{
+  "unit": 26,
+  "slug": "coordinates",
+  "topic": {
+    "en": "Rectangular coordinates",
+    "zh": "直角坐標"
+  },
+  "title": {
+    "en": "Which way does the point move?",
+    "zh": "點向哪個方向平移？"
+  },
+  "source": {
+    "family": "RC11",
+    "seed": "coordinates-26-187:10",
+    "answer": "(-2, 1)"
+  },
+  "sourceKey": {
+    "en": "A to A′ is 1 unit right and 2 up. To recover B, move 1 left and 2 down from B′(−1, 3), giving B(−2, 1).",
+    "zh": "從 A 至 A′ 是向右 1、向上 2 個單位。由 B′(−1, 3) 向左 1、向下 2 個單位，還原得 B(−2, 1)。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "Apply that same forward translation to P(2, −3). Write P′ and check it by reversing the move.",
+      "zh": "把 P(2, −3) 作相同方向的平移，寫出 P′ 的坐標，再逆向移動以核對。"
+    },
+    "key": {
+      "en": "P′ = (2 + 1, −3 + 2) = (3, −1). Reversing gives (3 − 1, −1 − 2) = (2, −3).",
+      "zh": "P′ = (2 + 1, −3 + 2) = (3, −1)。逆向移動得 (3 − 1, −1 − 2) = (2, −3)。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Same move on a different scale",
+      "zh": "在不同刻度上平移"
+    },
+    "context": {
+      "en": "On this grid each interval on either axis is 2 units. A translation takes A(−4, 2) to A′(0, −2). The image of another point is C′(4, 0).",
+      "zh": "在這個方格內，兩軸每格均代表 2 個單位。一次平移把 A(−4, 2) 移至 A′(0, −2)。另一點的像為 C′(4, 0)。"
+    },
+    "visual": "coordinate-grid",
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Give the horizontal and vertical changes from A to A′ in coordinate units. How many grid intervals is each change, and in which direction?",
+          "zh": "以坐標單位寫出從 A 到 A′ 的橫向及鉛垂變化，再分別寫出移動的格數和方向。"
+        },
+        "key": {
+          "en": "The changes are +4 horizontally and −4 vertically. With 2 units per interval that is 2 intervals right and 2 down.",
+          "zh": "橫向變化為 +4，鉛垂變化為 −4。每格代表 2 個單位，即向右 2 格、向下 2 格。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "Find C. Plot and label C and C′ on the grid, draw the arrow C → C′, and verify the end coordinates.",
+          "zh": "求 C 的坐標。在圖上標示 C 和 C′，畫箭咀 C → C′，並核對終點的坐標。"
+        },
+        "key": {
+          "en": "Reverse the changes from C′ to obtain C(0, 4). The forward arrow runs from (0, 4) to (4, 0), since (0 + 4, 4 − 4) = (4, 0).",
+          "zh": "從 C′ 逆向平移得 C(0, 4)。正向箭咀由 (0, 4) 指向 (4, 0)，因為 (0 + 4, 4 − 4) = (4, 0)。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "Are you counting grid intervals or coordinate units here?",
+    "zh": "你正在點算格數，還是計算坐標單位？"
+  },
+  "criteria": [
+    {
+      "en": "Deduces a signed move from corresponding points",
+      "zh": "從對應點求出帶方向的位移"
+    },
+    {
+      "en": "Reverses both changes to recover the original point",
+      "zh": "逆轉兩個變化以找出原來的點"
+    },
+    {
+      "en": "Checks the forward move for P",
+      "zh": "核對 P 的正向平移"
+    },
+    {
+      "en": "Converts units to intervals on the new grid",
+      "zh": "按新刻度把單位換成格數"
+    },
+    {
+      "en": "Plots both endpoints and directs the arrow correctly",
+      "zh": "正確標出兩個端點及箭咀方向"
+    }
+  ]
+}

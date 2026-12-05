@@ -1,10 +1,36 @@
 # S1 topic sequence
 
+## S1 classroom trials
+
+All 15 S1 units have a classroom-trial pack in English and Traditional Chinese. Each pupil copy has two single-sided pages. Collect the first before giving out the second. The teacher copy contains worked examples, a suggested 15-minute schedule and a blank observation record. Record actual times, unaided work, responses after a prompt and any wording to revisit.
+
+| Unit | Topic | What the second pupil page asks |
+| --- | --- | --- |
+| 1 | [Basic computation](topics/basic.md#classroom-trial-a) | Find an LCM and explain how the final short-division row contributes. |
+| 2 | [Directed numbers](topics/signed.md#classroom-trial-a) | Distinguish a lift's starting floor, signed change and total travel. |
+| 3 | [Approximate values and numerical estimation](topics/estimation.md) | Use lower and upper estimates to judge whether three purchases fit a budget. |
+| 5 | [Using percentages](topics/percentages.md) | Find the increase needed to restore a discounted price. |
+| 6 | [Rates, ratios and proportions](topics/ratios.md) | Match the common ingredient in two ratios and mix a 700 mL drink. |
+| 7 | [Algebraic expressions](topics/expressions.md) | Count shared sticks in a row of squares and justify an expression for any row. |
+| 8 | [Linear equations in one unknown](topics/equations.md) | Reverse a book transfer and model the resulting two-to-one relationship. |
+| 15 | [Errors in measurement](topics/measurement.md) | Use two rounded lengths to find the limits of a card's area. |
+| 19 | [Angles and parallel lines](topics/angles.md) | Recover a triangle angle and decide which deduction needs parallel lines. |
+| 20 | [Polygons](topics/polygons.md) | Test whether equal turns close each proposed regular boundary in one circuit. |
+| 26 | [Rectangular coordinates](topics/coordinates.md) | Reverse a translation and plot both endpoints on a two-unit grid. |
+| 28 | [Organisation of data](topics/organisation.md) | Assign boundary values and correct one record in a grouped frequency table. |
+| 29 | [Presentation of data](topics/presentation.md) | Draw respondent percentages for a two-choice survey and explain their sum. |
+| 30 | [Measures of central tendency](topics/central-tendency.md) | Build a group with a given mean and a different median. |
+| 32 | [Inquiry and investigation](topics/inquiry.md) | Test a seating claim using two six-table layouts and explain a change of layout. |
+
+The numbered folders in the `s1-remaining-classroom-trials` download contain four PDFs each. The [trial sources](../site/samples/s1-trials) identify each fixed worksheet question and its worked follow-up. From `site`, run `node tools/proof-s1-trials.mjs <output-directory>` with `MATHQUIZ_CHROME` set to the print browser and Poppler available. Supply a unit number after the directory to reproduce just that unit.
+
+The next step is classroom use. Record first attempts and prompts on the teacher sheet, then use the evidence to choose revisions. Independent mathematics and Traditional Chinese review and physical A4 printing are still pending.
+
 ## Unit 2 classroom trial
 
 The [Directed numbers classroom trial](topics/signed.md#classroom-trial-a) is prepared in English and Traditional Chinese. Pupils place a negative fraction, find a temperature change and reason backwards through a lift journey. A second journey gives distinct values for the starting floor, the signed change and the total number of floors travelled.
 
-Try the two pupil pages in sequence and use the teacher record for actual responses, independent review and physical print findings. Both the Unit 1 and Unit 2 trials await observations. [Unit 3, Approximate values and numerical estimation](topics/estimation.md), follows for trial preparation.
+Try the two pupil pages in sequence and use the teacher record for actual responses, independent review and physical print findings. Both the Unit 1 and Unit 2 trials await observations.
 
 ## Unit 1 classroom trial
 

@@ -1,0 +1,90 @@
+{
+  "unit": 19,
+  "slug": "angles",
+  "topic": {
+    "en": "Angles and parallel lines",
+    "zh": "角和平行線"
+  },
+  "title": {
+    "en": "Which angle is inside?",
+    "zh": "哪個角是內角？"
+  },
+  "source": {
+    "family": "GE09",
+    "seed": "angles-review-19:8",
+    "answer": "acute"
+  },
+  "sourceKey": {
+    "en": "∠ABC = 91° − 57° = 34°. Since B, C, D are collinear, ∠ACB = 180° − 91° = 89°. All three interior angles are acute.",
+    "zh": "∠ABC = 91° − 57° = 34°。因 B、C、D 共線，∠ACB = 180° − 91° = 89°。三個內角均為銳角。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "Keep ∠BAC at 57° but change the exterior angle at C to 89°. Classify this new triangle and justify your answer.",
+      "zh": "保留 ∠BAC = 57°，把 C 點的外角改為 89°。按內角把新三角形分類，並說明原因。"
+    },
+    "key": {
+      "en": "The interior angle at C is 180° − 89° = 91°. Angle B is 32°. An interior angle exceeds 90°, so the triangle is obtuse-angled.",
+      "zh": "C 點的內角是 180° − 89° = 91°，B 點的內角是 32°。有一個內角大於 90°，所以是鈍角三角形。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "When does a parallel line help?",
+      "zh": "甚麼時候可運用平行線？"
+    },
+    "context": {
+      "en": "In the sketch, D is to the left of A, line DA is parallel to BC, ∠DAB = 48° and ∠ACB = 68°. The sketch is not to scale.",
+      "zh": "圖中 D 在 A 左方，直線 DA 平行於 BC，∠DAB = 48°，∠ACB = 68°。圖形不按比例繪畫。"
+    },
+    "visual": "parallel-triangle",
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Find ∠ABC and ∠BAC. For each step, name the angle relationship you use.",
+          "zh": "求 ∠ABC 及 ∠BAC。寫出每一步所用的角關係。"
+        },
+        "key": {
+          "en": "∠ABC = 48° by alternate interior angles on transversal AB. The angles in triangle ABC total 180°, so ∠BAC = 180° − 48° − 68° = 64°.",
+          "zh": "以 AB 為截線，內錯角相等，故 ∠ABC = 48°。三角形內角和為 180°，所以 ∠BAC = 180° − 48° − 68° = 64°。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "Suppose DA is no longer known to be parallel to BC, but the two given angle sizes stay the same. Can you still determine ∠BAC? Explain.",
+          "zh": "若不再知道 DA 是否平行於 BC，但兩個已知角度不變，仍能確定 ∠BAC 嗎？說明原因。"
+        },
+        "key": {
+          "en": "No. The 48° at A no longer determines the angle at B. Only ∠ABC + ∠BAC = 112° follows from the triangle.",
+          "zh": "不能。A 點的 48° 此時不能確定 B 點的角。只可由三角形內角和得出 ∠ABC + ∠BAC = 112°。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "Which statement in the question allows that pair of angles to be equal?",
+    "zh": "題目中的哪個條件可確定這兩個角相等？"
+  },
+  "criteria": [
+    {
+      "en": "Distinguishes the exterior angle from the interior angle",
+      "zh": "分清外角與相鄰內角"
+    },
+    {
+      "en": "Classifies using the three interior angles",
+      "zh": "按三個內角分類"
+    },
+    {
+      "en": "Uses the straight line when the exterior angle changes",
+      "zh": "外角改變後利用平角求內角"
+    },
+    {
+      "en": "Names the parallel-line and triangle facts",
+      "zh": "指出平行線和三角形的角性質"
+    },
+    {
+      "en": "Identifies the missing condition in the last question",
+      "zh": "指出最後一問缺少的條件"
+    }
+  ]
+}

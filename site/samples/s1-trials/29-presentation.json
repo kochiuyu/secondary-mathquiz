@@ -1,0 +1,90 @@
+{
+  "unit": 29,
+  "slug": "presentation",
+  "topic": {
+    "en": "Presentation of data",
+    "zh": "數據的表達"
+  },
+  "title": {
+    "en": "Percentage of pupils or percentage of choices?",
+    "zh": "是學生的百分比，還是選擇人次的百分比？"
+  },
+  "source": {
+    "family": "PD13",
+    "seed": "presentation-29-19:12",
+    "answer": "80"
+  },
+  "sourceKey": {
+    "en": "Art was chosen by 16 of 20 pupils, giving 80%. Each pupil made two selections, so the poster uses 16 of 40 selections, or 40%. Its title refers to pupils and does not match the sectors.",
+    "zh": "20 名學生中有 16 名選美術，佔 80%。每人選兩項，海報以 40 人次為分母，得 16/40 = 40%。標題指學生人數，與扇形所示不符。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "Keep the sectors exactly as drawn. Write a title that describes their percentages and give the denominator.",
+      "zh": "保留原有扇形，另擬一個準確描述這些百分比的標題，並寫出分母。"
+    },
+    "key": {
+      "en": "For example, ‘Share of all club selections’. The denominator is 40 selections. Equivalent titles identifying selections are valid.",
+      "zh": "例如「各學會佔總選擇人次的百分比」。分母為 40 人次。清楚表明按選擇人次計算的標題均可。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Draw the result of a two-choice survey",
+      "zh": "用圖表達可選兩項的調查結果"
+    },
+    "context": {
+      "en": "Thirty pupils each choose exactly two different activities. Football gets 24 votes, dance 21 and hiking 15. Report the percentage of pupils choosing each activity.",
+      "zh": "30 名學生每人恰好選兩項不同活動。足球得 24 票、舞蹈 21 票、遠足 15 票。請顯示選擇各活動的學生佔受訪學生的百分比。"
+    },
+    "visual": "survey-grid",
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Calculate the three percentages. Draw separate bars on the grid and label each bar with its value.",
+          "zh": "計算三項百分比，在方格上畫出三條分開的棒，並在每條棒上標示數值。"
+        },
+        "key": {
+          "en": "Using 30 pupils as the denominator gives 80% football, 70% dance and 50% hiking. Bar heights should be 80, 70 and 50 on the supplied scale.",
+          "zh": "以 30 名學生作分母，足球、舞蹈、遠足依次佔 80%、70%、50%。棒高應對應刻度 80、70、50。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "The three percentages add to more than 100%. Explain why that is valid here and why one pie divided in those proportions would answer a different question.",
+          "zh": "這三個百分比的總和超過 100%。解釋為何這是合理的，以及為何把三者按比例畫成一個圓形圖會回答另一個問題。"
+        },
+        "key": {
+          "en": "Each pupil is counted twice, so the pupil percentages sum to 200%. One pie would divide 60 votes into shares of selections (40%, 35%, 25%).",
+          "zh": "每名學生計算兩次，故學生百分比的總和為 200%。若畫一個圓形圖，各扇形表示 60 票中各項所得票數的百分比（40%、35%、25%）。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "What does one whole represent in this display?",
+    "zh": "這個圖中的整體代表甚麼？"
+  },
+  "criteria": [
+    {
+      "en": "Counts pupils and selections separately",
+      "zh": "分開受訪人數及選擇人次"
+    },
+    {
+      "en": "Matches the poster title to its denominator",
+      "zh": "把海報標題與分母配對"
+    },
+    {
+      "en": "Calculates three percentages using 30 pupils",
+      "zh": "以 30 名學生為分母計算三個百分比"
+    },
+    {
+      "en": "Draws and labels three bars on one scale",
+      "zh": "以同一刻度畫並標示三條棒"
+    },
+    {
+      "en": "Explains why the percentages total 200%",
+      "zh": "解釋百分比總和為 200% 的原因"
+    }
+  ]
+}
