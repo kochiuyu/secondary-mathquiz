@@ -21,6 +21,19 @@ The 2017 supplement requires pupils to represent and compare directed numbers. T
 
 The hosted workflow renders the English and Traditional Chinese pupil sheets and keys as A4 PDFs. Independent language and mathematics review, physical printing and classroom trials remain open.
 
+## Classroom trial A
+
+This suggested 15-minute trial focuses on a position relative to zero, a signed change and the total distance travelled. Its first page reuses questions 7, 6 and 9 of the full Unit 2 worksheet, in that order. Pupils mark −3/4, find a temperature change, then use two lift moves to recover a starting floor. The three questions allow five marks. Print the pupil pages single-sided and collect page 1 before giving out page 2.
+
+| Language | Pupil pages | Teacher guide and observation record |
+| --- | --- | --- |
+| English | [Positions and changes](../../site/samples/directed-trial/en-pupil.html) | [What does the sign describe?](../../site/samples/directed-trial/en-teacher.html) |
+| 繁體中文 | [位置與變化](../../site/samples/directed-trial/zh-pupil.html) | [正負號表示甚麼？](../../site/samples/directed-trial/zh-teacher.html) |
+
+In the first lift journey the starting floor and overall change both have the value +1. In the unscored second journey the lift goes up 3 floors, then down 7, finishing at floor −2. Pupils identify the starting floor (+2), signed change (−4 floors) and total travel (10 floors). The worked key accepts a labelled route or an equation. The blank form records each quantity separately, along with first attempts, prompted answers and pupils' wording.
+
+The pull-request workflow publishes four two-page PDFs as `directed-numbers-classroom-trial`. To reproduce them, set `MATHQUIZ_CHROME` to the print browser and run `node tools/proof-directed-trial.mjs <output-directory>` from `site` with Poppler on the path. The HTML sources also print offline from the checkout. Automated checks compare the three prompts with the fixed quiz variants and measure the printed positions of all nine tick labels and three anchors. Independent maths and language review, classroom observations and a physical print check can be entered on the teacher form.
+
 ## Original six-family design
 
 Purpose: Describe quantities relative to a reference and calculate changes reliably.
