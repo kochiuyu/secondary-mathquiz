@@ -1,3 +1,4 @@
+import {directedExposureKey} from '../math/signed-applications.mjs';
 import {generateCurriculum} from '../math/signed.mjs';
 export const signedLessons=[
  {id:'SN-L1',families:['SN01','SN02'],title:{en:'Where is zero?',zh:'零在哪裏？'},why:{en:'A reference point lets us describe opposite directions and compare values accurately.',zh:'先定基準，才能準確描述相反方向和比較數值。'},
@@ -32,13 +33,28 @@ export const signedLessons=[
    {title:{en:'Name the initial value, change and final value',zh:'分清最初數值、變化與最後數值'},text:{en:'Initial + change = final, so change = final − initial. For a temperature from −4 °C to 3 °C, the change is +7 °C. For the reverse journey from 3 °C to −4 °C, it is −7 °C. The size of the change is the same, but its direction differs.',zh:'最初數值 + 變化 = 最後數值，所以變化 = 最後數值 − 最初數值。由 −4 °C 變為 3 °C，變化為 +7 °C；反過來由 3 °C 變為 −4 °C，變化為 −7 °C。變化的幅度相同，方向不同。'}},
    {title:{en:'Check the model, then explain the sign',zh:'檢驗模型，再解釋符號'},text:{en:'Substitute your change back into initial + change = final. State the unit and whether the quantity rises or falls. A correct final number checks one part of the work; a written explanation still needs self or teacher review. Use a fresh check to see whether you can choose the method without a model beside it.',zh:'把變化代回「最初數值 + 變化 = 最後數值」檢驗，再說明單位和上升或下降。最終數值正確只核對了部分作答；書面解釋仍需自行或由教師評閱。可透過沒有參考例子的新題檢視是否能自行選擇方法。'}}],
   takeaway:{en:'Follow the bracket structure. In context, answer the requested quantity and verify initial + change = final.',zh:'按括號結構計算；在情境中求題目指定的量，並檢驗「最初數值 + 變化 = 最後數值」。'},
-  next:{en:'Use these directed values when reading algebraic expressions and solving equations. The expressions path is now available as a draft; equations and angles remain in design.',zh:'之後可用有向數理解代數式和解方程；代數式路線已有初稿；方程和角仍在設計階段。'}}
+  next:{en:'Use these directed values when reading algebraic expressions and solving equations. The next lesson uses a number line and lift journeys to practise these ideas.',zh:'之後可用有向數理解代數式和解方程；下一課用數線和升降機行程練習這些概念。'}},
+ {id:'SN-L4',families:['SN07','SN08','SN09'],
+  title:{en:'Plot a point and follow a signed change',zh:'標示數線上的點，追蹤有向變化'},
+  why:{en:'Use a number line, a bracketed calculation and a lift journey to decide what a signed answer represents.',zh:'用數線、多重括號算式和升降機行程，說明有向數答案的意義。'},
+  before:{en:'Read an equally spaced scale and add or subtract a negative number.',zh:'能讀等距刻度，並加上或減去負數。'},
+  goals:{en:['Place a directed fraction relative to zero.','Keep the sign when substituting an inner bracket result.','Work forwards or backwards from two signed moves.'],zh:['以零為基準，在數線上標示有向分數。','代入內層括號的結果時保留正負號。','按兩次有向移動順推或逆推樓層。']},
+  readiness:{en:'Each tick is half a unit. How many intervals separate −3/2 and zero, and on which side is −3/2?',zh:'每一小格是半個單位。−3/2 和零相隔多少小格？它在零的哪一側？'},
+  readinessAnswer:{en:'Three half-unit intervals. The negative sign places −3/2 to the left of zero.',zh:'相隔三個半單位的小格。負號表示 −3/2 位於零的左側。'},
+  sections:[
+   {title:{en:'Read the scale before counting',zh:'先讀刻度，再數小格'},text:{en:'Find the origin and check the value of one interval. For −3/2 on a half-unit scale, move three intervals left from zero. Its opposite, +3/2, lies the same distance to the right.',zh:'先找原點，確定一小格代表多少。在每格半個單位的數線上，從零向左數三小格就是 −3/2。它的相反數 +3/2 位於零的右側，與零的距離相同。'}},
+   {title:{en:'Replace the innermost operation first',zh:'先算最內層的運算'},text:{en:'In 2 − [3 × (−4 + 1)], the inner sum is −3. The square brackets now give 3 × (−3) = −9. Subtract the whole bracket, so 2 − (−9) = 11.',zh:'在 2 − [3 × (−4 + 1)] 中，內層相加得 −3。方括號內變為 3 ×（−3）= −9。減去整個方括號，得 2 −（−9）= 11。'}},
+   {title:{en:'Recover the starting floor',zh:'逆推起始樓層'},text:{en:'Ground is 0. A lift goes up 4 floors, then down 1, and finishes on floor 2. Its overall change is +3, so it began at 2 − 3 = −1. Check the journey from −1 to 3 to 2.',zh:'以地面為 0 樓。升降機先上升 4 層，再下降 1 層，最後到達 2 樓。總變化是 +3 層，所以起始樓層是 2 − 3 = −1 樓。沿行程核對，由 −1 樓到 3 樓，再到 2 樓。'}}
+  ],
+  takeaway:{en:'A point names a position. A move has a direction. A final floor combines the starting position with all the moves.',zh:'點表示位置，移動有方向。起始樓層加上所有移動的有向變化，就是最終樓層。'},
+  next:{en:'Continue with algebraic expressions to use the same sign and bracket rules with letters.',zh:'繼續學習代數式，把相同的正負號與括號規則應用到含字母的算式。'}}
 ];
-const signedModelSeeds={'SN-L1':['SN-L1:model-0:0','SN-L1:model-1:7'],'SN-L2':['SN-L2:model-0:2','SN-L2:model-1:2'],'SN-L3':['SN-L3:model-0:0','SN-L3:model-1:0']};
+const signedModelSeeds={'SN-L1':['SN-L1:model-0:0','SN-L1:model-1:7'],'SN-L2':['SN-L2:model-0:2','SN-L2:model-1:2'],'SN-L3':['SN-L3:model-0:0','SN-L3:model-1:0'],'SN-L4':['SN-L4:plot','SN-L4:brackets-1','SN-L4:lift']};
 export function lessonExamples(lesson){return lesson.families.map((id,i)=>generateCurriculum(id,signedModelSeeds[lesson.id][i]));}
 const lessonExposureModels={
  'SN-L1':[['SN01',{kind:'reference',magnitude:2,direction:-1}],['SN02',{kind:'comparison',a:'-7',b:'-3'}]],
  'SN-L2':[['SN03',{kind:'movement',a:-4,b:7,operation:'add'}],['SN03',{kind:'movement',a:-4,b:-7,operation:'subtract'}],['SN03',{kind:'movement',a:5,b:-2,operation:'subtract'}],['SN03',{kind:'movement',a:5,b:-2,operation:'add'}],...[[3,2],[3,1],[3,0],[3,-1],[-3,2],[-3,1],[-3,0],[-3,-1]].map(([a,b])=>['SN04',{kind:'product',a,b,operation:'multiply'}]),['SN04',{kind:'product',a:-6,b:-3,operation:'divide'}]],
+ 'SN-L4':[['SN07',{kind:'placement',denominator:2,offset:-3}],['SN07',{kind:'placement',denominator:2,offset:3}],['SN08',{kind:'nested-directed',form:'subtract-product',a:'2',b:3,c:'-4',d:'1'}],['SN09',{kind:'lift',initial:-1,first:4,second:-1,asked:'initial'}]],
  'SN-L3':[['SN05',{kind:'mixed',a:-3,b:2,c:-4,d:-2}],['SN06',{kind:'change',initial:-4,final:3}],['SN06',{kind:'change',initial:3,final:-4}]]
 };
-export function recordedLessonExamples(studied){return signedLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(l=>[...lessonExamples(l),...lessonExposureModels[l.id].map(([id,model])=>({id,exposureKey:id+':'+JSON.stringify(model)}))]);}
+export function recordedLessonExamples(studied){return signedLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(l=>[...lessonExamples(l),...lessonExposureModels[l.id].map(([id,model])=>({id,exposureKey:directedExposureKey(id,model)}))]);}

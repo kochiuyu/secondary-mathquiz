@@ -1,0 +1,90 @@
+{
+  "unit": 7,
+  "slug": "expressions",
+  "topic": {
+    "en": "Algebraic expressions",
+    "zh": "代數式"
+  },
+  "title": {
+    "en": "What grows and what stays fixed?",
+    "zh": "哪一部分增加，哪一部分不變？"
+  },
+  "source": {
+    "family": "EX08",
+    "seed": "expressions-review-2480:7",
+    "answer": "3x+4"
+  },
+  "sourceKey": {
+    "en": "The x columns give 3x filled beads. The two ends give 2 + 2 = 4 open beads. The total is 3x + 4.",
+    "zh": "x 直行共有 3x 粒實心珠，兩端共有 2 + 2 = 4 粒空心珠，總數是 3x + 4。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "A pupil writes 3(x + 4). Test that expression on design 2. Use the beads to explain any difference.",
+      "zh": "有學生寫成 3(x + 4)。以第 2 款圖案檢驗此式，並用珠的排列解釋兩者的差別。"
+    },
+    "key": {
+      "en": "Design 2 has 6 + 4 = 10 beads. The proposed expression gives 18 because it counts the four end beads three times.",
+      "zh": "第 2 款有 6 + 4 = 10 粒珠。該式算出 18，因為把兩端合共的 4 粒珠重複計算了三次。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "A row of joined squares",
+      "zh": "排成一列的正方形"
+    },
+    "context": {
+      "en": "Make a row of equal squares with sticks. Neighbours share exactly one whole side. Each side is one stick, and the shared side uses just one stick.",
+      "zh": "用小棒拼成一列相同的正方形。每對相鄰的正方形共用一整條邊，每邊用一支小棒，共用邊只放一支。"
+    },
+    "visual": "square-row",
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Count the sticks for one, two and three squares. Give an expression in n for any positive number n of squares.",
+          "zh": "數出一個、兩個及三個正方形各需多少支小棒。設正方形數目為正整數 n，用 n 表示所需小棒數。"
+        },
+        "key": {
+          "en": "The counts are 4, 7 and 10. The first square uses 4 sticks and each extra square adds 3, so 4 + 3(n − 1) = 3n + 1.",
+          "zh": "小棒數依次為 4、7、10。第一個用 4 支，以後每多一個便加 3 支，故共需 4 + 3(n − 1) = 3n + 1 支。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "One pupil counts the row as n + n + (n + 1). Explain each group of sticks and check the answer for five squares.",
+          "zh": "有學生以 n + n + (n + 1) 點算。解釋各項代表哪一組小棒，並以五個正方形核對。"
+        },
+        "key": {
+          "en": "There are n sticks on top, n on the bottom and n + 1 upright sticks. For n = 5 this gives 5 + 5 + 6 = 16.",
+          "zh": "上、下兩邊各有 n 支，直立的小棒有 n + 1 支。當 n = 5 時，共有 5 + 5 + 6 = 16 支。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "Point to the part of your expression that counts an end or a shared side.",
+    "zh": "指出式中哪一項計算端部或共用邊。"
+  },
+  "criteria": [
+    {
+      "en": "Separates the filled columns from the two ends",
+      "zh": "分開點算實心珠及兩端空心珠"
+    },
+    {
+      "en": "Uses a case to test the grouped expression",
+      "zh": "代入一個具體例子檢驗括號式"
+    },
+    {
+      "en": "Counts a shared stick once",
+      "zh": "共用的小棒只計一次"
+    },
+    {
+      "en": "Links a general expression to the square row",
+      "zh": "以正方形的排列解釋通式"
+    },
+    {
+      "en": "Checks two counting methods for five squares",
+      "zh": "以五個正方形核對兩種點算方法"
+    }
+  ]
+}

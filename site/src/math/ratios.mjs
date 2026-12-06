@@ -1,3 +1,4 @@
+import {ratioGcd,linkedRatioQuestion,proportionGapQuestion,planKeyQuestion} from './ratio-applications.mjs';
 import {Q,scalar} from './exact.mjs';
 const rpText=(en,zh)=>({en,zh});
 export const ratioFamilies=[
@@ -8,10 +9,12 @@ export const ratioFamilies=[
  ['RP05','Use a stated direct proportion','運用已知的正比例','JS-6-2','number'],
  ['RP06','Use a stated inverse proportion','運用已知的反比例','JS-6-2','number'],
  ['RP07','Distinguish proportional relationships','分辨比例關係','JS-6-1','choice'],
- ['RP08','Read a scale plan','理解比例尺平面圖','JS-6-2','number']
+ ['RP08','Read a scale plan','理解比例尺平面圖','JS-6-2','number'],
+ ['RP09','Combine two ratios with a common term','合併含有共同比項的兩個比','JS-6-1','linked-ratio'],
+ ['RP10','Find a quantity from equal ratios and a difference','利用等比和差量求未知量','JS-6-2','number'],
+ ['RP11','Work out a plan scale from its reference line','從參考線求平面圖的比例尺','JS-6-2','number']
 ].map(([id,en,zh,objective,contract])=>({id,title:rpText(en,zh),objective,contract,topic:'js-6',version:1,state:'implemented-author-draft',source:'EDB JS 2017; explanatory notes 2020, Unit 6; independent review pending'}));
 function ratioRandom(seed){let s=2166136261;for(const c of seed)s=Math.imul(s^c.charCodeAt(0),16777619);return()=>{s+=0x6d2b79f5;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
-function ratioGcd(a,b){while(b)[a,b]=[b,a%b];return a;}
 export function ratioExposureKey(id,m){
  const semantic=id==='RP01'?{kind:m.kind,a:m.gramsA/ratioGcd(m.gramsA,m.gramsB),b:m.gramsB/ratioGcd(m.gramsA,m.gramsB)}:id==='RP07'?{kind:m.kind,rule:m.rule}:m;
  return id+':'+JSON.stringify(semantic);
@@ -22,6 +25,10 @@ export function generateRatio(id,seed,version=1){
  const family=ratioFamilies.find(f=>f.id===id);if(!family)throw Error('Unknown rates-and-ratios family.');
  const rnd=ratioRandom(id+':'+seed),int=(a,b)=>Math.floor(rnd()*(b-a+1))+a,pick=a=>a[int(0,a.length-1)],shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=int(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
  const q={id,seed,version,objective:family.objective,marks:3,lines:6,resourceState:'author-draft',manualReason:true};let value;
+ if(id==='RP09'||id==='RP10'||id==='RP11'){
+  const task=id==='RP09'?linkedRatioQuestion(pick):id==='RP10'?proportionGapQuestion(int,pick):planKeyQuestion(pick);
+  return {...q,...task,exposureKey:ratioExposureKey(id,task.model)};
+ }
  if(id==='RP01'){
   const a=int(1,9),b=pick([1,2,3,4,5,6,7,8,9].filter(x=>x!==a)),factor=pick([25,50,100,125,200]),gramsA=a*factor,gramsB=b*factor,g=ratioGcd(gramsA,gramsB),u=gramsA/g,v=gramsB/g;
   q.model={kind:'common-unit-ratio',gramsA,gramsB};q.answer='simplest';q.math=`A: ${new Q(gramsA,1000)} kg; B: ${gramsB} g`;
@@ -88,7 +95,7 @@ export function generateRatio(id,seed,version=1){
  q.exposureKey=ratioExposureKey(id,q.model);return q;
 }
 export function ratioFeedback(q,input){
- if(!q.id?.startsWith('RP')||q.options)return null;let v;try{v=scalar(input);}catch{return null;}if(v.eq(scalar(q.answer)))return null;const m=q.model;
+ if(!q.id?.startsWith('RP')||q.options||q.contract?.type==='linked-ratio')return null;let v;try{v=scalar(input);}catch{return null;}if(v.eq(scalar(q.answer)))return null;const m=q.model;
  if(q.id==='RP04'&&v.eq(new Q(m.v1+m.v2,2)))return rpText('The travel times differ. Divide total distance by total time instead of averaging the two speeds.','兩段時間不同，應把總路程除以總時間，不能直接平均兩個速率。');
  if(q.id==='RP06'&&v.eq(new Q(m.hours1*m.workers2,m.workers1)))return rpText('You scaled the time in the same direction as the worker count. For this fixed job, use the reciprocal ratio.','你把時間按人數的相同倍數縮放；同一固定工作應使用倒數比。');
  if(q.id==='RP05'&&v.eq(new Q(m.cost1*m.mass1,m.mass2)))return rpText('The cost follows the mass ratio in the same direction for this stated direct proportion.','題設為正比例，總價應按質量的相同倍數改變。');

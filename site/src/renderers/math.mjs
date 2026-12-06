@@ -4,18 +4,43 @@ import {inequalityLine} from './inequality-diagrams.mjs';
 import {constructionDiagram} from './construction.mjs';
 import {surdMath} from './surds.mjs';
 import {rationalMath,rationalDiagram} from './rational-diagrams.mjs';
-import {estimationDiagram} from './estimation-diagrams.mjs';
-import {ratioDiagram} from './ratio-diagrams.mjs';
-import {percentageDiagram} from './percentage-diagrams.mjs';
+import {estimationDiagram,estimationReceipt} from './estimation-diagrams.mjs';
+import {ratioDiagram,ratioWorkTable} from './ratio-diagrams.mjs';
+import {percentageDiagram,percentageWorkTable} from './percentage-diagrams.mjs';
+import {basicLadderDiagram} from './basic-ladder.mjs';
 import {basicDiagram} from './basic-diagrams.mjs';
+import {inquiryDiagram} from './inquiry.mjs';
+import {presentationDiagram} from './presentation.mjs';
+import {measurementDiagram} from './measurement.mjs';
+import {centralDiagram} from './central-tendency.mjs';
+import {organisationDiagram} from './organisation.mjs';
+import {coordinateDiagram} from './coordinates.mjs';
+import {polygonDiagram} from './polygons.mjs';
 import {angleDiagram} from './angles.mjs';
+import {signedPlacementDiagram} from './signed-placement.mjs';
 import {signedNumberLine} from './number-line.mjs';
-import {equationDiagram} from './equation-diagrams.mjs';
-import {expressionDiagram} from './expression-diagrams.mjs';
+import {equationDiagram,equationFractionMath} from './equation-diagrams.mjs';
+import {expressionDiagram,expressionNotation} from './expression-diagrams.mjs';
 export const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const optionLabel=(o,lang='en')=>typeof o.label==='string'?o.label:o.label?.[lang]||'';
 export const optionContent=(o,lang='en')=>o.notation==='index'?indexMath(optionLabel(o,lang)):o.diagram?.type==='inequality-line'?inequalityLine(o.diagram,lang)+`<span class="inequality-graph-description">${escape(optionLabel(o,lang))}</span>`:escape(optionLabel(o,lang));
 export function math(text,id='',lang='en'){
+ if (text === '') return '';
+ if(id==='EX05'||id==='EX07'){
+  const notation=expressionNotation(text,id);
+  if(notation)return notation;
+ }
+ if(id==='EQ07'){
+  const fraction=equationFractionMath(text);if(fraction)return fraction;
+ }
+ if(id==='RP06'){
+  const workers=/^(\d+) workers → (\d+) h; (\d+) workers → \?$/.exec(text);
+  if(workers){
+   const [,first,hours,second]=workers,zh=lang==='zh',label=zh?'人':' workers',hourUnit=zh?'小時':' h';
+   const description=zh?`${first} 人需 ${hours} 小時。${second} 人需要多少小時？`:text;
+   return `<math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="${escape(description)}"><mrow><mn>${first}</mn><mtext>${label}</mtext><mo>→</mo><mn>${hours}</mn><mtext>${hourUnit}</mtext><mo>;</mo><mn>${second}</mn><mtext>${label}</mtext><mo>→</mo><mo>?</mo></mrow></math>`;
+  }
+ }
  if(/^(?:IX08|IX09|IX10)$/.test(id))return radixMath(text,lang);
  if(id.startsWith('IX'))return indexMath(text);
  const surdNotation=surdMath(text);if(surdNotation)return surdNotation;
@@ -30,19 +55,31 @@ export function math(text,id='',lang='en'){
  const body=parts.join('');
  return `<math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="${escape(text)}"><mrow>${body}</mrow></math>`;
 }
-export function diagram(q,lang='en'){
+export function diagram(q,lang='en',worked=false){
  if(!q.diagram)return '';
  const d=q.diagram;
+ if (d.type === 'inquiry') return inquiryDiagram(q,lang,worked);
+ if (d.type === 'presentation') return presentationDiagram(q,lang,worked);
+ if (d.type === 'measurement') return measurementDiagram(q,lang,worked);
+ if (d.type === 'central-data') return centralDiagram(q,lang,worked);
+ if (d.type === 'organisation-data') return organisationDiagram(q, lang, worked);
+ if (d.type === 'coordinate-grid') return coordinateDiagram(d, lang, worked);
+ if (d.type === 'polygon-model') return polygonDiagram(d, lang, worked);
  if(d.type==='construction-model')return constructionDiagram(d,lang);
  if(d.type==='rational-model')return rationalDiagram(d,lang);
+ if(d.type==='estimation-receipt')return estimationReceipt(d,lang,worked);
  if(d.type==='estimation-model')return estimationDiagram(d,lang);
+ if(d.type==='ratio-link'||d.type==='ratio-plan-key')return ratioWorkTable(q,lang,worked);
  if(d.type==='ratio-model')return ratioDiagram(d,lang);
+ if(d.type==='percentage-offers'||d.type==='percentage-periods')return percentageWorkTable(q,lang,worked);
  if(d.type==='percentage-model')return percentageDiagram(d,lang);
+ if(d.type==='short-division')return basicLadderDiagram(q,lang,worked);
  if(d.type==='basic-model')return basicDiagram(q,lang);
- if(d.type==='angle-geometry')return angleDiagram(q,lang);
- if(['equation-check','equation-steps','equation-balance','fee-table'].includes(d.type))return equationDiagram(q,lang);
- if(['area-formula','sequence-cards','term-table','input-output'].includes(d.type))return expressionDiagram(q,lang);
- if(d.type==='signed-line')return signedNumberLine(q,lang);
+ if(d.type==='angle-geometry')return angleDiagram(q,lang,worked);
+ if(['equation-check','equation-steps','equation-balance','fee-table','shelf-transfer','perimeter-length'].includes(d.type))return equationDiagram(q,lang,worked);
+ if(['area-formula','sequence-cards','term-table','input-output','bead-pattern'].includes(d.type))return expressionDiagram(q,lang,worked);
+ if(d.type==='signed-placement')return signedPlacementDiagram(q,lang,worked);
+ if(d.type==='signed-line')return signedNumberLine(q,lang,worked);
  if(d.type==='line'){
   const min=Math.min(-15,d.a,d.a+d.b)-2,max=Math.max(15,d.a,d.a+d.b)+2,pos=n=>30+(n-min)/(max-min)*420;
   const ticks=Array.from({length:max-min+1},(_,i)=>min+i).filter(n=>n%5===0).map(n=>`<path d="M${pos(n)} 43v14"/><text x="${pos(n)}" y="78">${n}</text>`).join('');

@@ -2,6 +2,26 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
+Open the [offline quiz](site/Secondary_MathQuiz_Prototype.html) in a browser. In Lessons, search by unit number or a lesson title in either language. In Practice or Worksheets, choose a unit or a whole year and the number of questions.
+
+The complete S1 classroom-trial download covers all 15 units. Extract it and open `index.html`, choose the worksheet language, then search by unit number or topic. Each unit has a pupil worksheet and a teacher guide with worked answers and an observation sheet. [Download instructions and unit guide](planning/next-action.md#s1-classroom-trials)
+
+- [S1 Errors in measurement, Foundation and optional investigation worksheets](planning/topics/measurement.md)
+- [S1 Inquiry and investigation, shared edges, limited fencing and fair queue comparisons](planning/topics/inquiry.md)
+- [S1 Measures of central tendency, missing waits and counterexamples](planning/topics/central-tendency.md)
+- [S1 Presentation of data, raw histograms, dual-axis readings and survey percentages](planning/topics/presentation.md)
+- [S1 Organisation of data, corrections to frequency tables and class widths](planning/topics/organisation.md)
+- [S1 Rectangular coordinates, missing endpoints, triangle areas and translations](planning/topics/coordinates.md)
+- [S1 Polygons, reflex angles, counterexamples and compass constructions](planning/topics/polygons.md)
+- [S1 Angles and parallel lines, angle deductions and triangle classification](planning/topics/angles.md)
+- [S1 Linear equations in one unknown, book transfers and perimeter problems](planning/topics/equations.md)
+- [S1 Algebraic expressions, growing designs and square-number inputs](planning/topics/expressions.md)
+- [S1 Rates, ratios and proportions, linked ratios and scale plans](planning/topics/ratios.md)
+- [S1 Using percentages lessons, Hong Kong shop signs and repeated changes](planning/topics/percentages.md)
+- [S1 Directed Numbers lessons, number-line placement and lift problems](planning/topics/signed.md)
+- [S1 Unit 2 classroom trial, number-line positions, temperature changes and lift journeys](planning/topics/signed.md#classroom-trial-a)
+- [S1 Basic computation lessons, prime factorisation and short-division practice](planning/topics/basic.md)
+- [S1 Unit 1 classroom trial, printable pupil sheets, worked keys and observation records](planning/topics/basic.md#classroom-trial-a)
 - [Live site](https://kochiuyu.github.io/secondary-mathquiz/)
 - [Development instructions](site/README.md)
 - [Integral indices author-draft checkpoint](site/planning/release-indices-v1.md)
@@ -15,7 +35,7 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.23.0 draft contains 83 curriculum families and 42 bilingual author-draft lessons across eleven topics. Six development fixtures remain separate; all 237 curriculum coverage records remain planned.
+The v0.45.0 draft contains 183 curriculum question families, 76 bilingual lessons and 18 topics, plus six development fixtures. The Unit 15 print pack covers all ten measurement question types, with separate Foundation and optional investigation papers. All 15 units on the suggested S1 route have printable pupil sheets and worked keys checked in English and Traditional Chinese. All 54 numbered S1 objectives and the shared investigation statement have draft tasks. The 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 
@@ -23,6 +43,6 @@ The new contexts cover fictional budgets, adding packs to existing stock and pre
 
 All 154 Node tests, both bundle syntax checks, all 52 browser workflows and all 32 pages of the four bilingual context worksheet HTML documents pass in CI. Six new integration tests independently enumerate 2,000 contextual models and check 8,407 signed rational floor/ceiling pairs. Raw reports and CI/source provenance are linked in the release record. Historical reports retain their source identities.
 
-Learner work stays in the browser; export a backup before moving devices. Actual PDF/physical printing, native keyboard/zoom, spoken output and independent mathematics/Traditional Chinese/classroom review remain pending. A correct answer does not certify the model explanation or sketch.
+Learner work stays in the browser; export a backup before moving devices. The pull-request checks render English and Traditional Chinese A4 pupil sheets and keys for S1 Units 1, 2, 3, 5, 6, 7, 8, 19 and 20. Physical printing, native keyboard/zoom, spoken output and independent mathematics, Traditional Chinese and classroom review remain pending. A correct answer does not certify the model explanation or sketch.
 
 Unit 10 now connects the exact power/monomial core to four families and three English/Traditional Chinese lessons. The added route covers positive index laws, grouped and ungrouped negative signs, zero and negative indices, and collected forms using positive indices. The scientific notation, binary and optional hexadecimal routes remain planned.

@@ -1,0 +1,89 @@
+{
+  "unit": 20,
+  "slug": "polygons",
+  "topic": {
+    "en": "Polygons",
+    "zh": "多邊形"
+  },
+  "title": {
+    "en": "Will the turns close the polygon?",
+    "zh": "轉角能否剛好繞行一周？"
+  },
+  "source": {
+    "family": "PG03",
+    "seed": "polygons-review-20-50:2",
+    "answer": "10"
+  },
+  "sourceKey": {
+    "en": "The exterior turn is 180° − 144° = 36°. One circuit turns through 360°, so there are 360 ÷ 36 = 10 sides. An interior-angle-sum equation also works.",
+    "zh": "每個外角為 180° − 144° = 36°。繞行一周共轉 360°，故有 360 ÷ 36 = 10 條邊。亦可用內角和方程求解。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "A tile has four 90° interior angles and sides 3, 5, 3, 5 cm in order. Its turns make a full circuit. Is it a regular polygon? Give the defining reason.",
+      "zh": "一塊地磚有四個 90° 內角，各邊依次長 3、5、3、5 厘米。它的外角和為一周角。它是正多邊形嗎？根據定義說明。"
+    },
+    "key": {
+      "en": "No. Its angles are all equal, but its sides are not all equal. A regular polygon needs both properties.",
+      "zh": "不是。它的內角全相等，但各邊並非全相等。正多邊形須同時等角和等邊。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Two proposals for a border",
+      "zh": "兩個圍邊方案"
+    },
+    "context": {
+      "en": "A designer wants a regular convex border with equal straight edges. At every corner the path turns left. It must close after exactly one circuit. Plan A has interior angles of 156°. Plan B proposes 155°.",
+      "zh": "設計師以等長直邊圍成凸的正多邊形。沿邊走，在每個頂點都向左轉，剛好繞行一周回到起點。甲方案的內角均為 156°，乙方案則為 155°。"
+    },
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Find the turn per corner for each plan. For any possible plan, state the number of sides.",
+          "zh": "求兩個方案每個頂點的轉角。若方案可行，寫出邊數。"
+        },
+        "key": {
+          "en": "Plan A turns 24° each time and 360 ÷ 24 = 15, so a regular 15-sided border works. Plan B turns 25° each time.",
+          "zh": "甲每次轉 24°，360 ÷ 24 = 15，故可圍成正十五邊形。乙每次轉 25°。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "A builder suggests rounding the number of turns for Plan B. Test the two nearest whole numbers against one full turn and explain your decision.",
+          "zh": "有人建議把乙方案的轉角次數取近似整數。檢驗最接近的兩個整數能否剛好轉一周，並說明結論。"
+        },
+        "key": {
+          "en": "14 × 25° = 350° and 15 × 25° = 375°. Neither is 360°. A whole number of equal turns is required, so rounding cannot make Plan B close in one circuit.",
+          "zh": "14 × 25° = 350°，15 × 25° = 375°。兩者均不等於 360°。轉角次數須為整數，取近似值不能使乙方案剛好繞行一周。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "Which quantity must be a whole number? Why?",
+    "zh": "哪個量必須是整數？為甚麼？"
+  },
+  "criteria": [
+    {
+      "en": "Converts an interior angle to an exterior turn",
+      "zh": "由內角求外角"
+    },
+    {
+      "en": "Uses equal sides and equal angles to test regularity",
+      "zh": "以等邊及等角兩項條件判斷"
+    },
+    {
+      "en": "Finds the side count for Plan A",
+      "zh": "求出甲方案的邊數"
+    },
+    {
+      "en": "Tests whole numbers of turns for Plan B",
+      "zh": "檢驗乙方案的整數轉角次數"
+    },
+    {
+      "en": "Uses a full circuit to justify the decision",
+      "zh": "用繞行一周的總轉角解釋結論"
+    }
+  ]
+}

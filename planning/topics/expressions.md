@@ -1,3 +1,21 @@
+# S1 Unit 7 · Algebraic expressions
+
+The four Foundation objectives cover translating between words and algebraic expressions in both directions, sequences, and the first ideas of functions. The curriculum includes multiplication by juxtaposition, division written as a fraction, formulas with more than one variable, the four named number sequences and input–processing–output. See PDF pages 13–14 of the [English curriculum supplement](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/jsmc2017_e.pdf) and pages 11–12 of the [Traditional Chinese supplement](https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/jsmc2017_tc.pdf).
+
+The explanatory notes give examples of grouping with brackets, guesses justified from initial terms, and the different inputs permitted by a square-number sequence and the area of a square. They place collection of like terms in Unit 11. See PDF pages 21–23 of the [English notes](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/EN_KS3_e.pdf) and pages 17–18 of the [Traditional Chinese notes](https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/EN_KS3_tc.pdf).
+
+| Lesson | Question types | What pupils do |
+| --- | --- | --- |
+| Say it, group it, write it | EX01, EX02, EX03, EX07 | Write a one-variable expression, describe a product or a grouped quotient, distinguish a square of a sum from a sum of squares, and explain an area formula. |
+| A pattern is a proposal | EX04, EX05, EX08 | Justify a possible continuation, substitute into a supplied general term, and count the fixed ends and repeating columns of a growing bead design. |
+| Follow the processing rule | EX06, EX05, EX09 | Find a machine output, connect a position to its term, and decide which inputs can represent a position or a square's side length. |
+
+In the bead example, three filled beads in each of x columns and two open beads at each end give 3x + 4. Equivalent answers such as 2 + 3x + 2 earn the same mark. For an open number pattern, the pupil gives a rule that fits every term and the proposed continuation. A teacher assesses the explanation and any alternative consistent rule. The area formula and its explanation also receive manual review.
+
+The square-input activity includes 3, 3/2, 0 and −2. A square with side 3/2 cm has area 9/4 cm². Number sequences indexed from 1 require positive whole positions. The lesson paper and full topic paper keep pupil working space separate from worked tables, equations and review criteria. Saved six-question papers retain their original question text and fingerprint.
+
+## Earlier six-family design
+
 > Implementation update: EX01–EX06 and EX-L1–EX-L3 are author drafts in `site` v0.7.0. The design below is historical; see `../../site/planning/release-expressions-v1.md` for implementation and verification limits.
 
 # Algebraic expressions / 代數式

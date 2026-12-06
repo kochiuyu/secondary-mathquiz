@@ -26,7 +26,13 @@ function mul(a,b){
   if(c[3].n||c[4].n)throw new InputError('Only polynomials up to degree 2 are supported.','unsupported');
   return c.slice(0,3);
 }
-export function normalize(s){return String(s).normalize('NFKC').replace(/[−–﹣]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').trim();}
+export const scriptNotation=/[¹²³\u2070-\u209F]/u;
+export function normalize(s){
+  // Convert raised digits before Unicode folding can turn 2² into 22.
+  const powers=String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/gu,digits=>'^'+digits.normalize('NFKC'));
+  if(scriptNotation.test(powers))throw new InputError('Use ^ for powers and ordinary digits for numbers.','unsupported');
+  return powers.normalize('NFKC').replace(/[−–﹣]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').trim();
+}
 export function parse(text){
   const s=normalize(text);
   if(!s)throw new InputError('Enter an answer.','empty');
@@ -73,6 +79,7 @@ export function mark(contract,input){
     let text=normalize(input);
     if(contract.type==='number'){
       text=text.replace(/^x\s*=\s*/,'');if(contract.unit==='degree')text=text.replace(/°$/,'');
+      if(contract.unit==='percent')text=text.replace(/%$/,'').trim();
       if(!scalar(text).eq(scalar(contract.answer)))return {status:'incorrect'};
       if(contract.form==='number-literal'&&!/^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)|[+-]?\d+\s*\/\s*[+-]?\d+)$/.test(text.trim()))return {status:'wrong-form'};
       if(Number.isInteger(contract.decimalPlaces)){

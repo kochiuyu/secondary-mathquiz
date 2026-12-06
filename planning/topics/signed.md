@@ -1,8 +1,40 @@
-> Implementation update: the six families and three full bilingual sessions are available as author drafts in `../../site/Secondary_MathQuiz_Prototype.html`. The brief below preserves the original design; actual models, versions and verification are documented in `../../site/planning/release-signed-v1.md`. Independent review and actual PDF output remain pending.
-
 # Directed numbers / 有向數
 
-22 November 2026 · P2.1 preparatory design · not an implemented lesson
+## S1 Unit 2 review
+
+Four bilingual lessons and nine question sets address the three Foundation objectives. Each lesson can generate a worksheet and worked key. The full topic paper contains all nine sets.
+
+| Objective | What pupils do |
+| --- | --- |
+| JS-2-1 | Use zero as a reference, compare signed values and place a point on a number line with whole-, half- or quarter-unit intervals. Select a tick by pointer or keyboard. On paper, mark the same tick with a cross. |
+| JS-2-2 | Add, subtract, multiply and divide directed numbers. Evaluate two levels of grouping with signed integers, fractions or terminating decimals. Keep exact values when replacing inner brackets. |
+| JS-2-3 | Interpret a temperature change. Trace two moves of a lift relative to ground level, finding the starting floor, final floor or overall change. Written explanations are reviewed separately from the numerical answer. |
+
+The number-line exercise and its worked key show the same scale. The pupil version leaves the point unmarked. Movement diagrams retain the tick but hide its numerical label when it would disclose the requested endpoint. The original six version-1 question types and archived worksheet specifications are retained.
+
+The 2017 supplement requires pupils to represent and compare directed numbers. The 2020 notes discuss paired opposites and zero, order on a number line, genuinely nested arithmetic, and applications in everyday settings. The suggested examples include lifts. The chosen scales and the convention of consecutive floors are stated in the tasks. Source pages are PDF page numbers.
+
+- [English curriculum supplement, pages 8–9](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/jsmc2017_e.pdf#page=8)
+- [Traditional Chinese curriculum supplement, page 8](https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/jsmc2017_tc.pdf#page=8)
+- [English explanatory notes, pages 9–10](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/EN_KS3_e.pdf#page=9)
+- [Traditional Chinese explanatory notes, pages 7–8](https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/EN_KS3_tc.pdf#page=7)
+
+The hosted workflow renders the English and Traditional Chinese pupil sheets and keys as A4 PDFs. Independent language and mathematics review, physical printing and classroom trials remain open.
+
+## Classroom trial A
+
+This suggested 15-minute trial focuses on a position relative to zero, a signed change and the total distance travelled. Its first page reuses questions 7, 6 and 9 of the full Unit 2 worksheet, in that order. Pupils mark −3/4, find a temperature change, then use two lift moves to recover a starting floor. The three questions allow five marks. Print the pupil pages single-sided and collect page 1 before giving out page 2.
+
+| Language | Pupil pages | Teacher guide and observation record |
+| --- | --- | --- |
+| English | [Positions and changes](../../site/samples/directed-trial/en-pupil.html) | [What does the sign describe?](../../site/samples/directed-trial/en-teacher.html) |
+| 繁體中文 | [位置與變化](../../site/samples/directed-trial/zh-pupil.html) | [正負號表示甚麼？](../../site/samples/directed-trial/zh-teacher.html) |
+
+In the first lift journey the starting floor and overall change both have the value +1. In the unscored second journey the lift goes up 3 floors, then down 7, finishing at floor −2. Pupils identify the starting floor (+2), signed change (−4 floors) and total travel (10 floors). The worked key accepts a labelled route or an equation. The blank form records each quantity separately, along with first attempts, prompted answers and pupils' wording.
+
+The pull-request workflow publishes four two-page PDFs as `directed-numbers-classroom-trial`. To reproduce them, set `MATHQUIZ_CHROME` to the print browser and run `node tools/proof-directed-trial.mjs <output-directory>` from `site` with Poppler on the path. The HTML sources also print offline from the checkout. Automated checks compare the three prompts with the fixed quiz variants and measure the printed positions of all nine tick labels and three anchors. Independent maths and language review, classroom observations and a physical print check can be entered on the teacher form.
+
+## Original six-family design
 
 Purpose: Describe quantities relative to a reference and calculate changes reliably.
 

@@ -1,8 +1,8 @@
-# Secondary MathQuiz — hexadecimal enrichment checkpoint v0.23.0
+# Secondary MathQuiz · Bilingual lesson library v0.45.0
 
-83 curriculum families, 42 bilingual author-draft lessons, eleven topics and six separate development fixtures. All 237 mapped objectives remain planned. LI07/LI08 and LI-L4 complete implementation of the eight-family/four-lesson Unit 14 plan as author drafts.
+The app contains 183 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 15 has four lessons. Its eight Foundation question types cover rounded readings, errors and area limits. The two optional tasks use batch measurements. Each lesson has a worksheet in both languages. The `measurement-pdfs` artifact contains eight A4 PDFs, including the pupil papers and worked keys for both routes. [Unit 15 review](../planning/topics/measurement.md)
 
-Run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#indices. The portable HTML also opens directly.
+Open `Secondary_MathQuiz_Prototype.html` directly, or run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#home. Search the lesson library in either language or choose a year. In Practice or Worksheets, select a unit or a year and the number of questions. Expand “Choose individual question types” to customise the selection.
 
 Development commands:
 
@@ -10,16 +10,26 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
+    node tools/proof-measurement.mjs <output-directory>
+    node tools/proof-inquiry.mjs <output-directory>
+    node tools/proof-organisation.mjs <output-directory>
+    node tools/proof-coordinates.mjs <output-directory>
+    node tools/proof-polygons.mjs <output-directory>
+    node tools/proof-angles.mjs <output-directory>
+    node tools/proof-equations.mjs <output-directory>
+    node tools/proof-expressions.mjs <output-directory>
+    node tools/proof-ratios.mjs <output-directory>
+    node tools/proof-percentages.mjs <output-directory>
     node tools/make-inequality-context-samples.mjs
     node tools/run-headless-qa.mjs --inequality-contexts
     node tools/run-headless-qa.mjs --print --inequality-contexts
 
 CI supplies Chrome/ChromeDriver and Chinese fonts. Configure MATHQUIZ_CHROME and MATHQUIZ_CHROMEDRIVER for local checks. Existing --inequality-solving, --inequality-concepts, --construction, --surds and foundation flags keep their separate report identities. Rebuild default/portable/QA copies together after source edits.
 
-All 154 Node tests, both bundle syntax checks, all 52 browser workflows and all 32 bilingual context worksheet HTML pages pass in CI. Six new tests independently check contextual models, exact count limits, model choices, final counts, exposure, drafts/review invalidation, backups/papers and bundle parity. See planning/release-inequality-contexts-v1.md and its raw reports/provenance.
+The earlier inequality checkpoint passed 154 Node tests, both bundle syntax checks, 52 browser workflows and 32 bilingual context worksheet HTML pages in CI. Six new tests independently check contextual models, exact count limits, model choices, final counts, exposure, drafts/review invalidation, backups/papers and bundle parity. See planning/release-inequality-contexts-v1.md and its raw reports/provenance.
 
 LI07 uses direct model-selection choices; LI08 uses the existing exact number-literal answer contract. A nonnegative whole count is not a real half-line. Written modelling/neighbor checks require manual review. Historical family versions, snapshots, backup schema 1 and paper schema 1 remain supported. All official classifications, source wording, prerequisites and coverage states are unchanged.
 
-Actual PDF/physical printing, native keyboard/zoom, spoken output and independent content/classroom review remain pending.
+The geometry and data worksheet checks print the Unit 19, Unit 20, Unit 26 and Unit 28 samples in both languages and check the A4 pages, headings and worked solutions. Physical printing, native keyboard/zoom, spoken output and independent content/classroom review remain pending.
 
 Foundation Unit 10 now includes [scientific notation and scale](planning/release-scientific-notation-v1.md): exact ordinary/scientific conversions, same-unit comparisons, retained language-independent drafts and form-aware feedback. The [binary and denary lesson](planning/release-binary-v1.md) is a separate Non-foundation route. [Hexadecimal](planning/release-hexadecimal-v1.md) is available as separate optional Enrichment. Neither is part of default Foundation practice.

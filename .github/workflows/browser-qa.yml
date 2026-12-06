@@ -16,7 +16,7 @@ concurrency:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: site
@@ -60,6 +60,192 @@ jobs:
         id: print
         continue-on-error: true
         run: node tools/run-headless-qa.mjs --print --inequality-contexts
+      - name: Install PDF inspection tools
+        timeout-minutes: 3
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 install -y --no-install-recommends poppler-utils
+      - name: Print and verify Basic computation worksheets and keys
+        run: node tools/proof-basic.mjs "$RUNNER_TEMP/basic-computation-proofs"
+      - name: Upload the four checked Unit 1 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: basic-computation-pdfs
+          path: ${{ runner.temp }}/basic-computation-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify the bilingual Unit 1 classroom trial
+        run: node tools/proof-basic-trial.mjs "$RUNNER_TEMP/basic-trial"
+      - name: Upload the pupil and teacher trial packs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: basic-computation-classroom-trial
+          path: ${{ runner.temp }}/basic-trial/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Directed Numbers worksheets and keys
+        run: node tools/proof-directed.mjs "$RUNNER_TEMP/directed-numbers-proofs"
+      - name: Upload the four checked Unit 2 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: directed-numbers-pdfs
+          path: ${{ runner.temp }}/directed-numbers-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify the bilingual Unit 2 classroom trial
+        run: node tools/proof-directed-trial.mjs "$RUNNER_TEMP/directed-trial"
+      - name: Upload the pupil and teacher Unit 2 trial packs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: directed-numbers-classroom-trial
+          path: ${{ runner.temp }}/directed-trial/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify the other thirteen S1 classroom trials
+        run: node tools/proof-s1-trials.mjs "$RUNNER_TEMP/s1-classroom-trials"
+      - name: Upload the 52 checked classroom PDFs in unit folders
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: s1-remaining-classroom-trials
+          path: ${{ runner.temp }}/s1-classroom-trials/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Index the classroom trials for all 15 units
+        run: |
+          trials="$RUNNER_TEMP/s1-classroom-trials"
+          mkdir -p "$trials/01-basic" "$trials/02-signed"
+          cp "$RUNNER_TEMP/basic-trial/"*.pdf "$trials/01-basic/"
+          cp "$RUNNER_TEMP/directed-trial/"*.pdf "$trials/02-signed/"
+          node tools/index-s1-trials.mjs "$trials"
+      - name: Upload the complete S1 classroom pack with its offline index
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: s1-complete-classroom-trials
+          path: |
+            ${{ runner.temp }}/s1-classroom-trials/index.html
+            ${{ runner.temp }}/s1-classroom-trials/*/en-pupil.pdf
+            ${{ runner.temp }}/s1-classroom-trials/*/en-teacher.pdf
+            ${{ runner.temp }}/s1-classroom-trials/*/zh-pupil.pdf
+            ${{ runner.temp }}/s1-classroom-trials/*/zh-teacher.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify the core and optional Unit 3 worksheets
+        run: node tools/proof-estimation.mjs "$RUNNER_TEMP/estimation-proofs"
+      - name: Upload the eight checked Unit 3 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: estimation-pdfs
+          path: ${{ runner.temp }}/estimation-proofs/**/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Using Percentages worksheets and keys
+        run: node tools/proof-percentages.mjs "$RUNNER_TEMP/percentages-proofs"
+      - name: Upload the four checked Unit 5 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: percentages-pdfs
+          path: ${{ runner.temp }}/percentages-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Rates, ratios and proportions worksheets and keys
+        run: node tools/proof-ratios.mjs "$RUNNER_TEMP/ratios-proofs"
+      - name: Upload the four checked Unit 6 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ratios-pdfs
+          path: ${{ runner.temp }}/ratios-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Algebraic expressions worksheets and keys
+        run: node tools/proof-expressions.mjs "$RUNNER_TEMP/expressions-proofs"
+      - name: Upload the four checked Unit 7 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: expressions-pdfs
+          path: ${{ runner.temp }}/expressions-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Linear equations worksheets and keys
+        run: node tools/proof-equations.mjs "$RUNNER_TEMP/equations-proofs"
+      - name: Upload the four checked Unit 8 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: equations-pdfs
+          path: ${{ runner.temp }}/equations-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Foundation and enrichment measurement worksheets
+        run: node tools/proof-measurement.mjs "$RUNNER_TEMP/measurement-proofs"
+      - name: Upload the eight checked Unit 15 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: measurement-pdfs
+          path: ${{ runner.temp }}/measurement-proofs/**/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Angles and parallel lines worksheets and keys
+        run: node tools/proof-angles.mjs "$RUNNER_TEMP/angles-proofs"
+      - name: Upload the four checked Unit 19 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: angles-pdfs
+          path: ${{ runner.temp }}/angles-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Polygons worksheets and keys
+        run: node tools/proof-polygons.mjs "$RUNNER_TEMP/polygons-proofs"
+      - name: Upload the four checked Unit 20 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: polygons-pdfs
+          path: ${{ runner.temp }}/polygons-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Rectangular coordinates worksheets and keys
+        run: node tools/proof-coordinates.mjs "$RUNNER_TEMP/coordinates-proofs"
+      - name: Upload the four checked Unit 26 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coordinates-pdfs
+          path: ${{ runner.temp }}/coordinates-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Organisation of data worksheets and keys
+        run: node tools/proof-organisation.mjs "$RUNNER_TEMP/organisation-proofs"
+      - name: Upload the four checked Unit 28 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: organisation-pdfs
+          path: ${{ runner.temp }}/organisation-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Presentation of data worksheets and keys
+        run: node tools/proof-presentation.mjs "$RUNNER_TEMP/presentation-proofs"
+      - name: Upload the four checked Unit 29 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: presentation-pdfs
+          path: ${{ runner.temp }}/presentation-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Measures of central tendency worksheets and keys
+        run: node tools/proof-central-tendency.mjs "$RUNNER_TEMP/central-tendency-proofs"
+      - name: Upload the four checked Unit 30 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: central-tendency-pdfs
+          path: ${{ runner.temp }}/central-tendency-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify Inquiry and investigation worksheets and keys
+        run: node tools/proof-inquiry.mjs "$RUNNER_TEMP/inquiry-proofs"
+      - name: Upload the four checked Unit 32 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: inquiry-pdfs
+          path: ${{ runner.temp }}/inquiry-proofs/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Record evidence in job log
         if: always()
         run: |

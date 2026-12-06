@@ -9,12 +9,12 @@ export const fixtureFamilies=[
  {id:'fraction',title:{en:'Exact fractions',zh:'分數的準確值'},objective:'JS-1-6',topic:'js-1',contract:'number'}
 ];
 function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
-function random(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+export function seededRandom(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 export function generateFixture(id,seed,version=FIXTURE_VERSION){
  if(![1,FIXTURE_VERSION].includes(version))throw new Error('This question version is unavailable. Keep the original prototype to reopen it.');
  if(typeof seed!=='string'||seed.length>80)throw new Error('Invalid seed.');
  const family=fixtureFamilies.find(f=>f.id===id);if(!family)throw new Error('Unknown question family.');
- const r=random(id+':'+seed),int=(a,b)=>Math.floor(r()*(b-a+1))+a;
+ const r=seededRandom(id+':'+seed),int=(a,b)=>Math.floor(r()*(b-a+1))+a;
  const q={id,seed,version,objective:family.objective,marks:2,lines:3};
  const B=(en,zh)=>({en,zh});
  if(id==='signed'){

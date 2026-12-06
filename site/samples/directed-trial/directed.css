@@ -1,0 +1,49 @@
+@import url("../basic-trial/trial.css");
+
+.problem { margin-bottom: 5mm; }
+.scale { margin: 3mm 0 1mm; }
+.ticks {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  max-width: 148mm;
+  height: 19mm;
+  margin: 1mm 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.ticks::before {
+  content: "";
+  position: absolute;
+  top: 9mm; left: 1%; right: 1%;
+  border-top: 1.1pt solid currentColor;
+}
+.ticks::after {
+  content: "";
+  position: absolute;
+  top: 8.1mm; right: 1%;
+  width: 1.8mm; height: 1.8mm;
+  border-top: 1.1pt solid; border-right: 1.1pt solid;
+  transform: rotate(45deg);
+}
+.ticks li { position: relative; text-align: center; }
+.ticks li::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 7mm; height: 4.4mm;
+  border-left: 1pt solid;
+}
+.ticks span { position: absolute; left: 0; right: 0; }
+.ticks .value { top: 0; font-weight: 650; }
+.ticks .letter { top: 12mm; }
+.scale figcaption { font-size: 10pt; }
+.journey { margin: 4mm 0 5mm; table-layout: fixed; }
+.journey th { width: 59%; font-weight: 550; }
+.journey th, .journey td { padding: 2.8mm 3mm; }
+.journey td { white-space: nowrap; }
+.record .tally th, .record .tally td { height: 7mm; }
+@media screen and (max-width: 520px) {
+  .journey th, .journey td { padding: 1.7mm; }
+  .journey td { white-space: normal; }
+}

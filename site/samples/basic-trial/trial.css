@@ -1,0 +1,71 @@
+* { box-sizing: border-box; }
+html { color: #172f38; background: #e8ebeb; }
+body {
+  margin: 0;
+  font: 11pt/1.38 "Segoe UI", "Noto Sans CJK HK", "Microsoft JhengHei", sans-serif;
+}
+:lang(zh-Hant) { line-height: 1.5; }
+.sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 7mm auto;
+  padding: 13mm 16mm 10mm;
+  background: white;
+  display: flex;
+  flex-direction: column;
+}
+.sheet > header { border-bottom: 1.6pt solid #265850; padding-bottom: 3mm; margin-bottom: 4mm; }
+.meta, footer { display: flex; justify-content: space-between; gap: 3mm; font-size: 9pt; }
+.meta { color: #265850; font-weight: 650; }
+footer { margin-top: auto; padding-top: 4mm; border-top: .6pt solid #97a5a5; }
+h1 { font-size: 22pt; line-height: 1.15; margin: 2mm 0; }
+h2 { font-size: 13pt; margin: 4mm 0 1.4mm; }
+p { margin: 1.2mm 0 2.5mm; }
+.problem { margin: 1mm 0 2.5mm; }
+.problem h2 { font-size: 11.8pt; font-weight: 550; line-height: 1.35; margin: 0 0 2mm; }
+.problem h2 b { color: #265850; margin-inline-end: 2mm; }
+table { width: 100%; border-collapse: collapse; font-size: 10.3pt; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 650; margin: 0 0 1mm; }
+th, td { border: .65pt solid #829397; padding: 1mm 2mm; }
+th { font-weight: 650; text-align: left; }
+.ladder { margin: 1.6mm 0; table-layout: fixed; }
+.ladder th, .ladder td { text-align: center; height: 7mm; }
+.ladder tr > :first-child { border-right: 1.6pt solid #354e53; width: 28%; }
+.ladder thead th, .tally th { background: #edf3f1; }
+.answer { display: flex; align-items: baseline; gap: 2mm; margin: 1mm 0 0; }
+.answer::after { content: ""; border-bottom: .6pt solid #77878a; flex: 1; height: 7mm; }
+.line { height: 7mm; border-bottom: .6pt solid #9aa9ab; }
+.exit .ladder { margin: 4mm 0 6mm; }
+.exit .ladder td, .exit .ladder th { height: 9mm; }
+.exit section { margin-bottom: 3mm; }
+.exit .line { height: 9mm; }
+.reflection { border-top: .8pt solid #647c7d; padding-top: 3mm; margin-top: 4mm; }
+.run ol { margin: 1mm 0 3mm; padding-inline-start: 6mm; }
+.run li { padding-inline-start: 1mm; margin: 1mm 0; }
+.key { border-top: .7pt solid #a0afaf; padding-top: 1.5mm; margin: 1.8mm 0; }
+.key h2 { font-size: 11.5pt; margin: 0 0 1mm; }
+.tally { margin: 2mm 0; table-layout: fixed; }
+.tally th, .tally td { height: 7.5mm; padding: 1mm 1.8mm; }
+.tally thead th { font-size: 9.5pt; text-align: center; }
+.tally tr > :first-child { width: 39%; text-align: left; }
+.record .fields { margin-bottom: 2.5mm; }
+.record h2 { margin-top: 2.5mm; }
+.record .answer::after { height: 6mm; }
+.review { margin: 2mm 0; }
+.review td { height: 8mm; }
+.review th:first-child { width: 30%; }
+.review th:last-child { width: 35%; }
+.small { font-size: 9.7pt; }
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: white; }
+  .sheet { margin: 0; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+  .problem, .key, table { break-inside: avoid; }
+}
+@media screen and (max-width: 800px) {
+  .sheet { width: 100%; min-height: auto; margin: 0 auto 10px; padding: 16px; }
+  .meta { flex-wrap: wrap; }
+  .tally thead th { overflow-wrap: anywhere; }
+  footer { margin-top: 5mm; }
+}

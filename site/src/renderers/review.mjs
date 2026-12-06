@@ -16,10 +16,14 @@ export function markingGuide(item,lang='en'){
  const {question:q,marks:m}=item,zh=lang==='zh';
  if(!Number.isInteger(m)||m<1||m>20)throw Error('Marks must be an integer from 1 to 20.');
  const marks=n=>`${n} ${n===1?'mark':'marks'}`;
- const guidance=reasonGuidance(q,lang);
+ let guidance=reasonGuidance(q,lang);
+ if(q.diagram?.type==='inquiry'&&m===5){
+  const criteria=zh?'以下五項各佔 1 分：可驗證的問題或猜想、合適方法、已核對的證據、有理據並交代適用範圍的結論，以及讓同學能跟進的記錄。':'Award one mark each for a testable question or conjecture, a suitable method, checked evidence, a justified conclusion with its limits, and a record another pupil can follow. ';
+  guidance=criteria+guidance;
+ }
  if(q.contract.type==='manual')return (zh?`全題 ${m} 分需人工評閱。`:m===1?'The single mark requires manual review. ':`All ${marks(m)} require manual review. `)+guidance;
  if(q.manualReason||guidance){
-  const answer=q.contract.type==='linear-inequality'?(zh?'實數不等式':'Real inequality'):zh?(q.options?'選項':'數值'):(q.options?'Selection':'Final value');
+  const answer=q.contract.type==='linked-ratio'?(zh?'最簡整數比':'Simplest ratio'):q.contract.type==='median-candidates'?(zh?'所有可行的時間':'All possible waits'):q.contract.type==='mean-counterexample'?(zh?'反例數據':'Counterexample records'):q.contract.type==='mode-list'?(zh?'所有眾數':'All modes'):q.contract.type==='class-plan'?(zh?'組距及各組頻數':'Class width and row frequencies'):q.contract.type==='frequency-table'?(zh?'各行頻數':'Row frequencies'):q.contract.type==='ordered-pair'?(zh?'序偶':'Ordered pair'):q.contract.type==='linear-inequality'?(zh?'實數不等式':'Real inequality'):zh?(q.options?'選項':'數值'):(q.options?'Selection':'Final value');
   if(m===1)return zh?`${answer}：1 分。書面理由仍需人工評閱；本題未另設理由分。${guidance}`:`${answer}: 1 mark. The written reason still requires manual review; no separate reason mark is allocated. ${guidance}`;
   return zh?`${answer}：${Math.ceil(m/2)} 分；理由：${Math.floor(m/2)} 分（人工評閱）。${guidance}`:`${answer}: ${marks(Math.ceil(m/2))}; reason: ${marks(Math.floor(m/2))} (manual review). ${guidance}`;
  }

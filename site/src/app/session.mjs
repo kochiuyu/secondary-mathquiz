@@ -1,5 +1,6 @@
-import {generate,makeItems} from '../math/registry.mjs';
+import {generate,makeItems,maxQuestionCount} from '../math/registry.mjs';
 import {markAnswer} from '../math/marking.mjs';
+import {scriptNotation} from '../math/exact.mjs';
 import {questionSnapshotMatches} from '../papers/paper.mjs';
 const sessionSeed=s=>typeof s==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,59}$/.test(s);
 export function createSession(ids,seed,mode='practice',count=6){
@@ -45,21 +46,27 @@ export function answer(session,index,input,lang='en'){
  }
  return result;
 }
+// Older backups may have counted raised or lowered digits as ordinary digits.
+// Recheck the original entry when displaying it and keep the saved attempt intact.
+export function checkedAttempt(question,attempt,lang='en'){
+  if(!attempt||!scriptNotation.test(attempt.input))return attempt;
+  return {...attempt,...markAnswer(question.contract,attempt.input,lang)};
+}
 export function evidenceSummary(session){
  const result={correct:0,attempted:0,independentCorrect:0,assisted:0,manualPending:0,selfReviewed:0,automaticTotal:session.items.filter(q=>q.contract.type!=='manual').length,manualSubmitted:0};
  session.responses.forEach((r,i)=>{
-  const attempts=r.attempts||[],last=attempts.at(-1);if(last)result.attempted++;
+   const attempts=r.attempts||[],question=session.items[i],last=checkedAttempt(question,attempts.at(-1));if(last)result.attempted++;
   if(last?.status==='correct')result.correct++;
   if(last?.status==='manual')result.manualSubmitted++;
   if(r.hint||r.solution)result.assisted++;
   // Count only the first submitted, unrevealed answer as independent evidence.
-  if(session.mode==='check'&&!r.priorExposure&&attempts[0]?.status==='correct'&&!attempts[0].assisted)result.independentCorrect++;
+   if(session.mode==='check'&&!r.priorExposure&&checkedAttempt(question,attempts[0])?.status==='correct'&&!attempts[0].assisted)result.independentCorrect++;
   if((session.items[i].manualReason||session.items[i].contract.type==='manual')&&last){if(r.manualReview==='self'&&r.reason.trim()&&r.input===last.input)result.selfReviewed++;else result.manualPending++;}
  });return result;
 }
 export function validateSession(s){
  if(!s||s.schema!==1||!sessionSeed(s.seed)||s.id!=='session-'+s.seed||!['practice','check','learn'].includes(s.mode))throw new Error('Unsupported session.');
- if(!Array.isArray(s.items)||!s.items.length||s.items.length>12||!Array.isArray(s.responses)||s.responses.length!==s.items.length)throw new Error('Invalid session size.');
+ if(!Array.isArray(s.items)||!s.items.length||s.items.length>maxQuestionCount||!Array.isArray(s.responses)||s.responses.length!==s.items.length)throw new Error('Invalid session size.');
  if(!Number.isInteger(s.index)||s.index<0||s.index>=s.items.length)throw new Error('Invalid saved question.');
  if(s.workedExample){const q=s.workedExample;if(s.mode!=='learn'||q.id!==s.items[0].id||q.seed!==s.seed+':worked-example'||!questionSnapshotMatches(q))throw new Error('The worked-example snapshot does not match its declared version.');}
  for(let i=0;i<s.items.length;i++){

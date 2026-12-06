@@ -1,3 +1,33 @@
+import {linkedRatioTerms,planKeyValues} from '../math/ratio-applications.mjs';
+
+export function ratioWorkTable(q,lang,worked=false){
+ const zh=lang==='zh',m=q.model;
+ let caption,headings,rows,plan='';
+ if(q.diagram.type==='ratio-link'){
+  caption=zh?'統一 B 的份數':'Match the two B terms';
+  headings=[zh?'比較':'Comparison','A','B','C'];
+  rows=[['A:B',m.left[0],m.left[1],'—'],['B:C','—',m.right[0],m.right[1]],
+   ['A:B:C',...(worked?linkedRatioTerms(m):['','',''])]];
+ }else{
+  caption=zh?'公園平面圖的長度':'Lengths on the park plan';
+  headings=[zh?'線段或小徑':'Feature',zh?'圖上（厘米）':'Plan (cm)',zh?'實際（米）':'Ground (m)'];
+  const values=planKeyValues(m);
+  rows=[[zh?'參考線':'Reference line',m.referenceCm,m.referenceMetres],
+   [zh?'小徑':'Path',worked||m.mode==='ground'?values.plan:'',worked||m.mode==='plan'?values.ground:'']];
+  const planCm=m.mode==='ground'?m.given:m.given*m.referenceCm/m.referenceMetres;
+  const pixelsPerCm=145/Math.max(m.referenceCm,planCm);
+  const referenceWidth=m.referenceCm*pixelsPerCm,pathLength=planCm*pixelsPerCm;
+  const left=105-referenceWidth/2,right=105+referenceWidth/2;
+  // Four equal legs. The diagonals use a 3:4:5 triangle, so the whole path
+  // and the reference line keep their labelled length ratio at every zoom.
+  const pathStart=310-.45*pathLength;
+  const pathPoints=[[0,0],[.2,-.15],[.45,-.15],[.65,0],[.9,0]]
+   .map(([x,y])=>(pathStart+x*pathLength).toFixed(3)+','+(58+y*pathLength).toFixed(3)).join(' ');
+  plan=`<svg class="rp-plan" viewBox="0 0 420 80" role="img" aria-label="${zh?'公園示意圖，長度見下表。':'Schematic park plan. The table gives the labelled lengths.'}"><rect x="1" y="1" width="418" height="78" rx="5" fill="#f2f7f5" stroke="#9cb6ac"/><g fill="none" stroke="#235b55" stroke-width="3"><line data-rp-reference x1="${left}" x2="${right}" y1="51" y2="51"/><path d="M${left} 46v10M${right} 46v10"/><polyline data-rp-path points="${pathPoints}"/></g><g fill="#183a38" font-size="14" text-anchor="middle"><text x="105" y="23">${zh?'參考線':'Reference line'}</text><text x="310" y="23">${zh?'小徑':'Path'}</text></g></svg>`;
+ }
+ return plan+`<table class="rp-worktable" data-rp-table="${worked?'worked':'pupil'}"><caption>${caption}</caption><thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([label,...cells])=>`<tr><th scope="row">${label}</th>${cells.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
 export function ratioDiagram(d,lang='en'){
  const z=lang==='zh';
  if(d.kind==='parts'){

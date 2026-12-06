@@ -1,0 +1,89 @@
+{
+  "unit": 5,
+  "slug": "percentages",
+  "topic": {
+    "en": "Using percentages",
+    "zh": "百分法"
+  },
+  "title": {
+    "en": "Which amount is 100%?",
+    "zh": "哪個數量代表 100%？"
+  },
+  "source": {
+    "family": "PC05",
+    "seed": "percentages-review-1222:4",
+    "answer": "396"
+  },
+  "sourceKey": {
+    "en": "10% of 400 is 40. The second change is 10% of 440, or 44. The final value is 440 − 44 = 396.",
+    "zh": "400 的 10% 是 40。第二次改變以 440 為基準，440 的 10% 是 44，最終值為 440 − 44 = 396。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "How much lower is the final value than 400? Express that fall as a percentage of the original 400.",
+      "zh": "最終值比 400 少多少？以起初的 400 為基準，求跌幅的百分比。"
+    },
+    "key": {
+      "en": "The fall is 4. Dividing 4 by the original 400 gives 1%.",
+      "zh": "少了 4。以原值 400 作分母，4 ÷ 400 × 100% = 1%。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Can a discount be undone?",
+      "zh": "如何回復折扣前的價格？"
+    },
+    "context": {
+      "en": "A school bag originally costs HK$240. A shop reduces its price by 25%. Later it wants the original price back.",
+      "zh": "書包原價 240 港元。商店減價 25%，其後想把售價回復至原價。"
+    },
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Find the reduced price. A shopkeeper suggests raising this price by 25%. What price would that give?",
+          "zh": "求減價後的售價。店主建議在這個售價上加 25%，結果是多少？"
+        },
+        "key": {
+          "en": "The reduced price is 240 × 0.75 = HK$180. Raising HK$180 by 25% adds HK$45 and gives HK$225.",
+          "zh": "減價後售價為 240 × 0.75 = 180 港元。再加 180 的 25%，即 45 港元，得 225 港元。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "What percentage increase on the reduced price would restore HK$240 exactly? Give a fraction of a percent or a recurring decimal if needed. Show the base you used.",
+          "zh": "若要回復至 240 港元，應以減價後的售價為基準加價百分之幾？如有需要，以分數或循環小數表示。列出所用的基準量。"
+        },
+        "key": {
+          "en": "The gap is HK$60. Relative to HK$180 this is 60/180 = 1/3, so the increase is 33⅓%. Check: 180 + 60 = 240.",
+          "zh": "差額是 60 港元。以 180 港元為基準，60/180 = 1/3，故須加價 33⅓%。核對：180 + 60 = 240。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "When you say ‘25%’, 25% of which price?",
+    "zh": "你說的 25% 是哪個售價的 25%？"
+  },
+  "criteria": [
+    {
+      "en": "Identifies the base of the second change",
+      "zh": "指出第二次改變的基準量"
+    },
+    {
+      "en": "Finds the final value after both changes",
+      "zh": "算出兩次改變後的最終值"
+    },
+    {
+      "en": "Measures the fall against the original value",
+      "zh": "以原值計算跌幅"
+    },
+    {
+      "en": "Calculates both proposed prices",
+      "zh": "算出減價及建議加價後的售價"
+    },
+    {
+      "en": "Uses the reduced price to find the restoring rate",
+      "zh": "以減價後的售價求回復原價所需的加幅"
+    }
+  ]
+}

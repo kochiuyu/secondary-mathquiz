@@ -3,15 +3,25 @@ import {validatePaper} from '../papers/paper.mjs';
 
 // A confirmation applies only to the fully validated copy and learner that were reviewed.
 export function progressImportReview(){
- let pending=null;
+ let pending=null,generation=0;
+ function cancel(){pending=null;generation++;}
+ function review(data,profileId){
+  cancel();
+  const candidate=validateBackup(structuredClone(data));
+  if(candidate.paper)validatePaper(candidate.paper);
+  pending={profileId,profile:candidate};
+  return {sessions:candidate.sessions.length};
+ }
  return {
-  cancel(){pending=null;},
-  review(data,profileId){
-   pending=null;
-   const candidate=validateBackup(structuredClone(data));
-   if(candidate.paper)validatePaper(candidate.paper);
-   pending={profileId,profile:candidate};
-   return {sessions:candidate.sessions.length};
+  cancel,review,
+  async reviewFile(file,profileId){
+   cancel();
+   const ticket=generation;
+   let text;
+   try{text=await file.text();}
+   catch(error){if(ticket!==generation)return null;throw error;}
+   if(ticket!==generation)return null;
+   return review(JSON.parse(text),profileId);
   },
   apply(current){
    const reviewed=pending;pending=null;

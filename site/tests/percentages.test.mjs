@@ -15,7 +15,7 @@ const nr=([a,b])=>[-a,b],rate=r=>[BigInt(100+r),100n];
 function equalsR(actual,[n,d]){const [a,b]=rr(actual);assert.equal(a*d,n*b);}
 test('eight percentage families: 2,400 independently checked deterministic exact models and domain boundaries',()=>{
  const seen={rates:new Set(),retail:new Set(),successive:new Set(),interest:new Set(),tax:new Set(),unequal:false};
- for(const f of percentageFamilies)for(let i=0;i<300;i++){
+ for(const f of percentageFamilies.filter(f=>f.id<='PC08'))for(let i=0;i<300;i++){
   const q=generatePercentage(f.id,'oracle-'+i),m=q.model;assert.deepEqual(q,generatePercentage(f.id,'oracle-'+i));assert.equal(q.objective,f.objective);assert.equal(mark(q.contract,q.answer).status,'correct');assert.ok(q.manualReason);
   for(const lang of ['en','zh']){assert.ok(q.prompt[lang].length>30);assert.ok(q.hint[lang].length>20);assert.ok(q.solution[lang].length>20);assert.ok(q.reasonRubric[lang].length>20);}
   let expected;
@@ -40,20 +40,20 @@ test('percentage feedback distinguishes wrong bases, inverse rates, component we
  assert.equal(percentageFeedback({id:'PC03',model:{next:'160',rate:-20},answer:'200'},'200'),null);
 });
 test('four bilingual lessons retain generated and fixed exposures; bounded tax exhaustion stays practice',()=>{
- assert.equal(percentageLessons.length,4);assert.match(percentageHub('en'),/eight families/);
+ assert.equal(percentageLessons.length,4);assert.match(percentageHub('en'),/eleven question sets/);
  for(const l of percentageLessons){const exposed=recordedPercentageExamples(['lesson:'+l.id+':v1']);for(const q of percentageLessonExamples(l))assert.ok(exposed.some(x=>x.exposureKey===q.exposureKey));for(const lang of ['en','zh']){const html=percentageLessonView(l.id,lang);assert.match(html,/percentages-lesson-check/);assert.ok(l.sections.length>=3);assert.ok(l.takeaway[lang].length>20);}}
  const all=percentageLessons.map(l=>'lesson:'+l.id+':v1'),exposed=recordedPercentageExamples(all);
  assert.ok(exposed.some(q=>q.id==='PC05'&&q.exposureKey.includes('"r1":20,"r2":-20')));
- const session=avoidExposedExamples(createSession(percentageFamilies.map(f=>f.id),'pc-fresh','check',8),[],exposed);
+ const session=avoidExposedExamples(createSession(percentageFamilies.map(f=>f.id),'pc-fresh','check',11),[],exposed);
  for(const q of session.items)assert.ok(!exposed.some(x=>x.exposureKey===q.exposureKey));
  const bank=[];for(let i=0;i<300;i++)bank.push(generatePercentage('PC08','tax-exhaust-'+i));
  const exhausted=avoidExposedExamples(createSession(['PC08'],'pc-exhaust','check',1),[],bank);assert.ok(exhausted.responses[0].priorExposure);
 });
 test('percentage scores do not certify written reasons; edited answers clear self review',()=>{
- const s=createSession(percentageFamilies.map(f=>f.id),'pc-score','check',8);
- for(let i=0;i<8;i++){const q=s.items[i];answer(s,i,q.answer);setReason(s,i,'My reference and method');assert.equal(s.responses[i].manualReview,null);s.responses[i].solution=true;selfReviewReason(s,i);assert.equal(s.responses[i].manualReview,'self');setAnswerDraft(s,i,'edited');assert.equal(s.responses[i].manualReview,null);}
- const summary=evidenceSummary(s);assert.equal(summary.automaticTotal,8);assert.equal(summary.correct,8);assert.equal(summary.manualPending,8);
+ const s=createSession(percentageFamilies.map(f=>f.id),'pc-score','check',11);
+ for(let i=0;i<11;i++){const q=s.items[i];answer(s,i,q.answer);setReason(s,i,'My reference and method');assert.equal(s.responses[i].manualReview,null);s.responses[i].solution=true;selfReviewReason(s,i);assert.equal(s.responses[i].manualReview,'self');setAnswerDraft(s,i,'edited');assert.equal(s.responses[i].manualReview,null);}
+ const summary=evidenceSummary(s);assert.equal(summary.automaticTotal,11);assert.equal(summary.correct,11);assert.equal(summary.manualPending,11);
 });
 test('percentage bilingual paper snapshots retain every given, separate keys and non-answer diagrams',async()=>{
- for(const lang of ['en','zh']){const p=createPaper(percentageFamilies.map(f=>f.id),'percentage-paper',8,lang);assert.deepEqual(validatePaper(p),p);const hash=await identity(p),student=renderPaper(p,hash),key=renderPaper(p,hash,true);assert.equal((student.match(/class="paper-question"/g)||[]).length,8);assert.ok(!student.includes('class="solution"'));assert.equal((key.match(/class="solution"/g)||[]).length,8);assert.ok(!key.includes('[object Object]'));assert.ok(key.includes(lang==='en'?'manual review':'人工'));for(const item of p.items){const d=diagram(item.question,lang);assert.ok(!d.includes('class="solution"'));if(item.question.id==='PC05')assert.ok(d.includes('New base')||d.includes('新基準'));}}
+ for(const lang of ['en','zh']){const p=createPaper(percentageFamilies.map(f=>f.id),'percentage-paper',11,lang);assert.deepEqual(validatePaper(p),p);const hash=await identity(p),student=renderPaper(p,hash),key=renderPaper(p,hash,true);assert.equal((student.match(/class="paper-question"/g)||[]).length,11);assert.ok(!student.includes('class="solution"'));assert.equal((key.match(/class="solution"/g)||[]).length,11);assert.ok(!key.includes('[object Object]'));assert.ok(key.includes(lang==='en'?'manual review':'人工'));for(const item of p.items){const d=diagram(item.question,lang);assert.ok(!d.includes('class="solution"'));if(item.question.id==='PC05')assert.ok(d.includes('New base')||d.includes('新基準'));}}
 });

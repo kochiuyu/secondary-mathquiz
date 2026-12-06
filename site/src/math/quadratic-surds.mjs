@@ -1,6 +1,6 @@
 // Opt-in exact quadratic surds. No decimal tolerance and no learner-code execution.
 // Connected through the opt-in shared marker; historical exact contracts remain separate.
-import {Q,InputError} from './exact.mjs';
+import {Q,InputError,scriptNotation} from './exact.mjs';
 
 export const SURD_CONTRACT_VERSION=1;
 const surdLimits=Object.freeze({characters:160,tokens:80,depth:12,terms:8,radicand:1000000,rootComponent:10000});
@@ -109,6 +109,7 @@ function surdLiteral(text){
 }
 function surdParseTree(input){
  const raw=String(input);if(raw.length>surdLimits.characters)surdFail('size');
+ if(scriptNotation.test(raw))surdFail('syntaxScope');
  const text=raw.normalize('NFKC').replace(/[−–﹣]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/√/g,'sqrt').trim();
  if(!text)surdFail('empty','empty');
  if(text.length>surdLimits.characters)surdFail('size');

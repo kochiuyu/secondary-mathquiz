@@ -1,6 +1,16 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=f2814134eeb7';
-import {identity} from '../src/papers/paper.mjs';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=d6566e6d1634';
+import {createPaper,identity} from '../src/papers/paper.mjs';
+import {angleFamilies} from '../src/math/angles.mjs';
+import {angleUnitTitle} from '../src/lessons/angles.mjs';
+import {inquiryLessons,inquiryUnitTitle} from '../src/lessons/inquiry.mjs';
+import {measurementFoundationTitle,measurementLessons} from '../src/lessons/measurement.mjs';
+import {centralLessons,centralUnitTitle} from '../src/lessons/central-tendency.mjs';
+import {presentationLessons,presentationUnitTitle} from '../src/lessons/presentation.mjs';
+import {organisationLessons, organisationUnitTitle} from '../src/lessons/organisation.mjs';
+import {coordinateLessons, coordinateUnitTitle} from '../src/lessons/coordinates.mjs';
+import {polygonLessons, polygonPaperTitles} from '../src/lessons/polygons.mjs';
+import {printableDocument} from '../src/papers/render.mjs';
 
 const frame=document.querySelector('#application'),results=document.querySelector('#results'),manual=document.querySelector('#manual');
 let run='',prefix='',sourceHash='',busy=false,automatic=automaticChecks.map(([id])=>({id,status:'pending',notes:''}));
@@ -10,11 +20,36 @@ const assert=(ok,message)=>{if(!ok)throw new Error(message);};
 function appDocument(){try{return frame.contentDocument;}catch{throw new Blocked('The application frame is not accessible from this origin. Serve the extracted folder with the included server.');}}
 async function waitFor(predicate,message,timeout=7000){
  const end=performance.now()+timeout;
- while(performance.now()<end){const value=predicate();if(value)return value;await new Promise(resolve=>setTimeout(resolve,40));}
+ while(true){
+  const value=predicate();if(value)return value;
+  if(performance.now()>=end)break;
+  await new Promise(resolve=>setTimeout(resolve,40));
+ }
  throw new Error('Timed out: '+message);
 }
+function waitForAppNavigation(navigate,message,selector='.workspace',retryType='navigate'){
+ let previous=appDocument();
+ navigate();
+ // A cold bundled page can take longer than a same-document UI update.
+ // Require the new document so a previous successful run cannot satisfy this wait.
+ return waitFor(()=>{
+  const current=appDocument();
+  if(!current||current===previous||current.readyState!=='complete')return false;
+  const rendered=current.querySelector(selector);
+  if(rendered)return rendered;
+  // A stopped iframe load can report 'complete' before parsing finishes or the
+  // app module runs. Retry that specific navigation once, on a new browser task.
+  const navigation=current.defaultView.performance.getEntriesByType('navigation')[0];
+  if(retryType&&current.URL!=='about:blank'&&navigation?.type===retryType&&navigation.domComplete>0&&navigation.domInteractive===0){
+   retryType=null;previous=current;setTimeout(navigate,0);
+  }
+  return false;
+ },message,45000);
+}
 async function reloadApplication(){
- await new Promise((resolve,reject)=>{const done=()=>{clearTimeout(timer);resolve();},timer=setTimeout(()=>{frame.removeEventListener('load',done);reject(new Error('Timed out waiting for the application reload.'));},7000);frame.addEventListener('load',done,{once:true});frame.contentWindow.location.reload();});
+ // Give an immediately preceding route or language change its own browser task.
+ await new Promise(resolve=>setTimeout(resolve,0));
+ return waitForAppNavigation(()=>frame.contentWindow.location.reload(),'application reload','.workspace','reload');
 }
 function el(selector){const element=appDocument()?.querySelector(selector);assert(element,'Missing application control: '+selector);return element;}
 function click(selector){const element=el(selector);assert(!element.disabled,'Disabled application control: '+selector);element.click();}
@@ -70,8 +105,27 @@ document.querySelector('#run').addEventListener('click',async()=>{
   // Manual observations belong to the current run, never carry a pass into a rerun.
   for(const [id] of manualChecks){document.querySelector('#status-'+id).value='pending';document.querySelector('#notes-'+id).value='';}
   try{sourceHash=(await (await fetch('build.json',{cache:'no-store'})).json()).sourceHash||'';}catch{sourceHash='';}
-  frame.src=new URL('app.html?run='+run,location.href).href;
-  const loaded=await step('A01',async()=>{await waitFor(()=>appDocument()?.querySelector('.home-hero'),'application overview');assert(appDocument().documentElement.lang==='en','Expected English on a fresh run.');assert(appDocument().querySelectorAll('nav [aria-current="page"]').length===1,'Expected exactly one current navigation item.');return 'Application overview rendered in the isolated test frame.';});
+  const loaded=await step('A01',async()=>{
+   await waitForAppNavigation(()=>{frame.src=new URL('app.html?run='+run,location.href).href;},'lesson library','.home-hero');
+   const doc=appDocument();
+   assert(doc.documentElement.lang==='en','Expected English on a fresh run.');
+   assert(doc.querySelectorAll('nav [aria-current="page"]').length===1,'Expected one current navigation item.');
+   assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,'The lesson library overflows the viewport.');
+   change('#study-year','S1');
+   assert(doc.querySelectorAll('.study-topic').length===15,'Expected all 15 S1 topics.');
+   input('#study-query','第１５單元');
+   assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#measurement','Unit number did not find the exact topic.');
+   click('[data-action="language"]');
+   assert(el('#study-year').value==='S1'&&el('.study-topic').textContent.includes('量度'),'Switching language lost the year or search.');
+   input('#study-query','Where is zero?');
+   assert(el('.study-lesson-links a').hash==='#lesson/SN-L1','Cross-language search did not find the individual lesson.');
+   input('#study-query','zzzz');
+   assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
+   click('[data-action="clear-lessons"]');
+   assert(doc.querySelectorAll('.study-topic').length===18&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   click('[data-action="language"]');
+   return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
+  });
   if(!loaded)return;
   await step('A02',async()=>{await go('catalogue','#catalogue-search');assert(el('#catalogue-count').textContent.includes('52'),'Expected all 52 mapped topics.');input('#catalogue-search','JS8.1');assert(el('#catalogue-grid').querySelectorAll('.topic-card').length===1,'Official-reference search did not isolate one topic.');click('[data-action="clear-filters"]');assert(!new URL(frame.contentWindow.location.href).searchParams.has('q'),'Cleared search remains in the URL.');assert(el('#catalogue-grid').querySelectorAll('.topic-card').length===52,'Clear filters did not restore the topics.');});
   await step('A03',async()=>{
@@ -83,7 +137,25 @@ document.querySelector('#run').addEventListener('click',async()=>{
   await step('A04',async()=>{await startSession(['angle']);const q=latestSession().items[0];checkAnswer(q.answer,'Adjacent angles on a straight line total 180 degrees.');click('[data-action="solution"]');click('[data-action="self-review"]');assert(latestSession().responses[0].manualReview==='self','Self-review was not retained.');input('#reason-input','Revised reason');assert(latestSession().responses[0].manualReview===null,'Edited reason retained its review.');assert(el('#reason-review-status').textContent.includes('needs review'),'Review feedback did not update immediately.');});
   await step('A05',async()=>{const original=currentProfile(),count=original.sessions.length;await go('progress','#profile-form');el('#profile-form [name="name"]').value='Acceptance learner';el('#profile-form').requestSubmit();await waitFor(()=>appDocument()?.querySelector('#profile-select')?.value!==original.id,'second learner');assert(currentProfile().sessions.length===0,'New learner inherited another learner’s sessions.');change('#profile-select',original.id);await waitFor(()=>appDocument()?.querySelector('.home-hero'),'original learner overview');assert(currentProfile().id===original.id&&currentProfile().sessions.length===count,'Original learner work was not restored.');});
   await step('A06',async()=>{
-   await go('paper','#paper-setup');const form=el('#paper-setup');form.querySelectorAll('[name="family"]').forEach(x=>x.checked=['signed','expression','equation','angle','choice','fraction'].includes(x.value));form.querySelector('[name="count"]').value='6';form.requestSubmit();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'paper preview');const first=currentProfile().paper.items[0].question.id;click('[data-action="paper-down"][data-index="0"]');assert(currentProfile().paper.items[0].question.id!==first,'Question order did not change.');input('#paper-title','Acceptance paper');const saved=currentProfile().paper,hash=await identity(saved);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'matching edited paper ID');
+   await go('paper','#paper-setup');
+   change('[data-picker="scope"]','S1');
+   const s1Topics=new Set([...el('#paper-setup').querySelectorAll('[name="family"]:checked')].map(box=>box.closest('label').dataset.familyTopic));
+   assert(s1Topics.size===15&&!s1Topics.has('js-4'),'S1 mixed practice did not use the 15 S1 topics.');
+   change('[data-picker="scope"]','js-15');
+   assert(!el('.type-picker').open,'Individual question types should start collapsed.');
+   assert(el('[data-action="build-paper"]').getBoundingClientRect().top<frame.contentWindow.innerHeight,'Worksheet action starts below the fold.');
+   assert([...el('#paper-setup').querySelectorAll('[name="family"]:checked')].every(box=>box.closest('label').dataset.familyTopic==='js-15'),'Another topic remained selected.');
+   el('.type-picker').open=true;
+   click('[data-action="picker-none"]');
+   assert(el('[data-action="build-paper"]').disabled,'Empty selection allowed worksheet creation.');
+   click('[data-action="picker-suggested"]');
+   const selectedCount=el('#paper-setup').querySelectorAll(':checked[name="family"]').length;
+   assert(selectedCount>0&&!el('[data-action="build-paper"]').disabled,'Suggested questions were not restored.');
+   click('[data-action="language"]');
+   assert(el('.type-picker').open&&el('[data-picker="scope"]').value==='js-15'&&el('#paper-setup').querySelectorAll(':checked[name="family"]').length===selectedCount,'Language change lost the question selection.');
+   click('[data-action="language"]');
+   change('[data-picker="scope"]','all');
+   const form=el('#paper-setup');form.querySelectorAll('[name="family"]').forEach(x=>x.checked=['signed','expression','equation','angle','choice','fraction'].includes(x.value));form.querySelector('[name="count"]').value='6';form.requestSubmit();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'paper preview');const first=currentProfile().paper.items[0].question.id;click('[data-action="paper-down"][data-index="0"]');assert(currentProfile().paper.items[0].question.id!==first,'Question order did not change.');input('#paper-title','Acceptance paper');const saved=currentProfile().paper,hash=await identity(saved);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'matching edited paper ID');
    input('#paper-import',JSON.stringify(saved));click('[data-action="import-paper"]');await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'reopened paper ID');assert(await identity(currentProfile().paper)===hash,'Reopening changed the saved paper.');return 'Order, edited preview identity and specification reopen checked; PDF output remains manual.';
   });
   await step('A07',async()=>{
@@ -134,7 +206,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    for(const language of ['en','zh-Hant']){
     if(appDocument().documentElement.lang!==language)click('[data-action="language"]');
     for(let i=0;i<3;i++){
-     await go('lesson/EX-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'expression lesson title');assert(appDocument().querySelectorAll('.lesson-model').length===(i===0?3:2),'Expression model count mismatch.');
+     await go('lesson/EX-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'expression lesson title');assert(appDocument().querySelectorAll('.lesson-model').length===(i===0?4:3),'Expression model count mismatch.');
      frame.width='390';await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(resolve)));const doc=appDocument();assert(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)-doc.documentElement.clientWidth<=2,'Expression lesson overflow '+language+' '+i);
     }
    }
@@ -158,7 +230,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
   await step('A15',async()=>{
    await go('expressions','[data-action="expressions-paper"]');click('[data-action="expressions-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'expression paper');assert(currentProfile().paper.items.every(i=>i.question.id.startsWith('EX')),'Wrong families in expression paper.');
    change('#paper-lang','zh');const spec=currentProfile().paper,hash=await identity(spec);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Chinese expression paper ID');click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('.solution'),'expression key');assert(el('#paper-pages').textContent.includes('人工評閱'),'Manual rubric missing.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Untranslated choice object printed.');assert(appDocument().querySelector('msub'),'Sequence subscript not rendered.');
-   return 'Six expression snapshots, translated choices, sequence subscript and Chinese manual rubrics rendered; actual PDF remains a separate observation.';
+   return 'Expression paper, translated choices, sequence subscript and Chinese manual rubrics rendered; actual PDF remains a separate observation.';
   });
 
   await step('A16',async()=>{
@@ -166,17 +238,17 @@ document.querySelector('#run').addEventListener('click',async()=>{
    for(const language of ['en','zh-Hant']){
     if(appDocument().documentElement.lang!==language)click('[data-action="language"]');
     for(let i=0;i<3;i++){
-     await go('lesson/EQ-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'equation lesson title '+language+' '+i);assert(el('h1').textContent===names[language][i],'Equation lesson title mismatch.');assert(appDocument().querySelectorAll('.lesson-model').length===2,'Expected two equation models.');
+     await go('lesson/EQ-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'equation lesson title '+language+' '+i);assert(el('h1').textContent===names[language][i],'Equation lesson title mismatch.');assert(appDocument().querySelectorAll('.lesson-model').length===[2,3,4][i],'Unexpected equation lesson model count.');
      frame.width='390';await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(resolve)));const doc=appDocument();assert(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)-doc.documentElement.clientWidth<=2,'Equation lesson horizontal overflow.');
     }
    }
-   assert(['EQ-L1','EQ-L2','EQ-L3'].every(id=>currentProfile().studied.includes('lesson:'+id+':v1')),'Equation study exposure missing.');
-   click('[data-action="language"]');frame.width='1120';return 'Three equation lessons, two models each, English/Traditional Chinese titles and 390px reflow checked; study exposure retained.';
+   assert(['EQ-L1','EQ-L2','EQ-L3'].every(id=>currentProfile().studied.includes('lesson:'+id+':v2')),'Equation study exposure missing.');
+   click('[data-action="language"]');frame.width='1120';return 'Three equation lessons, all nine models, English/Traditional Chinese titles and 390px reflow checked; study exposure retained.';
   });
   await step('A17',async()=>{
    const ids=['EQ01','EQ02','EQ03','EQ04','EQ05','EQ06'];await startSession(ids,'check',6);
    for(let i=0;i<6;i++){
-    const q=latestSession().items[i];assert(q.id===ids[i]&&q.version===1,'Wrong equation identity/version.');
+    const q=latestSession().items[i];assert(q.id===ids[i]&&q.version===(q.id==='EQ04'?2:1),'Wrong equation identity/version.');
     if(i===1){input('#answer-input','-3/2');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'equation numeric draft reload');assert(el('#answer-input').value==='-3/2','Equation draft lost.');click('[data-action="language"]');}
     const reason='Substitute in the original, preserve equality and interpret the given units.';
     if(q.options){el('input[name="answer"][value="'+q.answer+'"]').click();if(q.manualReason)input('#reason-input',reason);el('#answer-form').requestSubmit();}else checkAnswer(q.answer,q.manualReason?reason:'');
@@ -188,7 +260,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
   });
   await step('A18',async()=>{
    await go('equations','[data-action="equations-paper"]');click('[data-action="equations-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'equations paper');assert(currentProfile().paper.items.every(i=>i.question.id.startsWith('EQ')),'Non-equation family in paper.');
-   change('#paper-lang','zh');const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Chinese equation paper identity');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('.solution'),'equation key');assert(el('#paper-pages').textContent.includes('人工評閱'),'Equation reasoning rubric missing.');assert(appDocument().querySelector('.equation-panels'),'Equation panels absent.');assert(appDocument().querySelector('.expression-table'),'Context cost table absent.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Untranslated equation choice object.');return 'Six retained equation snapshots, Chinese paper/key hash, substitution panels, fee tables and separate reasoning rubrics rendered; actual PDF remains pending.';
+   change('#paper-lang','zh');const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Chinese equation paper identity');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('.solution'),'equation key');assert(el('#paper-pages').textContent.includes('人工評閱'),'Equation reasoning rubric missing.');assert(appDocument().querySelector('.equation-panels'),'Equation panels absent.');assert(appDocument().querySelector('.expression-table'),'Context cost table absent.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Untranslated equation choice object.');return 'Nine equation snapshots, Chinese paper/key hash, substitution panels, fee tables and separate reasoning rubrics rendered; actual PDF remains pending.';
   });
 
   await step('A19',async()=>{
@@ -196,14 +268,16 @@ document.querySelector('#run').addEventListener('click',async()=>{
    for(const language of ['en','zh-Hant']){
     if(appDocument().documentElement.lang!==language)click('[data-action="language"]');
     for(let i=0;i<3;i++){
-     await go('lesson/GE-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'angle lesson title');assert(appDocument().querySelectorAll('.lesson-model').length===2,'Expected two geometry models.');assert(appDocument().querySelectorAll('.angle-geometry').length===2,'Geometry models missing.');frame.width='390';await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(resolve)));const doc=appDocument();assert(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)-doc.documentElement.clientWidth<=2,'Geometry lesson horizontal overflow.');
+     await go('lesson/GE-L'+(i+1),'.lesson-roadmap');await waitFor(()=>appDocument()?.querySelector('h1')?.textContent===names[language][i],'angle lesson title');assert(appDocument().querySelectorAll('.lesson-model').length===3,'Expected three geometry models.');assert(appDocument().querySelectorAll('.lesson-model > .angle-figure').length===3,'Geometry models missing.');frame.width='390';await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(resolve)));const doc=appDocument();assert(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)-doc.documentElement.clientWidth<=2,'Geometry lesson horizontal overflow.');
     }
    }
-   assert(['GE-L1','GE-L2','GE-L3'].every(id=>currentProfile().studied.includes('lesson:'+id+':v1')),'Geometry study exposure missing.');click('[data-action="language"]');frame.width='1120';return 'Three bilingual angle lessons, two geometry models each and 390px page reflow checked; content/diagram judgement remains manual.';
+   assert(['GE-L1','GE-L2','GE-L3'].every(id=>currentProfile().studied.includes('lesson:'+id+':v2')),'Geometry study exposure missing.');click('[data-action="language"]');frame.width='1120';return 'Three bilingual angle lessons, three geometry models each and 390px page reflow checked; content/diagram judgement remains manual.';
   });
   await step('A20',async()=>{
-   const ids=['GE01','GE02','GE03','GE04','GE05','GE06'];await startSession(ids,'check',6);
-   for(let i=0;i<6;i++){
+   const ids=['GE01','GE02','GE03','GE04','GE05','GE06','GE07','GE08','GE09'];
+   await go('angles','[data-action="angles-check"]');click('[data-action="angles-check"]');
+   await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.map(q=>q.id).join()===ids.join(),'complete geometry check');
+   for(let i=0;i<ids.length;i++){
     const q=latestSession().items[i];assert(q.id===ids[i]&&q.version===1,'Geometry identity/version mismatch.');const reason='I cite the given relation and justify each equality or deduction.';
     if(q.options){el('input[name="answer"][value="'+q.answer+'"]').click();if(q.manualReason)input('#reason-input',reason);el('#answer-form').requestSubmit();}else checkAnswer(q.answer,q.manualReason?reason:'');
     assert(latestSession().responses[i].attempts.at(-1)?.status===(q.id==='GE06'?'manual':'correct'),'Proof received an automatic grade or geometry answer failed.');
@@ -213,10 +287,10 @@ document.querySelector('#run').addEventListener('click',async()=>{
     }
     click('[data-action="next"]');
    }
-   assert(el('.result-grid .metric strong').textContent==='5 / 5','Proof entered automatic score denominator.');assert(el('#main').textContent.includes('excluded from the automatic-score denominator'),'Manual proof score notice missing.');return 'Six geometry families, 5/5 automatic answer score, wholly manual proof, redraw exposure, bilingual proof draft/reload and review invalidation checked.';
+   assert(el('.result-grid .metric strong').textContent==='8 / 8','Proof entered automatic score denominator.');assert(el('#main').textContent.includes('excluded from the automatic-score denominator'),'Manual proof score notice missing.');return 'Nine geometry families, 8/8 automatic answer score, wholly manual proof, redraw exposure, bilingual proof draft/reload and review invalidation checked.';
   });
   await step('A21',async()=>{
-   await go('angles','[data-action="angles-paper"]');click('[data-action="angles-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'geometry paper');assert(currentProfile().paper.items.every(i=>i.question.id.startsWith('GE')),'Non-geometry family in paper.');change('#paper-lang','zh');const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Chinese geometry paper identity');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('.solution'),'geometry key');assert(appDocument().querySelectorAll('.angle-geometry').length===6,'Expected six paper diagrams.');assert(el('#paper-pages').textContent.includes('人工評閱'),'Proof review rubric missing.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Untranslated geometry choice.');assert(currentProfile().paper.items.at(-1).question.contract.type==='manual','Proof contract changed.');return 'Six versioned geometry snapshots, Chinese paper/key hash, diagrams and manually reviewed proof rubric rendered; actual PDF remains separate.';
+   await go('angles','[data-action="angles-paper"]');click('[data-action="angles-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'geometry paper');assert(currentProfile().paper.items.every(i=>i.question.id.startsWith('GE')),'Non-geometry family in paper.');change('#paper-lang','zh');const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Chinese geometry paper identity');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');await waitFor(()=>appDocument()?.querySelector('.solution'),'geometry key');assert(appDocument().querySelectorAll('.angle-geometry').length===9,'Expected nine paper diagrams.');assert(el('#paper-pages').textContent.includes('人工評閱'),'Proof review rubric missing.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Untranslated geometry choice.');assert(currentProfile().paper.items.find(i=>i.question.id==='GE06').question.contract.type==='manual','Proof contract changed.');return 'Nine versioned geometry snapshots, Chinese paper/key hash, diagrams and manually reviewed proof rubric rendered; actual PDF remains separate.';
   });
   await step('A22',async()=>{
    await startSession(['SN01'],'check',4);input('#answer-input','-17');
@@ -228,8 +302,17 @@ document.querySelector('#run').addEventListener('click',async()=>{
     assert(el('#answer-input').value==='-17'&&JSON.stringify(currentProfile())===before,'Skip link changed the answer draft.');
     assert(appDocument().activeElement===el('#main'),'Skip link did not focus the main content.');
    }
-   frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile viewport');
-   click('[data-action="menu"]');assert(el('.main-column').inert,'Background remains keyboard-active while the menu is open.');
+   // A synchronous width read can precede the browser's resize event. Let the
+   // mobile layout be reported before simulating a user who opens its menu.
+   const viewport=frame.contentWindow;
+   if(viewport.innerWidth!==390){
+    let reachedMobile=false;
+    const onResize=()=>{if(viewport.innerWidth===390)reachedMobile=true;};
+    viewport.addEventListener('resize',onResize);
+    try{frame.width='390';await waitFor(()=>reachedMobile,'mobile resize event');}
+    finally{viewport.removeEventListener('resize',onResize);}
+   }
+   click('.mobile-menu');assert(el('.main-column').inert,'Background remains keyboard-active while the menu is open.');
    assert(el('.sidebar').getAttribute('aria-modal')==='true','Menu lacks modal semantics.');
    const controls=[...appDocument().querySelectorAll('.sidebar a[href], .sidebar button')].filter(x=>x.getClientRects().length&&!x.disabled);
    const first=controls[0],last=controls.at(-1),key=(value,shift=false)=>appDocument().activeElement.dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown',{key:value,shiftKey:shift,bubbles:true,cancelable:true}));
@@ -237,14 +320,14 @@ document.querySelector('#run').addEventListener('click',async()=>{
    key('Tab');assert(appDocument().activeElement===first,'Forward Tab escaped the menu.');
    key('Escape');assert(!el('.main-column').inert&&!el('.sidebar').classList.contains('open'),'Escape did not restore the background.');
    assert(appDocument().activeElement===el('.mobile-menu'),'Escape did not return focus to the menu button.');
-   click('[data-action="menu"]');frame.width='1120';await waitFor(()=>!el('.main-column').inert,'desktop resize releases the menu');
+   click('.mobile-menu');frame.width='1120';await waitFor(()=>viewport.innerWidth===1120&&!el('.main-column').inert,'desktop resize releases the menu');
    return 'English/Chinese skip links preserved the route, answer form and draft; mobile focus boundaries, background isolation, Escape and desktop resize passed. Synthetic key events check handlers; native keyboard and spoken output remain separate.';
   });
   await step('A23',async()=>{
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
    await go('lesson/EX-L1','.lesson-model');
-   const rectangle=el('.lesson-model:last-child h3').textContent.includes('rectangle');
-   const lessonText=el('.lesson-model:last-child details').textContent;
+   const rectangle=el('[data-expression-family="EX03"] h3').textContent.includes('rectangle');
+   const lessonText=el('[data-expression-family="EX03"] details').textContent;
    assert(lessonText.includes('Manual review of the whole response'),'Lesson review criteria missing.');
    const halfFactor=text=>/bh\s*\/\s*2/.test(text);
    assert(halfFactor(lessonText)===!rectangle,'Lesson review criteria do not match the area shape.');
@@ -290,38 +373,38 @@ document.querySelector('#run').addEventListener('click',async()=>{
   await step('A25',async()=>{
    for(const language of ['en','zh']){
     if(appDocument().documentElement.lang!==(language==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
-    await go('basic','[data-action="basic-check"]');assert(el('.lesson-grid').children.length===3,'Missing basic lessons.');
+    await go('basic','[data-action="basic-check"]');assert(el('.lesson-grid').children.length===4,'Missing basic lessons.');
     frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'basic mobile viewport');
-    for(const id of ['BC-L1','BC-L2','BC-L3']){
-     await go('lesson/'+id,'[data-action="basic-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('.lesson-roadmap [aria-current="step"]')?.getAttribute('href')==='#lesson/'+id,'current basic lesson '+id);assert(el('.lesson-roadmap').querySelectorAll('a').length===3,'Missing basic roadmap.');assert(el('.lesson-explanation').textContent.length>60,'Brief basic explanation.');assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Basic lesson overflows at 390px.');
+    for(const id of ['BC-L1','BC-L2','BC-L4','BC-L3']){
+     await go('lesson/'+id,'[data-action="basic-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('.lesson-roadmap [aria-current="step"]')?.getAttribute('href')==='#lesson/'+id,'current basic lesson '+id);assert(el('.lesson-roadmap').querySelectorAll('a').length===4,'Missing basic roadmap.');assert(el('.lesson-explanation').textContent.length>60,'Brief basic explanation.');assert(appDocument().documentElement.scrollWidth<=frame.contentWindow.innerWidth+1,'Basic lesson overflows at 390px.');
      assert(currentProfile().studied.includes('lesson:'+id+':v1'),'Basic study exposure not retained.');
     }
    }
-   frame.width='1120';return 'Three lessons in both languages, study exposure, roadmap and 390px reflow passed.';
+   frame.width='1120';return 'Four lessons in both languages, study exposure, roadmap and 390px reflow passed.';
   });
   await step('A26',async()=>{
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
-   await go('basic','[data-action="basic-check"]');click('[data-action="basic-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eight-family basic check');
-   const s=latestSession();assert(s.items.length===8&&new Set(s.items.map(q=>q.id)).size===8,'Not all eight families present.');
+   await go('basic','[data-action="basic-check"]');click('[data-action="basic-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eleven-family basic check');
+   const s=latestSession();assert(s.items.length===11&&new Set(s.items.map(q=>q.id)).size===11,'Not all eleven families present.');
    click('input[name="answer"][value="yes"]');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('input[name="answer"][value="yes"]'),'basic draft reload');assert(el('input[name="answer"][value="yes"]').checked&&latestSession().responses[0].input==='yes'&&latestSession().id===s.id,'Basic draft changed on reload.');click('[data-action="language"]');
-   for(let i=0;i<8;i++){
+   for(let i=0;i<11;i++){
     const q=latestSession().items[i];checkAnswer(q.answer,q.manualReason?'Method and exponent choice need review.':'');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Basic answer not accepted.');
     if(q.manualReason){assert(latestSession().responses[i].manualReview===null,'Reason automatically verified.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Edited method');assert(latestSession().responses[i].manualReview===null,'Reason edit retained review.');}
     click('[data-action="next"]');
    }
-   assert(el('.result-grid').textContent.includes('8 / 8'),'Basic automatic denominator wrong.');return 'All eight families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
+   assert(el('.result-grid').textContent.includes('11 / 11'),'Basic automatic denominator wrong.');return 'All eleven families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
   });
   await step('A27',async()=>{
    await go('basic','[data-action="basic-paper"]');click('[data-action="basic-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'basic paper');
-   assert(currentProfile().paper.items.length===8,'Basic paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
+   assert(currentProfile().paper.items.length===11,'Basic paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
    await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'basic paper reopen');assert(JSON.stringify(currentProfile().paper)===snapshot,'Basic paper snapshots changed on reload.');
    if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
    for(const language of ['en','zh']){
     change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'basic paper identity');
-    assert(el('#paper-pages').querySelectorAll('.paper-question').length===8,'Basic question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===8,'Basic key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('msup').length>=1,'Power exponent not rendered as a superscript.');
+    assert(el('#paper-pages').querySelectorAll('.paper-question').length===11,'Basic question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===11,'Basic key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('msup').length>=1,'Power exponent not rendered as a superscript.');
     const reason=el('#paper-pages .paper-question .solution').textContent;assert(reason.includes(language==='en'?'manual review':'人工'),'Basic reason lost manual status.');
    }
-   return 'Eight snapshots survived reload; language-sensitive identities, MathML powers, choice labels and manual criteria passed.';
+   return 'Eleven snapshots survived reload; language-sensitive identities, MathML powers, choice labels and manual criteria passed.';
   });
   await step('A28',async()=>{
    for(const language of ['en','zh']){
@@ -337,27 +420,27 @@ document.querySelector('#run').addEventListener('click',async()=>{
   });
   await step('A29',async()=>{
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
-   await go('percentages','[data-action="percentages-check"]');click('[data-action="percentages-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eight-family percentages check');
-   const s=latestSession();assert(s.items.length===8&&new Set(s.items.map(q=>q.id)).size===8,'Not all eight families present.');
+   await go('percentages','[data-action="percentages-check"]');click('[data-action="percentages-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eleven-family percentages check');
+   const s=latestSession();assert(s.items.length===11&&new Set(s.items.map(q=>q.id)).size===11,'Not all eleven families present.');
    input('#answer-input','-50/3');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'percentages draft reload');assert(el('#answer-input').value==='-50/3'&&latestSession().responses[0].input==='-50/3'&&latestSession().id===s.id,'Percentage draft changed on reload.');click('[data-action="language"]');
-   for(let i=0;i<8;i++){
+   for(let i=0;i<11;i++){
     const q=latestSession().items[i];checkAnswer(q.answer,q.manualReason?'Base quantity and interpretation need review.':'');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Percentage answer not accepted.');
     if(q.manualReason){assert(latestSession().responses[i].manualReview===null,'Reason automatically verified.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Edited method');assert(latestSession().responses[i].manualReview===null,'Reason edit retained review.');}
     click('[data-action="next"]');
    }
-   assert(el('.result-grid').textContent.includes('8 / 8'),'Percentage automatic denominator wrong.');return 'All eight families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
+   assert(el('.result-grid').textContent.includes('11 / 11'),'Percentage automatic denominator wrong.');return 'All eleven families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
   });
   await step('A30',async()=>{
    await go('percentages','[data-action="percentages-paper"]');click('[data-action="percentages-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'percentages paper');
-   assert(currentProfile().paper.items.length===8,'Percentage paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
+   assert(currentProfile().paper.items.length===11,'Percentage paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
    await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'percentages paper reopen');assert(JSON.stringify(currentProfile().paper)===snapshot,'Percentage paper snapshots changed on reload.');
    if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
    for(const language of ['en','zh']){
     change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'percentages paper identity');
-    assert(el('#paper-pages').querySelectorAll('.paper-question').length===8,'Percentage question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===8,'Percentage key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('.percentage-model').length>=1,'Percentage reference diagrams missing.');
+    assert(el('#paper-pages').querySelectorAll('.paper-question').length===11,'Percentage question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===11,'Percentage key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('.percentage-model').length>=1,'Percentage reference diagrams missing.');
     const reason=el('#paper-pages .paper-question .solution').textContent;assert(reason.includes(language==='en'?'manual review':'人工'),'Percentage reason lost manual status.');
    }
-   return 'Eight snapshots survived reload; language-sensitive identities, MathML reference diagrams, values and manual criteria passed.';
+   return 'Eleven snapshots survived reload; language-sensitive identities, MathML reference diagrams, values and manual criteria passed.';
   });
   await step('A31',async()=>{
    for(const language of ['en','zh']){
@@ -373,27 +456,27 @@ document.querySelector('#run').addEventListener('click',async()=>{
   });
   await step('A32',async()=>{
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
-   await go('ratios','[data-action="ratios-check"]');click('[data-action="ratios-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eight-family ratios check');
-   const s=latestSession();assert(s.responses[6].priorExposure===true,'Studied ratio rule was relabelled fresh.');assert(s.items.length===8&&new Set(s.items.map(q=>q.id)).size===8,'Not all eight families present.');
+   await go('ratios','[data-action="ratios-check"]');click('[data-action="ratios-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'eleven-family ratios check');
+   const s=latestSession();assert(s.responses[6].priorExposure===true,'Studied ratio rule was relabelled fresh.');assert(s.items.length===11&&new Set(s.items.map(q=>q.id)).size===11,'Not all eleven families present.');
    click('input[name="answer"][value="simplest"]');click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('input[name="answer"][value="simplest"]'),'ratios draft reload');assert(el('input[name="answer"][value="simplest"]').checked&&latestSession().responses[0].input==='simplest'&&latestSession().id===s.id,'Rate/ratio draft changed on reload.');click('[data-action="language"]');
-   for(let i=0;i<8;i++){
+   for(let i=0;i<11;i++){
     const q=latestSession().items[i];checkAnswer(q.answer,q.manualReason?'Base quantity and interpretation need review.':'');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rate/ratio answer not accepted.');
     if(q.manualReason){assert(latestSession().responses[i].manualReview===null,'Reason automatically verified.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Edited method');assert(latestSession().responses[i].manualReview===null,'Reason edit retained review.');}
     click('[data-action="next"]');
    }
-   assert(el('.result-grid').textContent.includes('8 / 8'),'Rate/ratio automatic denominator wrong.');return 'All eight families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
+   assert(el('.result-grid').textContent.includes('11 / 11'),'Rate/ratio automatic denominator wrong.');return 'All eleven families answered, bilingual draft reloaded, reasoning remained separate and edits invalidated review.';
   });
   await step('A33',async()=>{
    await go('ratios','[data-action="ratios-paper"]');click('[data-action="ratios-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'ratios paper');
-   assert(currentProfile().paper.items.length===8,'Rate/ratio paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
+   assert(currentProfile().paper.items.length===11,'Rate/ratio paper omitted a family.');const snapshot=JSON.stringify(currentProfile().paper);
    await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'ratios paper reopen');assert(JSON.stringify(currentProfile().paper)===snapshot,'Rate/ratio paper snapshots changed on reload.');
    if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
    for(const language of ['en','zh']){
     change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'ratios paper identity');
-    assert(el('#paper-pages').querySelectorAll('.paper-question').length===8,'Rate/ratio question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===8,'Rate/ratio key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('.ratio-model').length>=1,'Rate/ratio reference diagrams missing.');
+    assert(el('#paper-pages').querySelectorAll('.paper-question').length===11,'Rate/ratio question numbering changed.');assert(el('#paper-pages').querySelectorAll('.solution').length===11,'Rate/ratio key incomplete.');assert(!el('#paper-pages').textContent.includes('[object Object]'),'Choice labels not translated.');assert(el('#paper-pages').querySelectorAll('.ratio-model').length>=1,'Rate/ratio reference diagrams missing.');
     const reason=el('#paper-pages .paper-question .solution').textContent;assert(reason.includes(language==='en'?'manual review':'人工'),'Rate/ratio reason lost manual status.');
    }
-   return 'Eight snapshots survived reload; language-sensitive identities, MathML reference diagrams, values and manual criteria passed.';
+   return 'Eleven snapshots survived reload; language-sensitive identities, MathML reference diagrams, values and manual criteria passed.';
   });
   await step('A34',async()=>{
    for(const language of ['en','zh']){
@@ -410,26 +493,26 @@ document.querySelector('#run').addEventListener('click',async()=>{
 
   await step('A35',async()=>{
    if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
-   await go('estimation','[data-action="estimation-check"]');click('[data-action="estimation-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'seven core estimation questions');
-   const core=latestSession();assert(core.items.length===7&&core.items.every(q=>q.id!=='AP08'),'Optional enrichment forced into core check.');
+   await go('estimation','[data-action="estimation-check"]');click('[data-action="estimation-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'nine core estimation questions');
+   const core=latestSession();assert(core.items.length===9&&core.items.every(q=>q.id!=='AP08'),'Optional enrichment forced into core check.');
    assert(core.responses[0].priorExposure,'Studied report type became fresh after number renaming.');
    checkAnswer(core.items[0].answer,'The report type determines exactness.');click('[data-action="next"]');
    const q=latestSession().items[1],draft=q.answer;input('#answer-input',draft);click('[data-action="language"]');await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'rounding draft reload');assert(el('#answer-input').value===draft&&latestSession().id===core.id,'Precision zeros lost in draft reload.');click('[data-action="language"]');
    const extraZero=draft.includes('.')?draft+'0':draft+'.0';checkAnswer(extraZero,'Report precision');assert(latestSession().responses[1].attempts.at(-1).status==='wrong-form','Extra decimal place was accepted.');assert(el('.feedback').textContent.includes('precision'),'Precision feedback missing.');
-   for(let i=1;i<7;i++){const item=latestSession().items[i];checkAnswer(item.answer,'Rounding direction, purpose and units');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Core estimate rejected.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Edited interpretation');assert(latestSession().responses[i].manualReview===null,'Edited explanation stayed reviewed.');click('[data-action="next"]');}
-   assert(el('.result-grid').textContent.includes('7 / 7'),'Core score denominator wrong.');
+   for(let i=1;i<9;i++){const item=latestSession().items[i];checkAnswer(item.answer,'Rounding direction, purpose and units');assert(latestSession().responses[i].attempts.at(-1).status==='correct','Core estimate rejected.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','Edited interpretation');assert(latestSession().responses[i].manualReview===null,'Edited explanation stayed reviewed.');click('[data-action="next"]');}
+   assert(el('.result-grid').textContent.includes('9 / 9'),'Core score denominator wrong.');
    await go('lesson/AP-L4','[data-action="estimation-lesson-check"]');click('[data-action="estimation-lesson-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form'),'manual optional investigation');assert(latestSession().items.length===1&&latestSession().items[0].contract.type==='manual','Optional task is not one manual investigation.');
    checkAnswer('I choose a justified planning estimate.','State purpose, assumptions, alternative range and limitations.');assert(latestSession().responses[0].attempts.at(-1).status==='manual','Open strategy automatically judged.');click('[data-action="solution"]');click('[data-action="self-review"]');input('#reason-input','A revised limitation');assert(latestSession().responses[0].manualReview===null,'Edited investigation stayed reviewed.');click('[data-action="next"]');
    assert(el('.result-grid').textContent.includes('excluded')||el('#main').textContent.includes('excluded from'),'Manual-score exclusion missing.');
-   return 'Seven core answers, precision-specific wrong form, trailing-zero draft reload, edited reasons and wholly manual optional investigation passed.';
+   return 'Nine core answers, precision-specific wrong form, trailing-zero draft reload, edited reasons and wholly manual optional investigation passed.';
   });
   await step('A36',async()=>{
-   await go('estimation','[data-action="estimation-paper"]');click('[data-action="estimation-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'core estimation paper');assert(currentProfile().paper.items.length===7&&currentProfile().paper.items.every(i=>i.question.id!=='AP08'),'Optional task forced into core paper.');
+   await go('estimation','[data-action="estimation-paper"]');click('[data-action="estimation-paper"]');await waitFor(()=>appDocument()?.querySelector('.paper-page'),'core estimation paper');assert(currentProfile().paper.items.length===9&&currentProfile().paper.items.every(i=>i.question.id!=='AP08'),'Optional task forced into core paper.');
    const snapshot=JSON.stringify(currentProfile().paper);await reloadApplication();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'estimation paper reload');assert(JSON.stringify(currentProfile().paper)===snapshot,'Rounding snapshots changed on reload.');
    const mixed=structuredClone(currentProfile().paper);mixed.title='Core and optional estimation review';mixed.items.push({question:latestSession().items[0],marks:4,lines:6});
-   input('#paper-import',JSON.stringify(mixed));click('[data-action="import-paper"]');await waitFor(()=>currentProfile().paper.items.length===8,'explicit optional paper import');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
-   for(const language of ['en','zh']){change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'estimation bilingual identity');assert(el('#paper-pages').querySelectorAll('.solution').length===8,'Estimation key incomplete.');assert(el('#paper-pages').textContent.includes(language==='en'?'All 4 marks require manual review':'全題 4 分需人工評閱'),'Optional key lost wholly manual marking.');assert(el('#paper-pages').querySelector('.estimation-model'),'Rounding model missing.');}
-   return 'Seven-question core paper survived reload; optional investigation added explicitly; both languages kept all eight keys and wholly manual marking.';
+   input('#paper-import',JSON.stringify(mixed));click('[data-action="import-paper"]');await waitFor(()=>currentProfile().paper.items.length===10,'explicit optional paper import');if(!appDocument().querySelector('.solution'))click('[data-action="toggle-key"]');
+   for(const language of ['en','zh']){change('#paper-lang',language);const hash=await identity(currentProfile().paper);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'estimation bilingual identity');assert(el('#paper-pages').querySelectorAll('.solution').length===10,'Estimation key incomplete.');assert(el('#paper-pages').textContent.includes(language==='en'?'All 4 marks require manual review':'全題 4 分需人工評閱'),'Optional key lost wholly manual marking.');assert(el('#paper-pages').querySelector('.estimation-model'),'Rounding model missing.');}
+   return 'Nine-question core paper survived reload; optional investigation added explicitly; both languages kept all ten keys and wholly manual marking.';
   });
 
   await step('A37',async()=>{
@@ -787,6 +870,1563 @@ document.querySelector('#run').addEventListener('click',async()=>{
     assert([...el('#paper-pages').querySelectorAll('.paper-footer')].every(e=>e.textContent.includes(hash.slice(0,12))),'Hex paper and key do not match.');
    }
    return 'Six explicitly chosen questions in both directions, matching bilingual student and key fingerprints.';
+  });
+  await step('A61', async () => {
+   await go('year/S1', '#catalogue-grid [href="#topic/js-20"]');
+   click('#catalogue-grid [href="#topic/js-20"]');
+   await waitFor(() => appDocument()?.querySelector('#main a[href="#polygons"]'), 'S1 polygon lessons');
+   click('#main a[href="#polygons"]');
+   await waitFor(() => appDocument()?.querySelector('#main a[href="#lesson/PG-L1"]'), 'polygon topic hub');
+   frame.width = '390';
+   await waitFor(() => frame.contentWindow.innerWidth === 390, 'mobile polygon viewport');
+   for (const lang of ['en','zh']) {
+    if (appDocument().documentElement.lang !== (lang === 'en' ? 'en' : 'zh-Hant')) click('[data-action="language"]');
+    for (let i = 1; i <= 6; i++) {
+     const id = 'PG-L' + i;
+     await go('lesson/' + id, `[data-action="polygons-check"][data-lesson="${id}"]`);
+     const heading = el('h1').textContent;
+     assert(lang === 'zh' ? /[\u3400-\u9fff]/u.test(heading) : /[a-z]/i.test(heading), 'Untranslated lesson ' + id);
+     assert(el('.lesson-roadmap [aria-current="step"]').getAttribute('href') === '#lesson/' + id, 'Wrong lesson in roadmap');
+     for (const details of el('#main').querySelectorAll('details')) details.open = true;
+     assert(appDocument().documentElement.scrollWidth <= 391, 'Polygon lesson overflows at 390px: ' + id);
+     assert(el('#main').querySelectorAll('figure svg:not([aria-label])').length === 0, 'Unlabelled figure');
+    }
+   }
+   frame.width = '1120';
+   click('[data-action="polygons-check"][data-lesson="PG-L6"]');
+   await waitFor(() => appDocument()?.querySelector('#answer-input'), 'pentagon activity');
+   assert(latestSession().items.length === 1 && latestSession().items[0].id === 'PG09', 'Wrong enrichment activity');
+   input('#answer-input', 'See my compass drawing.');
+   input('#reason-input', 'I transferred the chord around the circle.');
+   await reloadApplication();
+   assert(el('#answer-input').value === 'See my compass drawing.', 'Construction draft lost after reload');
+   el('#answer-form').requestSubmit();
+   assert(latestSession().responses[0].attempts.at(-1).status === 'manual', 'Automatic credit for drawing');
+   await go('topic/js-20', '[data-action="start-topic"][data-topic="js-20"]');
+   click('[data-action="start-topic"]');
+   await waitFor(() => appDocument()?.querySelector('#answer-form'), 'polygon Foundation practice');
+   assert(latestSession().items.map(q => q.id).join() === 'PG01,PG02,PG03,PG04,PG10,PG11,PG12', 'An extension entered Foundation practice');
+   const classify = latestSession().items[0];
+   checkAnswer(classify.answer, 'I compared both the sides and angles.');
+   click('[data-action="next"]');
+   const sum = latestSession().items[1];
+   checkAnswer(String(sum.model.n - 2), '');
+   assert(el('.feedback').textContent.includes('三角形數目'), 'Triangle count was mistaken for an angle sum');
+   checkAnswer(sum.answer, 'Each triangle contributes 180 degrees.');
+   assert(latestSession().responses[1].attempts.at(-1).status === 'correct', 'Polygon angle answer was rejected');
+   return 'Six bilingual lessons at 390px, S1 entry, Foundation angle feedback and a saved manual construction.';
+  });
+  await step('A62', async () => {
+   await go('paper', '#paper-setup');
+   const boxes = [...el('#paper-setup').querySelectorAll('[name="family"]')];
+   for (const box of boxes.filter(b => b.value.startsWith('PG'))) {
+    assert(box.checked === ['PG01','PG02','PG03','PG04','PG10','PG11','PG12'].includes(box.value), 'Incorrect paper default for ' + box.value);
+   }
+   for (const box of boxes) box.checked = box.value.startsWith('PG');
+   change('#paper-setup [name="count"]', '12');
+   el('#paper-setup').requestSubmit();
+   await waitFor(() => currentProfile().paper?.items.length === 12 && !!appDocument().querySelector('#paper-lang'), 'twelve polygon families on paper');
+   let measured = 0;
+   for (const lang of ['en','zh']) {
+    change('#paper-lang', lang);
+    const spec = currentProfile().paper, digest = await identity(spec);
+    await waitFor(() => appDocument()?.querySelector('#paper-id')?.textContent === digest.slice(0,12), 'polygon paper identity');
+    for (const key of [false,true]) {
+     if (!!appDocument().querySelector('#paper-pages .solution') !== key) click('[data-action="toggle-key"]');
+     await waitFor(() => {
+      const pages = appDocument()?.querySelector('#paper-pages');
+      return pages?.querySelectorAll('.paper-question').length === 12 && pages.querySelectorAll('.solution').length === (key ? 12 : 0);
+     }, 'polygon preview mode');
+     assert(el('#paper-pages').querySelectorAll('.polygon-drawing-space').length === (key ? 0 : 4), 'Polygon drawing spaces');
+     const pageFrame = document.createElement('iframe');
+     pageFrame.style.cssText = 'position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     pageFrame.srcdoc = printableDocument(spec, digest, key);
+     try {
+      document.body.append(pageFrame);
+      await waitFor(() => pageFrame.contentDocument?.querySelector('.paper-footer'), 'polygon printable document');
+      const doc = pageFrame.contentDocument;
+      await doc.fonts.ready;
+      assert(doc.querySelectorAll('.paper-question').length === 12, 'Missing printed question');
+      if (!key) {
+       const spaces = [...doc.querySelectorAll('.polygon-drawing-space')];
+       assert(spaces.length === 4 && spaces.every(box => Math.abs(box.getBoundingClientRect().height * 25.4 / 96 - 72) < 0.5), 'Polygon construction space must be 72 mm high');
+      }
+      for (const svg of doc.querySelectorAll('.polygon-figure svg')) {
+       for (const letter of svg.querySelectorAll('text')) {
+        const box = letter.getBBox(), view = svg.viewBox.baseVal;
+        assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height, 'Clipped polygon label ' + letter.textContent);
+        for (const edge of svg.querySelectorAll('path,polygon,circle')) {
+         const length = edge.getTotalLength();
+         for (let d = 0; d <= length; d += 1) {
+          const p = edge.getPointAtLength(d);
+          assert(!(p.x > box.x + 0.7 && p.x < box.x + box.width - 0.7 && p.y > box.y + 1 && p.y < box.y + box.height - 1), 'Construction crosses polygon label ' + letter.textContent);
+         }
+        }
+       }
+      }
+      for (const page of doc.querySelectorAll('.paper-page')) {
+       const rect = page.getBoundingClientRect(), footer = page.querySelector('.paper-footer');
+       assert(Math.abs(rect.height - 297 * 96 / 25.4) < 2 && Math.abs(rect.width - 210 * 96 / 25.4) < 2, 'Polygon page grew outside A4');
+       assert(page.scrollWidth <= page.clientWidth + 1 && footer.textContent.includes(digest.slice(0,12)), 'Overflow or wrong worksheet key');
+       for (const question of page.querySelectorAll('.paper-question')) assert(footer.getBoundingClientRect().top - question.getBoundingClientRect().bottom >= 3, 'Polygon question touches the footer');
+       measured++;
+      }
+     } finally { pageFrame.remove(); }
+    }
+   }
+   return 'All twelve families with matching student and key documents in both languages. ' + measured + ' A4 HTML pages measured.';
+  });
+  await step('A63', async () => {
+   await go('year/S3','#catalogue-grid [href="#topic/js-26"]');
+   const unitCard='#catalogue-grid [href="#topic/js-26"]';
+   await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value==='S3' && /Planned|規劃中/.test(el(unitCard+' .pill').textContent),'later coordinate objectives marked as planned');
+   assert(el(unitCard+' .topic-bottom').textContent.includes('6'),'S3 coordinate objective count');
+   await go('year/S1','#catalogue-grid [href="#topic/js-26"]');
+   await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value==='S1' && /Pilot draft|試點初稿/.test(el(unitCard+' .pill').textContent),'S1 coordinate practice available');
+   assert(el(unitCard+' .topic-bottom').textContent.includes('4'),'S1 coordinate objective count');
+   click(unitCard);
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#coordinates"]'),'S1 coordinate lessons');
+   click('#main a[href="#coordinates"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#lesson/RC-L1"]'),'coordinate topic hub');
+   frame.width='390';
+   await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile coordinate viewport');
+   for(const lang of ['en','zh']){
+    if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+    for(let i=1;i<=6;i++){
+     const id='RC-L'+i;
+     await go('lesson/'+id,`[data-action="coordinates-check"][data-lesson="${id}"]`);
+     assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong coordinate lesson');
+     assert(lang==='zh'?/[\u3400-\u9fff]/u.test(el('h1').textContent):/[a-z]/i.test(el('h1').textContent),'Untranslated coordinate title');
+     for(const d of el('#main').querySelectorAll('details'))d.open=true;
+     assert(el('#main').querySelectorAll('svg.coordinate-plane[aria-label]').length>=2,'Missing coordinate diagrams');
+     assert(appDocument().documentElement.scrollWidth<=391,'Coordinate lesson overflows at 390px: '+id);
+    }
+   }
+   await go('coordinates','[data-action="coordinates-check"]:not([data-lesson])');
+   click('[data-action="coordinates-check"]');
+   await waitFor(()=>appDocument()?.querySelector('#answer-input')&&latestSession().items[0].id==='RC01','eleven coordinate families');
+   assert(latestSession().items.map(q=>q.id).join()==='RC01,RC02,RC03,RC04,RC05,RC06,RC07,RC08,RC09,RC10,RC11','S1 coordinate check has incorrect scope');
+   const reading=latestSession().items[0];
+   checkAnswer('（2，）');
+   assert(el('.feedback').textContent.includes('逗號')&&!latestSession().responses[0].attempts.length,'Invalid ordered pair counted or feedback untranslated');
+   checkAnswer(reading.answer,'先看橫坐標，再看縱坐標。');
+   click('[data-action="next"]');
+   const plot=latestSession().items[1], tick=plot.diagram.tick, field='.rc-plot [name="answer"]';
+   assert(el(field).value==='' && el('[data-rc-selection]').getAttribute('visibility')==='hidden','Point appeared before selection');
+   el('#answer-form').requestSubmit();
+   assert(!latestSession().responses[1].attempts.length,'Empty plot earned an attempt');
+   const surface=el('[data-rc-surface]');
+   surface.focus();
+   surface.dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+   assert(el(field).value===`(${-tick}, 0)`,'Left arrow did not place a point one grid interval away');
+   click('[data-rc-move="up"]');
+   assert(el(field).value===`(${-tick}, ${tick})`,'Direction button ignored grid scale');
+   click('[data-action="language"]');
+   await reloadApplication();
+   assert(el(field).value===`(${-tick}, ${tick})`&&el('#rc-plot-status').textContent.includes('P plotted'),'Plot draft did not survive language change and reload');
+   click('[data-rc-move="origin"]');
+   assert(el(field).value==='(0, 0)','Origin must be explicitly selectable');
+   const svg=el('[data-rc-surface] svg'), [x,y]=plot.contract.point;
+   const tickLabels=[...svg.querySelectorAll('.rc-ticks text')];
+   const xLabel=tickLabels.filter((_,i)=>i%2===0).find(t=>Number(t.textContent)===x);
+   const yLabel=tickLabels.filter((_,i)=>i%2===1).find(t=>Number(t.textContent)===y);
+   const local=new frame.contentWindow.DOMPoint(Number(xLabel.getAttribute('x')),Number(yLabel.getAttribute('y'))-4);
+   const screen=local.matrixTransform(svg.getScreenCTM());
+   svg.dispatchEvent(new frame.contentWindow.MouseEvent('click',{bubbles:true,clientX:screen.x,clientY:screen.y}));
+   assert(el(field).value===plot.answer,'Pointer plotted a different intersection');
+   input('#reason-input','I used the scale and moved horizontally first.');
+   el('#answer-form').requestSubmit();
+   assert(latestSession().responses[1].attempts.at(-1).status==='correct','Plotted point was rejected');
+   assert(appDocument().documentElement.scrollWidth<=391,'Plot controls overflow at 390px');
+   for(let i=2;i<11;i++){
+    click('[data-action="next"]');
+    const q=latestSession().items[i];
+    if(q.id==='RC09'){
+     assert(el(field).value==='' && el('[data-rc-label="A"]'), 'Given endpoint or blank answer missing');
+     click('[data-rc-move="origin"]');
+     for(const [axis,value] of q.contract.point.entries()){
+      const direction=axis===0?(value<0?'left':'right'):(value<0?'down':'up');
+      for(let j=0;j<Math.abs(value/q.diagram.tick);j++)click('[data-rc-move="'+direction+'"]');
+     }
+     click('[data-action="language"]');
+     await reloadApplication();
+     assert(el(field).value===q.answer && el('#rc-plot-status').textContent.includes('已標示 B'), 'Endpoint draft lost its scale or label');
+     click('[data-action="language"]');
+     input('#reason-input','I converted the distance to grid intervals.');
+     el('#answer-form').requestSubmit();
+     assert(latestSession().responses[i].attempts.at(-1).status==='correct','Plotted endpoint was rejected');
+     continue;
+    }
+    const value=q.contract.type==='ordered-pair'?q.answer.replace('(','（').replace(',','，').replace(')','）'):q.answer;
+    checkAnswer(value,'I used the labelled grid.');
+    assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rejected coordinate answer '+q.id);
+   }
+   click('[data-action="next"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#coordinates"]')&&!!latestSession().completedAt,'coordinate results');
+   assert(el('.metric').textContent.includes('11 / 11'),'Incorrect coordinate total');
+   frame.width='1120';
+   return 'Six bilingual mobile lessons and eleven submitted families, including ordered-pair feedback, arrow and pointer plotting, persistence and results.';
+  });
+  await step('A64', async () => {
+   await go('coordinates','[data-action="coordinates-paper"]:not([data-lesson])');
+   click('[data-action="coordinates-paper"]');
+   await waitFor(()=>currentProfile().paper?.items[0]?.question.id==='RC01'&&!!appDocument()?.querySelector('#paper-lang'),'coordinate paper');
+   let measured=0;
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);
+    const spec=currentProfile().paper, digest=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'coordinate paper identity');
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .coordinate-figure').length===11 && appDocument().querySelectorAll('#paper-pages .solution').length===(key?11:0),'coordinate preview mode');
+     const printFrame=document.createElement('iframe');
+     printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     printFrame.srcdoc=printableDocument(spec,digest,key);
+     try{
+      document.body.append(printFrame);
+      await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'coordinate printable document');
+      const doc=printFrame.contentDocument;
+      await doc.fonts.ready;
+      assert(doc.querySelectorAll('.coordinate-figure').length===11,'Printed coordinate question missing');
+      assert(!!doc.querySelector('[data-kind="plot"] [data-rc-label="P"]')===key,'Student/key plotting grid incorrect');
+      const labels = kind => [...doc.querySelectorAll('[data-kind="'+kind+'"] [data-rc-label]')].map(e=>e.dataset.rcLabel).join(',');
+      assert(labels('endpoint')===(key?'A,B':'A'),'Endpoint B appears on the wrong sheet');
+      assert(labels('enclosed-area')===(key?'A,B,C,K,L,M':'A,B,C'),'Enclosing rectangle appears on the wrong sheet');
+      const translation=spec.items.find(i=>i.question.id==='RC11').question.model;
+      assert(labels('infer-translation')===(key?'A,A′,B,B′':translation.inverse?'A,A′,B′':'A,A′,B'),'Inferred translation gives away or omits a point');
+      for(const page of doc.querySelectorAll('.paper-page')){
+       const rect=page.getBoundingClientRect(), footer=page.querySelector('.paper-footer');
+       assert(Math.abs(rect.height-297*96/25.4)<2 && Math.abs(rect.width-210*96/25.4)<2,'Coordinate page grew outside A4');
+       assert(page.scrollWidth<=page.clientWidth+1 && footer.textContent.includes(digest.slice(0,12)),'Overflow or mismatched coordinate key');
+       for(const question of page.querySelectorAll('.paper-question')){
+        const grid=question.querySelector('svg.coordinate-plane').getBoundingClientRect();
+        assert(grid.width>=220 && grid.height>=220,'Printed grid too small to mark');
+        assert(footer.getBoundingClientRect().top-question.getBoundingClientRect().bottom>=3,'Coordinate question touches footer');
+       }
+       measured++;
+      }
+     } finally {printFrame.remove();}
+    }
+   }
+   return 'Eleven matched questions with student plotting grids and worked keys in English and Traditional Chinese. '+measured+' A4 HTML pages measured.';
+  });
+await step('A65', async () => {
+   const card='#catalogue-grid [href="#topic/js-28"]';
+   await go('year/S1',card);
+   click(card);
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#organisation"]'),'S1 Organisation of data entry');
+   click('#main a[href="#organisation"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#lesson/OD-L1"]'),'data organisation hub');
+   frame.width='390';
+   try {
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile frequency table viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(let i=1;i<=4;i++){
+      const id='OD-L'+i;
+      await go('lesson/'+id,`[data-action="organisation-check"][data-lesson="${id}"]`);
+      assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong data organisation lesson');
+      assert(lang==='zh'?/[\u3400-\u9fff]/u.test(el('h1').textContent):/[a-z]/i.test(el('h1').textContent),'Lesson title language');
+      for(const d of el('#main').querySelectorAll('details'))d.open=true;
+      assert(appDocument().documentElement.scrollWidth<=391,'Lesson overflows the mobile screen '+id);
+     }
+     for(const width of [2,3,6]){
+      change('#od-group-width',String(width));
+      const grouped=el('#od-group-result table');
+      assert(grouped.tBodies[0].rows.length===12/width&&grouped.tFoot.rows[0].cells[1].textContent==='18','Width change lost a class or observation');
+     }
+     click('[data-action="language"]');
+     assert(el('#od-group-width').value==='6'&&el('#od-group-result tbody').rows.length===2,'Changing language reset the comparison');
+     click('[data-action="language"]');
+    }
+    await go('organisation','[data-action="organisation-check"]:not([data-lesson])');
+    click('[data-action="organisation-check"]');
+    await waitFor(()=>latestSession().items[0].id==='OD01'&&appDocument()?.querySelector('#answer-form'),'new data organisation check');
+    assert(latestSession().items.map(q=>q.id).join()==='OD01,OD02,OD03,OD04,OD05,OD06,OD07,OD08,OD09,OD10,OD11','Wrong check families');
+    const reason='I checked the classes and the total.';
+    const rowSelector=i=>`[data-od-row="${i}"]`;
+    for(let i=0;i<11;i++){
+     const q=latestSession().items[i];
+     if(q.contract.type==='frequency-table'||q.contract.type==='class-plan'){
+      const box=el('.od-entry');
+      assert(box.querySelectorAll('input[data-od-row]').length===q.contract.counts.length,'Missing editable frequency');
+      assert([...box.querySelectorAll('input[data-od-row]')].every(field=>field.labels[0]?.textContent.trim()),'Unlabelled table cell');
+      if(i===1){
+       el('#answer-form').requestSubmit();
+       assert(el('.feedback').textContent.includes('在各行')&&!latestSession().responses[i].attempts.length,'Blank table marked as attempted');
+       input(rowSelector(0),'０');
+       el('#answer-form').requestSubmit();
+       assert(el('.feedback').textContent.includes('非負整數')&&!latestSession().responses[i].attempts.length,'Partial table recorded as a marked attempt');
+       click('[data-action="language"]');
+       await reloadApplication();
+       assert(el(rowSelector(0)).value==='０'&&el(rowSelector(1)).value===''&&el('[data-od-subtotal]').textContent==='0','Table draft lost a zero or blank');
+       q.contract.counts.forEach((n,j)=>input(rowSelector(j),String(n+(j===0?1:0))));
+       el('#answer-form').requestSubmit();
+       assert(latestSession().responses[i].attempts.at(-1).status==='incorrect'&&el('.feedback').textContent.includes('add to'),'Wrong-total feedback missing');
+       input(rowSelector(1),String(q.contract.counts[1]-1));
+       el('#answer-form').requestSubmit();
+       assert(el('.feedback').textContent.includes('Recheck the row'),'Misplaced counts with correct total were not diagnosed');
+      }
+      if(q.id==='OD11'){
+       assert(!box.querySelector('tbody th').textContent.includes('≤'),'Class limits reveal the correct width in advance');
+       input('[data-od-width]',String(q.contract.width-1));
+       q.contract.counts.forEach((n,j)=>input(rowSelector(j),String(n)));
+       el('#answer-form').requestSubmit();
+       assert(el('.feedback').textContent.includes('upper limit'),'Missing excluded-endpoint feedback');
+       input('[data-od-width]',String(q.contract.width).replace(/\d/g,d=>String.fromCharCode(0xff10+Number(d))));
+       assert(el('.od-entry tbody th').textContent.includes('≤'),'Class limits did not update with the width');
+       input(rowSelector(0),'０');click('[data-action="language"]');await reloadApplication();
+       assert(el(rowSelector(0)).value==='０' && el('[data-od-width]').value.normalize('NFKC')===String(q.contract.width),'Class width or frequency lost after reload');
+       click('[data-action="language"]');
+      }
+      q.contract.counts.forEach((n,j)=>input(rowSelector(j),String(n).replace(/\d/g,d=>String.fromCharCode(0xff10+Number(d)))));
+      assert(Number(el('[data-od-subtotal]').textContent)===q.model.values.length,'Entered subtotal does not agree with observations');
+      input('#reason-input',reason);
+      el('#answer-form').requestSubmit();
+     }else checkAnswer(q.answer,reason);
+     assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rejected valid answer for '+q.id);
+     assert(appDocument().documentElement.scrollWidth<=391,'Mobile answer form overflow for '+q.id);
+     click('[data-action="next"]');
+    }
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#organisation"]')&&latestSession().completedAt,'frequency table results');
+    assert(el('.metric').textContent.includes('11 / 11'),'Incorrect final answers total');
+    assert(!el('#main').textContent.includes('["'),'Results show a serialised table response');
+   } finally {frame.width='1120';}
+   return 'Four bilingual mobile lessons, all three class widths, labelled table cells, partial drafts after reload, two types of feedback, and eleven submitted answers.';
+  });
+  await step('A66', async () => {
+   await go('organisation','[data-action="organisation-paper"]:not([data-lesson])');
+   click('[data-action="organisation-paper"]');
+   await waitFor(()=>currentProfile().paper?.items[0]?.question.id==='OD01'&&appDocument()?.querySelector('#paper-lang'),'data organisation worksheet');
+   for(let i=0;i<11;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
+   assert(currentProfile().paper.items.every(item=>item.lines===6),'Maximum working lines did not persist');
+   let measured=0;
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);
+    const spec=currentProfile().paper,digest=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'worksheet identity');
+    const blanks=spec.items.reduce((n,item)=>n+(item.question.contract.counts?.length||0),0);
+    function checkSheet(doc,key){
+     const questions=doc.querySelectorAll('.paper-question');
+     assert(questions.length===11&&doc.querySelectorAll('.solution').length===(key?11:0),'Wrong worksheet questions or solutions');
+     assert(doc.querySelectorAll('.od-blank').length===(key?0:blanks)&&doc.querySelectorAll('.od-missing').length===(key?0:1),'Student/key missing counts incorrect');
+     assert(doc.querySelectorAll('.paper-work').length===(key?0:66),'Writing space does not match the selected line count');
+     assert(doc.querySelectorAll('.od-values').length===5&&!doc.querySelector('input[data-od-row]'),'Raw example records or printed answer cells incorrect');
+     for(const table of doc.querySelectorAll('.od-table'))assert(table.caption?.textContent&&table.querySelector('th[scope="row"]')&&table.querySelector('th[scope="col"]'),'Missing caption or headers');
+     assert(questions[8].querySelectorAll('.paper-reading-choices li').length===4,'Paired variables need four visible choices');
+     assert(questions[9].querySelectorAll('table').length===2,'Original and corrected tables required');
+     const plan=questions[10].querySelector('.od-table');
+     assert(plan.tHead.rows[0].cells.length===2 && plan.tBodies[0].rows[0].cells[0].textContent.includes('≤')===key,'Class limits leaked or missing');
+     for(const j of [6,7])assert(questions[j].querySelectorAll('.od-table').length===2,'Regrouping requires both tables');
+     for(const [i,question] of [...questions].entries())assert(question.textContent.includes(spec.items[i].question.prompt[lang]),'Wrong question language or seed');
+    }
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .od-table').length===10&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?11:0),'worksheet mode');
+     checkSheet(el('#paper-pages'),key);
+     const printFrame=document.createElement('iframe');
+     printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     printFrame.srcdoc=printableDocument(spec,digest,key);
+     try{
+      document.body.append(printFrame);
+      await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'printable data worksheet');
+      const doc=printFrame.contentDocument;
+      await doc.fonts.ready;
+      checkSheet(doc,key);
+      for(const page of doc.querySelectorAll('.paper-page')){
+       const rect=page.getBoundingClientRect(),footer=page.querySelector('.paper-footer');
+       assert(Math.abs(rect.height-297*96/25.4)<2&&Math.abs(rect.width-210*96/25.4)<2,'Printed page exceeds A4');
+       assert(page.scrollWidth<=page.clientWidth+1&&footer.textContent.includes(digest.slice(0,12)),'Overflow or mismatched key');
+       for(const question of page.querySelectorAll('.paper-question'))assert(footer.getBoundingClientRect().top-question.getBoundingClientRect().bottom>=3,'Frequency question touches its footer');
+       measured++;
+      }
+     } finally {printFrame.remove();}
+    }
+   }
+   return 'Eleven matched questions with blank pupil tables, six working lines, complete worked keys and original records in both languages. '+measured+' A4 HTML pages measured.';
+  });
+await step('A67',async()=>{
+   const card='#catalogue-grid [href="#topic/js-30"]';
+   for(const [year,objectiveCount] of [['S2',3],['S1',3]]){
+    await go('year/'+year,card);
+    await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value===year&&
+      (year==='S1'?/Pilot draft|試點初稿/:/Planned|規劃中/).test(el(card+' .pill').textContent),'correct Unit 30 year scope');
+    assert(el(card+' .topic-bottom').textContent.includes(String(objectiveCount)),'Unit 30 year scope includes the wrong objectives');
+   }
+   click(card);
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#central-tendency"]'),'Unit 30 topic');
+   click('#main a[href="#central-tendency"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#lesson/CT-L1"]'),'central tendency hub');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile averages viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(let i=1;i<=4;i++){
+      const id='CT-L'+i;
+      await go('lesson/'+id,`[data-action="central-tendency-check"][data-lesson="${id}"]`);
+      assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong central tendency lesson');
+      assert(lang==='zh'?/[\u3400-\u9fff]/u.test(el('h1').textContent):/[a-z]/i.test(el('h1').textContent),'Untranslated lesson heading');
+      for(const details of el('#main').querySelectorAll('details'))details.open=true;
+      assert(el('#main').querySelectorAll('.ct-material').length>=2,'Worked records missing');
+      assert(appDocument().documentElement.scrollWidth<=391,'Central tendency lesson overflows at 390px');
+     }
+     for(const [wait,mean,median] of [[37,'10','4'],[1,'2.8','3'],[3,'3.2','3']]){
+      change('#ct-last-wait',String(wait));
+      assert(el('[data-ct-stat="revised-mean"]').textContent===mean&&el('[data-ct-stat="revised-median"]').textContent===median,'Changing one observation produced wrong measures');
+      assert(el('[data-ct-stat="original-mean"]').textContent==='4','Original records changed');
+     }
+     click('[data-action="language"]');
+     assert(el('#ct-last-wait').value==='3'&&/3[,、] ?4/.test(el('[data-ct-stat="revised-modes"]').textContent),'Tied modes or selected wait lost at language switch');
+     click('[data-action="language"]');
+    }
+    await go('central-tendency','[data-action="central-tendency-check"]:not([data-lesson])');
+    click('[data-action="central-tendency-check"]');
+    await waitFor(()=>latestSession().items[0].id==='CT01'&&!!appDocument()?.querySelector('#answer-input'),'eleven-family averages check');
+    assert(latestSession().items.map(q=>q.id).join()==='CT01,CT02,CT03,CT04,CT05,CT06,CT07,CT08,CT09,CT10,CT11','Unexpected S1 check scope');
+    const reason='I checked the ordered positions or frequencies.';
+    for(let i=0;i<11;i++){
+     const q=latestSession().items[i];
+     if(q.id==='CT05'){
+      el('#answer-form').requestSubmit();
+      assert(!latestSession().responses[i].attempts.length,'Blank modes counted as an attempt');
+      checkAnswer('２、２');
+      assert(!latestSession().responses[i].attempts.length&&el('.feedback').textContent.includes('列出一次'),'Duplicate modes were accepted or the feedback was untranslated');
+      click('[data-action="no-mode"]');
+      assert(el('#answer-input').value==='∅','No-mode action did not produce an explicit answer');
+      click('[data-action="language"]');
+      await reloadApplication();
+      assert(el('#answer-input').value==='∅'&&latestSession().responses[i].input==='∅','Explicit no-mode draft lost across reload or language switch');
+      const typed=[...q.contract.modes].reverse().map(n=>String(n).replace(/\d/g,d=>String.fromCharCode(0xff10+Number(d)))).join('、');
+      checkAnswer(typed||'∅',reason);
+     }else if(q.id==='CT10'){
+      const entered=q.answer.split(',').reverse().map(v=>v.trim()).join('、');
+      checkAnswer(entered,reason);
+     }else if(q.id==='CT11'){
+      const alternative=q.answer.split(',').map(v=>2*q.contract.mean-Number(v)).reverse();
+      const entered=alternative.join('、').replace(/\d/g,d=>String.fromCharCode(0xff10+Number(d)));
+      input('#answer-input',entered);input('#reason-input',reason);
+      click('[data-action="language"]');
+      await reloadApplication();
+      assert(el('#answer-input').value===entered&&el('#reason-input').value===reason,'Pupil example or written reason was lost');
+      el('#answer-form').requestSubmit();
+      const median=q.contract.mean+(q.contract.count===4?0.5:1);
+      assert(el('.feedback').textContent.includes(String(median)),'Feedback omitted the pupil’s own median');
+     }else checkAnswer(q.answer,reason);
+     assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rejected correct answer for '+q.id);
+     assert(appDocument().documentElement.scrollWidth<=391,'Mobile answer form overflow for '+q.id);
+     click('[data-action="next"]');
+    }
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#central-tendency"]')&&latestSession().completedAt,'central tendency check results');
+    assert(el('.metric').textContent.includes('11 / 11'),'Unexpected checked result total');
+   }finally{frame.width='1120';}
+   return 'Four bilingual lessons at 390px, changes to one wait, explicit and tied modes, retained drafts and all eleven submitted families.';
+  });
+  await step('A68',async()=>{
+   await go('central-tendency','[data-action="central-tendency-paper"]:not([data-lesson])');
+   click('[data-action="central-tendency-paper"]');
+   await waitFor(()=>currentProfile().paper?.items[0]?.question.id==='CT01'&&appDocument()?.querySelector('#paper-lang'),'central tendency worksheet');
+   for(let i=0;i<11;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
+   let measured=0;
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);
+    const spec=currentProfile().paper,digest=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'central tendency paper identity');
+    function checkSheet(doc,key){
+     const questions=doc.querySelectorAll('.paper-question');
+     assert(questions.length===11&&doc.querySelectorAll('.ct-material').length===11,'Wrong number of questions or data displays');
+     assert(doc.querySelectorAll('.solution').length===(key?11:0)&&doc.querySelectorAll('.paper-work').length===(key?0:66),'Wrong solutions or working space');
+     assert(doc.querySelectorAll('.ct-missing').length===(key?0:1),'Missing observation revealed or left unresolved');
+     assert(!!questions[2].querySelector('.ct-middle')===key,'Median positions leaked or missing');
+     assert(questions[3].querySelectorAll('thead th').length===(key?3:2),'Ungrouped rank guidance missing or leaked');
+     assert(!!questions[4].querySelector('.ct-table')===key,'Mode frequencies leaked or missing');
+     assert(!!questions[9].querySelector('[data-ct="trials"]')===key,'Candidate trials were omitted or revealed');
+     assert(questions[10].querySelectorAll('.ct-records').length===(key?3:1),'Second-group example missing or revealed');
+     for(const [i,node] of [...questions].entries())assert(node.textContent.includes(spec.items[i].question.prompt[lang]),'Language or question snapshot mismatch');
+    }
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .ct-material').length===11&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?11:0),'central tendency preview mode');
+     checkSheet(el('#paper-pages'),key);
+     const printFrame=document.createElement('iframe');
+     printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     printFrame.srcdoc=printableDocument(spec,digest,key);
+     try{
+      document.body.append(printFrame);
+      await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'printable central tendency paper');
+      const doc=printFrame.contentDocument;await doc.fonts.ready;checkSheet(doc,key);
+      if(key)assert(doc.querySelector('.ct-middle .sr-only').getBoundingClientRect().width<=1,'Screen-reader annotation occupies printed working space');
+      for(const page of doc.querySelectorAll('.paper-page')){
+       const rect=page.getBoundingClientRect(),footer=page.querySelector('.paper-footer');
+       assert(Math.abs(rect.height-297*96/25.4)<2&&Math.abs(rect.width-210*96/25.4)<2,'Averages worksheet exceeds A4');
+       assert(page.scrollWidth<=page.clientWidth+1&&footer.textContent.includes(digest.slice(0,12)),'Worksheet overflow or wrong identity');
+       for(const question of page.querySelectorAll('.paper-question'))assert(footer.getBoundingClientRect().top-question.getBoundingClientRect().bottom>=3,'Question overlaps the footer');
+       measured++;
+      }
+     }finally{printFrame.remove();}
+    }
+   }
+   return 'Matched English and Traditional Chinese pupil sheets and worked keys, checked with six working lines. '+measured+' A4 HTML pages measured.';
+  });
+  await step('A69',async()=>{
+   const card='#catalogue-grid a[href="#topic/js-15"]';
+   await go('year/S1',card);
+   assert(/Pilot draft|試點初稿/.test(el(card+' .pill').textContent),'Unit 15 is missing from the S1 route');
+   click(card);
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#measurement"]'),'Unit 15 lesson link');
+   click('#main a[href="#measurement"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#lesson/ME-L1"]'),'measurement hub');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile measurement viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(let i=1;i<=4;i++){
+      const id='ME-L'+i;
+      await go('lesson/'+id,`[data-action="measurement-check"][data-lesson="${id}"]`);
+      assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong measurement lesson');
+      assert(lang==='zh'?/[\u3400-\u9fff]/u.test(el('h1').textContent):/[a-z]/i.test(el('h1').textContent),'Untranslated measurement lesson');
+      for(const details of el('#main').querySelectorAll('details'))details.open=true;
+      assert(el('#main').querySelectorAll('.me-material').length>=2,'Worked measurement records missing');
+      if(i===1){
+       for(const [spacing,range] of [[100,'29.95 ≤ x < 30.05'],[1000,'29.5 ≤ x < 30.5'],[10000,'25 ≤ x < 35']]){
+        change('#me-graduation',String(spacing));assert(el('#me-graduation-result').textContent.includes(range),'Incorrect graduation interval');
+       }
+      }
+      if(i===4){
+       for(const [count,expected] of [[1,'0.5 ÷ 1 = 0.5'],[10,'0.5 ÷ 10 = 0.05'],[50,'0.5 ÷ 50 = 0.01']]){
+        change('#me-stack-count',String(count));assert(el('#me-stack-result').textContent.includes(expected),'Incorrect per-sheet allowance');
+       }
+       click('[data-action="language"]');
+       assert(el('#me-stack-count').value==='50'&&el('#me-stack-result').textContent.includes('48 ÷ 50 = 0.96'),'Stack choice lost after changing language');
+       click('[data-action="language"]');
+      }
+      assert(appDocument().documentElement.scrollWidth<=391,'Measurement lesson overflows at 390px');
+     }
+    }
+    await go('setup/check','#session-setup');
+    assert(el('input[name="family"][value="ME08"]').checked&&!el('input[name="family"][value="ME09"]').checked&&!el('input[name="family"][value="ME10"]').checked,'Enrichment entered the default selection');
+    await go('measurement','[data-action="measurement-check"]:not([data-lesson])');click('[data-action="measurement-check"]');
+    await waitFor(()=>latestSession().items[0].id==='ME01'&&appDocument()?.querySelector('#answer-form'),'measurement check launched');
+    assert(latestSession().items.map(q=>q.id).join()==='ME01,ME02,ME03,ME04,ME05,ME06,ME07,ME08','Unexpected Foundation check');
+    for(const [i,q] of latestSession().items.entries()){
+     const value=q.id==='ME05'?q.answer+'％':q.answer,reason='I used the reading and its graduation.';
+     if(q.id==='ME05'){
+      input('#answer-input',value);input('#reason-input',reason);click('[data-action="language"]');
+      await reloadApplication();
+      assert(el('#answer-input').value===value&&el('#reason-input').value===reason,'Percentage draft or reason was lost');
+     }
+     checkAnswer(value,reason);
+     assert(latestSession().responses[i].attempts.at(-1).status==='correct','Rejected correct response for '+q.id);
+     assert(appDocument().documentElement.scrollWidth<=391,'Mobile measurement form overflow for '+q.id);
+     click('[data-action="next"]');
+    }
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#measurement"]')&&latestSession().completedAt,'measurement results');
+    assert(el('.metric').textContent.includes('8 / 8'),'Unexpected Foundation score');
+    await go('lesson/ME-L4','[data-action="measurement-check"][data-lesson="ME-L4"]');
+    click('[data-action="measurement-check"][data-lesson="ME-L4"]');
+    await waitFor(()=>latestSession().items[0].id==='ME09'&&appDocument()?.querySelector('#answer-input'),'enrichment check');
+    assert(latestSession().items.map(q=>q.id).join()==='ME09,ME10','Incorrect enrichment families');
+    checkAnswer(latestSession().items[0].answer,'Divide the total by the count.');click('[data-action="next"]');
+    checkAnswer('Measure a counted batch.', 'Compare one item with the reference range, then measure another batch.');
+    assert(latestSession().responses[1].attempts.at(-1).status==='manual','Open strategy was automatically marked');
+    click('[data-action="next"]');
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#measurement"]')&&latestSession().completedAt,'enrichment results');
+    assert(el('.metric').textContent.includes('1 / 1'),'Manual response entered the automatic score');
+   }finally{frame.width='1120';}
+   return 'Four bilingual lessons at 390px, exact ruler intervals, stack estimates, retained percentage entry and separate Foundation/enrichment scoring.';
+  });
+  await step('A70',async()=>{
+   let measured=0;
+   for(const optional of [false,true]){
+    const route=optional?'lesson/ME-L4':'measurement',selector=optional?'[data-action="measurement-paper"][data-lesson="ME-L4"]':'[data-action="measurement-paper"]:not([data-lesson])';
+    const count=optional?2:8;
+    await go(route,selector);click(selector);
+    await waitFor(()=>currentProfile().paper?.items[0]?.question.id===(optional?'ME09':'ME01')&&appDocument()?.querySelector('#paper-lang'),'measurement worksheet');
+    for(let i=0;i<count;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
+    for(const lang of ['en','zh']){
+     change('#paper-lang',lang);
+     const spec=currentProfile().paper,digest=await identity(spec);
+     const title=(optional?measurementLessons[3].paperTitle:measurementFoundationTitle)[lang];
+     assert(spec.title===title&&el('#paper-title').value===title,'Wrong measurement worksheet title');
+     await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'measurement worksheet identity');
+     function checkSheet(doc,key){
+      const questions=doc.querySelectorAll('.paper-question');
+      assert([...doc.querySelectorAll('.paper-header h1')].every(h=>h.textContent===title),'Wrong printed measurement title');
+      assert(questions.length===count&&doc.querySelectorAll('.me-material').length===count,'Wrong question or measurement count');
+      assert(doc.querySelectorAll('.solution').length===(key?count:0)&&doc.querySelectorAll('.paper-work').length===(key?0:count*6),'Wrong key or working-space mode');
+      if(!optional){
+       assert(!!questions[0].querySelector('.me-interval')===key,'Rounding interval leaked or missing');
+       assert(!!questions[7].querySelector('.me-rectangle')&&!!questions[7].querySelector('.me-table')===key,'Rectangle drawing or worked side limits are wrong');
+       const rectEdge=questions[7].querySelector('rect').getBoundingClientRect().right;
+       assert(questions[7].querySelector('.me-side-label').getBoundingClientRect().left>rectEdge,'Width label covers the rectangle');
+      }else if(key)assert(questions[1].querySelector('.solution').textContent.includes(lang==='zh'?'全題 4 分需人工評閱':'All 4 marks require manual review'),'Enrichment key missing manual marking guidance');
+      for(const [i,node] of [...questions].entries()){
+       const q=spec.items[i].question;
+       assert(node.textContent.includes(q.prompt[lang]),'Language or supplied prompt changed');
+       if(q.options){
+        assert(node.querySelector('ol[type="1"]')?.children.length===q.options.length,'Missing numbered measurement choices');
+        const index=q.options.findIndex(option=>option.id===q.answer);
+        if(key)assert(node.querySelector('.solution').textContent.includes((index+1)+' · '+q.options[index].label[lang]),'Wrong measurement choice in the key');
+       }
+       if(!key&&q.answerUnit)assert(node.querySelector('.paper-answer').textContent.includes('____ '+q.answerUnit[lang]),'Missing answer unit');
+       if(!key&&q.contract.type==='manual')assert(node.querySelector('.paper-answer').textContent.includes(lang==='zh'?'覆核方法':'repeat check'),'Missing investigation conclusion');
+      }
+     }
+     for(const key of [false,true]){
+      if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+      await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .me-material').length===count&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?count:0),'measurement preview mode');
+      checkSheet(el('#paper-pages'),key);
+      const printFrame=document.createElement('iframe');
+      printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+      printFrame.srcdoc=printableDocument(spec,digest,key);
+      try{
+       document.body.append(printFrame);await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'printable measurement paper');
+       const doc=printFrame.contentDocument;await doc.fonts.ready;checkSheet(doc,key);
+       for(const page of doc.querySelectorAll('.paper-page')){
+        const rect=page.getBoundingClientRect(),footer=page.querySelector('.paper-footer');
+        assert(Math.abs(rect.height-297*96/25.4)<2&&Math.abs(rect.width-210*96/25.4)<2,'Measurement worksheet exceeds A4');
+        assert(page.scrollWidth<=page.clientWidth+1&&footer.textContent.includes(digest.slice(0,12)),'Measurement paper overflow or wrong identity');
+        for(const question of page.querySelectorAll('.paper-question'))assert(footer.getBoundingClientRect().top-question.getBoundingClientRect().bottom>=3,'A measurement question overlaps the footer');
+        measured++;
+       }
+      }finally{printFrame.remove();}
+     }
+    }
+   }
+   for(const lesson of measurementLessons){
+    const button=`[data-action="measurement-paper"][data-lesson="${lesson.id}"]`;
+    await go('lesson/'+lesson.id,button);click(button);
+    await waitFor(()=>currentProfile().paper?.items[0]?.question.id===lesson.families[0]&&appDocument()?.querySelector('#paper-title'),'measurement lesson worksheet');
+    const authoredTitle=lesson.paperTitle||lesson.title;
+    for(const lang of ['en','zh']){
+     change('#paper-lang',lang);
+     await waitFor(()=>appDocument()?.querySelector('.paper-header h1')?.textContent===authoredTitle[lang],'translated measurement lesson title');
+     assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Repeated or missing measurement lesson question');
+    }
+   }
+   input('#paper-title','Class 1 • measurement');
+   change('#paper-lang','en');
+   await waitFor(()=>appDocument()?.querySelector('.paper-header h1')?.textContent==='Class 1 • measurement','retained custom measurement title');
+   return 'Four lesson worksheets, translated and teacher-edited titles, and separate Foundation and enrichment pupil sheets and keys. '+measured+' A4 HTML pages measured.';
+  });
+  await step('A71',async()=>{
+   const routeCard='#catalogue-grid a[href="#topic/js-29"]';
+   for(const [year,badge] of [['S3',/Planned|規劃中/],['S1',/Pilot draft|試點初稿/]]){
+    await go('year/'+year,routeCard);
+    await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value===year&&badge.test(el(routeCard+' .pill').textContent),'Unit 29 status on '+year+' route');
+   }
+   click(routeCard);await waitFor(()=>appDocument()?.querySelector('#main a[href="#presentation"]'),'Unit 29 S1 lesson link');
+   assert(el('.objective-list').textContent.includes('S1')&&el('.objective-list').textContent.includes('S3'),'Missing year labels on the mixed-year unit');
+   click('#main a[href="#presentation"]');await waitFor(()=>appDocument()?.querySelector('a[href="#lesson/PD-L1"]'),'chart hub');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile charts viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(let i=1;i<=5;i++){
+      const id='PD-L'+i;
+      await go('lesson/'+id,`[data-action="presentation-check"][data-lesson="${id}"]`);
+      assert(el('.lesson-roadmap [aria-current="step"]').hash==='#lesson/'+id,'Wrong chart lesson');
+      for(const details of el('#main').querySelectorAll('details'))details.open=true;
+      assert(el('#main').querySelectorAll('.lesson-model .pd-material').length===presentationLessons[i-1].families.length,'Missing chart examples');
+      if(i===1)assert(el('[data-chart="stem"] tbody').rows.length>=3,'Missing worked stems');
+      if(i===2)assert(el('[data-chart="hist"]').querySelectorAll('.pd-bar').length===4,'Missing adjacent classes');
+      if(i===3){
+       const chart=el('[data-chart="weather"]');
+       assert(chart.querySelectorAll('.pd-bar').length===4&&chart.querySelectorAll('.pd-point').length===4,'Missing series on mixed chart');
+       assert(el('.pd-alternative table').tBodies[0].rows.length===4,'Data alternative is incomplete');
+      }
+      if(i===4){
+       for(const choice of ['bar','pie']){
+        change('#pd-votes',choice);assert(el(`#pd-votes-result [data-chart="${choice}"]`),'Missing chart after selection');
+       }
+       assert(el('#pd-votes-result').textContent.includes('50%'),'Half-circle share missing');
+       click('[data-action="language"]');assert(el('#pd-votes').value==='pie','Chart choice lost on language change');click('[data-action="language"]');
+      }
+      if(i===5){
+       for(const [v,ratio] of [['0',50/45],['40',2]]){
+        change('#pd-baseline',v);const bars=el('#pd-baseline-result').querySelectorAll('.pd-bar');
+        assert(Math.abs(bars[1].height.baseVal.value/bars[0].height.baseVal.value-ratio)<0.00001,'Baseline has incorrect geometric effect');
+       }
+      }
+      assert(appDocument().documentElement.scrollWidth<=391,'Chart lesson overflows at 390px');
+     }
+    }
+    await go('presentation','[data-action="presentation-check"]:not([data-lesson])');click('[data-action="presentation-check"]');
+    await waitFor(()=>latestSession().items[0].id==='PD01'&&appDocument()?.querySelector('#answer-form'),'Unit 29 check');
+    const items=latestSession().items;
+    assert(items.map(q=>q.id).join()==='PD01,PD02,PD03,PD04,PD05,PD06,PD07,PD08,PD09,PD10,PD11,PD12,PD13','Unexpected chart check');
+    for(const [i,q] of items.entries()){
+     const manual=q.contract.type==='manual',value=manual?'Diagram on paper':q.answer,reason='I checked the plotted scale.';
+     if(q.id==='PD05'){
+      input('#answer-input',value);input('#reason-input',reason);click('[data-action="language"]');await reloadApplication();
+      assert(el('#answer-input').value===value&&el('#reason-input').value===reason&&el('[data-chart="weather"]'),'Redirect, chart or response lost on reload');
+     }
+     if(q.id==='PD12'){
+      click('input[name="answer"][value="'+value+'"]');input('#reason-input',reason);
+      click('[data-action="language"]');await reloadApplication();
+      assert(el('input[name="answer"]:checked').value===value&&el('#reason-input').value===reason,'Weather report choice or reason lost');
+     }
+     checkAnswer(value,reason);
+     assert(latestSession().responses[i].attempts.at(-1).status===(manual?'manual':'correct'),'Incorrect marking for '+q.id);
+     assert(appDocument().documentElement.scrollWidth<=391,'Chart question overflows at 390px');
+     click('[data-action="next"]');
+    }
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#presentation"]')&&latestSession().completedAt,'chart check results');
+    assert(el('.metric').textContent.includes('8 / 8'),'Paper drawings entered the automatic score');
+   }finally{frame.width='1120';}
+   return 'Five bilingual lessons at 390px, paired axes, alternate chart formats and baselines, saved response and eight automatic/five manual tasks.';
+  });
+  await step('A72',async()=>{
+   await go('presentation','[data-action="presentation-paper"]:not([data-lesson])');click('[data-action="presentation-paper"]');
+   await waitFor(()=>currentProfile().paper?.items[0]?.question.id==='PD01'&&appDocument()?.querySelector('#paper-lang'),'chart worksheet');
+   for(let i=0;i<13;i++)change(`[data-paper-index="${i}"][data-field="lines"]`,'6');
+   let measured=0;
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);const spec=currentProfile().paper,digest=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'chart worksheet identity');
+    function checkSheet(doc,key){
+     const qs=doc.querySelectorAll('.paper-question');assert(qs.length===13,'Wrong chart paper size');
+     for(const [i,q] of [...qs].entries())assert(q.textContent.includes(spec.items[i].question.prompt[lang])&&!!q.querySelector('.solution')===key,'Paper/key mismatch');
+     assert(doc.querySelectorAll('.paper-work').length===(key?0:78),'Wrong space for working');
+     assert(qs[0].querySelector(`[data-chart="${key?'stem':'stem-frame'}"]`),'Incorrect stem drawing scaffold');
+     assert(doc.querySelectorAll('[data-chart="blank"]').length===(key?0:4),'Drawing grid leaked or missing');
+     assert(qs[2].querySelectorAll('.pd-bar').length===(key?4:0),'Histogram solution leaked or missing');
+     assert(qs[4].querySelectorAll('.pd-point').length===4,'Missing temperature points');
+     assert(!!qs[7].querySelector('[data-chart="pie"]')===key&&!!qs[9].querySelector('[data-chart="icons"]')===key,'A worked redraw is missing or exposed');
+     assert(qs[10].querySelectorAll('.od-values li').length===spec.items[10].question.model.values.length,'Raw waiting records incomplete');
+     assert(qs[10].querySelectorAll('.pd-bar').length===(key?4:0),'Worked tally or histogram appears on the wrong sheet');
+     assert(qs[11].querySelector('[data-chart="weather"]')&&qs[12].querySelector('[data-chart="survey-pie"]'),'Missing survey or weather chart');
+     assert(!!qs[12].querySelector('[data-chart="survey-bars"]')===key,'Survey percentages revealed or missing');
+     if(key)assert(qs[2].querySelector('.solution').textContent.includes(lang==='zh'?'全題 4 分需人工評閱':'All 4 marks require manual review'),'Drawing rubric is missing');
+    }
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .pd-material').length===13&&appDocument().querySelectorAll('#paper-pages .solution').length===(key?13:0),'chart paper mode');
+     checkSheet(el('#paper-pages'),key);
+     const printFrame=document.createElement('iframe');printFrame.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     printFrame.srcdoc=printableDocument(spec,digest,key);
+     try{
+      document.body.append(printFrame);await waitFor(()=>printFrame.contentDocument?.querySelector('.paper-footer'),'printable chart paper');
+      const doc=printFrame.contentDocument;await doc.fonts.ready;checkSheet(doc,key);
+      for(const page of doc.querySelectorAll('.paper-page')){
+       const box=page.getBoundingClientRect(),foot=page.querySelector('.paper-footer');
+       assert(Math.abs(box.height-297*96/25.4)<2&&Math.abs(box.width-210*96/25.4)<2,'Chart paper exceeds A4');
+       assert(page.scrollWidth<=page.clientWidth+1&&foot.textContent.includes(digest.slice(0,12)),'Chart paper overflow or identity mismatch');
+       for(const q of page.querySelectorAll('.paper-question'))assert(foot.getBoundingClientRect().top-q.getBoundingClientRect().bottom>=3,'Chart question overlaps footer');
+       for(const svg of page.querySelectorAll('.pd-plot')){
+        const bounds=svg.getBoundingClientRect();assert(bounds.width>=230&&bounds.height>=90,'Printed chart too small');
+        for(const label of svg.querySelectorAll('text')){
+         const b=label.getBoundingClientRect();
+         assert(b.left>=bounds.left-1&&b.right<=bounds.right+1&&b.top>=bounds.top-1&&b.bottom<=bounds.bottom+1,'A chart label lies outside the plot');
+        }
+       }
+       measured++;
+      }
+     }finally{printFrame.remove();}
+    }
+   }
+   return 'Two bilingual pupil/key pairs at six writing lines. Drawing grids, worked charts and label bounds verified across '+measured+' A4 HTML pages.';
+  });
+  await step('A73',async()=>{
+   await go('year/S1','#class-filter');
+   input('#catalogue-search','');change('#class-filter','integrated-statement');
+   await waitFor(()=>appDocument()?.querySelector('#catalogue-grid a[href="#topic/js-32"]'),'shared statement in the S1 catalogue');
+   for(const year of ['S1','S2','S3']){
+    change('#year-filter',year);
+    assert(el('#catalogue-grid a[href="#topic/js-32"] .pill').textContent.includes('S1')||el('#catalogue-grid a[href="#topic/js-32"] .pill').textContent.includes('中一'),'Wrong year on S1 draft badge');
+   }
+   change('#year-filter','S1');change('#class-filter','foundation');
+   assert(el('#catalogue-grid a[href="#topic/js-32"]'),'Integrated activity missing from the Foundation route');
+   change('#class-filter','non-foundation');
+   assert(!appDocument().querySelector('#catalogue-grid a[href="#topic/js-32"]'),'Integrated statement wrongly listed as non-foundation');
+   change('#class-filter','all');
+   await go('topic/js-32','#main a.primary[href="#inquiry"]');click('#main a.primary[href="#inquiry"]');
+   await waitFor(()=>appDocument()?.querySelector('#main a[href="#lesson/IQ-L1"]'),'S1 investigation hub');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile investigation viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const [i,route,value] of [[1,'expressions','3'],[2,'coordinates','5'],[3,'central-tendency','26']]){
+      const id='IQ-L'+i;
+      await go(route,`#main a[href="#lesson/${id}"]`);click(`#main a[href="#lesson/${id}"]`);
+      await waitFor(()=>appDocument()?.querySelector(`#iq-case[data-iq-lesson="${id}"]`),'linked maths investigation');
+      assert(el('.iq-explorer a').hash==='#'+route,'Wrong return topic');
+      change('#iq-case',value);
+      const caseResult=el('#iq-result');
+      if(i===1)assert(caseResult.querySelector('[data-rows="3"][data-cols="4"]')&&caseResult.textContent.includes('14'),'Wrong outer-edge count');
+      if(i===2)assert(caseResult.querySelector('[data-rows="5"][data-cols="5"]')&&caseResult.textContent.includes('25'),'Wrong area with fixed fencing');
+      if(i===3)assert([...caseResult.querySelectorAll('td')].map(x=>x.textContent).join()==='9,5','Mean and median do not follow the changed observation');
+      click('[data-action="language"]');assert(el('#iq-case').value===value,'Changed case lost across languages');click('[data-action="language"]');
+      for(const details of el('#main').querySelectorAll('details'))details.open=true;
+      assert(el('#main').querySelectorAll('.lesson-model [data-iq-table="record"]').length===3&&el('#main').querySelectorAll('.lesson-model [data-iq-table="worked"]').length===3,'Evidence sheets or worked cases missing');
+      assert(appDocument().documentElement.scrollWidth<=391,'Investigation lesson overflows the mobile page');
+     }
+    }
+    click('[data-action="inquiry-practice"][data-lesson="IQ-L3"]');
+    await waitFor(()=>appDocument()?.querySelector('#reason-input')&&latestSession().items[0].id==='IQ05','lesson-level practice');
+    assert(latestSession().items.map(q=>q.id).join()==='IQ05,IQ06,IQ09','Unexpected lesson tasks');
+    await go('inquiry','#main [data-action="inquiry-check"]:not([data-lesson])');click('[data-action="inquiry-check"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items[0].id==='IQ01','independent investigation');
+    const items=latestSession().items;assert(items.map(q=>q.id).join()==='IQ01,IQ02,IQ03,IQ04,IQ05,IQ06,IQ07,IQ08,IQ09','Wrong investigation sequence');
+    for(const [i,q] of items.entries()){
+     const claim='My conjecture '+i,notes='I tested two cases.\nMy conclusion uses those conditions.';
+     if(i===0){
+      input('#answer-input',claim);input('#reason-input',notes);click('[data-action="language"]');await reloadApplication();
+      assert(el('#answer-input').value===claim&&el('#reason-input').value===notes,'Investigation notes lost after language change and reload');
+     }
+     assert(el('.question-diagram [data-iq-table="record"]')&&!appDocument().querySelector('.question-diagram [data-iq-table="worked"]'),'Worked cases exposed in independent check');
+     checkAnswer(claim,notes);
+     assert(latestSession().responses[i].attempts.at(-1).status==='manual'&&latestSession().responses[i].manualReview===null,'Automatically graded an investigation');
+     assert(appDocument().documentElement.scrollWidth<=391,'Investigation task overflows the mobile page');
+     click('[data-action="next"]');
+    }
+    await waitFor(()=>appDocument()?.querySelector('#main a[href="#inquiry"]')&&latestSession().completedAt,'investigation results');
+    assert([...el('.result-grid').querySelectorAll('.metric strong')].map(x=>x.textContent).join()==='—,—,0,9','A manual report received an automatic score');
+   }finally{frame.width='1120';}
+   return 'Three linked investigations in both languages at 390px, changed cases, three lesson tasks, retained multiline notes and nine reports pending human review.';
+  });
+  await step('A74',async()=>{
+   await go('inquiry','[data-action="inquiry-paper"]:not([data-lesson])');click('[data-action="inquiry-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('#paper-lang')&&currentProfile().paper?.items[0]?.question.id==='IQ01','investigation worksheet');
+   let pages=0;
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);
+    const spec=currentProfile().paper,digest=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===digest.slice(0,12),'investigation paper identity');
+    const inspect=(doc,key)=>{
+     const qs=[...doc.querySelectorAll('.paper-question')];
+     assert(qs.length===9&&doc.querySelectorAll('.paper-work').length===(key?0:54),'Wrong investigation count or writing space');
+     for(const [i,article] of qs.entries()){
+      const q=spec.items[i].question;
+      assert(article.textContent.includes(q.prompt[lang])&&article.textContent.includes(q.rule[lang]),'Data or conditions do not match the saved item');
+      const sheet=article.querySelector(`[data-iq-table="${key?'worked':'record'}"]`);
+      assert(sheet&&!article.querySelector(`[data-iq-table="${key?'record':'worked'}"]`),'Missing sheet or worked evidence leaked');
+      assert(sheet.textContent.includes('________')!==key,'Incorrect blank or filled evidence table');
+      assert(!!article.querySelector('.solution')===key,'Solution visibility is wrong');
+      if(key)assert(article.textContent.includes(q.solution[lang])&&article.textContent.includes(q.reasonRubric[lang])&&article.textContent.includes(lang==='en'?'All 5 marks require manual review':'全題 5 分需人工評閱'),'Missing model or human review criteria');
+      if(q.id==='IQ07')assert(article.querySelectorAll('.iq-cell-position').length===3,'Missing alternative positions on the seating plan');
+      if(q.id==='IQ08'){
+       const depth=article.querySelector('.iq-wall .iq-depth').getBBox(),fence=article.querySelector('.iq-wall .iq-fence').getBBox();
+       assert(sheet.tHead.rows[0].cells.length===4&&depth.width>0&&depth.x+depth.width+6<=fence.x,'Depth label touches the fence or garden headings are missing');
+      }
+      if(q.id==='IQ09')assert(article.querySelector('[data-iq-table="periods"]').textContent.includes(q.model.b.busy.join(', ')),'Missing arrival-period observations');
+      if(q.id==='IQ05'||q.id==='IQ06')assert(article.querySelector('[data-iq-table="records"]').textContent.includes(q.model.a.join(', ')),'Missing original observations');
+     }
+    };
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     await waitFor(()=>appDocument()?.querySelectorAll(`#paper-pages [data-iq-table="${key?'worked':'record'}"]`).length===9,'investigation paper mode');
+     inspect(el('#paper-pages'),key);
+     const probe=document.createElement('iframe');probe.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';probe.srcdoc=printableDocument(spec,digest,key);
+     try{
+      document.body.append(probe);await waitFor(()=>probe.contentDocument?.querySelector('.paper-footer'),'investigation printable document');
+      const doc=probe.contentDocument;await doc.fonts.ready;inspect(doc,key);
+      for(const page of doc.querySelectorAll('.paper-page')){
+       const box=page.getBoundingClientRect(),footer=page.querySelector('.paper-footer');
+       assert(Math.abs(box.height-297*96/25.4)<2&&Math.abs(box.width-210*96/25.4)<2&&page.scrollWidth<=page.clientWidth+1,'Investigation sheet exceeds A4');
+       assert(footer.textContent.includes(digest.slice(0,12)),'Wrong worksheet identity');
+       for(const q of page.querySelectorAll('.paper-question')){
+        assert(footer.getBoundingClientRect().top-q.getBoundingClientRect().bottom>=3,'Investigation report overlaps footer');
+        for(const table of q.querySelectorAll('table'))assert(table.getBoundingClientRect().right<=q.getBoundingClientRect().right+1&&table.rows[1].getBoundingClientRect().height>=18,'Evidence table clipped or too small');
+       }
+       pages++;
+      }
+     }finally{probe.remove();}
+    }
+   }
+   return 'Nine investigations, original data, blank records and worked alternatives with manual criteria verified across '+pages+' English/Traditional Chinese A4 pupil and key pages.';
+  });
+  await step('A75',async()=>{
+   await go('lesson/BC-L4','#bc-first');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'short-division mobile viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const first of ['2','3']){
+      change('#bc-first',first);
+      const table=el('#bc-ladder-result table');
+      assert(table.tBodies[0].rows[0].cells[0].textContent===first&&el('#bc-ladder-result').textContent.includes('180'),'The first divisor or final LCM is wrong');
+      const next=[...table.tBodies[0].rows[1].cells].slice(1).map(cell=>cell.textContent).join();
+      assert(next===(first==='3'?'4,6,20':'6,9,10'),'A divided or carried entry is wrong');
+      click('[data-action="language"]');assert(el('#bc-first').value===first,'Changing language lost the selected divisor');click('[data-action="language"]');
+     }
+     assert(appDocument().documentElement.scrollWidth<=391,'The ladder overflows a phone screen');
+    }
+    click('[data-action="basic-lesson-check"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-input')&&latestSession().items[0].id==='BC09','three method questions');
+    const tasks=latestSession().items;
+    assert(tasks.map(q=>q.id).join()==='BC09,BC10,BC11','Wrong lesson questions');
+    const prime=tasks[0],raw=prime.answer.split(' × ').reverse().join(' * ');
+    checkAnswer('1 × '+prime.model.n);
+    assert(latestSession().responses[0].attempts.at(-1).status==='wrong-form','A factor of 1 was accepted');
+    input('#answer-input',raw);click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===raw,'Lost an unsubmitted prime product');
+    checkAnswer(raw);assert(latestSession().responses[0].attempts.at(-1).status==='correct','A valid prime product was rejected');click('[data-action="next"]');
+    for(const [i,q] of tasks.entries()){
+     if(i===0)continue;
+     assert(el('.question-diagram [data-ladder="record"]')&&!appDocument().querySelector('[data-ladder="worked"]'),'A completed ladder appeared before a solution');
+     const reason='My short-division rows\nMy stopping rule';
+     input('#reason-input',reason);click('[data-action="language"]');assert(el('#reason-input').value===reason,'Lost written working');
+     checkAnswer(q.answer,reason);assert(latestSession().responses[i].manualReview===null,'Automatically approved a written method');
+     click('[data-action="solution"]');assert(el('[data-ladder="worked"]'),'Solution lacks a filled ladder');click('[data-action="next"]');
+    }
+    assert(el('.result-grid').textContent.includes('3 / 3'),'Wrong numerical and product score');
+   }finally{frame.width='1120';}
+   await go('lesson/BC-L4','#bc-first');click('[data-action="basic-lesson-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items[0].question.id==='BC09','lesson worksheet');
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);const spec=currentProfile().paper,hash=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'worksheet language and identity');
+    assert(spec.items.map(i=>i.question.id).join()==='BC09,BC10,BC11','The lesson worksheet lost a method');
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     const kind=key?'worked':'record',other=key?'record':'worked';
+     await waitFor(()=>appDocument()?.querySelectorAll(`#paper-pages [data-ladder="${kind}"]`).length===2,'matching short-division paper view');
+     const pages=el('#paper-pages');
+     assert(!pages.querySelector(`[data-ladder="${other}"]`)&&pages.querySelectorAll('.solution').length===(key?3:0),'Wrong ladder or solutions in worksheet');
+     for(const [i,article] of [...pages.querySelectorAll('.paper-question')].entries()){
+      const q=spec.items[i].question;assert(article.textContent.includes(q.prompt[lang]),'Worksheet prompt differs from the saved question');
+      if(key)assert(article.textContent.includes(q.solution[lang]),'Missing worked method');
+     }
+    }
+   }
+   return 'Verified both starting primes at 390px, carried entries, typed factorisation and draft recovery, separate review of working and matched bilingual lesson worksheets.';
+  });
+  await step('A76',async()=>{
+   await go('lesson/SN-L4','input[name="sn-study-tick"]');
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'mobile directed-number lesson');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     click('[name="sn-study-tick"][value="F"]');assert(el('#sn-study-result').textContent.includes('1/2'),'Wrong feedback for half a unit right');
+     click('[name="sn-study-tick"][value="B"]');assert(el('#sn-study-result').textContent.includes('-3/2'),'Wrong negative half-unit feedback');
+     click('[data-action="language"]');assert(el('[name="sn-study-tick"]:checked').value==='B','Study point lost during language change');click('[data-action="language"]');
+     assert(appDocument().documentElement.scrollWidth<=391,'Number line overflows a mobile lesson');
+    }
+    click('[data-action="lesson-check"]');await waitFor(()=>appDocument()?.querySelector('#answer-form .sn-point-field input[name="answer"]')&&latestSession().items[0].id==='SN07','new placement check');
+    const tasks=latestSession().items;assert(tasks.map(q=>q.id).join()==='SN07,SN08,SN09','Wrong Unit 2 lesson sequence');
+    const selected=tasks[0].answer,radio=el('input[name="answer"][value="'+selected+'"]');
+    assert(!appDocument().querySelector('[data-sn-mark]')&&el('.sn-point-field').querySelectorAll('input[type="radio"]').length===9,'The answer is exposed or a tick is missing');
+    radio.focus();assert(appDocument().activeElement===radio&&radio.getBoundingClientRect().width>=26,'Tick lacks a usable keyboard or pointer target');
+    radio.click();click('[data-action="language"]');await reloadApplication();
+    assert(el('input[name="answer"]:checked').value===selected&&latestSession().responses[0].input===selected,'The plotted point did not survive a reload');
+    el('#answer-form').requestSubmit();assert(latestSession().responses[0].attempts.at(-1).status==='correct','Correct point missed');
+    click('[data-action="solution"]');assert(el('[data-sn-mark]').dataset.snMark===selected,'Worked point does not match the tick');
+    click('[data-action="next"]');checkAnswer(tasks[1].answer);assert(latestSession().responses[1].attempts.at(-1).status==='correct','Correct nested expression missed');
+    click('[data-action="next"]');const notes='My signed moves\nMy inverse check';input('#reason-input',notes);click('[data-action="language"]');assert(el('#reason-input').value===notes,'Lift explanation lost');
+    checkAnswer(tasks[2].answer,notes);assert(latestSession().responses[2].manualReview===null,'Automatically approved a lift explanation');
+    click('[data-action="next"]');assert(el('.result-grid').textContent.includes('3 / 3'),'Wrong Unit 2 lesson score');
+   }finally{frame.width='1120';}
+   await go('lesson/SN-L4','[data-action="signed-lesson-paper"]');click('[data-action="signed-lesson-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items[0].question.id==='SN07','lesson worksheet');
+   assert(currentProfile().paper.items.length===3,'Lesson worksheet includes unrelated items');
+   await go('signed','[data-action="signed-paper"]');click('[data-action="signed-paper"]');
+   await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.length===9,'full directed-numbers paper');
+   for(const lang of ['en','zh']){
+    change('#paper-lang',lang);
+    const spec=currentProfile().paper,hash=await identity(spec);
+    await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'Unit 2 paper identity');
+    for(const key of [false,true]){
+     if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+     const mode=key?'worked':'blank';
+     await waitFor(()=>appDocument()?.querySelector(`#paper-pages [data-sn-axis="${mode}"]`),'number-line paper mode');
+     const pages=el('#paper-pages');
+     assert(!!pages.querySelector('[data-sn-mark]')===key&&pages.querySelectorAll('.solution').length===(key?9:0),'Wrong printed point or key visibility');
+     for(const [i,article] of [...pages.querySelectorAll('.paper-question')].entries()){
+      const q=spec.items[i].question;assert(article.textContent.includes(q.prompt[lang]),'Directed Numbers prompt differs from the saved paper');
+      if(key)assert(article.textContent.includes(q.solution[lang]),'Missing bilingual solution');
+     }
+    }
+   }
+   return 'Checked bilingual interactive plotting at 390px, saved radio selection, nested arithmetic, a lift explanation, and matched three-task and nine-task worksheets.';
+  });
+  await step('A77',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
+     await go('lesson/AP-L3','[data-ap-budgets]');
+     const budgets=[...el('[data-ap-budgets]').querySelectorAll('details')];
+     assert(budgets.length===3,'A budget comparison is missing');
+     budgets[1].querySelector('summary').click();
+     assert(budgets[1].open&&budgets[1].textContent.includes('28.70'),'Exact total is missing for the middle budget');
+     assert(appDocument().documentElement.scrollWidth<=391,'Budget activity overflows the mobile lesson');
+     click('[data-action="estimation-lesson-paper"][data-lesson="AP-L3"]');
+     await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.map(i=>i.question.id).join()==='AP07,AP10','budget lesson worksheet');
+     change('#paper-lang',lang);
+     const spec=currentProfile().paper,hash=await identity(spec),q=spec.items[1].question;
+     await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'budget paper identity');
+     for(const key of [false,true]){
+      if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+      const mode=key?'worked':'pupil';
+      await waitFor(()=>appDocument()?.querySelector('#paper-pages [data-ap-receipt="'+mode+'"]'),'receipt presentation');
+      const receipt=el('#paper-pages .ap-receipt');
+      const cells=[...receipt.querySelectorAll('tfoot td')].map(td=>td.textContent);
+      assert(cells.length===3&&cells.every(value=>key?value!=='':value===''),'Incorrect disclosure of receipt totals');
+      assert(el('#paper-pages').textContent.includes(q.prompt[lang]),'Budget prompt has the wrong language');
+      if(key)assert(el('#paper-pages').textContent.includes(q.solution[lang]),'Worked budget explanation missing');
+     }
+    }
+    await go('lesson/AP-L1','[data-action="estimation-lesson-check"][data-lesson="AP-L1"]');
+    click('[data-action="estimation-lesson-check"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===5,'five precision exercises');
+    assert(latestSession().items.at(-1).id==='AP09','Precision lesson omitted the school plan');
+    await go('lesson/AP-L4','[data-action="estimation-lesson-paper"][data-lesson="AP-L4"]');
+    click('[data-action="estimation-lesson-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.length===1,'optional investigation worksheet');
+    assert(currentProfile().paper.items[0].question.id==='AP08','Optional worksheet has a core task');
+    await go('topic/js-3','[data-action="start-topic"][data-topic="js-3"]');
+    click('[data-action="start-topic"][data-topic="js-3"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===9,'catalogue estimation practice');
+    assert(latestSession().items.map(q=>q.id).join()==='AP01,AP02,AP03,AP04,AP05,AP06,AP07,AP09,AP10','Catalogue practice has the wrong core topics');
+   }finally{frame.width='1120';}
+   return 'Compared three budgets at 390px, opened five precision exercises, checked both receipt versions in English and Chinese, and verified the separate enrichment worksheet and nine-task catalogue route.';
+  });
+  await step('A78',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
+     await go('lesson/PC-L2','[data-pc-offer-study]');
+     const signs=[...el('[data-pc-offer-study]').querySelectorAll('details')];
+     assert(signs.length===3,'Three sale signs should be available');
+     for(const sign of signs)sign.querySelector('summary').click();
+     assert(signs[1].open&&signs[1].textContent.includes('八五折')&&signs[1].textContent.includes('170'),'The middle sign should charge 85% of $200');
+     assert(appDocument().documentElement.scrollWidth<=391,'Shop activity overflows the mobile lesson');
+     for(const lesson of ['PC-L2','PC-L3']){
+      const button='[data-action="percentages-lesson-paper"][data-lesson="'+lesson+'"]';
+      await go('lesson/'+lesson,button);
+      click(button);
+      const ids=lesson==='PC-L2'?'PC04,PC05,PC10':'PC06,PC07,PC11';
+      await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.map(i=>i.question.id).join()===ids,'selected percentage lesson worksheet');
+      change('#paper-lang',lang);
+      const spec=currentProfile().paper,hash=await identity(spec),q=spec.items.at(-1).question;
+      await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'lesson worksheet identity');
+      for(const key of [false,true]){
+       if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+       const selector='#paper-pages [data-pc-table="'+(key?'worked':'pupil')+'"]';
+       await waitFor(()=>appDocument()?.querySelector(selector),'percentage working table');
+       const table=el(selector),values=[...table.tBodies[0].rows].map(row=>row.cells[row.cells.length-1].textContent);
+       if(q.id==='PC10'){
+        const m=q.model,prices=[m.marked*m.paidA,m.marked*(100-m.offB)].map(cents=>(cents/100).toFixed(2));
+        assert(values.length===2&&values.every((v,i)=>v===(key?prices[i]:'')),'Selling prices on worksheet or key are wrong');
+        assert(table.querySelector('[lang="zh-Hant"]')&&table.querySelector('[lang="en"]'),'Missing language labels on shop signs');
+       }else{
+        const m=q.model,known=m.target==='start'?m.periods:0;
+        assert(values.length===m.periods+1&&values[known]===String(m.given),'Known value missing in the time table');
+        assert(values.filter(Boolean).length===(key?values.length:1),'Worksheet discloses the missing period values');
+       }
+       assert(el('#paper-pages').textContent.includes(q.prompt[lang]),'Wrong language in percentage question');
+       if(key)assert(el('#paper-pages').textContent.includes(q.solution[lang]),'Worked explanation missing');
+      }
+     }
+    }
+    await go('topic/js-5','[data-action="start-topic"][data-topic="js-5"]');
+    click('[data-action="start-topic"][data-topic="js-5"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===11,'catalogue percentage practice');
+    assert(latestSession().items.map(q=>q.id).join()==='PC01,PC02,PC03,PC04,PC05,PC06,PC07,PC08,PC09,PC10,PC11','Catalogue practice omitted a percentage skill');
+   }finally{frame.width='1120';}
+   return 'Opened all three HK$200 offers at mobile width, checked pupil and worked tables in both languages, and started all eleven skills from the catalogue.';
+  });
+  await step('A79',async()=>{
+   frame.width='390';
+   try{
+    await go('lesson/RP-L1','[data-action="ratios-lesson-check"][data-lesson="RP-L1"]');
+    click('[data-action="ratios-lesson-check"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items[0].id==='RP01','ratio lesson check');
+    for(const expected of ['RP01','RP02']){
+     const s=latestSession(),q=s.items[s.index];assert(q.id===expected,'Unexpected task before linked ratios');
+     checkAnswer(q.answer,'I checked the units.');click('[data-action="next"]');
+    }
+    const s=latestSession(),q=s.items[s.index];assert(q.id==='RP09','Linked ratio missing');
+    const unreduced=q.answer.split(':').map(v=>Number(v)*2).join(':');
+    checkAnswer(unreduced,'I aligned the common term.');
+    assert(latestSession().responses[s.index].attempts.at(-1).status==='wrong-form','Equivalent but unreduced ratio accepted');
+    click('[data-action="language"]');await reloadApplication();
+    await waitFor(()=>appDocument()?.querySelector('#answer-input')?.value===unreduced,'retained ratio across language and reload');
+    const wide=q.answer.replace(/\d/g,v=>String.fromCharCode(0xff10+Number(v))).replaceAll(':','：');
+    checkAnswer(wide,'I divided all three terms by the common factor.');
+    assert(latestSession().responses[s.index].attempts.at(-1).status==='correct','Full-width ratio input was not accepted');
+    assert(latestSession().responses[s.index].manualReview===null,'Written ratio explanation was graded automatically');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='zh'?'zh-Hant':'en'))click('[data-action="language"]');
+     await go('lesson/RP-L4','[data-rp-scale-study]');
+     const choices=[...el('[data-rp-scale-study]').querySelectorAll('details')];assert(choices.length===3,'Missing scale choices');
+     const correct=choices.find(d=>d.querySelector('summary').textContent==='1:500');correct.querySelector('summary').click();
+     assert(correct.open&&correct.textContent.includes('12.5'),'The worked path length is missing');
+     assert(appDocument().documentElement.scrollWidth<=391,'The scale activity overflows the mobile lesson');
+     for(const lesson of ['RP-L1','RP-L4']){
+      const button='[data-action="ratios-lesson-paper"][data-lesson="'+lesson+'"]';
+      await go('lesson/'+lesson,button);click(button);
+      const ids=lesson==='RP-L1'?'RP01,RP02,RP09':'RP08,RP11';
+      await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.map(i=>i.question.id).join()===ids,'selected ratio worksheet');
+      change('#paper-lang',lang);
+      const spec=currentProfile().paper,hash=await identity(spec),task=spec.items.at(-1).question;
+      await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'worksheet identity in chosen language');
+      for(const key of [false,true]){
+       if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+       const selector='#paper-pages [data-rp-table="'+(key?'worked':'pupil')+'"]';
+       await waitFor(()=>appDocument()?.querySelector(selector),'ratio working table');
+       const row=[...el(selector).tBodies[0].rows].at(-1),cells=[...row.querySelectorAll('td')].map(td=>td.textContent);
+       if(task.id==='RP09')assert(cells.join(':')===(key?task.answer:'::'),'Shared-term table discloses the wrong information');
+       else{
+        const m=task.model,expected=[String(m.given),key?task.answer:''];if(m.mode==='plan')expected.reverse();
+        assert(JSON.stringify(cells)===JSON.stringify(expected),'Park path has the wrong given or answer');
+       }
+       if(key)assert(el('#paper-pages').textContent.includes(task.solution[lang]),'Worked explanation missing');
+      }
+     }
+    }
+    await go('topic/js-6','[data-action="start-topic"][data-topic="js-6"]');click('[data-action="start-topic"][data-topic="js-6"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===11,'whole-unit catalogue practice');
+    assert(latestSession().items.map(q=>q.id).join()==='RP01,RP02,RP03,RP04,RP05,RP06,RP07,RP08,RP09,RP10,RP11','Unit 6 catalogue coverage is incomplete');
+   }finally{frame.width='1120';}
+   return 'Checked a typed three-term ratio, its retained draft, full-width input, the mobile scale activity, bilingual pupil and worked tables, and all eleven catalogue tasks.';
+  });
+  await step('A80',async()=>{
+   const groups={'EX-L1':'EX01,EX02,EX03,EX07','EX-L2':'EX04,EX05,EX08','EX-L3':'EX06,EX05,EX09'};
+   const all='EX01,EX02,EX03,EX04,EX05,EX06,EX07,EX08,EX09';
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('lesson/EX-L3','[data-square-study]');
+     const half=[...el('[data-square-study]').querySelectorAll('details')].find(card=>card.querySelector('summary').textContent==='x = 3/2');
+     half.querySelector('summary').click();
+     assert(half.open&&half.textContent.includes('9/4')&&half.textContent.includes(lang==='en'?'whole numbers':'正整數'),'Missing square-input comparison');
+     assert(appDocument().documentElement.scrollWidth<=391,'Square-input study overflows at mobile width');
+     for(const [id,expected] of Object.entries(groups)){
+      const button='[data-action="expression-lesson-paper"][data-lesson="'+id+'"]';
+      await go('lesson/'+id,button);
+      const title=el('h1').textContent;
+      click(button);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.map(i=>i.question.id).join()===expected,'selected expression worksheet');
+      const paper=currentProfile().paper,hash=await identity(paper);
+      await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'expression worksheet identity');
+      assert(paper.title===title&&paper.lang===lang,'Lesson worksheet lost its title or language');
+      for(const worked of [false,true]){
+       if(!!appDocument().querySelector('#paper-pages .solution')!==worked)click('[data-action="toggle-key"]');
+       await waitFor(()=>{
+        const pages=appDocument()?.querySelector('#paper-pages');
+        return pages?.querySelectorAll('.paper-question').length===paper.items.length&&
+         !!pages.querySelector('.solution')===worked&&appDocument().querySelector('#paper-id')?.textContent===hash.slice(0,12);
+       },'rendered expression worksheet and matching paper ID');
+       const tasks=[...el('#paper-pages').querySelectorAll('.paper-question')];
+       assert(tasks.length===paper.items.length,'Missing worksheet question');
+       for(const [i,task] of tasks.entries()){
+        const q=paper.items[i].question;
+        if(worked)assert(task.querySelector('.solution')?.textContent.includes(q.solution[lang]),'Worked method missing');
+        if(q.id==='EX05')assert(task.querySelector('tbody td:last-child').textContent===(worked?q.answer:'?'),'Unexpected term value in table');
+        if(q.id==='EX08')assert(task.querySelectorAll('[data-bead-pattern] g[data-columns]').length===3,'Missing bead designs');
+       }
+      }
+     }
+    }
+    await go('topic/js-7','[data-action="start-topic"][data-topic="js-7"]');click('[data-action="start-topic"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.map(q=>q.id).join()===all,'complete Unit 7 catalogue practice');
+    await startSession(['EX08'],'check',4);
+    const q=latestSession().items[0],m=q.model;
+    assert(appDocument().querySelectorAll('#main [data-bead-pattern] circle').length===6*m.perColumn+6*m.perEnd,'Incorrect total bead count in the three drawings');
+    checkAnswer(m.perColumn+'x+'+m.perEnd);
+    assert(latestSession().responses[0].attempts.at(-1).status==='incorrect','Missing end beads accepted');
+    checkAnswer(m.perEnd+'+'+m.perColumn+'*x+'+m.perEnd);
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Equivalent bead rule rejected');
+    await go('expressions','[data-action="expressions-paper"]');click('[data-action="expressions-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page')&&currentProfile().paper?.items.length===9,'nine-question topic worksheet');
+    change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Algebraic expressions','translated topic worksheet title');
+   }finally{frame.width='1120';}
+   return 'Verified nine catalogue tasks, three bilingual lesson worksheets, both square-input settings, bead counts, equivalent marking and worked tables.';
+  });
+  await step('A81',async()=>{
+   const groups={'EQ-L1':'EQ01,EQ02','EQ-L2':'EQ03,EQ04,EQ07','EQ-L3':'EQ05,EQ06,EQ08,EQ09'};
+   const all='EQ01,EQ02,EQ03,EQ04,EQ05,EQ06,EQ07,EQ08,EQ09';
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('lesson/EQ-L1','[data-equation-candidates]');
+     const sample=el('[data-equation-candidates]').querySelectorAll('details')[1];sample.querySelector('summary').click();
+     assert(sample.open&&sample.querySelector('math[aria-label="11 = 11"]'),'Missing equality for x = 4');
+     for(const [id,expected] of Object.entries(groups)){
+      const button='[data-action="equation-lesson-paper"][data-lesson="'+id+'"]';
+      await go('lesson/'+id,button);const title=el('h1').textContent;
+      assert(appDocument().documentElement.scrollWidth<=391,'Equation lesson overflows at mobile width');
+      click(button);
+      await waitFor(()=>currentProfile().paper?.title===title&&currentProfile().paper?.items.map(i=>i.question.id).join()===expected,'selected equation lesson paper');
+      const spec=currentProfile().paper,hash=await identity(spec);
+      for(const worked of [false,true]){
+       await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12)&&appDocument()?.querySelectorAll('#paper-pages .paper-question')?.length===spec.items.length,'equation paper identity');
+       if(!!appDocument().querySelector('#paper-pages .solution')!==worked)click('[data-action="toggle-key"]');
+       await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12)&&appDocument()?.querySelectorAll('#paper-pages .paper-question')?.length===spec.items.length&&!!appDocument()?.querySelector('#paper-pages .solution')===worked,'rendered equation worksheet');
+       const tasks=el('#paper-pages').querySelectorAll('.paper-question');
+       for(const [i,item] of spec.items.entries()){
+        const q=item.question,task=tasks[i];
+        if(worked)assert(task.querySelector('.solution').textContent.includes(q.solution[lang]),'Missing equation solution');
+        if(q.id==='EQ07')assert(task.querySelectorAll('math > mrow > mfrac').length===2,'Fraction numerator grouping lost');
+        if(q.id==='EQ08')assert(task.querySelector('[data-shelf-transfer]').dataset.shelfTransfer===(worked?'worked':'pupil'),'Missing transfer table');
+        if(q.id==='EQ09'){
+         const figure=task.querySelector('[data-perimeter] svg'),box=figure.querySelector('rect').getBBox(),label=figure.querySelector('text:last-child').getBBox();
+         assert(figure.textContent.includes((worked?q.answer:'?')+' cm'),'Rectangle length is wrong');
+         assert(label.x>=box.x+box.width+4&&label.x+label.width<figure.viewBox.baseVal.width,'Width label touches the rectangle or leaves the diagram');
+        }
+       }
+      }
+     }
+    }
+    await go('topic/js-8','[data-action="start-topic"][data-topic="js-8"]');click('[data-action="start-topic"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.map(q=>q.id).join()===all,'complete equation catalogue practice');
+    await startSession(['EQ08','EQ09'],'check',4);
+    const book=latestSession().items[0],m=book.model,variant=(m.lower+m.moved)+' = x - '+m.moved;
+    checkAnswer(variant,'The two sides count books after the move.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='manual','A written equation was graded automatically');
+    click('[data-action="language"]');await reloadApplication();
+    await waitFor(()=>appDocument()?.querySelector('#answer-input')?.value===variant,'retained written equation');
+    click('[data-action="next"]');
+    const rect=latestSession().items[1];checkAnswer(String((Number(rect.model.perimeter)-2*rect.model.extra)/4));
+    assert(latestSession().responses[1].attempts.at(-1).status==='incorrect','Width accepted as the length');
+    checkAnswer(rect.answer,'Checked the four sides.');assert(latestSession().responses[1].attempts.at(-1).status==='correct','Correct measured length rejected');
+    await go('equations','[data-action="equations-paper"]');click('[data-action="equations-paper"]');
+    await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .paper-question').length===9&&currentProfile().paper?.items.length===9,'nine-question equation worksheet');
+    change('#paper-lang','zh');await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='一元一次方程','localized equation title');
+   }finally{frame.width='1120';}
+   return 'All nine question types, retained written equations, length marking and three bilingual lesson papers with worked keys passed.';
+  });
+  await step('A82',async()=>{
+   const groups={'GE-L1':'GE01,GE02,GE07','GE-L2':'GE03,GE04,GE08','GE-L3':'GE05,GE06,GE09'};
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const [id,expected] of Object.entries(groups)){
+      const button='[data-action="angle-lesson-paper"][data-lesson="'+id+'"]';
+      await go('lesson/'+id,button);
+      if(id==='GE-L3'){
+       const rows=el('[data-triangle-boundary]').querySelectorAll('details');
+       assert(rows.length===3,'Missing triangle boundary cases');
+       rows[1].querySelector('summary').click();
+       assert(rows[1].open&&rows[1].textContent.includes(lang==='en'?'right-angled':'直角三角形'),'Missing right-angle boundary explanation');
+      }
+      const title=el('h1').textContent;
+      click(button);
+      await waitFor(()=>currentProfile().paper?.title===title&&currentProfile().paper?.items.map(i=>i.question.id).join()===expected,'selected angle worksheet');
+      const spec=currentProfile().paper,hash=await identity(spec);
+      for(const key of [false,true]){
+       const ready=()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12)&&appDocument()?.querySelectorAll('#paper-pages .paper-question')?.length===3;
+       await waitFor(ready,'complete angle paper identity');
+       if(!!appDocument().querySelector('#paper-pages .solution')!==key)click('[data-action="toggle-key"]');
+       await waitFor(()=>ready()&&!!appDocument().querySelector('#paper-pages .solution')===key,'rendered angle paper and key');
+       const items=el('#paper-pages').querySelectorAll('.paper-question');
+       for(const [i,item] of spec.items.entries()){
+        const q=item.question,part=items[i];
+        if(key)assert(part.querySelector('.solution').textContent.includes(q.solution[lang]),'Missing worked angle method');
+        if(q.options)assert(part.querySelectorAll('ol li').length===q.options.length,'Angle choices run together');
+        if(q.id==='GE08')assert(!!part.querySelector('path[stroke-dasharray]')===key,'Wrong auxiliary parallel on angle paper');
+        if(q.id==='GE09')assert(part.querySelectorAll('.geometry-angle-label').length===(key?4:2),'Unexpected interior-angle labels');
+       }
+      }
+     }
+    }
+    await go('topic/js-19','[data-action="start-topic"][data-topic="js-19"]');click('[data-action="start-topic"]');
+    const all='GE01,GE02,GE03,GE04,GE05,GE06,GE07,GE08,GE09';
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.map(q=>q.id).join()===all,'complete Unit 19 catalogue practice');
+    await go('angles','[data-action="angles-paper"]');click('[data-action="angles-paper"]');
+    await waitFor(()=>appDocument()?.querySelectorAll('#paper-pages .paper-question').length===9&&currentProfile().paper?.items.length===9,'full angle worksheet');
+    change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Angles and parallel lines','English angle title');
+    input('#paper-title','Class 1A geometry');change('#paper-lang','zh');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Class 1A geometry'&&currentProfile().paper?.lang==='zh','custom geometry title');
+   }finally{frame.width='1120';}
+   return 'All nine catalogue questions, three bilingual lesson papers, pupil and worked diagrams, triangle boundary examples and custom worksheet titles checked.';
+  });
+  await step('A83',async()=>{
+   const ids=angleFamilies.map(f=>f.id);
+   for(const lang of ['en','zh']){
+    const spec=createPaper(ids,'angles-review-19',ids.length,lang);spec.title=angleUnitTitle[lang];
+    for(const item of spec.items)item.lines=6;
+    const digest=await identity(spec);
+    for(const key of [false,true]){
+     const probe=document.createElement('iframe');
+     probe.style.cssText='position:absolute;left:-3000px;width:1100px;height:1000px;border:0';
+     probe.srcdoc=printableDocument(spec,digest,key);document.body.append(probe);
+     try{
+      await waitFor(()=>probe.contentDocument?.querySelectorAll('.angle-geometry').length===9,'printable angle diagrams');
+      await probe.contentDocument.fonts.ready;
+      for(const [index,svg] of [...probe.contentDocument.querySelectorAll('.angle-geometry')].entries()){
+       const labels=[...svg.querySelectorAll('text')].map(text=>({text:text.textContent,box:text.getBBox()}));
+       const desc=lang+' Q'+(index+1)+(key?' key':' pupil');
+       if(spec.items[index].question.id==='GE06'){
+        const [A,B,C]=[...svg.querySelectorAll('.geometry-line')].slice(0,3).map(side=>side.getPointAtLength(0));
+        const owners={'α':A,p:A,q:A,'β':B,'γ':C,E:C};
+        for(const {text,box} of labels.filter(l=>Object.hasOwn(owners,l.text))){
+         const distance=p=>Math.hypot(box.x+box.width/2-p.x,box.y+box.height/2-p.y);
+         assert(distance(owners[text])<=Math.min(...[A,B,C].map(distance))+1,desc+' angle label moved away from its vertex: '+text);
+        }
+       }
+       for(const [i,{text,box}] of labels.entries()){
+        for(const other of labels.slice(i+1)){
+         const b=other.box;
+         const w=Math.min(box.x+box.width,b.x+b.width)-Math.max(box.x,b.x);
+         const h=Math.min(box.y+box.height,b.y+b.height)-Math.max(box.y,b.y);
+         assert(w<=.5||h<=.5,desc+' labels overlap: '+text+' and '+other.text);
+        }
+        for(const path of svg.querySelectorAll('path')){
+         const length=path.getTotalLength();
+         for(let d=0;d<=length;d+=2){
+          const pt=path.getPointAtLength(d);
+          const inside=pt.x>box.x+.5&&pt.x<box.x+box.width-.5&&pt.y>box.y+1&&pt.y<box.y+box.height-1;
+          assert(!inside,desc+' geometry stroke covers label '+text);
+         }
+        }
+       }
+      }
+     }finally{probe.remove();}
+    }
+   }
+   return 'All 36 printable geometry figures checked for overlapping labels and strokes on the pupil sheets and keys.';
+  });
+  await step('A84', async () => {
+   frame.width = '390';
+   try {
+    for (const lang of ['en', 'zh']) {
+     if (appDocument().documentElement.lang !== (lang === 'en' ? 'en' : 'zh-Hant')) click('[data-action="language"]');
+     for (const lesson of polygonLessons) {
+      const button = '[data-action="polygons-paper"][data-lesson="' + lesson.id + '"]';
+      await go('lesson/' + lesson.id, button);
+      if (lesson.id === 'PG-L3') {
+       for (const [turn, evidence] of [[44, '352°'], [45, '8 × 45° = 360°'], [46, '368°']]) {
+        change('#pg-turn', String(turn));
+        assert(el('#pg-turn-result').textContent.includes(evidence), 'Missing full-turn comparison in ' + lang);
+       }
+       click('[data-action="language"]');
+       assert(el('#pg-turn').value === '46' && el('#pg-turn-result').textContent.includes('368°'), 'Turn changed on language switch');
+       click('[data-action="language"]');
+      }
+      click(button);
+      const title = lesson.title[lang], expected = lesson.families.join();
+      await waitFor(() => currentProfile().paper?.title === title && appDocument()?.querySelector('.paper-page h1')?.textContent === title, 'localized polygon lesson title');
+      const spec = currentProfile().paper, hash = await identity(spec);
+      assert(spec.items.map(item => item.question.id).join() === expected, 'Wrong polygon lesson worksheet');
+      for (const key of [false, true]) {
+       if (!!appDocument().querySelector('#paper-pages .solution') !== key) click('[data-action="toggle-key"]');
+       await waitFor(() => appDocument()?.querySelector('#paper-id')?.textContent === hash.slice(0,12) &&
+        !!appDocument().querySelector('#paper-pages .solution') === key, 'pupil or key version');
+       const parts = el('#paper-pages').querySelectorAll('.paper-question');
+       for (const [i, {question: q}] of spec.items.entries()) {
+        const part = parts[i];
+        assert(part.querySelector('h2').textContent.includes(q.prompt[lang]), 'Missing polygon wording');
+        if (key) assert(part.querySelector('.solution').textContent.includes(q.solution[lang]), 'Missing worked solution ' + q.id);
+        if (q.options) assert(part.querySelectorAll('ol li').length === q.options.length, 'Missing lettered choices');
+        if (q.id === 'PG10') assert(!!part.querySelector('polygon[stroke-width]') === key, 'Counterexample revealed on the wrong sheet');
+        if (q.id === 'PG11') assert(part.querySelectorAll('path[stroke-dasharray]').length === (key ? 2 : 0), 'Wrong triangulation on reflex question');
+        if (q.id === 'PG07' || q.id === 'PG08') assert(part.querySelectorAll('.compass-arc').length === (key ? (q.id === 'PG07' ? 2 : 6) : 0), 'Incorrect compass arcs');
+       }
+      }
+     }
+    }
+    await go('polygons', '[data-action="polygons-paper"]');
+    click('[data-action="polygons-paper"]');
+    await waitFor(() => appDocument()?.querySelector('.paper-page h1')?.textContent === polygonPaperTitles.foundation.zh, 'Foundation worksheet');
+    assert(currentProfile().paper.items.map(i => i.question.id).join() === 'PG01,PG02,PG03,PG04,PG10,PG11,PG12', 'Foundation worksheet scope');
+    await go('polygons', '[data-action="polygons-mixed-paper"]');
+    click('[data-action="polygons-mixed-paper"]');
+    await waitFor(() => currentProfile().paper?.items.length === 12 && appDocument()?.querySelectorAll('.paper-question').length === 12, 'mixed polygon worksheet');
+    if (appDocument().querySelector('#paper-pages .solution')) click('[data-action="toggle-key"]');
+    await waitFor(() => appDocument()?.querySelectorAll('.polygon-drawing-space').length === 4, 'mixed worksheet drawing areas');
+    const spaces = [...el('#paper-pages').querySelectorAll('.polygon-drawing-space')];
+    assert(spaces.every(box => Math.abs(parseFloat(frame.contentWindow.getComputedStyle(box).height) * 25.4 / 96 - 72) < 0.5), 'Preview and print drawing spaces differ');
+    change('#paper-lang', 'en');
+    await waitFor(() => appDocument()?.querySelector('.paper-page h1')?.textContent === polygonPaperTitles.all.en, 'mixed worksheet English title');
+    input('#paper-title', 'Class 1B polygons'); change('#paper-lang', 'zh');
+    await waitFor(() => appDocument()?.querySelector('.paper-page h1')?.textContent === 'Class 1B polygons', 'teacher-edited worksheet title');
+    await go('lesson/PG-L2', '[data-action="polygons-check"][data-lesson="PG-L2"]');
+    click('[data-action="polygons-check"][data-lesson="PG-L2"]');
+    await waitFor(() => appDocument()?.querySelector('#answer-form') && latestSession().items[0]?.id === 'PG02', 'interior-angle check');
+    for (let i = 0; i < 2; i++) { checkAnswer(latestSession().items[i].answer); click('[data-action="next"]'); }
+    const q = latestSession().items[2];
+    assert(q.id === 'PG11', 'Missing inward-corner question');
+    checkAnswer(String(360 - Number(q.answer)));
+    assert(el('.feedback').textContent.includes('缺口'), 'Missing smaller-angle feedback');
+    checkAnswer(q.answer, '540° minus the four known angles.');
+    await reloadApplication();
+    assert(el('#answer-input').value === q.answer && el('#reason-input').value.includes('540°'), 'Reflex answer or reason lost on reload');
+   } finally { frame.width = '1120'; }
+   return 'Seven Foundation and twelve mixed families, six bilingual lesson papers, exact compass arcs, closing turns, saved reasons and custom titles checked.';
+  });
+  await step('A85', async () => {
+   frame.width='390';
+   try {
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const lesson of coordinateLessons){
+      const button='[data-action="coordinates-paper"][data-lesson="'+lesson.id+'"]';
+      await go('lesson/'+lesson.id,button);
+      if(lesson.id==='RC-L2'){
+       assert(el('[data-kind="endpoint"]').textContent.includes('0.5'),'Missing worked half-unit example');
+      }
+      if(lesson.id==='RC-L5'){
+       el('#rc-mirror-result').closest('details').open=true;
+       for(const [line,x] of [[-2,-2],[-1,0],[0,2],[1,4]]){
+        change('#rc-mirror',String(line));
+        assert(el('#rc-mirror-result p').textContent.includes('P′ = ('+x+', 1)'), 'Incorrect mirror image');
+        assert(el('#rc-mirror-result svg').querySelectorAll('[data-rc-label]').length===(line===-2?1:2),'Coincident mirror points mislabelled');
+        assert(!el('#rc-mirror-prompt').querySelector('[data-rc-label="P′"]'),'Prompt reveals reflected point');
+       }
+       click('[data-action="language"]');
+       assert(el('#rc-mirror').value==='1','Mirror line lost on language switch');
+       click('[data-action="language"]');
+      }
+      click(button);
+      await waitFor(()=>currentProfile().paper?.title===lesson.title[lang] && appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang], 'coordinate lesson paper title');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong lesson worksheet contents');
+      change('#paper-lang', lang==='zh'?'en':'zh');
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang==='zh'?'en':'zh'],'translated lesson title');
+     }
+    }
+    await go('coordinates','[data-action="coordinates-paper"]');click('[data-action="coordinates-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===coordinateUnitTitle.zh,'Unit 26 worksheet title');
+    input('#paper-title','Class 1B');change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Class 1B','preserved teacher title');
+    await go('topic/js-26','[data-action="start-topic"][data-topic="js-26"]');click('[data-action="start-topic"][data-topic="js-26"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form') && latestSession().items.length===11,'complete Unit 26 catalogue practice');
+   } finally {frame.width='1120';}
+   return 'Both languages, six lesson worksheets, teacher-entered titles, four movable mirrors and the full catalogue practice.';
+  });
+  await step('A86',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const lesson of organisationLessons){
+      const button='[data-action="organisation-paper"][data-lesson="'+lesson.id+'"]';
+      await go('lesson/'+lesson.id,button);
+      if(lesson.id==='OD-L4'){
+       el('#od-group-reason').closest('details').open=true;
+       for(const [width,en,zh] of [[2,'3 + 5 = 8','3 + 5 = 8'],[3,'6 to 12','最少為 6，最多為 12'],[6,'0 to 12','最少為 0，最多為 12']]){
+        change('#od-group-width',String(width));
+        assert(el('#od-group-reason').textContent.includes(lang==='en'?en:zh),'The conclusion does not match the selected class width');
+       }
+      }
+      click(button);
+      await waitFor(()=>currentProfile().paper?.title===lesson.title[lang] && appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'data lesson worksheet title');
+      assert(currentProfile().paper.items.map(v=>v.question.id).join()===lesson.families.join(),'Wrong families on data lesson worksheet');
+      const other=lang==='en'?'zh':'en';
+      change('#paper-lang',other);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[other],'translated data worksheet title');
+     }
+    }
+    await go('organisation','[data-action="organisation-paper"]');click('[data-action="organisation-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===organisationUnitTitle.zh,'Unit 28 paper title');
+    input('#paper-title','Class 1B');change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Class 1B','preserved custom data worksheet title');
+    await go('topic/js-28','[data-action="start-topic"][data-topic="js-28"]');click('[data-action="start-topic"][data-topic="js-28"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form') && latestSession().items.length===11,'full Unit 28 catalogue practice');
+   }finally{frame.width='1120';}
+   return 'Four bilingual lesson papers, eleven question types, custom titles and the lower and upper counts for all three class widths.';
+  });
+  await step('A87',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const lesson of presentationLessons){
+      const button='[data-action="presentation-paper"][data-lesson="'+lesson.id+'"]';
+      await go('lesson/'+lesson.id,button);
+      if(lesson.id==='PD-L3'){
+       for(const [series,axis,reading] of [['rain','left',lang==='zh'?'15 毫米':'15 mm'],['temperature','right','22 °C']]){
+        change('#pd-weather',series);
+        assert(el('#pd-weather-result [data-axis]').dataset.axis===axis&&el('#pd-weather-result .pd-reading').textContent.includes(reading),'Wrong guide or value on the halfway reading');
+       }
+       click('[data-action="language"]');
+       assert(el('#pd-weather').value==='temperature'&&el('#pd-weather-result [data-axis]').dataset.axis==='right','Weather guide changed on language switch');
+       click('[data-action="language"]');
+      }
+      click(button);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'chart lesson worksheet');
+      assert(currentProfile().paper.items.map(v=>v.question.id).join()===lesson.families.join(),'Incorrect chart lesson contents');
+      const other=lang==='en'?'zh':'en';change('#paper-lang',other);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[other],'translated chart worksheet title');
+     }
+    }
+    await go('presentation','[data-action="presentation-paper"]');click('[data-action="presentation-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===presentationUnitTitle.zh,'Unit 29 worksheet title');
+    input('#paper-title','Class 1C charts');change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Class 1C charts','edited chart worksheet title');
+    await go('topic/js-29','[data-action="start-topic"][data-topic="js-29"]');click('[data-action="start-topic"][data-topic="js-29"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.map(q=>q.id).at(-1)==='PD13'&&latestSession().items.length===13,'full Unit 29 catalogue practice');
+   }finally{frame.width='1120';}
+   return 'Both scale guides, five bilingual lesson papers, a teacher-edited title and all thirteen practice sets on the S1 route.';
+  });
+  await step('A88',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const lesson of centralLessons){
+      const button='[data-action="central-tendency-paper"][data-lesson="'+lesson.id+'"]';
+      await go('lesson/'+lesson.id,button);
+      if(lesson.id==='CT-L2'){
+       for(const [value,median] of [[3,4],[5,5],[8,7]]){
+        change('#ct-candidate',String(value));
+        assert(el('#ct-candidate-result .ct-middle strong').textContent===String(median),'Wrong third ordered value');
+       }
+       click('[data-action="language"]');
+       assert(el('#ct-candidate').value==='8'&&el('#ct-candidate-result .ct-middle strong').textContent==='7','Median trial changed on language switch');
+       click('[data-action="language"]');
+      }
+      click(button);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'central tendency lesson worksheet');
+      assert(currentProfile().paper.items.map(v=>v.question.id).join()===lesson.families.join(),'Incorrect lesson questions');
+      const other=lang==='en'?'zh':'en';change('#paper-lang',other);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[other],'translated lesson worksheet title');
+     }
+    }
+    await go('central-tendency','[data-action="central-tendency-paper"]');click('[data-action="central-tendency-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===centralUnitTitle.zh,'Unit 30 worksheet title');
+    input('#paper-title','Class 1D averages');change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Class 1D averages','edited worksheet title');
+    await go('topic/js-30','[data-action="start-topic"][data-topic="js-30"]');click('[data-action="start-topic"][data-topic="js-30"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===11&&latestSession().items.at(-1).id==='CT11','full Unit 30 catalogue practice');
+   }finally{frame.width='1120';}
+   return 'Fifth-wait explorer, four bilingual lesson papers, a teacher-edited title and all eleven question types on the S1 route.';
+  });
+  await step('A89',async()=>{
+   frame.width='390';
+   try{
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     for(const lesson of inquiryLessons){
+      const button='[data-action="inquiry-paper"][data-lesson="'+lesson.id+'"]';
+      await go('lesson/'+lesson.id,button);
+      if(lesson.id==='IQ-L3'){
+       for(const [period,values] of [['quiet','2,4,4,5'],['all','6,8,6,7'],['busy','4,10,2,11']]){
+        change('#iq-period',period);
+        assert([...el('#iq-period-result').querySelectorAll('td')].map(td=>td.textContent).join()===values,'Period counts or means differ from the records');
+       }
+       click('[data-action="language"]');
+       assert(el('#iq-period').value==='busy'&&el('#iq-period-result td').textContent==='4','Arrival-period selection lost at language change');
+       click('[data-action="language"]');
+      }
+      click(button);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'investigation lesson worksheet');
+      assert(currentProfile().paper.items.map(v=>v.question.id).join()===lesson.families.join(),'Incorrect lesson investigations');
+      const other=lang==='en'?'zh':'en';change('#paper-lang',other);
+      await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===lesson.title[other],'translated investigation worksheet title');
+     }
+    }
+    await go('inquiry','[data-action="inquiry-paper"]');click('[data-action="inquiry-paper"]');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent===inquiryUnitTitle.zh,'Unit 32 worksheet title');
+    input('#paper-title','Fair investigations · Class 1');change('#paper-lang','en');
+    await waitFor(()=>appDocument()?.querySelector('.paper-page h1')?.textContent==='Fair investigations · Class 1','retained teacher title');
+    await go('topic/js-32','[data-action="start-topic"][data-topic="js-32"]');click('[data-action="start-topic"][data-topic="js-32"]');
+    await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===9&&latestSession().items.at(-1).id==='IQ09','nine investigations from the catalogue');
+   }finally{frame.width='1120';}
+   return 'Compared quiet, busy and combined records, switched languages, checked three lesson papers and reached all nine investigations for human review from the S1 topic.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

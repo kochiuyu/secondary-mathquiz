@@ -1,0 +1,89 @@
+{
+  "unit": 3,
+  "slug": "estimation",
+  "topic": {
+    "en": "Approximate values and numerical estimation",
+    "zh": "近似值與數值估算"
+  },
+  "title": {
+    "en": "Can the estimate settle it?",
+    "zh": "估算足以作決定嗎？"
+  },
+  "source": {
+    "family": "AP10",
+    "seed": "estimation-review-1:8",
+    "answer": "undecided"
+  },
+  "sourceKey": {
+    "en": "Round down: 25 + 28 = HK$53. Round up: 26 + 29 = HK$55. Neither bound decides the HK$54 budget. The exact sum is HK$53.81, leaving HK$0.19.",
+    "zh": "下捨入得 25 + 28 = 53 港元，上捨入得 26 + 29 = 55 港元。這兩個界限未能判斷 54 港元是否足夠。實際合共 53.81 港元，餘下 0.19 港元。"
+  },
+  "bridge": {
+    "prompt": {
+      "en": "Keep the prices. If the budget were HK$56, which single bound would settle the decision? Explain without adding the exact prices.",
+      "zh": "保留原價。若預算改為 56 港元，單用哪一個界限已足以判斷？不用計算準確總額，說明原因。"
+    },
+    "key": {
+      "en": "The upper bound is HK$55. Even that is below HK$56, so the budget covers both items.",
+      "zh": "上限是 55 港元，仍低於 56 港元，所以預算足夠。"
+    }
+  },
+  "transfer": {
+    "title": {
+      "en": "Three items for the art club",
+      "zh": "美術學會買三件用品"
+    },
+    "context": {
+      "en": "Buy one paintbrush at HK$12.80, one pad at HK$18.70 and one pen at HK$9.90. Work in whole dollars for the estimates.",
+      "zh": "買一支 12.80 港元的畫筆、一本 18.70 港元的畫簿和一支 9.90 港元的筆。估算時以整元計。"
+    },
+    "tasks": [
+      {
+        "prompt": {
+          "en": "Round every price down and then up. Give both estimated totals.",
+          "zh": "把每項售價分別下捨入和上捨入，寫出兩個估算總額。"
+        },
+        "key": {
+          "en": "12 + 18 + 9 = HK$39. The upper sum is 13 + 19 + 10 = HK$42.",
+          "zh": "下捨入合共 12 + 18 + 9 = 39 港元。上捨入合共 13 + 19 + 10 = 42 港元。"
+        }
+      },
+      {
+        "prompt": {
+          "en": "A pupil says HK$40 is enough because the lower total is below HK$40. Use the exact total to judge the claim and explain the mistake.",
+          "zh": "有學生認為下捨入總額低於 40 港元，所以 40 港元足夠。求準確總額以判斷，並解釋這個推論的問題。"
+        },
+        "key": {
+          "en": "HK$12.80 + HK$18.70 + HK$9.90 = HK$41.40, so HK$40 is short by HK$1.40. A lower bound only says the bill is at least that much.",
+          "zh": "準確總額為 12.80 + 18.70 + 9.90 = 41.40 港元，尚欠 1.40 港元。下限只表示實際支出最少有這麼多。"
+        }
+      }
+    ]
+  },
+  "probe": {
+    "en": "What comparison would guarantee that the money is enough?",
+    "zh": "怎樣比較才可肯定預算足夠？"
+  },
+  "criteria": [
+    {
+      "en": "Rounds each item in both directions",
+      "zh": "逐項向上及向下捨入"
+    },
+    {
+      "en": "Distinguishes an open decision from a purchase",
+      "zh": "分清尚待判斷與可購買的情況"
+    },
+    {
+      "en": "Uses the upper bound for HK$56",
+      "zh": "用上限判斷 56 港元的預算"
+    },
+    {
+      "en": "Finds both totals for the new basket",
+      "zh": "算出新一組貨品的兩個估算總額"
+    },
+    {
+      "en": "Uses the exact bill to explain the shortfall",
+      "zh": "以準確總額解釋差額"
+    }
+  ]
+}
