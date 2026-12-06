@@ -296,3 +296,51 @@ test('the English and Chinese overview counts match the linked topic and lesson 
   assert.ok(root.innerHTML.includes(english?lessons.size+' bilingual lessons':'現有 '+lessons.size+' 課雙語教材'));
  }
 });
+
+test('the skill map connects every available objective to its lessons and every suggested path follows catalogue links', async () => {
+ if(document.documentElement.lang==='zh-Hant')await click('language');
+ const records=new Map(JSON.parse(data).records.map(record=>[record.id,record]));
+ const skillIds=new Set(), linksByLesson=new Map();
+ for(const [year,units,expected] of [['S1',15,55],['S2',1,6],['S3',2,8]]){
+  location.hash='skill-map/'+year;
+  const html=root.innerHTML;
+  assert.ok(html.includes('class="map-groups"'));
+  assert.equal((html.match(/class="map-group"/g)||[]).length,units);
+  const path=html.match(/<ol class="map-path-steps">([\s\S]*?)<\/ol>/)[1];
+  const pathIds=[...path.matchAll(/href="#skill-map\/(JS-[^"]+)"/g)].map(m=>m[1]);
+  assert.equal(pathIds.length,3);
+  assert.ok(records.get(pathIds[1]).prerequisites.required.includes(pathIds[0]));
+  assert.ok(records.get(pathIds[2]).prerequisites.required.includes(pathIds[1]));
+  const groups=html.split('<div class="map-groups" id="map-results">')[1];
+  const ids=[...groups.matchAll(/href="#skill-map\/(JS-[^"]+)"/g)].map(m=>m[1]);
+  assert.equal(ids.length,expected);
+  ids.forEach(id=>skillIds.add(id));
+ }
+ assert.equal(skillIds.size,69);
+ for(const id of skillIds){
+  location.hash='skill-map/'+id;
+  const html=root.innerHTML;
+  assert.ok(html.includes('data-action="skill-practice" data-skill="'+id+'"'));
+  const lessons=[...html.matchAll(/href="#lesson\/([^"]+)"/g)].map(m=>m[1]);
+  assert.ok(lessons.length>0,'Missing lesson for '+id);
+  for(const lesson of lessons){
+   if(!linksByLesson.has(lesson))linksByLesson.set(lesson,[]);
+   linksByLesson.get(lesson).push(id);
+  }
+ }
+ assert.equal(linksByLesson.size,76);
+ for(const [lesson,ids] of linksByLesson){
+  location.hash='lesson/'+lesson;
+  for(const id of ids)assert.ok(root.innerHTML.includes('href="#skill-map/'+id+'"'));
+ }
+ location.hash='skill-map/JS-4-4';
+ assert.ok(root.innerHTML.includes('href="#topic/js-25"'));
+ location.hash='skill-map/JS-15-4';
+ assert.ok(root.innerHTML.includes('Optional enrichment'));
+ location.hash='skill-map/JS-UNIT32-STATEMENT';
+ assert.ok(root.innerHTML.includes('teacher reviews'));
+ await click('language');
+ assert.ok(root.innerHTML.includes('書寫答案須由教師評閱'));
+ location.hash='skill-map/unknown';
+ assert.ok(root.innerHTML.includes('返回總覽'));
+});

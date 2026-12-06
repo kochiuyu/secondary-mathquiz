@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=d6566e6d1634';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=75c54fb693cc';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -2427,6 +2427,63 @@ await step('A67',async()=>{
     await waitFor(()=>appDocument()?.querySelector('#answer-form')&&latestSession().items.length===9&&latestSession().items.at(-1).id==='IQ09','nine investigations from the catalogue');
    }finally{frame.width='1120';}
    return 'Compared quiet, busy and combined records, switched languages, checked three lesson papers and reached all nine investigations for human review from the S1 topic.';
+  });
+  await step('A90',async()=>{
+   const original=currentProfile().id;
+   if(appDocument().documentElement.lang!=='en')click('[data-action="language"]');
+   await go('progress','#profile-form');
+   el('#profile-form [name="name"]').value='Skill map learner';
+   el('#profile-form').requestSubmit();
+   await waitFor(()=>currentProfile().id!==original,'clean skill-map profile');
+   frame.width='390';
+   try {
+    await go('skill-map','#map-query');
+    assert(el('#map-result-count').textContent==='15 units · 55 skills','S1 skill or unit count differs.');
+    click('summary[data-map-unit="js-1"]');
+    click('#map-results a[href="#skill-map/JS-1-2"]');
+    await waitFor(()=>appDocument().querySelector('[data-skill="JS-1-2"]'),'browsed skill');
+    click('.back-link');
+    await waitFor(()=>appDocument().querySelector('#map-query'),'return to unit list');
+    assert(el('summary[data-map-unit="js-1"]').parentElement.open,'Returning from a skill collapsed the chosen unit.');
+    input('#map-query','第１５單元');
+    assert(el('#map-results').querySelectorAll('li a').length===4,'Exact bilingual unit lookup failed.');
+    click('[data-action="language"]');
+    assert(el('#map-query').value==='第１５單元'&&el('#map-result-count').textContent.includes('4 項技能'),'Switching language lost the map filter.');
+    click('#map-results a[href="#skill-map/JS-15-1"]');
+    await waitFor(()=>appDocument().querySelector('[data-skill="JS-15-1"]'),'measurement skill');
+    click('.map-neighbours.before a[href="#skill-map/JS-3-1"]');
+    await waitFor(()=>appDocument().querySelector('[data-skill="JS-3-1"]'),'linked rounding skill');
+    assert(el('.map-neighbours.after').querySelector('a[href="#skill-map/JS-15-1"]'),'The reverse skill connection is missing.');
+    await go('skill-map/JS-4-4','[data-skill="JS-4-4"]');
+    assert(el('.map-neighbours.before').querySelector('a[href="#topic/js-25"]'),'Unimplemented prerequisite lost its catalogue reference.');
+    click('[data-action="language"]');
+    await go('skill-map/JS-1-2','[data-skill="JS-1-2"]');
+    assert(el('.map-activity').textContent.includes('no saved activity'),'New profile inherited skill activity.');
+    click('.map-lessons a[href="#lesson/BC-L1"]');
+    await waitFor(()=>appDocument().querySelector('.map-lesson-footer'),'linked lesson');
+    click('.map-lesson-footer a[href="#skill-map/JS-1-2"]');
+    await waitFor(()=>appDocument().querySelector('[data-skill="JS-1-2"]'),'return to skill from lesson');
+    assert([...el('.map-activity').querySelectorAll('dd')].map(x=>x.textContent).join()==='1,0,0','Opening a lesson counted as an answer.');
+    click('[data-action="skill-check"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'focused independent check');
+    const session=latestSession();
+    assert(session.mode==='check'&&session.items.length===3&&session.items.every(q=>q.id==='BC02'),'Skill session used unrelated questions.');
+    checkAnswer(session.items[0].answer);
+    await go('skill-map/JS-1-2','[data-skill="JS-1-2"]');
+    assert([...el('.map-activity').querySelectorAll('dd')].map(x=>x.textContent).join()==='1,1,1','Fresh answer evidence was not attributed to its skill.');
+    await reloadApplication();
+    await waitFor(()=>appDocument().querySelector('[data-skill="JS-1-2"]'),'reloaded skill detail');
+    assert([...el('.map-activity').querySelectorAll('dd')].at(-1).textContent==='1','Reload lost skill evidence.');
+    for(const route of ['skill-map/S1','skill-map/JS-1-6']){
+     await go(route,route.endsWith('S1')?'#map-query':'[data-skill="JS-1-6"]');
+     const doc=appDocument();
+     assert(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)<=doc.documentElement.clientWidth+2,'Skill map overflows the phone viewport.');
+    }
+   } finally {
+    frame.width='1120';
+    change('#profile-select',original);
+   }
+   return 'Bilingual skill navigation, real prerequisites, focused independent evidence, profile isolation, reload and 390px layout.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

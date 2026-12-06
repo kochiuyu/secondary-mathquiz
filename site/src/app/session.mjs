@@ -52,6 +52,11 @@ export function checkedAttempt(question,attempt,lang='en'){
   if(!attempt||!scriptNotation.test(attempt.input))return attempt;
   return {...attempt,...markAnswer(question.contract,attempt.input,lang)};
 }
+export function independentFirstAnswer(mode, question, response) {
+  const first = response.attempts?.[0];
+  return mode === 'check' && !response.priorExposure && !!first && !first.assisted
+    && checkedAttempt(question, first)?.status === 'correct';
+}
 export function evidenceSummary(session){
  const result={correct:0,attempted:0,independentCorrect:0,assisted:0,manualPending:0,selfReviewed:0,automaticTotal:session.items.filter(q=>q.contract.type!=='manual').length,manualSubmitted:0};
  session.responses.forEach((r,i)=>{
@@ -60,7 +65,7 @@ export function evidenceSummary(session){
   if(last?.status==='manual')result.manualSubmitted++;
   if(r.hint||r.solution)result.assisted++;
   // Count only the first submitted, unrevealed answer as independent evidence.
-   if(session.mode==='check'&&!r.priorExposure&&checkedAttempt(question,attempts[0])?.status==='correct'&&!attempts[0].assisted)result.independentCorrect++;
+   if(independentFirstAnswer(session.mode,question,r))result.independentCorrect++;
   if((session.items[i].manualReason||session.items[i].contract.type==='manual')&&last){if(r.manualReview==='self'&&r.reason.trim()&&r.input===last.input)result.selfReviewed++;else result.manualPending++;}
  });return result;
 }

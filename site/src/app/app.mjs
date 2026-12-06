@@ -75,6 +75,8 @@ import {signedPlacementControl,signedStudyMessage} from '../renderers/signed-pla
 import {signedHub,signedLessonView} from './signed-views.mjs';
 import {families,generate} from '../math/registry.mjs';
 import {matchesUnitSearch} from './unit-search.mjs';
+import {buildSkillMap,skillActivity} from './skill-map.mjs';
+import {skillDirectory,skillOverview,skillDetail,lessonMapLinks} from './skill-map-view.mjs';
 import {repository,freshProfile,PREFIX} from './storage.mjs';
 import {createSession,answer,checkedAttempt,evidenceSummary,workedExample,avoidExposedExamples,setReason,selfReviewReason,setAnswerDraft} from './session.mjs';
 import {localizedPaperTitle,createPaper,validatePaper,preparePaper,previewCoordinator} from '../papers/paper.mjs';
@@ -116,6 +118,8 @@ for(const [prefix,unitTitles,lessons] of [
 const authoredLessons=lessonTopics.flatMap(topic=>topic.lessons);
 const authoredFamilies=families.filter(family=>!family.development);
 let studyUnits=[], lessonQuery='', lessonYear='all', pickerDraft=null;
+let skillModel, mapStats, mapYear='S1', mapQuery='';
+const mapExpanded = new Map();
 const t=(en,zh)=>lang==='zh'?zh:en;
 const L={en:'English',zh:'繁體中文'};
 const root=document.querySelector('#app');
@@ -145,7 +149,7 @@ const queryParams=new URL(location.href).searchParams;
 let filters={year:/^S[1-6]$/.test(queryParams.get('year'))?queryParams.get('year'):'all',classification:['foundation','non-foundation','enrichment','integrated-statement'].includes(queryParams.get('scope'))?queryParams.get('scope'):'all',q:(queryParams.get('q')||'').slice(0,100)};
 function saveFilters(){const url=new URL(location.href);for(const [key,value] of [['year',filters.year],['scope',filters.classification],['q',filters.q]]){if(!value||value==='all')url.searchParams.delete(key);else url.searchParams.set(key,value);}history.replaceState(null,'',url);}
 const icon=(name)=>{
- const paths={progress:'M5 26h22M9 21v-5M16 21V9M23 21V4',catalogue:'M5 6h5v5H5ZM15 8h12M5 15h5v5H5ZM15 17h12M5 24h5M15 25h12',learn:'M5 4h7c3 0 4 2 4 2s1-2 4-2h7v22h-7c-3 0-4 2-4 2s-1-2-4-2H5ZM16 6v22',practice:'M7 22l-1 5 5-1L27 10l-4-4ZM19 10l4 4',revise:'M25 11A11 11 0 1 0 27 20M25 4v8h-8',paper:'M8 3h13l6 6v20H8ZM21 3v7h6M12 16h10M12 21h10'};
+ const paths={map:'M8 7v12a4 4 0 0 0 4 4h8M8 11h12M8 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM24 7a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM24 19a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z',progress:'M5 26h22M9 21v-5M16 21V9M23 21V4',catalogue:'M5 6h5v5H5ZM15 8h12M5 15h5v5H5ZM15 17h12M5 24h5M15 25h12',learn:'M5 4h7c3 0 4 2 4 2s1-2 4-2h7v22h-7c-3 0-4 2-4 2s-1-2-4-2H5ZM16 6v22',practice:'M7 22l-1 5 5-1L27 10l-4-4ZM19 10l4 4',revise:'M25 11A11 11 0 1 0 27 20M25 4v8h-8',paper:'M8 3h13l6 6v20H8ZM21 3v7h6M12 16h10M12 21h10'};
  return `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${paths[name]||paths.practice}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 };
 function save(){if(storageIssue==='version')return;const result=repo.save(profile);if(!result.ok)storageIssue=result.reason;updateStorageNotice();}
@@ -181,6 +185,7 @@ function shell(content, section) {
   if (section === 'lesson' || lessonTopics.some(topic => topic.route === section)) current = 'home';
   const destinations = [
     ['home', t('Lessons', '課節'), 'learn'],
+    ['skill-map', t('Skill map', '技能地圖'), 'map'],
     ['setup/practice', t('Practice', '練習'), 'practice'],
     ['setup/check', t('Independent check', '獨立檢視'), 'revise'],
     ['paper', t('Worksheets', '練習紙'), 'paper'],
@@ -188,7 +193,8 @@ function shell(content, section) {
     ['catalogue', t('Curriculum', '課程目錄'), 'catalogue']
   ];
   const sectionName = destinations.find(([href]) => href === current)?.[1] || t('About', '關於');
-  document.title = sectionName + ' · MathQuiz';
+  const selectedSkill = section === 'skill-map' && skillModel.skills.get(subpage);
+  document.title = (selectedSkill ? selectedSkill.title[lang] + ' · ' : '') + sectionName + ' · MathQuiz';
   const navLinks = destinations.map(([href, label, symbol]) =>
     `<a href="#${href}" ${current === href ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></a>`
   ).join('');
@@ -236,11 +242,28 @@ function updateLessonResults() {
   const results = lessonResults();
   document.querySelector('#study-result-count').textContent = results.summary;
   document.querySelector('#study-results').innerHTML = results.cards;
+  document.querySelector('[data-library-map]').href = lessonYear==='all'?'#skill-map':'#skill-map/'+lessonYear;
   document.querySelector('[data-action="clear-lessons"]').hidden = !lessonQuery && lessonYear === 'all';
 }
 
 function studyYearLabel(year) {
   return t(year, {S1:'中一', S2:'中二', S3:'中三'}[year]);
+}
+
+function mapPage(part) {
+  mapStats = skillActivity(skillModel, profile);
+  if (skillModel.skills.has(part)) return skillDetail(skillModel, skillModel.skills.get(part), mapStats, lang);
+  const year = part || 'S1';
+  if (!['S1','S2','S3'].includes(year)) return notFound();
+  if (mapYear !== year) { mapYear = year; mapQuery = ''; }
+  return skillOverview(skillModel, year, mapQuery, mapStats, lang, mapExpanded);
+}
+
+function updateMapSearch() {
+  const result = skillDirectory(skillModel, mapYear, mapQuery, mapStats, lang, mapExpanded);
+  document.querySelector('#map-results').innerHTML = result.html;
+  document.querySelector('#map-result-count').textContent = result.summary;
+  document.querySelector('[data-action="clear-map-search"]').hidden = !mapQuery;
 }
 
 function home() {
@@ -253,7 +276,7 @@ function home() {
       <p>${t(`${authoredLessons.length} bilingual lessons across ${studyUnits.length} topics.`,`${studyUnits.length} 個課題，共 ${authoredLessons.length} 課雙語教材。`)}</p></div>
       <div class="study-actions">${startLink}<a class="secondary" href="#paper">${t('Make a worksheet','製作練習紙')}</a></div></header>
     <section class="study-directory" aria-labelledby="study-directory-title">
-      <div class="directory-toolbar"><div><h2 id="study-directory-title">${t('Lesson library','課節目錄')}</h2><span id="study-result-count" role="status">${results.summary}</span></div>
+      <div class="directory-toolbar"><div><h2 id="study-directory-title">${t('Lesson library','課節目錄')}</h2><span id="study-result-count" role="status">${results.summary}</span> <a class="map-library-link" href="#skill-map${lessonYear==='all'?'':'/'+lessonYear}" data-library-map>${t('Explore the skill map','探索技能地圖')} <span aria-hidden="true">→</span></a></div>
         <div class="study-filters"><div class="study-search"><label for="study-query">${t('Search lessons','搜尋課節')}</label>
           <div class="search-input-row"><input id="study-query" type="search" maxlength="100" value="${esc(lessonQuery)}" placeholder="${t('Topic, lesson or unit number','課題、課節或單元編號')}">
           </div></div><label class="study-year">${t('Year','年級')}<select id="study-year">
@@ -434,7 +457,7 @@ function resultView(s){
 }
 function progressView(){
  const done=profile.sessions.filter(s=>s.completedAt),ind=done.filter(s=>s.mode==='check').reduce((n,s)=>n+evidenceSummary(s).independentCorrect,0);
- return title('Your progress, with context','有脈絡的學習紀錄',t('Study, assisted practice and independent answers tell you different things.','研習、使用提示的練習與獨立作答，各自提供不同的資訊。'))+`<div class="result-grid"><div class="metric"><strong>${profile.studied.length}</strong><span>${t('Guided examples studied','已研習引導例子')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode!=='check').length}</strong><span>${t('Practice sessions completed','已完成練習')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode==='check').length}</strong><span>${t('Independent checks completed','已完成獨立檢視')}</span></div><div class="metric"><strong>${ind}</strong><span>${t('Fresh first answers correct','新題首次作答正確')}</span></div></div><section class="panel"><h2>${t('Sessions','練習紀錄')}</h2>${profile.sessions.length?profile.sessions.slice().reverse().map(s=>`<a class="session-record" href="#session/${s.id}"><div><strong>${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</strong><span>${new Date(s.createdAt).toLocaleDateString(lang==='zh'?'zh-HK':'en-GB')} · ${s.items.length} ${t('questions','題')}</span></div><span class="pill">${s.completedAt?t('Review','檢視'):t(`Resume ${s.index+1}/${s.items.length}`,`繼續 ${s.index+1}/${s.items.length}`)}</span></a>`).join(''):`<div class="empty-state"><h3>${t('A fresh start','由這裏開始')}</h3><p>${t('Your sessions will appear here when you begin.','開始練習後，紀錄便會顯示於此。')}</p><a class="primary" href="#setup/practice">${t('Start sample practice','開始示例練習')}</a></div>`}</section><div class="two-columns"><section class="panel"><h2>${t('Learners on this device','此裝置的學習者')}</h2><p>${t('Profiles separate local work; they are not password-protected accounts.','個人檔案可分開儲存本機紀錄，並非設有密碼的帳戶。')}</p><form id="profile-form"><label>${t('New learner name','新學習者名稱')}<input name="name" maxlength="40" required placeholder="${t('e.g. Learner 2','例如：學習者 2')}"></label>${button(t('Add learner','新增學習者'),'add-profile','type="submit"','true')}</form></section><section class="panel"><h2>${t('Keep a backup','保留備份')}</h2><p>${t('Export only this learner’s work. Import replaces this learner’s local work after a review step.','只匯出目前學習者的資料。匯入前可先檢視，確認後會取代目前學習者的本機紀錄。')}</p>${button(t('Export progress','匯出進度'),'export-progress','',true)}<details class="import-panel"><summary>${t('Import a backup','匯入備份')}</summary><label>${t('Choose a progress backup file','選擇學習進度備份檔')}<input id="progress-import-file" type="file" accept=".json,application/json"></label><label>${t('Or paste the backup file contents','或貼上備份檔內容')}<textarea id="progress-import" rows="5"></textarea></label>${button(t('Review import','檢視匯入資料'),'review-progress','',true)}<div id="import-review"></div></details><details><summary>${t('Reset this learner','重設目前學習者')}</summary><p>${t('Other learners and other websites are unaffected. Export a backup first if needed.','不會影響其他學習者或網站；如有需要，請先匯出備份。')}</p>${button(t('Clear this learner’s work','清除此學習者紀錄'),'reset-profile','',true)}</details></section></div>`;
+ return title('Your progress, with context','有脈絡的學習紀錄',t('Study, assisted practice and independent answers tell you different things.','研習、使用提示的練習與獨立作答，各自提供不同的資訊。'))+`<p><a href="#skill-map">${t('See my activity on the skill map','在技能地圖查看我的紀錄')} →</a></p><div class="result-grid"><div class="metric"><strong>${profile.studied.length}</strong><span>${t('Guided examples studied','已研習引導例子')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode!=='check').length}</strong><span>${t('Practice sessions completed','已完成練習')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode==='check').length}</strong><span>${t('Independent checks completed','已完成獨立檢視')}</span></div><div class="metric"><strong>${ind}</strong><span>${t('Fresh first answers correct','新題首次作答正確')}</span></div></div><section class="panel"><h2>${t('Sessions','練習紀錄')}</h2>${profile.sessions.length?profile.sessions.slice().reverse().map(s=>`<a class="session-record" href="#session/${s.id}"><div><strong>${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</strong><span>${new Date(s.createdAt).toLocaleDateString(lang==='zh'?'zh-HK':'en-GB')} · ${s.items.length} ${t('questions','題')}</span></div><span class="pill">${s.completedAt?t('Review','檢視'):t(`Resume ${s.index+1}/${s.items.length}`,`繼續 ${s.index+1}/${s.items.length}`)}</span></a>`).join(''):`<div class="empty-state"><h3>${t('A fresh start','由這裏開始')}</h3><p>${t('Your sessions will appear here when you begin.','開始練習後，紀錄便會顯示於此。')}</p><a class="primary" href="#setup/practice">${t('Start sample practice','開始示例練習')}</a></div>`}</section><div class="two-columns"><section class="panel"><h2>${t('Learners on this device','此裝置的學習者')}</h2><p>${t('Profiles separate local work; they are not password-protected accounts.','個人檔案可分開儲存本機紀錄，並非設有密碼的帳戶。')}</p><form id="profile-form"><label>${t('New learner name','新學習者名稱')}<input name="name" maxlength="40" required placeholder="${t('e.g. Learner 2','例如：學習者 2')}"></label>${button(t('Add learner','新增學習者'),'add-profile','type="submit"','true')}</form></section><section class="panel"><h2>${t('Keep a backup','保留備份')}</h2><p>${t('Export only this learner’s work. Import replaces this learner’s local work after a review step.','只匯出目前學習者的資料。匯入前可先檢視，確認後會取代目前學習者的本機紀錄。')}</p>${button(t('Export progress','匯出進度'),'export-progress','',true)}<details class="import-panel"><summary>${t('Import a backup','匯入備份')}</summary><label>${t('Choose a progress backup file','選擇學習進度備份檔')}<input id="progress-import-file" type="file" accept=".json,application/json"></label><label>${t('Or paste the backup file contents','或貼上備份檔內容')}<textarea id="progress-import" rows="5"></textarea></label>${button(t('Review import','檢視匯入資料'),'review-progress','',true)}<div id="import-review"></div></details><details><summary>${t('Reset this learner','重設目前學習者')}</summary><p>${t('Other learners and other websites are unaffected. Export a backup first if needed.','不會影響其他學習者或網站；如有需要，請先匯出備份。')}</p>${button(t('Clear this learner’s work','清除此學習者紀錄'),'reset-profile','',true)}</details></section></div>`;
 }
 function paperView(){
  const spec=profile.paper;
@@ -447,7 +470,8 @@ function render(){
  backupReview.cancel();
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  let content;
- if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id],inquiryPeriod):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='skill-map')content=mapPage(parts[1]);else if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id],inquiryPeriod):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='lesson')content+=lessonMapLinks(skillModel,parts[1],lang);
  content+=linkedInquiryActivity(page,lang);
  shell(content,page);
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
@@ -490,6 +514,7 @@ root.addEventListener('input',e=>{
  const coeff=document.querySelector('#sci-coefficient'),expo=document.querySelector('#sci-exponent');
  if(coeff&&expo){const pair=splitSciDraft(e.target.value)||['','']; if(coeff.value.trim()!==pair[0])coeff.value=pair[0]; if(expo.value.trim()!==pair[1])expo.value=pair[1];}setAnswerDraft(s,s.index,e.target.value);const radixPreviewEl=document.querySelector('#radix-preview');if(radixPreviewEl)radixPreviewEl.innerHTML=radixPreview(e.target.value,s.items[s.index].contract.outputBase);const ixPreview=document.querySelector('#index-preview');if(ixPreview)ixPreview.innerHTML=indexMath(e.target.value);const preview=document.querySelector('#surd-preview');if(preview)preview.innerHTML=surdPreview(e.target.value,lang);const ineqPreview=document.querySelector('#inequality-preview');if(ineqPreview)ineqPreview.innerHTML=inequalityPreview(e.target.value,lang);save();const status=document.querySelector('#reason-review-status');if(status&&s.items[s.index].manualReason)status.textContent=reasonReviewText(s.responses[s.index]);}
  if(s&&e.target.name==='reason'){setReason(s,s.index,e.target.value);save();const review=document.querySelector('[data-action="self-review"]'),status=document.querySelector('#reason-review-status');if(review)review.disabled=!s.responses[s.index].reason.trim();if(status)status.textContent=s.responses[s.index].attempts.length?reasonReviewText(s.responses[s.index]):'';}
+ if(e.target.id==='map-query'){mapQuery=e.target.value.slice(0,100);updateMapSearch();}
  if(e.target.id==='study-query'){lessonQuery=e.target.value.slice(0,100);updateLessonResults();}
  if(e.target.id==='catalogue-search'){filters.q=e.target.value.slice(0,100);saveFilters();filterCatalogue();}
  if(e.target.id==='paper-title'&&profile.paper){profile.paper.title=e.target.value;save();refreshPaper().catch(err=>error(err.message));}
@@ -562,7 +587,7 @@ root.addEventListener('change',e=>{
    polygonTurn=Number(e.target.value);
    document.querySelector('#pg-turn-result').textContent=polygonTurnResult(polygonTurn,lang);
   }
-  if(e.target.id==='profile-select'){registry.active=e.target.value;repo.saveRegistry(registry);profile=repo.load(registry.active,registry.profiles.find(p=>p.id===registry.active).name);storageIssue=repo.volatile?'unavailable':'';currentFeedback=null;go('home');render();}
+  if(e.target.id==='profile-select'){registry.active=e.target.value;repo.saveRegistry(registry);profile=repo.load(registry.active,registry.profiles.find(p=>p.id===registry.active).name);storageIssue=repo.volatile?'unavailable':'';currentFeedback=null;if(location.hash.split('/')[0]==='#skill-map'){mapQuery='';render();document.querySelector('#profile-select')?.focus();}else{go('home');render();}}
   if(e.target.id==='year-filter'){filters.year=e.target.value;saveFilters();if(location.hash.startsWith('#year/'))go(filters.year==='all'?'catalogue':'year/'+filters.year);else filterCatalogue();}
   if(e.target.id==='class-filter'){filters.classification=e.target.value;saveFilters();filterCatalogue();}
   if(e.target.id==='paper-lang'){
@@ -579,11 +604,20 @@ root.addEventListener('change',e=>{
 root.addEventListener('keydown',handleCoordinatePlot);
 root.addEventListener('click',handleCoordinatePlot);
 root.addEventListener('click',async e=>{
+ const summary=e.target.closest('summary[data-map-unit]');
+ if(summary?.dataset?.mapUnit && !mapQuery.trim())mapExpanded.set(summary.dataset.mapUnit,!summary.parentElement.open);
  const control=e.target.closest('[data-action]');if(!control)return;const action=control.dataset.action;
  if(control.type==='submit'&&control.form)return;
  try{
   if(action==='no-mode'){
    const field=document.querySelector('#answer-input');field.value='∅';field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();field.select();
+  }
+  if(action==='clear-map-search'){
+    mapQuery='';const field=document.querySelector('#map-query');field.value='';updateMapSearch();field.focus();
+  }
+  if(action==='skill-practice'||action==='skill-check'){
+    const skill=skillModel.skills.get(control.dataset.skill);
+    if(skill)start(skill.families.map(family=>family.id),action==='skill-check'?'check':'practice',3);
   }
   if(action==='clear-lessons'){
     lessonQuery='';lessonYear='all';const field=document.querySelector('#study-query');field.value='';document.querySelector('#study-year').value='all';updateLessonResults();field.focus();
@@ -788,5 +822,6 @@ try{
    const year=topic.year||unit.records.find(record=>record.id===family.objective).suggested_route;
    return {...topic,key,year,unit:unit.records[0].unit,title:{en:unit.title.en,zh:unit.title['zh-Hant']}};
  }).sort((a,b)=>a.unit-b.unit);
+ skillModel=buildSkillMap(catalogue,studyUnits,families);
  render();
 }catch(err){root.innerHTML=`<main class="loading"><h1>${t('The workspace could not load','未能載入學習空間')}</h1><p>${t('Open the self-contained Secondary_MathQuiz_Prototype.html directly. For the modular index.html, start the included local server and open its HTTP address.','請直接開啟獨立版 Secondary_MathQuiz_Prototype.html；如使用模組版 index.html，請啟動隨附的本機伺服器並開啟其 HTTP 網址。')}</p><p>${esc(err.message)}</p><button onclick="location.reload()">${t('Retry','重試')}</button></main>`;}
