@@ -20,4 +20,4 @@ The English and Traditional Chinese explanatory notes use the centroid of the ba
 
 From `site`, run `node tools/proof-solids.mjs <output-directory>` with `MATHQUIZ_CHROME` pointing to the print browser and Poppler on the path. The two output folders, `foundation` and `enrichment`, each contain English and Traditional Chinese pupil PDFs and keys. The proof checks question and answer alignment, drawing space, diagram captions, page numbering and A4 size.
 
-The next unfinished S2 unit in the suggested first-teaching order is **Unit 21, Congruent triangles 全等三角形**, objectives JS-21-1 through JS-21-7. [Suggested route](../../site/curriculum/routes.json)
+Continue to [Unit 21, Congruent triangles 全等三角形](congruent.md), objectives JS-21-1 through JS-21-7. [Suggested route](../../site/curriculum/routes.json)

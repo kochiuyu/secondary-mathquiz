@@ -15,6 +15,7 @@ import {measurementDiagram} from './measurement.mjs';
 import {centralDiagram} from './central-tendency.mjs';
 import {organisationDiagram} from './organisation.mjs';
 import {coordinateDiagram} from './coordinates.mjs';
+import {congruentDiagram} from './congruent.mjs';
 import {solidDiagram} from './solids.mjs';
 import {polygonDiagram} from './polygons.mjs';
 import {angleDiagram} from './angles.mjs';
@@ -59,6 +60,7 @@ export function math(text,id='',lang='en'){
 export function diagram(q,lang='en',worked=false){
  if(!q.diagram)return '';
  const d=q.diagram;
+ if (d.type === 'congruent-triangle') return congruentDiagram(q,lang,worked);
  if (d.type === 'solid-figure') return solidDiagram(q,lang,worked);
  if (d.type === 'inquiry') return inquiryDiagram(q,lang,worked);
  if (d.type === 'presentation') return presentationDiagram(q,lang,worked);

@@ -1,6 +1,7 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
+import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=1bd3b8c04500';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=71d16352d745';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -123,7 +124,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===19&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===20&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -2527,6 +2528,47 @@ await step('A67',async()=>{
     assert(frame.contentWindow.performance.getEntriesByType('resource').filter(r=>/^https?:/.test(r.name)&&new URL(r.name).origin!==location.origin).length===0,'Offline app used an external resource.');
    } finally {frame.width='1120';}
    return 'Five bilingual S2 map and lesson paths, ten lesson papers, both whole-unit scopes, the section explorer and a retained manual sketch note.';
+  });
+  await step('A92',async()=>{
+   frame.width='390';
+   try {
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('topic/js-21','a[href="#congruent"]');click('a[href="#congruent"]');
+     await waitFor(()=>appDocument().querySelector('[data-action="congruent-paper"][data-scope="non-foundation"]'),'Unit 21 hub');
+     assert(el('.back-link').hash==='#year/S2','Incorrect year route.');
+     for(const lesson of congruentLessons){
+      const skill='JS-21-'+lesson.id.slice(-1),paper='[data-action="congruent-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>appDocument().querySelector(paper),'Unit 21 lesson '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Missing reverse skill link.');
+      if(lesson.id==='CG-L1'){
+       const slider=el('#cg-overlay');slider.value='100';slider.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+       assert(el('#cg-overlay-result').textContent.includes(lang==='en'?'boundaries coincide':'邊界完全重合'),'Tracing did not superpose.');
+      }
+      if(lesson.id==='CG-L2'){change('#cg-rule','SSA');assert(el('#cg-rule-result').textContent.includes(lang==='en'?'twice':'兩點'),'Missing SSA counterexample.');}
+      if(lesson.id==='CG-L5'){change('#cg-method','square');assert(el('#cg-method-result details').textContent.includes('ABCD')||el('#cg-method-result details').textContent.includes('AB'),'No square construction steps.');}
+      const doc=appDocument();assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,'Unit 21 lesson exceeds phone width.');
+      click(paper);
+      await waitFor(()=>appDocument().querySelector('.paper-page h1')?.textContent===lesson.title[lang],lesson.id+' worksheet '+lang);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Incorrect lesson question set.');
+     }
+     for(const scope of Object.keys(congruentPaperTitles)){
+      const selectScope=scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]';
+      const button='[data-action="congruent-paper"]'+selectScope;
+      await go('congruent',button);click(button);
+      await waitFor(()=>appDocument().querySelector('.paper-page h1')?.textContent===congruentPaperTitles[scope][lang],scope+' worksheet');
+      assert(currentProfile().paper.items.every(i=>i.question.classification===scope),'Wrong curriculum group.');
+     }
+    }
+    await go('skill-map/JS-21-5','[data-skill="JS-21-5"]');click('[data-action="skill-check"]');
+    await waitFor(()=>appDocument().querySelector('#answer-input'),'Construction response');
+    checkAnswer('Compass arcs on page 4.','');
+    assert(latestSession().responses[0].attempts.at(-1).status==='manual','Auto-marked a compass construction.');
+    await reloadApplication();assert(el('#answer-input').value.includes('page 4'),'Lost construction note.');
+   } finally {frame.width='1120';}
+   return 'Seven map-linked lessons and fourteen lesson papers, three paper groups in each language, a movable tracing, an SSA counterexample and a retained construction response.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

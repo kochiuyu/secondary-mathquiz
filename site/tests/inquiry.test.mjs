@@ -28,7 +28,7 @@ test('S1 drafts cover the 54 numbered route entries and the one cross-year state
   assert.equal(numbered.length,54);assert.equal(routes.S1.length,55);
   assert.deepEqual(routes.S1.filter(id=>!families.some(f=>!f.development&&f.objective===id)),[]);
   assert.ok(records.every(r=>r.coverage_state==='planned'));assert.equal(records.length,237);
-  assert.equal(new Set(families.filter(f=>!f.development).map(f=>f.topic)).size,19);
+  assert.equal(new Set(families.filter(f=>!f.development).map(f=>f.topic)).size,20);
   assert.ok(inquiryFamilies.every(f=>f.objective===shared.id&&f.classification===shared.official_classification&&f.contract==='manual'));
   assert.deepEqual(inquiryLessons.flatMap(l=>l.families).sort(),ids);assert.equal(new Set(ids).size,9);
 });

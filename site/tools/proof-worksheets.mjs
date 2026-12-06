@@ -23,8 +23,9 @@ export async function proofWorksheets({ids,seed,titles,tag,checkQuestion},direct
    const name=lang+'-'+(key?'key':'pupil'),base=path.resolve(directory,name),pdf=base+'.pdf';
    const groups=paginate(spec,key);
    writeFileSync(base+'.html',printableDocument(spec,fingerprint,key));
-   execFileSync(chrome,['--headless=new','--no-first-run','--disable-dev-shm-usage','--no-pdf-header-footer',
-    '--user-data-dir='+path.resolve(directory,'print-profile'),'--print-to-pdf='+pdf,pathToFileURL(base+'.html').href],{timeout:45000});
+   const windowsPrintArgs=process.platform==='win32'?['--disable-crashpad-for-testing','--disable-background-networking','--no-default-browser-check']:[];
+   execFileSync(chrome,['--headless=new',...windowsPrintArgs,'--no-first-run','--disable-dev-shm-usage','--no-pdf-header-footer',
+    '--user-data-dir='+path.resolve(directory,'print-profile'),'--print-to-pdf='+pdf,pathToFileURL(base+'.html').href],{timeout:45000,windowsHide:true});
    const info=execFileSync('pdfinfo',[pdf],{encoding:'utf8'});
    assert.equal(Number(info.match(/^Pages:\s*(\d+)/m)?.[1]),groups.length,name+' physical page count');
    const size=info.match(/^Page size:\s*([\d.]+) x ([\d.]+) pts/m);

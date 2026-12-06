@@ -16,6 +16,7 @@ import {expressionFamilies,generateExpression} from './expressions.mjs';
 import {equationFamilies,generateEquation} from './equations.mjs';
 import {inquiryFamilies,generateInquiry} from './inquiry.mjs';
 import {presentationFamilies,generatePresentation} from './presentation.mjs';
+import {congruentFamilies,generateCongruent} from './congruent.mjs';
 import {solidFamilies,generateSolid} from './solids.mjs';
 import {measurementFamilies,generateMeasurement} from './measurement.mjs';
 import {centralFamilies,generateCentral} from './central-tendency.mjs';
@@ -26,8 +27,9 @@ import {angleFamilies,generateAngle} from './angles.mjs';
 import {basicFamilies,generateBasic} from './basic.mjs';
 export {FIXTURE_VERSION};
 export const maxQuestionCount=13;
-export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...measurementFamilies,...solidFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
+export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...measurementFamilies,...solidFamilies,...congruentFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 export function generate(id,seed,version){
+ if (congruentFamilies.some(f=>f.id===id)) return generateCongruent(id,seed,version??1);
  if (solidFamilies.some(f=>f.id===id)) return generateSolid(id,seed,version??1);
  if (inquiryFamilies.some(f=>f.id===id)) return generateInquiry(id,seed,version??1);
  if (presentationFamilies.some(f=>f.id===id)) return generatePresentation(id,seed,version??1);

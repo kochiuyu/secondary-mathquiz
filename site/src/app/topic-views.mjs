@@ -4,7 +4,8 @@ import {topicLessonActions} from './lesson-actions.mjs';
 export function topicLessonHub(topic,lang,studied){
   const z=lang==='zh';
   const year=topic.year||'S1', yearName=z?({S1:'中一',S2:'中二',S3:'中三'}[year]):year;
-  const core=topic.lessons.filter(l=>l.classification!=='enrichment');
+  const core=topic.lessons.filter(l=>l.classification!=='enrichment'&&(!topic.separateScopes||l.classification!=='non-foundation'));
+  const nonFoundation=topic.separateScopes?topic.lessons.filter(l=>l.classification==='non-foundation'):[];
   const optional=topic.lessons.filter(l=>l.classification==='enrichment');
   const cards=(heading,lessons)=>`<section class="section"><h2>${heading}</h2><div class="lesson-grid">${lessons.map(l=>
     `<a class="panel lesson-card" href="#lesson/${l.id}"><h3>${escape(l.title[lang])}</h3><p>${escape(l.intro[lang])}</p><span class="text-link">${(studied.includes('lesson:'+l.id+':v1')||studied.includes('lesson:'+l.id+':v'+(l.studyVersion || 1)))?(z?'重溫課節':'Revisit lesson'):(z?'開啟課節':'Open lesson')} →</span></a>`).join('')}</div></section>`;
@@ -12,7 +13,8 @@ export function topicLessonHub(topic,lang,studied){
     <div class="page-heading"><h1>${escape(topic.title[lang])}</h1><p class="lede">${escape(topic.intro[lang])}</p></div>
     ${cards(yearName+(optional.length?(z?'基礎課節':' Foundation lessons'):(z?'課節':' lessons')),core)}
     <section class="panel"><h2>${optional.length?(z?'基礎綜合練習':'Practise the Foundation lessons'):(z?'綜合練習':'Practise across the topic')}</h2>${topicLessonActions(topic.route,lang)}</section>
-    ${optional.length?cards(z?'選修增潤':'Optional enrichment',optional):''}
+    ${nonFoundation.length?cards(z?'非基礎課節':'Non-foundation lessons',nonFoundation)+topicLessonActions(topic.route,lang,null,'non-foundation'):''}
+    ${optional.length?cards(z?'選修增潤':'Optional enrichment',optional)+(topic.separateScopes?topicLessonActions(topic.route,lang,null,'enrichment'):''):''}
     <a href="#topic/js-${topic.unit}">${z?`查看第 ${topic.unit} 單元的課程重點`:`View the Unit ${topic.unit} curriculum objectives`}</a>`;
 }
 
@@ -24,7 +26,7 @@ function topicWorkedExample(q,lang,worked){
 
 export function topicLessonView(topic,lesson,lang,activity){
   const z=lang==='zh',next=topic.lessons[topic.lessons.indexOf(lesson)+1];
-  const title=l=>escape(l.title[lang])+(l.classification==='enrichment'?(z?'（選修增潤）':' (optional enrichment)'):'');
+  const title=l=>escape(l.title[lang])+(l.classification==='enrichment'?(z?'（選修增潤）':' (optional enrichment)'):topic.separateScopes&&l.classification==='non-foundation'?(z?'（非基礎）':' (Non-foundation)'):'');
   return `<a class="back-link" href="#${topic.route}">${escape(topic.title[lang])}</a>
     <div class="page-heading"><h1>${title(lesson)}</h1><p class="lede">${escape(lesson.intro[lang])}</p></div>
     <nav class="lesson-roadmap" aria-label="${escape(topic.title[lang])}">${topic.lessons.map(l=>`<a href="#lesson/${l.id}" ${l===lesson?'aria-current="step"':''}>${title(l)}</a>`).join('')}</nav>
