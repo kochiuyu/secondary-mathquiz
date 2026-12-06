@@ -1,5 +1,6 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=75c54fb693cc';
+import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=1bd3b8c04500';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -122,7 +123,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===18&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===19&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -2484,6 +2485,48 @@ await step('A67',async()=>{
     change('#profile-select',original);
    }
    return 'Bilingual skill navigation, real prerequisites, focused independent evidence, profile isolation, reload and 390px layout.';
+  });
+  await step('A91',async()=>{
+   frame.width='390';
+   try {
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('topic/js-17','a[href="#solids"]');click('a[href="#solids"]');
+     await waitFor(()=>appDocument().querySelector('[data-action="solids-enrichment-paper"]'),'S2 topic hub');
+     assert(el('.back-link').hash==='#year/S2','Unit 17 returns to the wrong year.');
+     for(const lesson of solidLessons){
+      const skill='JS-17-'+lesson.id.slice(-1),selector='[data-action="solids-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>appDocument().querySelector(selector),'linked Unit 17 lesson');
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Missing lesson-to-skill link.');
+      if(lesson.id==='SF-L2'){
+       change('#solid-cut','5');assert(el('#solid-cut-result').textContent.includes(lang==='en'?'radius':'半徑'),'Sphere slice did not change.');
+      }
+      const doc=appDocument();assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,'3-D lesson exceeds phone width.');
+      click(selector);
+      await waitFor(()=>appDocument().querySelector('.paper-page h1')?.textContent===lesson.title[lang],'lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong questions on the lesson paper.');
+      if(lesson.id==='SF-L3')assert(el('.paper-page').querySelector('.polygon-drawing-space'),'Missing sketch space.');
+     }
+     for(const [action,scope] of [['solids-paper','foundation'],['solids-enrichment-paper','enrichment']]){
+      await go('solids','[data-action="'+action+'"]');click('[data-action="'+action+'"]');
+      await waitFor(()=>appDocument().querySelector('.paper-page h1')?.textContent===solidPaperTitles[scope][lang],'whole scope paper');
+      assert(currentProfile().paper.items.every(i=>i.question.classification===scope),'Worksheet scope mixed.');
+     }
+    }
+    await go('topic/js-17','[data-action="start-topic"][data-topic="js-17"]');
+    click('[data-action="start-topic"][data-topic="js-17"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form')&&latestSession().items.length===6,'six Foundation question types from the catalogue');
+    assert(latestSession().items.every(q=>q.classification==='foundation'),'Optional questions entered the Foundation session.');
+    await go('skill-map/JS-17-3','[data-skill="JS-17-3"]');click('[data-action="skill-check"]');
+    await waitFor(()=>appDocument().querySelector('#answer-input'),'record sketch note');
+    checkAnswer('I marked the height perpendicular to the base.','My drawing shows the hidden boundary dashed.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='manual','A drawing was automatically graded.');
+    await reloadApplication();
+    assert(el('#answer-input').value.includes('perpendicular'),'Sketch note lost after reload.');
+    assert(frame.contentWindow.performance.getEntriesByType('resource').filter(r=>/^https?:/.test(r.name)&&new URL(r.name).origin!==location.origin).length===0,'Offline app used an external resource.');
+   } finally {frame.width='1120';}
+   return 'Five bilingual S2 map and lesson paths, ten lesson papers, both whole-unit scopes, the section explorer and a retained manual sketch note.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

@@ -10,6 +10,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const site=path.resolve(fileURLToPath(new URL('..',import.meta.url)));
 const kind=process.argv.includes('--print')?'print':'workflow';
+const browserBudgetMs=kind==='workflow'?180000:90000;
 const contextRun=process.argv.includes('--inequality-contexts');
 const solvingRun=process.argv.includes('--inequality-solving');
 const inequalityRun=process.argv.includes('--inequality-concepts');
@@ -111,7 +112,7 @@ async function webdriverDOM(){
   // The first Chrome start may build the newly installed CJK font cache.
   const value=await command('POST','/session',{capabilities:{alwaysMatch:{browserName:'chrome','goog:chromeOptions':{binary:chrome,args:browserArgs}}}},60000);session=value.sessionId;
   await command('POST','/session/'+session+'/url',{url});
-  const deadline=Date.now()+90000;let completed=false;
+  const deadline=Date.now()+browserBudgetMs;let completed=false;
   while(Date.now()<deadline){
    const text=await command('POST','/session/'+session+'/execute/sync',{script:'return document.querySelector("#headless-evidence")?.textContent || "";',args:[]});
    if(text){const r=JSON.parse(text);if(kind==='print'?typeof r.pass==='boolean':r.headlessComplete){completed=true;break;}}
@@ -128,7 +129,7 @@ try{
  else{
   const child=spawn(chrome,[...browserArgs,'--virtual-time-budget=180000','--dump-dom',url],{windowsHide:true,stdio:['ignore','pipe','pipe']});
   child.stdout.on('data',b=>output+=b);child.stderr.on('data',b=>errors+=b);
-  timer=setTimeout(()=>{timedOut=true;child.kill();},90000);
+  timer=setTimeout(()=>{timedOut=true;child.kill();},browserBudgetMs);
   code=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('close',resolve);});
  }
  const match=output.match(/<pre id="headless-evidence">([\s\S]*?)<\/pre>/);

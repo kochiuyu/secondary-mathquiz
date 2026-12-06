@@ -16,6 +16,7 @@ import {expressionFamilies,generateExpression} from './expressions.mjs';
 import {equationFamilies,generateEquation} from './equations.mjs';
 import {inquiryFamilies,generateInquiry} from './inquiry.mjs';
 import {presentationFamilies,generatePresentation} from './presentation.mjs';
+import {solidFamilies,generateSolid} from './solids.mjs';
 import {measurementFamilies,generateMeasurement} from './measurement.mjs';
 import {centralFamilies,generateCentral} from './central-tendency.mjs';
 import {organisationFamilies, generateOrganisation} from './organisation.mjs';
@@ -25,8 +26,9 @@ import {angleFamilies,generateAngle} from './angles.mjs';
 import {basicFamilies,generateBasic} from './basic.mjs';
 export {FIXTURE_VERSION};
 export const maxQuestionCount=13;
-export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...measurementFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
+export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...measurementFamilies,...solidFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 export function generate(id,seed,version){
+ if (solidFamilies.some(f=>f.id===id)) return generateSolid(id,seed,version??1);
  if (inquiryFamilies.some(f=>f.id===id)) return generateInquiry(id,seed,version??1);
  if (presentationFamilies.some(f=>f.id===id)) return generatePresentation(id,seed,version??1);
  if (measurementFamilies.some(f=>f.id===id)) return generateMeasurement(id,seed,version??1);

@@ -201,6 +201,15 @@ jobs:
           path: ${{ runner.temp }}/polygons-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify S2 Unit 17 worksheets and worked keys
+        run: node tools/proof-solids.mjs "$RUNNER_TEMP/solids-proofs"
+      - name: Upload the eight checked Unit 17 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: s2-3d-figures-pdfs
+          path: ${{ runner.temp }}/solids-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify Rectangular coordinates worksheets and keys
         run: node tools/proof-coordinates.mjs "$RUNNER_TEMP/coordinates-proofs"
       - name: Upload the four checked Unit 26 PDFs
