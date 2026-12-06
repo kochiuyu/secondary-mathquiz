@@ -3,48 +3,128 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>S1 maths classroom trials · 中一數學課堂試做</title>
+  <title>S1 classroom worksheets · 中一課堂練習紙</title>
   <style>
-    :root { color-scheme: light; font-family: system-ui, "Microsoft JhengHei", sans-serif; color: #1a332f; background: #fff; }
+    :root { color-scheme: light; font: 100%/1.5 'Segoe UI', 'Microsoft JhengHei', system-ui, sans-serif; background: #f4f7f8; color: #173349; }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body { margin: 0; }
-    main { max-width: 55rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); line-height: 1.5; }
-    h1 { margin: 0 0 1.2rem; line-height: 1.15; font-size: clamp(1.75rem, 4vw, 2.6rem); }
-    h1 span { display: block; margin-top: .35rem; font-size: .7em; }
-    p { margin: .5rem 0; max-width: 69ch; }
-    table { border-collapse: collapse; width: 100%; margin-top: 1.5rem; text-align: left; }
-    thead { background: #e8f1eb; }
-    th, td { padding: .65rem .7rem; vertical-align: middle; border-bottom: 1px solid #cdd9d3; }
-    thead th { font-size: .93rem; }
-    tbody th { width: 54%; font-weight: 650; }
-    .topic { display: grid; grid-template-columns: 2ch 1fr; gap: .65rem; }
-    .unit { color: #4a6359; font-variant-numeric: tabular-nums; }
-    .translation { display: block; font-size: .92em; font-weight: 400; }
-    a { display: inline-block; padding: .3rem .15rem; color: #075c4b; text-underline-offset: .18em; }
-    a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-    td a + a { margin-left: .45rem; }
-    @media (max-width: 42rem) {
-      th, td { padding: .55rem .35rem; }
-      tbody th { width: 49%; }
-      td a { display: block; width: fit-content; }
-      td a + a { margin-left: 0; }
+    main { max-width: 64rem; margin: auto; padding: clamp(16px, 4vw, 42px); }
+    h1 { margin: 0; font: 500 clamp(2rem, 4.7vw, 3rem)/1.2 Georgia, 'Microsoft JhengHei', serif; letter-spacing: -.03em; }
+    header { background: #e8f3ef; color: #173d37; border: 1px solid #c6ded7; padding: clamp(18px, 3vw, 30px); border-radius: 14px; }
+    p { margin: .6em 0 0; max-width: 70ch; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 28px; margin: 22px 0 8px; }
+    .search { flex: 1 1 250px; max-width: 30rem; min-width: 0; }
+    .search-row, .languages, .files { display: flex; align-items: center; gap: 5px; }
+    label, .language-label { display: block; margin-bottom: 4px; font-size: .86rem; font-weight: 650; }
+    input, button, .files a { font: inherit; }
+    input { min-width: 0; width: 100%; min-height: 44px; background: white; padding: 8px 10px; border: 1px solid #98abae; border-radius: 7px; }
+    button { cursor: pointer; }
+    .languages button, .clear { min-height: 44px; border: 1px solid #bccbc9; padding: 8px 12px; border-radius: 7px; background: white; color: #245b52; }
+    .languages button[aria-pressed="true"] { background: #155e54; color: white; border-color: #155e54; }
+    .clear { flex: none; white-space: nowrap; font-size: .85rem; }
+    #count { font-size: .9rem; color: #476158; margin: 13px 0 6px; }
+    table { border-spacing: 0; width: 100%; margin: 14px 0 0; background: white; border: 1px solid #d4dfda; border-radius: 10px; }
+    th, td { padding: .72rem .9rem; text-align: left; word-break: normal; }
+    th { font-weight: 620; }
+    tbody tr + tr > * { border-top: 1px solid #dce5e1; }
+    thead { background: #edf3f0; font-size: .85rem; color: #38554b; }
+    thead th:first-child { border-top-left-radius: 10px; }
+    tbody th { min-width: 0; }
+    .topic { display: grid; grid-template-columns: 2.35em minmax(0, 1fr); align-items: baseline; gap: .35em; }
+    .topic [data-ui], header [data-ui] { display: block; }
+    .unit { font-weight: 650; font-variant-numeric: tabular-nums; color: #46695f; }
+    .files { flex-wrap: wrap; gap: 5px 8px; }
+    .files a { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 9px; border-radius: 6px; color: #15594f; font-size: .9rem; text-underline-offset: .2em; }
+    .files .pupil { background: #edf5f1; font-weight: 600; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #a55512; outline-offset: 2px; }
+    #empty { padding: 20px 14px; background: white; border: 1px dashed #a2bcb4; }
+    @media (max-width: 40rem) {
+      .toolbar { align-items: start; }
+      th, td { padding: 8px; }
+      .topic { grid-template-columns: 1.6em minmax(0, 1fr); }
+      .files { flex-direction: column; align-items: stretch; }
+      .files a { padding: 7px; }
     }
     @media print {
+      :root, .files .pupil { background: white; }
       main { max-width: none; padding: 0; font-size: 9pt; }
+      header { padding: 0; border: 0; background: white; }
       h1 { font-size: 18pt; }
-      th, td { padding: 2pt 5pt; }
-      a { padding: 0; }
+      .toolbar, #count { display: none; }
+      th, td { padding: 3pt 5pt; }
+      .files a { min-height: auto; padding: 0; }
       tr { break-inside: avoid; }
     }
   </style>
 </head>
 <body><main>
-  <h1>S1 maths classroom trials <span lang="zh-Hant">中一數學課堂試做</span></h1>
-  <p>Print the pupil pages single-sided. Collect page 1 before handing out page 2. The teacher copy includes worked answers and an observation sheet.</p>
-  <p lang="zh-Hant">學生用紙請單面列印。收回第 1 頁後才派發第 2 頁。教師用紙附有參考答案及課堂觀察記錄表。</p>
+  <header>
+    <h1><span data-ui="en" lang="en">S1 classroom worksheets</span><span data-ui="zh" lang="zh-Hant">中一課堂練習紙</span></h1>
+    <p data-ui="en" lang="en">Print the pupil worksheet single-sided. Collect page 1 before handing out page 2. The teacher guide includes worked answers and an observation sheet.</p>
+    <p data-ui="zh" lang="zh-Hant">學生練習紙請單面列印。收回第 1 頁後才派發第 2 頁。教師指引附有參考答案及課堂觀察記錄表。</p>
+  </header>
+  <div class="toolbar" hidden>
+    <div class="search"><label for="query"><span data-ui="en">Find a unit</span><span data-ui="zh" lang="zh-Hant">搜尋單元</span></label>
+      <div class="search-row"><input id="query" type="search" maxlength="100">
+        <button id="clear" type="button" class="clear" hidden><span data-ui="en">Clear</span><span data-ui="zh" lang="zh-Hant">清除</span></button></div></div>
+    <div><span class="language-label" id="language-label"><span data-ui="en">Worksheet language</span><span data-ui="zh" lang="zh-Hant">練習紙語言</span></span>
+      <div class="languages" role="group" aria-labelledby="language-label"><button type="button" data-language="en" lang="en">English</button><button type="button" data-language="zh" lang="zh-Hant">繁體中文</button></div></div>
+  </div>
+  <p id="count" role="status" hidden></p>
   <table>
-    <thead><tr><th scope="col">Unit <span lang="zh-Hant">單元</span></th><th scope="col">English</th><th scope="col" lang="zh-Hant">繁體中文</th></tr></thead>
+    <thead><tr><th scope="col"><span data-ui="en">Unit</span> <span data-ui="zh" lang="zh-Hant">單元</span></th>
+      <th scope="col" data-edition="en">English PDFs</th><th scope="col" data-edition="zh" lang="zh-Hant">繁體中文 PDF</th></tr></thead>
     <tbody><!-- unit rows --></tbody>
   </table>
-</main></body>
-</html>
+  <p id="empty" hidden><span data-ui="en">No matching units. Try a topic name or a unit number.</span><span data-ui="zh" lang="zh-Hant">沒有符合的單元。請試用課題名稱或單元編號搜尋。</span></p>
+</main>
+<script>
+  /* unit matcher */
+  const query = document.querySelector('#query');
+  const clear = document.querySelector('#clear');
+  const rows = [...document.querySelectorAll('tbody tr')].map(row => ({
+    row, unit: Number(row.dataset.unit), terms: row.querySelector('th').textContent
+  }));
+  const previous = new URLSearchParams(location.hash.slice(1));
+  let language = previous.get('lang') === 'zh' ? 'zh' : 'en';
+  query.value = (previous.get('q') || '').slice(0, 100);
+
+  function filterUnits() {
+    let visible = 0;
+    for (const {row, unit, terms} of rows) {
+      row.hidden = !matchesUnitSearch(query.value, unit, terms);
+      if (!row.hidden) visible++;
+    }
+    document.querySelector('#count').textContent = language === 'en' ? visible + (visible === 1 ? ' unit' : ' units') : visible + ' 個單元';
+    document.querySelector('#empty').hidden = visible > 0;
+    document.querySelector('table').hidden = visible === 0;
+    clear.hidden = !query.value;
+    const params = new URLSearchParams();
+    if (language === 'zh') params.set('lang', 'zh');
+    if (query.value) params.set('q', query.value);
+    const url = new URL(location.href);
+    url.hash = params.toString();
+    try { history.replaceState(null, '', url); } catch { /* File viewers can restrict history. */ }
+  }
+  function setLanguage(value) {
+    language = value;
+    document.documentElement.lang = value === 'zh' ? 'zh-Hant' : 'en';
+    document.title = value === 'zh' ? '中一課堂練習紙' : 'S1 classroom worksheets';
+    for (const node of document.querySelectorAll('[data-ui], [data-edition]')) {
+      node.hidden = (node.dataset.ui || node.dataset.edition) !== value;
+    }
+    for (const button of document.querySelectorAll('[data-language]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.language === value));
+    }
+    query.placeholder = value === 'zh' ? '課題名稱或單元編號' : 'Topic name or unit number';
+    filterUnits();
+  }
+  document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.language)));
+  query.addEventListener('input', filterUnits);
+  clear.addEventListener('click', () => { query.value = ''; filterUnits(); query.focus(); });
+  setLanguage(language);
+  document.querySelector('.toolbar').hidden = false;
+  document.querySelector('#count').hidden = false;
+</script>
+</body></html>

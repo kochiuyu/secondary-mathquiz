@@ -28,7 +28,7 @@ async function waitForPaper(){
 await import('../src/app/app.mjs');
 
 test('application routes, bilingual draft preservation, completion, catalogue and paper wiring',async()=>{
- assert.match(root.innerHTML,/A little clarity/);
+ assert.match(root.innerHTML,/Choose a maths lesson/);
  await click('menu');assert.match(root.innerHTML,/Close navigation/);await click('menu');
  submit('session-setup',{family:['signed','expression','equation','angle'],mode:'check',count:'4'});
  assert.match(location.hash,/#session\//);assert.match(root.innerHTML,/Check answer/);
@@ -127,7 +127,7 @@ test('angle routes, manual proof, exposure and eight automatically marked answer
   if(q.id==='GE06'){assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'manual');assert.equal(current().sessions.at(-1).responses[i].priorExposure,true);assert.match(root.innerHTML,/whole proof requires manual review/);}
   await click('next');
  }
- assert.match(root.innerHTML,/8 \/ 8/);assert.match(root.innerHTML,/A conclusion needs its givens/);location.hash='angles';await click('angles-paper');await waitForPaper();assert.ok(current().paper.items.every(i=>i.question.id.startsWith('GE')));assert.match(node('#paper-pages').innerHTML,/angle-geometry/);location.hash='home';assert.match(root.innerHTML,/YOUR PILOT LEARNING PATH/);
+ assert.match(root.innerHTML,/8 \/ 8/);assert.match(root.innerHTML,/A conclusion needs its givens/);location.hash='angles';await click('angles-paper');await waitForPaper();assert.ok(current().paper.items.every(i=>i.question.id.startsWith('GE')));assert.match(node('#paper-pages').innerHTML,/angle-geometry/);location.hash='home';assert.ok(root.innerHTML.includes('class="study-topic" href="#angles"'));
 });
 
 test('skip navigation preserves the current route, content and answer draft',async()=>{
@@ -183,7 +183,7 @@ test('percentage lessons, exact eleven-family check, reviewed reasons, bilingual
  for(let i=0;i<11;i++){const q=current().sessions.at(-1).items[i];submit('answer-form',{answer:q.answer,reason:'Reference quantity and model'});assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'correct');await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[i].manualReview,'self');input('reason-input','reason','Revised reference');assert.equal(current().sessions.at(-1).responses[i].manualReview,null);await click('next');}
  assert.equal(current().sessions.at(-1).id,id);assert.match(root.innerHTML,/11 \/ 11/);assert.match(root.innerHTML,/Name the base and track/);
  location.hash='percentages';await click('percentages-paper');await waitForPaper();assert.equal(current().paper.items.length,11);assert.ok(current().paper.items.every(i=>i.question.id.startsWith('PC')));
- assert.match(node('#paper-pages').innerHTML,/percentage-model/);location.hash='home';assert.match(root.innerHTML,/YOUR PILOT LEARNING PATH/);
+ assert.match(node('#paper-pages').innerHTML,/percentage-model/);location.hash='home';assert.ok(root.innerHTML.includes('class="study-topic" href="#percentages"'));
 });
 
 
@@ -200,7 +200,7 @@ test('rate/ratio lessons, exact eleven-family check, reviewed reasons, bilingual
  for(let i=0;i<11;i++){const q=current().sessions.at(-1).items[i];submit('answer-form',{answer:q.answer,reason:'Reference quantity and model'});assert.equal(current().sessions.at(-1).responses[i].attempts.at(-1).status,'correct');await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[i].manualReview,'self');input('reason-input','reason','Revised reference');assert.equal(current().sessions.at(-1).responses[i].manualReview,null);await click('next');}
  assert.equal(current().sessions.at(-1).id,id);assert.match(root.innerHTML,/11 \/ 11/);assert.match(root.innerHTML,/Keep the units and the fixed condition/);
  location.hash='ratios';await click('ratios-paper');await waitForPaper();assert.equal(current().paper.items.length,11);assert.ok(current().paper.items.every(i=>i.question.id.startsWith('RP')));
- assert.match(node('#paper-pages').innerHTML,/ratio-model/);location.hash='home';assert.match(root.innerHTML,/YOUR PILOT LEARNING PATH/);
+ assert.match(node('#paper-pages').innerHTML,/ratio-model/);location.hash='home';assert.ok(root.innerHTML.includes('class="study-topic" href="#ratios"'));
 });
 
 test('estimation core keeps optional investigation separate, enforces report precision and retains manual evidence',async()=>{
@@ -220,7 +220,7 @@ test('estimation core keeps optional investigation separate, enforces report pre
  location.hash='lesson/AP-L4';await click('estimation-lesson-check',{lesson:'AP-L4'});assert.equal(current().sessions.at(-1).items.length,1);assert.equal(current().sessions.at(-1).items[0].contract.type,'manual');
  submit('answer-form',{answer:'My justified planning estimate',reason:'I state assumptions, a rough range and a limitation.'});assert.equal(current().sessions.at(-1).responses[0].attempts.at(-1).status,'manual');await click('solution');await click('self-review');assert.equal(current().sessions.at(-1).responses[0].manualReview,'self');input('reason-input','reason','An updated limitation');assert.equal(current().sessions.at(-1).responses[0].manualReview,null);await click('next');assert.match(root.innerHTML,/excluded from the automatic-score denominator/);
  location.hash='paper';submit('paper-setup',{family:['AP01','AP02','AP03','AP04','AP05','AP06','AP07','AP08'],count:'8'});await waitForPaper();assert.equal(current().paper.items.length,8);await click('toggle-key');await waitForPaper();assert.match(node('#paper-pages').innerHTML,/All 4 marks require manual review/);
- location.hash='home';assert.match(root.innerHTML,/YOUR PILOT LEARNING PATH/);
+ location.hash='home';assert.ok(root.innerHTML.includes('class="study-topic" href="#estimation"'));
 });
 
 
@@ -280,8 +280,8 @@ test('the English and Chinese overview counts match the linked topic and lesson 
  for(const language of ['en','zh']){
   if(language==='zh')await click('language');
   location.hash='home';
-  const home=root.innerHTML,links=home.match(/<section class="panel pilot-start">[\s\S]*?<\/section>/)[0];
-  const routes=[...links.matchAll(/href="#([a-z][a-z0-9-]*)"/g)].map(match=>match[1]);
+  const home=root.innerHTML;
+  const routes=[...home.matchAll(/class="study-topic" href="#([a-z][a-z0-9-]*)"/g)].map(match=>match[1]);
   assert.ok(routes.includes('indices')&&routes.includes('central-tendency')&&routes.includes('measurement')&&routes.includes('presentation')&&routes.includes('inquiry'));
   assert.equal(new Set(routes).size,routes.length);
   const lessons=new Set();
@@ -290,8 +290,8 @@ test('the English and Chinese overview counts match the linked topic and lesson 
    for(const match of root.innerHTML.matchAll(/href="#lesson\/([^"]+)"/g))lessons.add(match[1]);
   }
   const english=language==='en';
-  assert.ok(home.includes(english?routes.length+' connected topics':routes.length+' 個主題'));
-  assert.ok(home.includes(english?lessons.size+' bilingual lessons':'現有 '+lessons.size+' 課雙語作者草稿'));
+  assert.ok(home.includes(english?routes.length+' topics':routes.length+' 個課題'));
+  assert.ok(home.includes(english?lessons.size+' bilingual lessons':lessons.size+' 課雙語教材'));
   location.hash='about';
   assert.ok(root.innerHTML.includes(english?lessons.size+' bilingual lessons':'現有 '+lessons.size+' 課雙語教材'));
  }
