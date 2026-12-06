@@ -20,12 +20,12 @@
   },
   "bridge": {
     "prompt": {
-      "en": "The scale rounds to the nearest 0.1 cm, with halfway values rounded up. Decide separately whether 1.95 cm and 2.05 cm could give the displayed reading. Explain the endpoints.",
-      "zh": "刻度讀數取至最接近的 0.1 厘米，正好居中時向上捨入。1.95 厘米及 2.05 厘米可否分別得出所示讀數？解釋兩個端點。"
+      "en": "Another length is recorded as 2.4 cm to the nearest 0.1 cm. Halfway values round up. Find the two lengths halfway between 2.4 cm and its neighbouring marks. Which could give this reading? Show what each rounds to.",
+      "zh": "另一個長度取至最接近的 0.1 厘米後，讀數是 2.4 厘米。正好在兩個刻度中間時，向上捨入。求 2.4 厘米與左右相鄰刻度之間的兩個中點值。哪個中點值會得出這個讀數？寫出兩者各自的捨入結果。"
     },
     "key": {
-      "en": "1.95 rounds up to 2.0 and is included. 2.05 rounds up to 2.1 and is excluded. The interval is 1.95 ≤ x < 2.05.",
-      "zh": "1.95 捨入為 2.0，故包括下限。2.05 捨入為 2.1，故不包括上限。區間為 1.95 ≤ x < 2.05。"
+      "en": "Half a division is 0.05 cm. The lower halfway value, 2.35 cm, rounds up to 2.4 cm. The upper halfway value, 2.45 cm, rounds up to 2.5 cm. Only 2.35 cm gives the recorded reading. In centimetres, 2.35 ≤ x < 2.45.",
+      "zh": "半個刻度間距是 0.05 厘米。較小的中點值 2.35 厘米向上捨入至 2.4 厘米，較大的中點值 2.45 厘米向上捨入至 2.5 厘米。只有 2.35 厘米會得出題目的讀數。以厘米為單位，2.35 ≤ x < 2.45。"
     }
   },
   "transfer": {
@@ -70,8 +70,8 @@
       "zh": "求出讀數與界限的距離"
     },
     {
-      "en": "Explains the two halfway cases",
-      "zh": "解釋兩個正好居中的情況"
+      "en": "Finds both halfway values and explains how each rounds",
+      "zh": "求出兩個中點值，並解釋兩者的捨入結果"
     },
     {
       "en": "Writes both length intervals with correct endpoints",

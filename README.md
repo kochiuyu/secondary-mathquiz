@@ -2,7 +2,7 @@
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.
 
-All 15 units on the S1 route have a bilingual classroom-trial pack. Each pack has two pupil pages, worked answers and a blank teacher observation record. [Find a unit and its trial activity](planning/next-action.md#s1-classroom-trials).
+The complete S1 classroom-trial download covers all 15 units. Extract it and open `index.html` to choose English or Traditional Chinese pupil sheets, worked answers and a teacher observation record for each unit. [Download instructions and unit guide](planning/next-action.md#s1-classroom-trials)
 
 - [S1 Errors in measurement, Foundation and optional investigation worksheets](planning/topics/measurement.md)
 - [S1 Inquiry and investigation, shared edges, limited fencing and fair queue comparisons](planning/topics/inquiry.md)

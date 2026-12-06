@@ -71,6 +71,28 @@ test('pattern, equation, error bound and angle trial keys agree in both language
   checkKey(20, 1, [14 * turns[1] + '°', 15 * turns[1] + '°']);
 });
 
+test('pupils work out the halfway values for a fresh measurement before seeing its key', () => {
+  const trial = trialByUnit.get(15);
+  // Calculate the two ties in hundredths of a centimetre so rounding is exact.
+  const reading = 240, division = 10;
+  const lower = reading - division / 2, upper = reading + division / 2;
+  const centimetres = n => String(n / 100);
+  const roundToMark = n => Math.floor((n + division / 2) / division) * division;
+  assert.equal(roundToMark(lower), reading);
+  assert.equal(roundToMark(upper), reading + division);
+
+  for (const lang of ['en', 'zh']) {
+    const pupil = renderTrial(trial, lang, 'pupil').split('<body>')[1];
+    const key = trial.bridge.key[lang];
+    assert.ok(trial.bridge.prompt[lang].includes(centimetres(reading)));
+    for (const endpoint of [lower, upper]) {
+      assert.ok(!pupil.includes(centimetres(endpoint)), 'pupil copy gives away a halfway value');
+      assert.ok(key.includes(centimetres(roundToMark(endpoint))), 'missing rounded reading');
+    }
+    assert.ok(key.includes(centimetres(lower) + ' ≤ x < ' + centimetres(upper)));
+  }
+});
+
 test('coordinates, frequency corrections and survey keys use the stated scales and denominators', () => {
   const delta = [0 - (-4), -2 - 2];
   const original = [4 - delta[0], 0 - delta[1]];
