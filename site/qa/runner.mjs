@@ -1,5 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=4454a89667da';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=d6566e6d1634';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -105,7 +105,27 @@ document.querySelector('#run').addEventListener('click',async()=>{
   // Manual observations belong to the current run, never carry a pass into a rerun.
   for(const [id] of manualChecks){document.querySelector('#status-'+id).value='pending';document.querySelector('#notes-'+id).value='';}
   try{sourceHash=(await (await fetch('build.json',{cache:'no-store'})).json()).sourceHash||'';}catch{sourceHash='';}
-  const loaded=await step('A01',async()=>{await waitForAppNavigation(()=>{frame.src=new URL('app.html?run='+run,location.href).href;},'application overview','.home-hero');assert(appDocument().documentElement.lang==='en','Expected English on a fresh run.');assert(appDocument().querySelectorAll('nav [aria-current="page"]').length===1,'Expected exactly one current navigation item.');return 'Application overview rendered in the isolated test frame.';});
+  const loaded=await step('A01',async()=>{
+   await waitForAppNavigation(()=>{frame.src=new URL('app.html?run='+run,location.href).href;},'lesson library','.home-hero');
+   const doc=appDocument();
+   assert(doc.documentElement.lang==='en','Expected English on a fresh run.');
+   assert(doc.querySelectorAll('nav [aria-current="page"]').length===1,'Expected one current navigation item.');
+   assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,'The lesson library overflows the viewport.');
+   change('#study-year','S1');
+   assert(doc.querySelectorAll('.study-topic').length===15,'Expected all 15 S1 topics.');
+   input('#study-query','第１５單元');
+   assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#measurement','Unit number did not find the exact topic.');
+   click('[data-action="language"]');
+   assert(el('#study-year').value==='S1'&&el('.study-topic').textContent.includes('量度'),'Switching language lost the year or search.');
+   input('#study-query','Where is zero?');
+   assert(el('.study-lesson-links a').hash==='#lesson/SN-L1','Cross-language search did not find the individual lesson.');
+   input('#study-query','zzzz');
+   assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
+   click('[data-action="clear-lessons"]');
+   assert(doc.querySelectorAll('.study-topic').length===18&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   click('[data-action="language"]');
+   return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
+  });
   if(!loaded)return;
   await step('A02',async()=>{await go('catalogue','#catalogue-search');assert(el('#catalogue-count').textContent.includes('52'),'Expected all 52 mapped topics.');input('#catalogue-search','JS8.1');assert(el('#catalogue-grid').querySelectorAll('.topic-card').length===1,'Official-reference search did not isolate one topic.');click('[data-action="clear-filters"]');assert(!new URL(frame.contentWindow.location.href).searchParams.has('q'),'Cleared search remains in the URL.');assert(el('#catalogue-grid').querySelectorAll('.topic-card').length===52,'Clear filters did not restore the topics.');});
   await step('A03',async()=>{
@@ -117,7 +137,25 @@ document.querySelector('#run').addEventListener('click',async()=>{
   await step('A04',async()=>{await startSession(['angle']);const q=latestSession().items[0];checkAnswer(q.answer,'Adjacent angles on a straight line total 180 degrees.');click('[data-action="solution"]');click('[data-action="self-review"]');assert(latestSession().responses[0].manualReview==='self','Self-review was not retained.');input('#reason-input','Revised reason');assert(latestSession().responses[0].manualReview===null,'Edited reason retained its review.');assert(el('#reason-review-status').textContent.includes('needs review'),'Review feedback did not update immediately.');});
   await step('A05',async()=>{const original=currentProfile(),count=original.sessions.length;await go('progress','#profile-form');el('#profile-form [name="name"]').value='Acceptance learner';el('#profile-form').requestSubmit();await waitFor(()=>appDocument()?.querySelector('#profile-select')?.value!==original.id,'second learner');assert(currentProfile().sessions.length===0,'New learner inherited another learner’s sessions.');change('#profile-select',original.id);await waitFor(()=>appDocument()?.querySelector('.home-hero'),'original learner overview');assert(currentProfile().id===original.id&&currentProfile().sessions.length===count,'Original learner work was not restored.');});
   await step('A06',async()=>{
-   await go('paper','#paper-setup');const form=el('#paper-setup');form.querySelectorAll('[name="family"]').forEach(x=>x.checked=['signed','expression','equation','angle','choice','fraction'].includes(x.value));form.querySelector('[name="count"]').value='6';form.requestSubmit();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'paper preview');const first=currentProfile().paper.items[0].question.id;click('[data-action="paper-down"][data-index="0"]');assert(currentProfile().paper.items[0].question.id!==first,'Question order did not change.');input('#paper-title','Acceptance paper');const saved=currentProfile().paper,hash=await identity(saved);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'matching edited paper ID');
+   await go('paper','#paper-setup');
+   change('[data-picker="scope"]','S1');
+   const s1Topics=new Set([...el('#paper-setup').querySelectorAll('[name="family"]:checked')].map(box=>box.closest('label').dataset.familyTopic));
+   assert(s1Topics.size===15&&!s1Topics.has('js-4'),'S1 mixed practice did not use the 15 S1 topics.');
+   change('[data-picker="scope"]','js-15');
+   assert(!el('.type-picker').open,'Individual question types should start collapsed.');
+   assert(el('[data-action="build-paper"]').getBoundingClientRect().top<frame.contentWindow.innerHeight,'Worksheet action starts below the fold.');
+   assert([...el('#paper-setup').querySelectorAll('[name="family"]:checked')].every(box=>box.closest('label').dataset.familyTopic==='js-15'),'Another topic remained selected.');
+   el('.type-picker').open=true;
+   click('[data-action="picker-none"]');
+   assert(el('[data-action="build-paper"]').disabled,'Empty selection allowed worksheet creation.');
+   click('[data-action="picker-suggested"]');
+   const selectedCount=el('#paper-setup').querySelectorAll(':checked[name="family"]').length;
+   assert(selectedCount>0&&!el('[data-action="build-paper"]').disabled,'Suggested questions were not restored.');
+   click('[data-action="language"]');
+   assert(el('.type-picker').open&&el('[data-picker="scope"]').value==='js-15'&&el('#paper-setup').querySelectorAll(':checked[name="family"]').length===selectedCount,'Language change lost the question selection.');
+   click('[data-action="language"]');
+   change('[data-picker="scope"]','all');
+   const form=el('#paper-setup');form.querySelectorAll('[name="family"]').forEach(x=>x.checked=['signed','expression','equation','angle','choice','fraction'].includes(x.value));form.querySelector('[name="count"]').value='6';form.requestSubmit();await waitFor(()=>appDocument()?.querySelector('.paper-page'),'paper preview');const first=currentProfile().paper.items[0].question.id;click('[data-action="paper-down"][data-index="0"]');assert(currentProfile().paper.items[0].question.id!==first,'Question order did not change.');input('#paper-title','Acceptance paper');const saved=currentProfile().paper,hash=await identity(saved);await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'matching edited paper ID');
    input('#paper-import',JSON.stringify(saved));click('[data-action="import-paper"]');await waitFor(()=>appDocument()?.querySelector('#paper-id')?.textContent===hash.slice(0,12),'reopened paper ID');assert(await identity(currentProfile().paper)===hash,'Reopening changed the saved paper.');return 'Order, edited preview identity and specification reopen checked; PDF output remains manual.';
   });
   await step('A07',async()=>{

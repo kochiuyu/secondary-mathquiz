@@ -4,6 +4,8 @@
 
 All 15 S1 units have a classroom-trial pack in English and Traditional Chinese. Each pupil copy has two single-sided pages. Collect the first before giving out the second. The teacher copy contains worked examples, a suggested 15-minute schedule and a blank observation record. Record actual times, unaided work, responses after a prompt and any wording to revisit.
 
+For the full set, download `s1-complete-classroom-trials` from the [browser and booklet checks](https://github.com/kochiuyu/secondary-mathquiz/actions/workflows/browser-qa.yml). Extract the ZIP and open `index.html`. Choose a unit, language and pupil or teacher copy. The index and all 60 PDFs work offline.
+
 | Unit | Topic | What the second pupil page asks |
 | --- | --- | --- |
 | 1 | [Basic computation](topics/basic.md#classroom-trial-a) | Find an LCM and explain how the final short-division row contributes. |
@@ -22,7 +24,14 @@ All 15 S1 units have a classroom-trial pack in English and Traditional Chinese. 
 | 30 | [Measures of central tendency](topics/central-tendency.md) | Build a group with a given mean and a different median. |
 | 32 | [Inquiry and investigation](topics/inquiry.md) | Test a seating claim using two six-table layouts and explain a change of layout. |
 
-The numbered folders in the `s1-remaining-classroom-trials` download contain four PDFs each. The [trial sources](../site/samples/s1-trials) identify each fixed worksheet question and its worked follow-up. From `site`, run `node tools/proof-s1-trials.mjs <output-directory>` with `MATHQUIZ_CHROME` set to the print browser and Poppler available. Supply a unit number after the directory to reproduce just that unit.
+The [trial sources](../site/samples/s1-trials) identify the fixed worksheet question and worked follow-up for Units 3–32 on the S1 route. To reproduce the full set, run the four commands below from `site` with `MATHQUIZ_CHROME` set to the print browser and Poppler available. The index checks that all 60 PDFs are present. To distribute the pack, include `index.html` and the four PDFs in each numbered folder.
+
+```sh
+node tools/proof-basic-trial.mjs trial-pack/01-basic
+node tools/proof-directed-trial.mjs trial-pack/02-signed
+node tools/proof-s1-trials.mjs trial-pack
+node tools/index-s1-trials.mjs trial-pack
+```
 
 The next step is classroom use. Record first attempts and prompts on the teacher sheet, then use the evidence to choose revisions. Independent mathematics and Traditional Chinese review and physical A4 printing are still pending.
 
