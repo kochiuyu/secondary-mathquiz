@@ -8618,6 +8618,11 @@ function checkedAttempt(question,attempt,lang='en'){
   if(!attempt||!scriptNotation.test(attempt.input))return attempt;
   return {...attempt,...markAnswer(question.contract,attempt.input,lang)};
 }
+function independentFirstAnswer(mode, question, response) {
+  const first = response.attempts?.[0];
+  return mode === 'check' && !response.priorExposure && !!first && !first.assisted
+    && checkedAttempt(question, first)?.status === 'correct';
+}
 function evidenceSummary(session){
  const result={correct:0,attempted:0,independentCorrect:0,assisted:0,manualPending:0,selfReviewed:0,automaticTotal:session.items.filter(q=>q.contract.type!=='manual').length,manualSubmitted:0};
  session.responses.forEach((r,i)=>{
@@ -8626,7 +8631,7 @@ function evidenceSummary(session){
   if(last?.status==='manual')result.manualSubmitted++;
   if(r.hint||r.solution)result.assisted++;
   // Count only the first submitted, unrevealed answer as independent evidence.
-   if(session.mode==='check'&&!r.priorExposure&&checkedAttempt(question,attempts[0])?.status==='correct'&&!attempts[0].assisted)result.independentCorrect++;
+   if(independentFirstAnswer(session.mode,question,r))result.independentCorrect++;
   if((session.items[i].manualReason||session.items[i].contract.type==='manual')&&last){if(r.manualReview==='self'&&r.reason.trim()&&r.input===last.input)result.selfReviewed++;else result.manualPending++;}
  });return result;
 }
@@ -8696,8 +8701,306 @@ function matchesUnitSearch(query, unit, text) {
   return value.split(/\s+/u).every(word => words.includes(word));
 }
 
+// src/app/skill-names.mjs
+// Short pupil-facing names for the catalogue objectives used by the quiz.
+const skillNames = {
+  'JS-1-1': {en: 'Test divisibility', zh: '判斷整除性'},
+  'JS-1-2': {en: 'Read and evaluate powers', zh: '理解和計算乘方'},
+  'JS-1-3': {en: 'Find prime factors', zh: '分解質因數'},
+  'JS-1-4': {en: 'Find the GCD and LCM', zh: '求最大公因數和最小公倍數'},
+  'JS-1-5': {en: 'Calculate with nested brackets', zh: '處理多重括號運算'},
+  'JS-1-6': {en: 'Calculate with fractions and decimals', zh: '運算分數和小數'},
+  'JS-2-1': {en: 'Compare numbers on a number line', zh: '在數線上比較有向數'},
+  'JS-2-2': {en: 'Calculate with directed numbers', zh: '運算有向數'},
+  'JS-2-3': {en: 'Interpret a signed change', zh: '解讀有正負號的變化量'},
+  'JS-3-1': {en: 'Round to a stated precision', zh: '按指定精確度取近似值'},
+  'JS-3-2': {en: 'Choose an estimation strategy', zh: '選擇估算策略'},
+  'JS-3-3': {en: 'Use estimates to make a decision', zh: '用估算作判斷'},
+  'JS-3-4': {en: 'Design and justify an estimate', zh: '設計並解釋估算方法'},
+  'JS-4-1': {en: 'Find an nth root', zh: '求 n 次方根'},
+  'JS-4-2': {en: 'Distinguish rational and irrational numbers', zh: '辨別有理數和無理數'},
+  'JS-4-3': {en: 'Calculate with quadratic surds', zh: '運算二次根式'},
+  'JS-4-4': {en: 'Construct an exact length', zh: '作出準確長度'},
+  'JS-5-1': {en: 'Calculate percentage change', zh: '計算百分變化'},
+  'JS-5-2': {en: 'Solve percentage problems', zh: '解百分法應用題'},
+  'JS-6-1': {en: 'Compare rates and ratios', zh: '比較率與比'},
+  'JS-6-2': {en: 'Solve ratio and proportion problems', zh: '解比與比例的應用題'},
+  'JS-7-1': {en: 'Write an expression from words', zh: '把文字寫成代數式'},
+  'JS-7-2': {en: 'Read an expression in words', zh: '用文字描述代數式'},
+  'JS-7-3': {en: 'Describe a number pattern', zh: '描述數列的規律'},
+  'JS-7-4': {en: 'Use an input–output rule', zh: '運用輸入與輸出規則'},
+  'JS-8-1': {en: 'Solve a linear equation', zh: '解一元一次方程'},
+  'JS-8-2': {en: 'Build an equation from a situation', zh: '按情境列方程'},
+  'JS-8-3': {en: 'Interpret the solution of an equation', zh: '解釋方程的解在情境中的意義'},
+  'JS-10-1': {en: 'Use positive index laws', zh: '運用正整數指數定律'},
+  'JS-10-2': {en: 'Evaluate zero and negative powers', zh: '計算零指數和負指數的乘方'},
+  'JS-10-3': {en: 'Simplify expressions with integral indices', zh: '化簡含整數指數的代數式'},
+  'JS-10-4': {en: 'Use scientific notation', zh: '運用科學記數法'},
+  'JS-10-5': {en: 'Convert between binary and denary', zh: '互換二進制與十進制'},
+  'JS-10-6': {en: 'Convert hexadecimal numbers', zh: '換算十六進制數'},
+  'JS-14-1': {en: 'Represent an inequality', zh: '表示不等式'},
+  'JS-14-2': {en: 'Use the properties of inequalities', zh: '運用不等式的性質'},
+  'JS-14-3': {en: 'Solve a linear inequality', zh: '解一元一次不等式'},
+  'JS-14-4': {en: 'Model a constraint with an inequality', zh: '用不等式表示限制條件'},
+  'JS-15-1': {en: 'Find the limits of a rounded reading', zh: '求量度讀數的上下限'},
+  'JS-15-2': {en: 'Calculate measurement errors', zh: '計算量度誤差'},
+  'JS-15-3': {en: 'Use error bounds to solve a problem', zh: '用誤差界限解題'},
+  'JS-15-4': {en: 'Design and test a measurement estimate', zh: '設計並檢驗量度估算'},
+  'JS-19-1': {en: 'Find angles at a point or on a line', zh: '求同頂角或直線上的角'},
+  'JS-19-2': {en: 'Identify angle pairs at a transversal', zh: '辨認截線形成的角對'},
+  'JS-19-3': {en: 'Decide whether lines are parallel', zh: '判斷兩直線是否平行'},
+  'JS-19-4': {en: 'Find angles between parallel lines', zh: '運用平行線的角性質求角'},
+  'JS-19-5': {en: 'Connect interior and exterior angles of a triangle', zh: '聯繫三角形的內角與外角'},
+  'JS-20-1': {en: 'Recognise a regular polygon', zh: '辨認正多邊形'},
+  'JS-20-2': {en: 'Find the interior angle sum of a polygon', zh: '求多邊形的內角和'},
+  'JS-20-3': {en: 'Use the exterior turns of a convex polygon', zh: '運用凸多邊形的外角和'},
+  'JS-20-4': {en: 'Decide which shapes tessellate', zh: '判斷哪些圖形可密鋪平面'},
+  'JS-20-5': {en: 'Construct an equilateral triangle or a regular hexagon', zh: '作等邊三角形或正六邊形'},
+  'JS-20-6': {en: 'Investigate a regular pentagon construction', zh: '探究正五邊形的尺規作圖'},
+  'JS-26-1': {en: 'Read and plot coordinates', zh: '讀取坐標及標示點的位置'},
+  'JS-26-2': {en: 'Find horizontal and vertical distances', zh: '求水平和鉛垂距離'},
+  'JS-26-3': {en: 'Find an area on a coordinate grid', zh: '在坐標平面上求面積'},
+  'JS-26-4': {en: 'Transform a point on a grid', zh: '找出點經變換後的位置'},
+  'JS-28-1': {en: 'Distinguish discrete and continuous data', zh: '辨別離散和連續數據'},
+  'JS-28-2': {en: 'Organise ungrouped data', zh: '整理不分組數據'},
+  'JS-28-3': {en: 'Group data into classes', zh: '把數據分組'},
+  'JS-29-1': {en: 'Draw a stem-and-leaf diagram or histogram', zh: '繪畫幹葉圖或直方圖'},
+  'JS-29-2': {en: 'Read a stem-and-leaf diagram or histogram', zh: '解讀幹葉圖或直方圖'},
+  'JS-29-3': {en: 'Read a chart with two data sets', zh: '解讀含兩組數據的統計圖'},
+  'JS-29-6': {en: 'Choose a chart for a purpose', zh: '按目的選擇統計圖'},
+  'JS-29-7': {en: 'Spot a misleading chart', zh: '辨識具誤導性的統計圖'},
+  'JS-30-1': {en: 'Interpret the mean, median and mode', zh: '解讀平均數、中位數和眾數'},
+  'JS-30-2': {en: 'Calculate the mean, median and mode', zh: '計算平均數、中位數和眾數'},
+  'JS-30-4': {en: 'Judge a claim made with an average', zh: '判斷有關平均值的說法'},
+  'JS-UNIT32-STATEMENT': {en: 'Investigate a mathematical question', zh: '探究數學問題'}
+};
+
+// src/app/skill-map.mjs
+
+
+
+function buildSkillMap(records, units, questionFamilies) {
+  const recordsById = new Map(records.map(record => [record.id, record]));
+  const familyToSkill = new Map();
+  const familiesBySkill = new Map();
+  for (const family of questionFamilies) {
+    if (family.development || !recordsById.has(family.objective)) continue;
+    familyToSkill.set(family.id, family.objective);
+    if (!familiesBySkill.has(family.objective)) familiesBySkill.set(family.objective, []);
+    familiesBySkill.get(family.objective).push(family);
+  }
+  const skills = new Map();
+  const lessonSkills = new Map();
+  for (const unit of units) {
+    for (const record of records) {
+      if (record.stage + '-' + record.unit !== unit.key || !familiesBySkill.has(record.id)) continue;
+      const families = familiesBySkill.get(record.id);
+      const lessons = unit.lessons.filter(lesson => lesson.families.some(id => familyToSkill.get(id) === record.id));
+      const title = skillNames[record.id] || {en: record.description.en, zh: record.description['zh-Hant']};
+      const skill = {
+        id: record.id, record, title, unit, lessons, families,
+        manualOnly: families.every(family => family.contract === 'manual'),
+        before: record.prerequisites.required, after: []
+      };
+      skills.set(skill.id, skill);
+      for (const lesson of lessons) {
+        if (!lessonSkills.has(lesson.id)) lessonSkills.set(lesson.id, []);
+        lessonSkills.get(lesson.id).push(skill);
+      }
+    }
+  }
+  for (const skill of skills.values()) {
+    for (const id of skill.before) skills.get(id)?.after.push(skill.id);
+  }
+  return {skills, familyToSkill, recordsById, lessonSkills};
+}
+
+function skillActivity(model, profile) {
+  const stats = new Map([...model.skills.keys()].map(id =>
+    [id, {opened: 0, attempted: 0, independent: 0, written: 0}]));
+  const opened = new Set();
+  for (const entry of profile.studied || []) {
+    const match = /^lesson:([^:]+):v\d+$/.exec(entry);
+    if (match) opened.add(match[1]);
+  }
+  for (const lesson of opened) {
+    for (const skill of model.lessonSkills.get(lesson) || []) stats.get(skill.id).opened++;
+  }
+  for (const session of profile.sessions || []) {
+    session.items.forEach((question, i) => {
+      const currentObjective = model.familyToSkill.get(question.id);
+      if (!currentObjective) return;
+      const entry = stats.get(question.objective || currentObjective);
+      const response = session.responses[i];
+      if (!entry || !response?.attempts?.length) return;
+      entry.attempted++;
+      if (independentFirstAnswer(session.mode, question, response)) entry.independent++;
+      if (question.contract.type === 'manual' && response.attempts.at(-1).status === 'manual') entry.written++;
+    });
+  }
+  return stats;
+}
+
+function findMapSkills(model, year, query) {
+  return [...model.skills.values()].filter(skill => {
+    if (skill.unit.year !== year) return false;
+    const {record, unit, title} = skill;
+    const terms = [title.en, title.zh, record.description.en, record.description['zh-Hant'],
+      unit.title.en, unit.title.zh, skill.id, record.official_reference, ...skill.lessons.flatMap(lesson => [lesson.title.en, lesson.title.zh])];
+    return matchesUnitSearch(query, unit.unit, terms.join(' '));
+  });
+}
+
+// src/app/skill-map-view.mjs
+
+
+function mapYearName(year, lang) {
+  return lang === 'zh' ? {S1:'中一', S2:'中二', S3:'中三'}[year] : year;
+}
+
+function mapUnitTag(unit, lang) {
+  return mapYearName(unit.year, lang) + ' · ' + (lang === 'zh' ? `第 ${unit.unit} 單元` : `Unit ${unit.unit}`);
+}
+
+function skillScope(record, lang) {
+  const z = lang === 'zh';
+  if (record.official_classification === 'enrichment') return z ? '選修增潤' : 'Optional enrichment';
+  if (record.official_classification === 'non-foundation') return z ? '非基礎' : 'Non-foundation';
+  return '';
+}
+
+function skillActivityLabel(stats, lang) {
+  const z = lang === 'zh';
+  if (stats.independent) return z ? '曾獨立答對' : 'Correct in an independent check';
+  if (stats.written) return z ? '已提交書寫答案' : 'Written work submitted';
+  if (stats.attempted) return z ? '曾作答' : 'Attempted';
+  if (stats.opened) return z ? '已開啟相關課節' : 'Opened a linked lesson';
+  return '';
+}
+
+function skillMapCard(skill, lang) {
+  return `<a class="map-node" href="#skill-map/${skill.id}">
+    <span class="map-unit-tag">${mapUnitTag(skill.unit, lang)}</span>
+    <strong>${escape(skill.title[lang])}</strong></a>`;
+}
+
+function mapPathExample(model, year, lang) {
+  const paths = {
+    S1: {en:'From fractions to equations', zh:'從分數到方程', ids:['JS-1-6','JS-2-2','JS-8-1']},
+    S2: {en:'From positive powers to index laws', zh:'從正整數次方到指數定律', ids:['JS-10-1','JS-10-2','JS-10-3']},
+    S3: {en:'From reading to solving inequalities', zh:'從理解到解不等式', ids:['JS-14-1','JS-14-2','JS-14-3']}
+  };
+  const path = paths[year];
+  const nodes = path.ids.map(id => model.skills.get(id));
+  if (nodes.some((node, i) => !node || (i > 0 && !node.before.includes(path.ids[i - 1])))) return '';
+  return `<section class="map-path" aria-labelledby="map-path-title"><h2 id="map-path-title">${path[lang]}</h2>
+    <ol class="map-path-steps">${nodes.map(node => `<li>${skillMapCard(node, lang)}</li>`).join('')}</ol></section>`;
+}
+
+function skillDirectory(model, year, query, stats, lang, expanded) {
+  const z = lang === 'zh';
+  const matches = findMapSkills(model, year, query);
+  const groups = new Map();
+  for (const skill of matches) {
+    if (!groups.has(skill.unit.key)) groups.set(skill.unit.key, []);
+    groups.get(skill.unit.key).push(skill);
+  }
+  const summary = z
+    ? `${groups.size} 個單元 · ${matches.length} 項技能`
+    : `${groups.size} ${groups.size === 1 ? 'unit' : 'units'} · ${matches.length} ${matches.length === 1 ? 'skill' : 'skills'}`;
+  if (!matches.length) return {summary, html: `<p class="map-empty">${z ? '沒有符合的技能。請試用單元編號或其他關鍵字。' : 'No matching skills. Try a unit number or another keyword.'}</p>`};
+  const html = [...groups.values()].map(skills => {
+    const unit = skills[0].unit;
+    const links = skills.map(skill => {
+      const labels = [skillScope(skill.record,lang), skillActivityLabel(stats.get(skill.id),lang)].filter(Boolean);
+      return `<li><a href="#skill-map/${skill.id}"><span>${escape(skill.title[lang])}${labels.length ? `<small>${labels.join(' · ')}</small>` : ''}</span><span aria-hidden="true">→</span></a></li>`;
+    }).join('');
+    const open = query.trim() || (expanded.get(unit.key) ?? groups.size === 1);
+    return `<details class="map-group" ${open ? 'open' : ''}>
+      <summary data-map-unit="${unit.key}"><span><span class="map-unit-tag">${z ? `第 ${unit.unit} 單元` : `Unit ${unit.unit}`}</span><strong>${escape(unit.title[lang])}</strong></span>
+      <span class="map-group-count">${z ? `${skills.length} 項技能` : `${skills.length} ${skills.length === 1 ? 'skill' : 'skills'}`}</span></summary><ul>${links}</ul></details>`;
+  }).join('');
+  return {summary, html};
+}
+
+function skillOverview(model, year, query, stats, lang, expanded) {
+  const z = lang === 'zh';
+  const results = skillDirectory(model, year, query, stats, lang, expanded);
+  const yearLinks = ['S1','S2','S3'].map(y => `<a href="#skill-map/${y}" ${y === year ? 'aria-current="true"' : ''}>${mapYearName(y,lang)}</a>`).join('');
+  return `<header class="page-heading map-heading"><div><h1>${z ? '技能地圖' : 'Skill map'}</h1>
+    <p class="lede">${z ? '可沿建議路線探索，也可以選擇任何技能，開啟相關課節或練習。' : 'Follow a suggested path, or choose any skill to open its lessons and practice.'}</p></div>
+    <div class="map-years" role="group" aria-label="${z ? '年級' : 'Year'}">${yearLinks}</div></header>
+    ${mapPathExample(model,year,lang)}
+    <section class="map-directory" aria-labelledby="map-directory-title">
+      <div class="map-tools"><div><h2 id="map-directory-title">${z ? '按單元找技能' : 'Find a skill by unit'}</h2>
+        <span id="map-result-count" role="status">${results.summary}</span></div>
+        <div class="map-search"><label for="map-query">${z ? '搜尋技能' : 'Search skills'}</label>
+        <div><input id="map-query" type="search" maxlength="100" value="${escape(query)}" placeholder="${z ? '技能、課節或單元編號' : 'Skill, lesson or unit number'}">
+        <button type="button" class="clear-search" data-action="clear-map-search" ${query ? '' : 'hidden'}>${z ? '清除' : 'Clear'}</button></div></div></div>
+      <div class="map-groups" id="map-results">${results.html}</div>
+    </section>`;
+}
+
+function mapNeighbours(model, ids, side, lang) {
+  const z = lang === 'zh', before = side === 'before';
+  const title = before ? (z ? '可先溫習' : 'Builds on') : (z ? '接着可學' : 'Leads to');
+  const links = ids.map(id => {
+    const skill = model.skills.get(id);
+    if (skill) return skillMapCard(skill,lang);
+    const record = model.recordsById.get(id);
+    if (!record) return '';
+    return `<a class="map-node" href="#topic/${record.stage}-${record.unit}"><span class="map-unit-tag">${z ? '課程參考' : 'Curriculum reference'}</span>
+      <strong>${escape(record.description[z ? 'zh-Hant' : 'en'])}</strong></a>`;
+  }).filter(Boolean);
+  const extra = links.length - 3;
+  const more = extra > 0 ? `<details class="map-more"><summary>${z ? `再顯示 ${extra} 項` : `Show ${extra} more`}</summary>${links.slice(3).join('')}</details>` : '';
+  const empty = before ? (z ? '可以由這裏開始。' : 'You can start here.') : (z ? '地圖暫未列出後續技能。' : 'No follow-on skill is mapped yet.');
+  return `<section class="map-neighbours ${side}${links.length ? ' has-nodes' : ''}"><h2>${title}</h2>${links.slice(0,3).join('') || `<p class="map-none">${empty}</p>`}${more}</section>`;
+}
+
+function mapActivityView(stats, lang) {
+  const z = lang === 'zh';
+  const rows = [[z ? '已開啟的相關課節' : 'Linked lessons opened', stats.opened],
+    [z ? '已作答的題目' : 'Questions attempted', stats.attempted],
+    [z ? '首次獨立答對的新檢視題' : 'First answers correct in fresh independent checks', stats.independent]];
+  if (stats.written) rows.push([z ? '已提交的書寫答案' : 'Written responses submitted',stats.written]);
+  return `<section class="map-activity"><h2>${z ? '我的學習紀錄' : 'My activity'}</h2>
+    ${!stats.opened && !stats.attempted ? `<p>${z ? '這個學習者檔案尚未有此技能的紀錄。' : 'This profile has no saved activity for this skill yet.'}</p>`
+      : `<dl>${rows.map(([label,n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join('')}</dl>`}</section>`;
+}
+
+function skillDetail(model, skill, stats, lang) {
+  const z = lang === 'zh', scope = skillScope(skill.record,lang);
+  const lessons = skill.lessons.map(lesson => `<li><a href="#lesson/${lesson.id}">${escape(lesson.title[lang])}<span aria-hidden="true"> →</span></a></li>`).join('');
+  return `<a class="back-link" href="#skill-map/${skill.unit.year}">← ${z ? `${mapYearName(skill.unit.year,lang)}技能地圖` : `${skill.unit.year} skill map`}</a>
+    <header class="page-heading map-detail-heading"><p class="map-unit-tag">${mapUnitTag(skill.unit,lang)} · ${escape(skill.unit.title[lang])}${scope ? ' · ' + scope : ''}</p>
+    <h1>${escape(skill.title[lang])}</h1></header>
+    <section class="skill-connections" aria-label="${z ? '技能之間的連繫' : 'Skill connections'}">
+      ${mapNeighbours(model,skill.before,'before',lang)}
+      <section class="map-current"><h2>${z ? '這項技能' : 'This skill'}</h2>
+        <p>${escape(skill.record.description[z ? 'zh-Hant' : 'en'])}</p>
+        <div class="map-actions"><button type="button" class="primary" data-action="skill-practice" data-skill="${skill.id}">${z ? '練習這項技能' : 'Practise this skill'}</button>
+        <button type="button" class="secondary" data-action="skill-check" data-skill="${skill.id}">${z ? '獨立檢視' : 'Independent check'}</button></div>
+        ${skill.manualOnly ? `<small>${z ? '書寫答案須由教師評閱。' : 'A teacher reviews these written responses.'}</small>` : ''}
+        <details class="map-question-types"><summary>${z ? '練習題型' : 'Question types'} (${skill.families.length})</summary>
+          <ul>${skill.families.map(family=>`<li>${escape(family.title[lang])}</li>`).join('')}</ul></details></section>
+      ${mapNeighbours(model,skill.after,'after',lang)}
+    </section>
+    <div class="map-resources"><section><h2>${z ? '相關課節' : 'Lessons for this skill'}</h2><ul class="map-lessons">${lessons}</ul></section>
+      ${mapActivityView(stats.get(skill.id),lang)}</div>`;
+}
+
+function lessonMapLinks(model, lessonId, lang) {
+  const linked = model.lessonSkills.get(lessonId);
+  if (!linked?.length) return '';
+  return `<section class="map-lesson-footer"><h2>${lang === 'zh' ? '本課在技能地圖的位置' : 'This lesson on the skill map'}</h2><ul class="map-lessons">
+    ${linked.map(skill => `<li><a href="#skill-map/${skill.id}">${escape(skill.title[lang])}</a></li>`).join('')}</ul></section>`;
+}
+
 // src/app/app.mjs
 const esc=escape;
+
+
 
 
 
@@ -8815,6 +9118,8 @@ for(const [prefix,unitTitles,lessons] of [
 const authoredLessons=lessonTopics.flatMap(topic=>topic.lessons);
 const authoredFamilies=families.filter(family=>!family.development);
 let studyUnits=[], lessonQuery='', lessonYear='all', pickerDraft=null;
+let skillModel, mapStats, mapYear='S1', mapQuery='';
+const mapExpanded = new Map();
 const t=(en,zh)=>lang==='zh'?zh:en;
 const L={en:'English',zh:'繁體中文'};
 const root=document.querySelector('#app');
@@ -8844,7 +9149,7 @@ const queryParams=new URL(location.href).searchParams;
 let filters={year:/^S[1-6]$/.test(queryParams.get('year'))?queryParams.get('year'):'all',classification:['foundation','non-foundation','enrichment','integrated-statement'].includes(queryParams.get('scope'))?queryParams.get('scope'):'all',q:(queryParams.get('q')||'').slice(0,100)};
 function saveFilters(){const url=new URL(location.href);for(const [key,value] of [['year',filters.year],['scope',filters.classification],['q',filters.q]]){if(!value||value==='all')url.searchParams.delete(key);else url.searchParams.set(key,value);}history.replaceState(null,'',url);}
 const icon=(name)=>{
- const paths={progress:'M5 26h22M9 21v-5M16 21V9M23 21V4',catalogue:'M5 6h5v5H5ZM15 8h12M5 15h5v5H5ZM15 17h12M5 24h5M15 25h12',learn:'M5 4h7c3 0 4 2 4 2s1-2 4-2h7v22h-7c-3 0-4 2-4 2s-1-2-4-2H5ZM16 6v22',practice:'M7 22l-1 5 5-1L27 10l-4-4ZM19 10l4 4',revise:'M25 11A11 11 0 1 0 27 20M25 4v8h-8',paper:'M8 3h13l6 6v20H8ZM21 3v7h6M12 16h10M12 21h10'};
+ const paths={map:'M8 7v12a4 4 0 0 0 4 4h8M8 11h12M8 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM24 7a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM24 19a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z',progress:'M5 26h22M9 21v-5M16 21V9M23 21V4',catalogue:'M5 6h5v5H5ZM15 8h12M5 15h5v5H5ZM15 17h12M5 24h5M15 25h12',learn:'M5 4h7c3 0 4 2 4 2s1-2 4-2h7v22h-7c-3 0-4 2-4 2s-1-2-4-2H5ZM16 6v22',practice:'M7 22l-1 5 5-1L27 10l-4-4ZM19 10l4 4',revise:'M25 11A11 11 0 1 0 27 20M25 4v8h-8',paper:'M8 3h13l6 6v20H8ZM21 3v7h6M12 16h10M12 21h10'};
  return `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${paths[name]||paths.practice}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 };
 function save(){if(storageIssue==='version')return;const result=repo.save(profile);if(!result.ok)storageIssue=result.reason;updateStorageNotice();}
@@ -8880,6 +9185,7 @@ function shell(content, section) {
   if (section === 'lesson' || lessonTopics.some(topic => topic.route === section)) current = 'home';
   const destinations = [
     ['home', t('Lessons', '課節'), 'learn'],
+    ['skill-map', t('Skill map', '技能地圖'), 'map'],
     ['setup/practice', t('Practice', '練習'), 'practice'],
     ['setup/check', t('Independent check', '獨立檢視'), 'revise'],
     ['paper', t('Worksheets', '練習紙'), 'paper'],
@@ -8887,7 +9193,8 @@ function shell(content, section) {
     ['catalogue', t('Curriculum', '課程目錄'), 'catalogue']
   ];
   const sectionName = destinations.find(([href]) => href === current)?.[1] || t('About', '關於');
-  document.title = sectionName + ' · MathQuiz';
+  const selectedSkill = section === 'skill-map' && skillModel.skills.get(subpage);
+  document.title = (selectedSkill ? selectedSkill.title[lang] + ' · ' : '') + sectionName + ' · MathQuiz';
   const navLinks = destinations.map(([href, label, symbol]) =>
     `<a href="#${href}" ${current === href ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></a>`
   ).join('');
@@ -8935,11 +9242,28 @@ function updateLessonResults() {
   const results = lessonResults();
   document.querySelector('#study-result-count').textContent = results.summary;
   document.querySelector('#study-results').innerHTML = results.cards;
+  document.querySelector('[data-library-map]').href = lessonYear==='all'?'#skill-map':'#skill-map/'+lessonYear;
   document.querySelector('[data-action="clear-lessons"]').hidden = !lessonQuery && lessonYear === 'all';
 }
 
 function studyYearLabel(year) {
   return t(year, {S1:'中一', S2:'中二', S3:'中三'}[year]);
+}
+
+function mapPage(part) {
+  mapStats = skillActivity(skillModel, profile);
+  if (skillModel.skills.has(part)) return skillDetail(skillModel, skillModel.skills.get(part), mapStats, lang);
+  const year = part || 'S1';
+  if (!['S1','S2','S3'].includes(year)) return notFound();
+  if (mapYear !== year) { mapYear = year; mapQuery = ''; }
+  return skillOverview(skillModel, year, mapQuery, mapStats, lang, mapExpanded);
+}
+
+function updateMapSearch() {
+  const result = skillDirectory(skillModel, mapYear, mapQuery, mapStats, lang, mapExpanded);
+  document.querySelector('#map-results').innerHTML = result.html;
+  document.querySelector('#map-result-count').textContent = result.summary;
+  document.querySelector('[data-action="clear-map-search"]').hidden = !mapQuery;
 }
 
 function home() {
@@ -8952,7 +9276,7 @@ function home() {
       <p>${t(`${authoredLessons.length} bilingual lessons across ${studyUnits.length} topics.`,`${studyUnits.length} 個課題，共 ${authoredLessons.length} 課雙語教材。`)}</p></div>
       <div class="study-actions">${startLink}<a class="secondary" href="#paper">${t('Make a worksheet','製作練習紙')}</a></div></header>
     <section class="study-directory" aria-labelledby="study-directory-title">
-      <div class="directory-toolbar"><div><h2 id="study-directory-title">${t('Lesson library','課節目錄')}</h2><span id="study-result-count" role="status">${results.summary}</span></div>
+      <div class="directory-toolbar"><div><h2 id="study-directory-title">${t('Lesson library','課節目錄')}</h2><span id="study-result-count" role="status">${results.summary}</span> <a class="map-library-link" href="#skill-map${lessonYear==='all'?'':'/'+lessonYear}" data-library-map>${t('Explore the skill map','探索技能地圖')} <span aria-hidden="true">→</span></a></div>
         <div class="study-filters"><div class="study-search"><label for="study-query">${t('Search lessons','搜尋課節')}</label>
           <div class="search-input-row"><input id="study-query" type="search" maxlength="100" value="${esc(lessonQuery)}" placeholder="${t('Topic, lesson or unit number','課題、課節或單元編號')}">
           </div></div><label class="study-year">${t('Year','年級')}<select id="study-year">
@@ -9133,7 +9457,7 @@ function resultView(s){
 }
 function progressView(){
  const done=profile.sessions.filter(s=>s.completedAt),ind=done.filter(s=>s.mode==='check').reduce((n,s)=>n+evidenceSummary(s).independentCorrect,0);
- return title('Your progress, with context','有脈絡的學習紀錄',t('Study, assisted practice and independent answers tell you different things.','研習、使用提示的練習與獨立作答，各自提供不同的資訊。'))+`<div class="result-grid"><div class="metric"><strong>${profile.studied.length}</strong><span>${t('Guided examples studied','已研習引導例子')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode!=='check').length}</strong><span>${t('Practice sessions completed','已完成練習')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode==='check').length}</strong><span>${t('Independent checks completed','已完成獨立檢視')}</span></div><div class="metric"><strong>${ind}</strong><span>${t('Fresh first answers correct','新題首次作答正確')}</span></div></div><section class="panel"><h2>${t('Sessions','練習紀錄')}</h2>${profile.sessions.length?profile.sessions.slice().reverse().map(s=>`<a class="session-record" href="#session/${s.id}"><div><strong>${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</strong><span>${new Date(s.createdAt).toLocaleDateString(lang==='zh'?'zh-HK':'en-GB')} · ${s.items.length} ${t('questions','題')}</span></div><span class="pill">${s.completedAt?t('Review','檢視'):t(`Resume ${s.index+1}/${s.items.length}`,`繼續 ${s.index+1}/${s.items.length}`)}</span></a>`).join(''):`<div class="empty-state"><h3>${t('A fresh start','由這裏開始')}</h3><p>${t('Your sessions will appear here when you begin.','開始練習後，紀錄便會顯示於此。')}</p><a class="primary" href="#setup/practice">${t('Start sample practice','開始示例練習')}</a></div>`}</section><div class="two-columns"><section class="panel"><h2>${t('Learners on this device','此裝置的學習者')}</h2><p>${t('Profiles separate local work; they are not password-protected accounts.','個人檔案可分開儲存本機紀錄，並非設有密碼的帳戶。')}</p><form id="profile-form"><label>${t('New learner name','新學習者名稱')}<input name="name" maxlength="40" required placeholder="${t('e.g. Learner 2','例如：學習者 2')}"></label>${button(t('Add learner','新增學習者'),'add-profile','type="submit"','true')}</form></section><section class="panel"><h2>${t('Keep a backup','保留備份')}</h2><p>${t('Export only this learner’s work. Import replaces this learner’s local work after a review step.','只匯出目前學習者的資料。匯入前可先檢視，確認後會取代目前學習者的本機紀錄。')}</p>${button(t('Export progress','匯出進度'),'export-progress','',true)}<details class="import-panel"><summary>${t('Import a backup','匯入備份')}</summary><label>${t('Choose a progress backup file','選擇學習進度備份檔')}<input id="progress-import-file" type="file" accept=".json,application/json"></label><label>${t('Or paste the backup file contents','或貼上備份檔內容')}<textarea id="progress-import" rows="5"></textarea></label>${button(t('Review import','檢視匯入資料'),'review-progress','',true)}<div id="import-review"></div></details><details><summary>${t('Reset this learner','重設目前學習者')}</summary><p>${t('Other learners and other websites are unaffected. Export a backup first if needed.','不會影響其他學習者或網站；如有需要，請先匯出備份。')}</p>${button(t('Clear this learner’s work','清除此學習者紀錄'),'reset-profile','',true)}</details></section></div>`;
+ return title('Your progress, with context','有脈絡的學習紀錄',t('Study, assisted practice and independent answers tell you different things.','研習、使用提示的練習與獨立作答，各自提供不同的資訊。'))+`<p><a href="#skill-map">${t('See my activity on the skill map','在技能地圖查看我的紀錄')} →</a></p><div class="result-grid"><div class="metric"><strong>${profile.studied.length}</strong><span>${t('Guided examples studied','已研習引導例子')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode!=='check').length}</strong><span>${t('Practice sessions completed','已完成練習')}</span></div><div class="metric"><strong>${done.filter(s=>s.mode==='check').length}</strong><span>${t('Independent checks completed','已完成獨立檢視')}</span></div><div class="metric"><strong>${ind}</strong><span>${t('Fresh first answers correct','新題首次作答正確')}</span></div></div><section class="panel"><h2>${t('Sessions','練習紀錄')}</h2>${profile.sessions.length?profile.sessions.slice().reverse().map(s=>`<a class="session-record" href="#session/${s.id}"><div><strong>${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</strong><span>${new Date(s.createdAt).toLocaleDateString(lang==='zh'?'zh-HK':'en-GB')} · ${s.items.length} ${t('questions','題')}</span></div><span class="pill">${s.completedAt?t('Review','檢視'):t(`Resume ${s.index+1}/${s.items.length}`,`繼續 ${s.index+1}/${s.items.length}`)}</span></a>`).join(''):`<div class="empty-state"><h3>${t('A fresh start','由這裏開始')}</h3><p>${t('Your sessions will appear here when you begin.','開始練習後，紀錄便會顯示於此。')}</p><a class="primary" href="#setup/practice">${t('Start sample practice','開始示例練習')}</a></div>`}</section><div class="two-columns"><section class="panel"><h2>${t('Learners on this device','此裝置的學習者')}</h2><p>${t('Profiles separate local work; they are not password-protected accounts.','個人檔案可分開儲存本機紀錄，並非設有密碼的帳戶。')}</p><form id="profile-form"><label>${t('New learner name','新學習者名稱')}<input name="name" maxlength="40" required placeholder="${t('e.g. Learner 2','例如：學習者 2')}"></label>${button(t('Add learner','新增學習者'),'add-profile','type="submit"','true')}</form></section><section class="panel"><h2>${t('Keep a backup','保留備份')}</h2><p>${t('Export only this learner’s work. Import replaces this learner’s local work after a review step.','只匯出目前學習者的資料。匯入前可先檢視，確認後會取代目前學習者的本機紀錄。')}</p>${button(t('Export progress','匯出進度'),'export-progress','',true)}<details class="import-panel"><summary>${t('Import a backup','匯入備份')}</summary><label>${t('Choose a progress backup file','選擇學習進度備份檔')}<input id="progress-import-file" type="file" accept=".json,application/json"></label><label>${t('Or paste the backup file contents','或貼上備份檔內容')}<textarea id="progress-import" rows="5"></textarea></label>${button(t('Review import','檢視匯入資料'),'review-progress','',true)}<div id="import-review"></div></details><details><summary>${t('Reset this learner','重設目前學習者')}</summary><p>${t('Other learners and other websites are unaffected. Export a backup first if needed.','不會影響其他學習者或網站；如有需要，請先匯出備份。')}</p>${button(t('Clear this learner’s work','清除此學習者紀錄'),'reset-profile','',true)}</details></section></div>`;
 }
 function paperView(){
  const spec=profile.paper;
@@ -9146,7 +9470,8 @@ function render(){
  backupReview.cancel();
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  let content;
- if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id],inquiryPeriod):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='skill-map')content=mapPage(parts[1]);else if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id],inquiryPeriod):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='lesson')content+=lessonMapLinks(skillModel,parts[1],lang);
  content+=linkedInquiryActivity(page,lang);
  shell(content,page);
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
@@ -9189,6 +9514,7 @@ root.addEventListener('input',e=>{
  const coeff=document.querySelector('#sci-coefficient'),expo=document.querySelector('#sci-exponent');
  if(coeff&&expo){const pair=splitSciDraft(e.target.value)||['','']; if(coeff.value.trim()!==pair[0])coeff.value=pair[0]; if(expo.value.trim()!==pair[1])expo.value=pair[1];}setAnswerDraft(s,s.index,e.target.value);const radixPreviewEl=document.querySelector('#radix-preview');if(radixPreviewEl)radixPreviewEl.innerHTML=radixPreview(e.target.value,s.items[s.index].contract.outputBase);const ixPreview=document.querySelector('#index-preview');if(ixPreview)ixPreview.innerHTML=indexMath(e.target.value);const preview=document.querySelector('#surd-preview');if(preview)preview.innerHTML=surdPreview(e.target.value,lang);const ineqPreview=document.querySelector('#inequality-preview');if(ineqPreview)ineqPreview.innerHTML=inequalityPreview(e.target.value,lang);save();const status=document.querySelector('#reason-review-status');if(status&&s.items[s.index].manualReason)status.textContent=reasonReviewText(s.responses[s.index]);}
  if(s&&e.target.name==='reason'){setReason(s,s.index,e.target.value);save();const review=document.querySelector('[data-action="self-review"]'),status=document.querySelector('#reason-review-status');if(review)review.disabled=!s.responses[s.index].reason.trim();if(status)status.textContent=s.responses[s.index].attempts.length?reasonReviewText(s.responses[s.index]):'';}
+ if(e.target.id==='map-query'){mapQuery=e.target.value.slice(0,100);updateMapSearch();}
  if(e.target.id==='study-query'){lessonQuery=e.target.value.slice(0,100);updateLessonResults();}
  if(e.target.id==='catalogue-search'){filters.q=e.target.value.slice(0,100);saveFilters();filterCatalogue();}
  if(e.target.id==='paper-title'&&profile.paper){profile.paper.title=e.target.value;save();refreshPaper().catch(err=>error(err.message));}
@@ -9261,7 +9587,7 @@ root.addEventListener('change',e=>{
    polygonTurn=Number(e.target.value);
    document.querySelector('#pg-turn-result').textContent=polygonTurnResult(polygonTurn,lang);
   }
-  if(e.target.id==='profile-select'){registry.active=e.target.value;repo.saveRegistry(registry);profile=repo.load(registry.active,registry.profiles.find(p=>p.id===registry.active).name);storageIssue=repo.volatile?'unavailable':'';currentFeedback=null;go('home');render();}
+  if(e.target.id==='profile-select'){registry.active=e.target.value;repo.saveRegistry(registry);profile=repo.load(registry.active,registry.profiles.find(p=>p.id===registry.active).name);storageIssue=repo.volatile?'unavailable':'';currentFeedback=null;if(location.hash.split('/')[0]==='#skill-map'){mapQuery='';render();document.querySelector('#profile-select')?.focus();}else{go('home');render();}}
   if(e.target.id==='year-filter'){filters.year=e.target.value;saveFilters();if(location.hash.startsWith('#year/'))go(filters.year==='all'?'catalogue':'year/'+filters.year);else filterCatalogue();}
   if(e.target.id==='class-filter'){filters.classification=e.target.value;saveFilters();filterCatalogue();}
   if(e.target.id==='paper-lang'){
@@ -9278,11 +9604,20 @@ root.addEventListener('change',e=>{
 root.addEventListener('keydown',handleCoordinatePlot);
 root.addEventListener('click',handleCoordinatePlot);
 root.addEventListener('click',async e=>{
+ const summary=e.target.closest('summary[data-map-unit]');
+ if(summary?.dataset?.mapUnit && !mapQuery.trim())mapExpanded.set(summary.dataset.mapUnit,!summary.parentElement.open);
  const control=e.target.closest('[data-action]');if(!control)return;const action=control.dataset.action;
  if(control.type==='submit'&&control.form)return;
  try{
   if(action==='no-mode'){
    const field=document.querySelector('#answer-input');field.value='∅';field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();field.select();
+  }
+  if(action==='clear-map-search'){
+    mapQuery='';const field=document.querySelector('#map-query');field.value='';updateMapSearch();field.focus();
+  }
+  if(action==='skill-practice'||action==='skill-check'){
+    const skill=skillModel.skills.get(control.dataset.skill);
+    if(skill)start(skill.families.map(family=>family.id),action==='skill-check'?'check':'practice',3);
   }
   if(action==='clear-lessons'){
     lessonQuery='';lessonYear='all';const field=document.querySelector('#study-query');field.value='';document.querySelector('#study-year').value='all';updateLessonResults();field.focus();
@@ -9487,5 +9822,6 @@ try{
    const year=topic.year||unit.records.find(record=>record.id===family.objective).suggested_route;
    return {...topic,key,year,unit:unit.records[0].unit,title:{en:unit.title.en,zh:unit.title['zh-Hant']}};
  }).sort((a,b)=>a.unit-b.unit);
+ skillModel=buildSkillMap(catalogue,studyUnits,families);
  render();
 }catch(err){root.innerHTML=`<main class="loading"><h1>${t('The workspace could not load','未能載入學習空間')}</h1><p>${t('Open the self-contained Secondary_MathQuiz_Prototype.html directly. For the modular index.html, start the included local server and open its HTTP address.','請直接開啟獨立版 Secondary_MathQuiz_Prototype.html；如使用模組版 index.html，請啟動隨附的本機伺服器並開啟其 HTTP 網址。')}</p><p>${esc(err.message)}</p><button onclick="location.reload()">${t('Retry','重試')}</button></main>`;}

@@ -1,8 +1,8 @@
-# Secondary MathQuiz · Bilingual lesson library v0.45.0
+# Secondary MathQuiz · Bilingual skill map v0.46.0
 
 The app contains 183 curriculum question families, 76 bilingual author-draft lessons and 18 topics. Unit 15 has four lessons. Its eight Foundation question types cover rounded readings, errors and area limits. The two optional tasks use batch measurements. Each lesson has a worksheet in both languages. The `measurement-pdfs` artifact contains eight A4 PDFs, including the pupil papers and worked keys for both routes. [Unit 15 review](../planning/topics/measurement.md)
 
-Open `Secondary_MathQuiz_Prototype.html` directly, or run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#home. Search the lesson library in either language or choose a year. In Practice or Worksheets, select a unit or a year and the number of questions. Expand “Choose individual question types” to customise the selection.
+Open `Secondary_MathQuiz_Prototype.html` directly, or run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#home. Search the lesson library in either language or choose a year. In Practice or Worksheets, select a unit or a year and the number of questions. Expand “Choose individual question types” to customise the selection. Open Skill map to see how the 69 objectives with authored questions connect. The map uses the catalogue’s suggested prerequisites and the active learner’s saved lesson and answer history.
 
 Development commands:
 

@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.45.0';
+export const acceptanceVersion='0.46.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -44,7 +44,8 @@ export const automaticChecks=[
  ['A86','Unit 28 class design, corrected frequencies, regrouping and lesson worksheets'],
  ['A87','Unit 29 paired scales, survey percentages and five bilingual lesson worksheets'],
  ['A88','Unit 30 median explorer, pupil-built counterexamples and four bilingual lesson worksheets'],
- ['A89','Unit 32 period comparisons, manual investigation reports and three bilingual lesson worksheets']
+ ['A89','Unit 32 period comparisons, manual investigation reports and three bilingual lesson worksheets'],
+ ['A90','Bilingual skill connections, focused practice, saved evidence and phone navigation']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],
