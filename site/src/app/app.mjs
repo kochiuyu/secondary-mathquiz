@@ -74,6 +74,7 @@ import {curriculumFamilies} from '../math/signed.mjs';
 import {signedPlacementControl,signedStudyMessage} from '../renderers/signed-placement.mjs';
 import {signedHub,signedLessonView} from './signed-views.mjs';
 import {families,generate} from '../math/registry.mjs';
+import {matchesUnitSearch} from './unit-search.mjs';
 import {repository,freshProfile,PREFIX} from './storage.mjs';
 import {createSession,answer,checkedAttempt,evidenceSummary,workedExample,avoidExposedExamples,setReason,selfReviewReason,setAnswerDraft} from './session.mjs';
 import {localizedPaperTitle,createPaper,validatePaper,preparePaper,previewCoordinator} from '../papers/paper.mjs';
@@ -93,7 +94,7 @@ const lessonTopics=[
  {route:'expressions',en:'Expressions',zh:'代數式',lessons:expressionLessons},
  {route:'equations',en:'Equations',zh:'方程',lessons:equationLessons},
  {route:'inequalities',en:'Inequalities',zh:'不等式',lessons:inequalityLessons},
- {route:'inquiry',en:'Inquiry and investigation',zh:'探索與研究',lessons:inquiryLessons,families:inquiryFamilies},
+ {route:'inquiry',en:'Inquiry and investigation',zh:'探索與研究',lessons:inquiryLessons,families:inquiryFamilies,year:'S1'},
  {route:'presentation',en:'Presentation of data',zh:'數據的表達',lessons:presentationLessons,families:presentationFamilies},
  {route:'measurement',en:'Errors in measurement',zh:'量度的誤差',lessons:measurementLessons,families:measurementFamilies},
  {route:'central-tendency',en:'Measures of central tendency',zh:'集中趨勢的度量',lessons:centralLessons,families:centralFamilies},
@@ -114,6 +115,7 @@ for(const [prefix,unitTitles,lessons] of [
 }
 const authoredLessons=lessonTopics.flatMap(topic=>topic.lessons);
 const authoredFamilies=families.filter(family=>!family.development);
+let studyUnits=[], lessonQuery='', lessonYear='all', pickerDraft=null;
 const t=(en,zh)=>lang==='zh'?zh:en;
 const L={en:'English',zh:'繁體中文'};
 const root=document.querySelector('#app');
@@ -143,7 +145,7 @@ const queryParams=new URL(location.href).searchParams;
 let filters={year:/^S[1-6]$/.test(queryParams.get('year'))?queryParams.get('year'):'all',classification:['foundation','non-foundation','enrichment','integrated-statement'].includes(queryParams.get('scope'))?queryParams.get('scope'):'all',q:(queryParams.get('q')||'').slice(0,100)};
 function saveFilters(){const url=new URL(location.href);for(const [key,value] of [['year',filters.year],['scope',filters.classification],['q',filters.q]]){if(!value||value==='all')url.searchParams.delete(key);else url.searchParams.set(key,value);}history.replaceState(null,'',url);}
 const icon=(name)=>{
- const paths={learn:'M5 4h7c3 0 4 2 4 2s1-2 4-2h7v22h-7c-3 0-4 2-4 2s-1-2-4-2H5ZM16 6v22',practice:'M5 16h22M16 5v22M7 7l18 18M7 25L25 7',revise:'M25 11A11 11 0 1 0 27 20M25 4v8h-8',paper:'M8 3h13l6 6v20H8ZM21 3v7h6M12 16h10M12 21h10'};
+ const paths={progress:'M5 26h22M9 21v-5M16 21V9M23 21V4',catalogue:'M5 6h5v5H5ZM15 8h12M5 15h5v5H5ZM15 17h12M5 24h5M15 25h12',learn:'M5 4h7c3 0 4 2 4 2s1-2 4-2h7v22h-7c-3 0-4 2-4 2s-1-2-4-2H5ZM16 6v22',practice:'M7 22l-1 5 5-1L27 10l-4-4ZM19 10l4 4',revise:'M25 11A11 11 0 1 0 27 20M25 4v8h-8',paper:'M8 3h13l6 6v20H8ZM21 3v7h6M12 16h10M12 21h10'};
  return `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${paths[name]||paths.practice}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 };
 function save(){if(storageIssue==='version')return;const result=repo.save(profile);if(!result.ok)storageIssue=result.reason;updateStorageNotice();}
@@ -164,24 +166,104 @@ function setMenu(open){
 function active(){const id=location.hash.split('/')[1];return profile.sessions.find(s=>s.id===id);}
 function defaultFamily(f){return !f.optional&&!['non-foundation','enrichment'].includes(f.classification);}
 function selected(ids){return families.filter(f=>ids.includes(f.id));}
-function title(en,zh,description=''){return `<div class="page-heading"><p class="eyebrow">${t('YOUR MATHEMATICS WORKSPACE','你的數學學習空間')}</p><h1>${t(en,zh)}</h1>${description?`<p class="lede">${description}</p>`:''}</div>`;}
+function title(en,zh,description='') {
+  return `<div class="page-heading"><h1>${t(en,zh)}</h1>${description?`<p class="lede">${description}</p>`:''}</div>`;
+}
 function button(text,action,extra='',secondary=false){return `<button ${/\btype=/.test(extra)?'':'type="button"'} class="${secondary?'secondary':'primary'}" data-action="${action}" ${extra}>${text}</button>`;}
 function statusLabel(c){return {foundation:t('Foundation','基礎'), 'non-foundation':t('Non-foundation','非基礎'),mixed:t('Foundation + non-foundation','基礎及非基礎'),enrichment:t('Optional enrichment','選修增潤'),'integrated-statement':t('Integrated activity','綜合活動')}[c]||c;}
-function shell(content,section){
- document.documentElement.lang=lang==='zh'?'zh-Hant':'en';document.title=t('Secondary MathQuiz','中學 MathQuiz');
- const route=location.hash.slice(1).split('/'),mode=route[0]==='session'?active()?.mode:route[0]==='learn'?'learn':route[1],navActive=section==='setup'?'setup/'+(mode==='check'?'check':'practice'):section;
- const nav=[['home',t('Overview','學習總覽'),'learn'],['indices',t('Learn integral indices','學習整數指數'),'learn'],['basic',t('Learn basic computation','學習基礎計算'),'learn'],['percentages',t('Learn percentages','學習百分法'),'learn'],['ratios',t('Learn rates and ratios','學習率、比及比例'),'learn'],['rational',t('Learn roots and number types','學習方根與數的分類'),'learn'],['estimation',t('Learn estimation','學習近似值與估算'),'learn'],['signed',t('Learn directed numbers','學習有向數'),'learn'],['expressions',t('Learn expressions','學習代數式'),'learn'],['equations',t('Learn equations','學習方程'),'learn'],['inequalities',t('Learn inequalities','學習不等式'),'learn'],['angles',t('Learn angles','學習角與平行線'),'learn'],['polygons',t('Learn polygons','學習多邊形'),'learn'],['coordinates',t('Learn coordinates','學習直角坐標'),'learn'],['organisation',t('Organise data','整理數據'),'learn'],['presentation',t('Present data','以統計圖表達數據'),'learn'],['measurement',t('Measure and bound errors','量度與誤差界限'),'learn'],['central-tendency',t('Compare averages','比較集中趨勢的度量'),'learn'],['inquiry',t('Investigate a question','探索數學問題'),'learn'],['catalogue',t('Curriculum','課程目錄'),'practice'],['setup/practice',t('Practise','練習'),'practice'],['setup/check',t('Revise & check','複習與檢視'),'revise'],['paper',t('Create a paper','製作練習紙'),'paper'],['progress',t('Your progress','學習紀錄'),'revise']];
- root.innerHTML=`<div class="workspace"><aside class="sidebar ${menuOpen?'open':''}" aria-label="${t('Main navigation','主導覽')}"><div class="brand-row"><a class="brand" href="#home"><span class="brand-mark">∠</span><span>MathQuiz<small>${t('SECONDARY','中學數學')}</small></span></a><button type="button" class="icon-button sidebar-close" data-action="menu" aria-label="${t('Close navigation','關閉導覽')}">×</button></div><nav>${nav.map(([href,label,ico])=>`<a href="#${href}" ${navActive===href?'aria-current="page"':''}>${icon(ico)}<span>${label}</span></a>`).join('')}</nav><div class="sidebar-route"><p>${t('YOUR YEAR','按年級探索')}</p><div>${[1,2,3,4,5,6].map(n=>`<a href="#year/S${n}">${t('S'+n,'中'+['一','二','三','四','五','六'][n-1])}</a>`).join('')}</div></div><div class="sidebar-bottom"><span class="pill">${t('PILOT DRAFT','試點初稿')}</span><p>${t('Draft pilot. Your work stays on this device.','試點初稿。學習資料儲存於此裝置。')}</p><a href="#about">${t('About & sources','關於及資料來源')}</a></div></aside><div class="main-column"><header class="topbar"><button class="icon-button mobile-menu" data-action="menu" aria-expanded="${menuOpen}" aria-label="${t('Toggle navigation','開關導覽')}">☰</button><span class="topbar-label">${t('Hong Kong · S1–S6','香港 · 中一至中六')}</span><div class="topbar-controls"><label class="sr-only" for="profile-select">${t('Learner profile','學習者')}</label><select id="profile-select">${registry.profiles.map(p=>`<option value="${esc(p.id)}" ${p.id===profile.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class="language-button" data-action="language">${lang==='en'?'繁體中文':'English'}</button></div></header><div id="storage-notice">${notice()}</div><main id="main" tabindex="-1">${content}</main><footer class="site-footer">${t('Build understanding. Practise with purpose.','理解概念，有效練習。')}<span>${t(`${lessonTopics.length} draft topics. Independent content review pending.`,`${lessonTopics.length} 個主題的作者草稿，尚待獨立內容審閱。`)}</span></footer></div></div>`;
+function shell(content, section) {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  const [page, subpage] = location.hash.slice(1).split('/');
+  const mode = page === 'session' ? active()?.mode : subpage;
+  let current = section;
+  if (['session','learn','setup'].includes(section)) current = mode === 'check' ? 'setup/check' : 'setup/practice';
+  if (section === 'year' || section === 'topic') current = 'catalogue';
+  if (section === 'lesson' || lessonTopics.some(topic => topic.route === section)) current = 'home';
+  const destinations = [
+    ['home', t('Lessons', '課節'), 'learn'],
+    ['setup/practice', t('Practice', '練習'), 'practice'],
+    ['setup/check', t('Independent check', '獨立檢視'), 'revise'],
+    ['paper', t('Worksheets', '練習紙'), 'paper'],
+    ['progress', t('My progress', '學習紀錄'), 'progress'],
+    ['catalogue', t('Curriculum', '課程目錄'), 'catalogue']
+  ];
+  const sectionName = destinations.find(([href]) => href === current)?.[1] || t('About', '關於');
+  document.title = sectionName + ' · MathQuiz';
+  const navLinks = destinations.map(([href, label, symbol]) =>
+    `<a href="#${href}" ${current === href ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></a>`
+  ).join('');
+  const years = ['一','二','三','四','五','六'].map((label, i) =>
+    `<a href="#year/S${i+1}">${t('S'+(i+1), '中'+label)}</a>`
+  ).join('');
+  root.innerHTML = `<div class="workspace">
+    <aside id="site-navigation" class="sidebar ${menuOpen ? 'open' : ''}" aria-label="${t('Main navigation','主導覽')}">
+      <div class="brand-row"><a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">∠</span><span>MathQuiz<small>${t('SECONDARY','中學數學')}</small></span></a><button type="button" class="icon-button sidebar-close" data-action="menu" aria-label="${t('Close navigation','關閉導覽')}">×</button></div>
+      <nav aria-label="${t('Workspace','學習空間')}">${navLinks}</nav>
+      <div class="sidebar-route"><p>${t('Browse by year','按年級瀏覽')}</p><div>${years}</div></div>
+      <div class="sidebar-bottom"><a href="#about" ${section==='about'?'aria-current="page"':''}>${t('About & sources','關於及資料來源')}</a></div>
+    </aside>
+    <div class="main-column"><header class="topbar">
+      <button class="icon-button mobile-menu" type="button" data-action="menu" aria-controls="site-navigation" aria-expanded="${menuOpen}" aria-label="${t('Toggle navigation','開關導覽')}">☰</button>
+      <span class="topbar-label">${sectionName}</span>
+      <div class="topbar-controls"><label class="sr-only" for="profile-select">${t('Learner profile','學習者')}</label><select id="profile-select">${registry.profiles.map(p=>`<option value="${esc(p.id)}" ${p.id===profile.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class="language-button" type="button" data-action="language" lang="${lang==='en'?'zh-Hant':'en'}">${lang==='en'?'繁體中文':'English'}</button></div>
+    </header><div id="storage-notice">${notice()}</div><main id="main" tabindex="-1">${content}</main>
+    <footer class="site-footer"><span>${t('Teaching draft · Independent content review pending.','教學初稿 · 尚待獨立內容審閱。')}</span></footer></div></div>`;
 }
-function home(){
- const unfinished=profile.sessions.filter(s=>!s.completedAt).at(-1);
- return `<section class="panel pilot-start"><div><p class="eyebrow">${t('YOUR PILOT LEARNING PATH','試點學習路線')}</p><h2>${t(`${lessonTopics.length} connected topics`,`${lessonTopics.length} 個主題，逐步連繫`)}</h2><p>${t(`Start with basic computation, connect percentages and proportions, use indices, solve equations and inequalities, and justify geometric deductions. ${authoredLessons.length} bilingual lessons are available as author drafts.`,`從基礎計算出發，連繫百分法與比例、運用指數、解方程和不等式，並學習幾何推論。現有 ${authoredLessons.length} 課雙語作者草稿。`)}</p><div class="hero-actions">${lessonTopics.map((topic,i)=>`<a class="${i===0?'primary':'secondary'}" href="#${topic.route}">${esc(topic[lang])}</a>`).join('')}</div></div></section><section class="home-hero"><div><p class="eyebrow">${t('A CLEAR PATH THROUGH MATHEMATICS','循序理解數學')}</p><h1>${t('A little clarity.<br>A lot of possibility.','每一步理解，<br>都是更多可能。')}</h1><p class="lede">${t('Explore your topics, work through a problem, and see what comes next.','探索課題、逐步解題，並找出下一個學習方向。')}</p><div class="hero-actions">${unfinished?`<a class="primary" href="#session/${unfinished.id}">${t('Continue your session','繼續上次練習')}</a>`:`<a class="primary" href="#setup/practice">${t('Try a practice session','試做練習')}</a>`}<a class="text-link" href="#catalogue">${t('Explore the curriculum','探索課程')}</a></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 380 260"><defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#cddfdf" stroke-width=".8"/></pattern></defs><rect x="22" y="18" width="325" height="220" rx="18" fill="url(#grid)"/><path d="M65 207L196 55L316 207Z" fill="#d9eee9" stroke="#196c65" stroke-width="2"/><path d="M65 207H196V55" fill="none" stroke="#196c65" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M196 188h19v19" fill="none" stroke="#196c65" stroke-width="1.5"/><circle cx="196" cy="55" r="6" fill="#dd9659"/><circle cx="65" cy="207" r="5" fill="#196c65"/><circle cx="316" cy="207" r="5" fill="#196c65"/><rect x="235" y="65" width="108" height="54" rx="12" fill="white" stroke="#d4dfdf"/><text x="289" y="100" text-anchor="middle" fill="#173349" font-size="24" font-family="Georgia">a² + b²</text></svg></div></section><section class="section"><div class="section-heading"><h2>${t('What would you like to do?','今天想怎樣學習？')}</h2><span>${t('Choose your next step','選擇下一步')}</span></div><div class="activity-grid">${[
-  ['learn','setup/learn',t('Understand an idea','理解概念'),t('A short guided example, then a fresh check.','先看引導例子，再獨立試做。')],
-  ['practice','setup/practice',t('Build confidence','鞏固能力'),t('Work at your pace with hints when needed.','按自己的步伐練習，需要時查看提示。')],
-  ['revise','setup/check',t('Check your understanding','檢視理解'),t('Try new questions and review your evidence.','獨立解答新題目，檢視學習證據。')],
-  ['paper','paper',t('Make a practice paper','製作練習紙'),t('Arrange questions and print a matching key.','編排題目，列印練習紙及答案。')]
- ].map(([ico,href,name,desc])=>`<a class="activity-card" href="#${href}"><span class="activity-icon ${ico}">${icon(ico)}</span><h3>${name}</h3><p>${desc}</p><span class="card-cta">${t('Open','開始')}</span></a>`).join('')}</div></section><section class="route-strip"><div><p class="eyebrow">${t('FIND YOUR STARTING POINT','找出適合你的起點')}</p><h2>${t('Your year. Your route.','按年級，找方向。')}</h2><p>${t('Suggested routes, with every topic always accessible.','建議學習路線；你仍可自由查看所有課題。')}</p></div><div class="year-links">${[1,2,3,4,5,6].map(n=>`<a href="#year/S${n}"><strong>${t('S'+n,'中'+['一','二','三','四','五','六'][n-1])}</strong><span>${n<=3?t('Junior','初中'):t('Compulsory','必修部分')}</span></a>`).join('')}</div></section>`;
+
+function lessonResults() {
+  const cards = [];
+  for (const topic of studyUnits) {
+    if (lessonYear !== 'all' && topic.year !== lessonYear) continue;
+    const nameMatch = matchesUnitSearch(lessonQuery, topic.unit, [topic.title.en, topic.title.zh, topic.en, topic.zh].join(' '));
+    const matchedLessons = nameMatch ? [] : topic.lessons.filter(lesson =>
+      matchesUnitSearch(lessonQuery, topic.unit, lesson.title.en + ' ' + lesson.title.zh));
+    if (!nameMatch && !matchedLessons.length) continue;
+    const count = topic.lessons.length;
+    const links = matchedLessons.map(lesson =>
+      `<a href="#lesson/${lesson.id}">${esc(lesson.title[lang])}<span aria-hidden="true"> →</span></a>`).join('');
+    cards.push(`<article class="study-card"><a class="study-topic" href="#${topic.route}">
+      <span class="study-card-meta">${studyYearLabel(topic.year)} · ${t('Unit '+topic.unit, '第 '+topic.unit+' 單元')}<span>${t(count+' lessons',count+' 課')}</span></span>
+      <strong>${esc(topic.title[lang])}</strong><span class="study-arrow" aria-hidden="true">→</span>
+    </a>${links?`<div class="study-lesson-links">${links}</div>`:''}</article>`);
+  }
+  const n = cards.length;
+  const summary = t(`${n} ${n===1?'topic':'topics'}`, `${n} 個課題`);
+  const empty = `<div class="study-empty"><h3>${t('No matching lessons','沒有符合的課節')}</h3><p>${t('Try a topic name or a unit number.','請試用課題名稱或單元編號搜尋。')}</p></div>`;
+  return {summary, cards: cards.join('') || empty};
 }
+
+function updateLessonResults() {
+  const results = lessonResults();
+  document.querySelector('#study-result-count').textContent = results.summary;
+  document.querySelector('#study-results').innerHTML = results.cards;
+  document.querySelector('[data-action="clear-lessons"]').hidden = !lessonQuery && lessonYear === 'all';
+}
+
+function studyYearLabel(year) {
+  return t(year, {S1:'中一', S2:'中二', S3:'中三'}[year]);
+}
+
+function home() {
+  const unfinished = profile.sessions.filter(s => !s.completedAt).at(-1);
+  const results = lessonResults();
+  const startLink = unfinished
+    ? `<a class="primary" href="#session/${esc(unfinished.id)}">${t('Continue your session','繼續上次練習')} <span aria-hidden="true">→</span></a>`
+    : `<a class="primary" href="#lesson/${studyUnits[0].lessons[0].id}">${t('Start Unit 1','開始第 1 單元')} <span aria-hidden="true">→</span></a>`;
+  return `<header class="home-hero study-heading"><div><h1>${t('Choose a maths lesson','選擇數學課節')}</h1>
+      <p>${t(`${authoredLessons.length} bilingual lessons across ${studyUnits.length} topics.`,`${studyUnits.length} 個課題，共 ${authoredLessons.length} 課雙語教材。`)}</p></div>
+      <div class="study-actions">${startLink}<a class="secondary" href="#paper">${t('Make a worksheet','製作練習紙')}</a></div></header>
+    <section class="study-directory" aria-labelledby="study-directory-title">
+      <div class="directory-toolbar"><div><h2 id="study-directory-title">${t('Lesson library','課節目錄')}</h2><span id="study-result-count" role="status">${results.summary}</span></div>
+        <div class="study-filters"><div class="study-search"><label for="study-query">${t('Search lessons','搜尋課節')}</label>
+          <div class="search-input-row"><input id="study-query" type="search" maxlength="100" value="${esc(lessonQuery)}" placeholder="${t('Topic, lesson or unit number','課題、課節或單元編號')}">
+          </div></div><label class="study-year">${t('Year','年級')}<select id="study-year">
+          <option value="all">${t('All years','所有年級')}</option>${[...new Set(studyUnits.map(topic=>topic.year))].sort().map(year=>
+            `<option value="${year}" ${lessonYear===year?'selected':''}>${studyYearLabel(year)}</option>`).join('')}</select></label>
+          <button class="clear-search" type="button" data-action="clear-lessons" ${lessonQuery||lessonYear!=='all'?'':'hidden'}>${t('Clear filters','清除篩選')}</button></div>
+      </div><div id="study-results" class="study-grid">${results.cards}</div>
+    </section>`;
+}
+
 function catalogueView(year=null){
  if(year)filters.year=year;
  return title(year?year+' learning route':'Explore the curriculum',year?`中${{'S1':'一','S2':'二','S3':'三','S4':'四','S5':'五','S6':'六'}[year]}學習路線`:'探索課程',t('Find a topic by year, keyword or official objective. These routes are suggestions; schools can teach in a different order.','按年級、關鍵字或官方學習重點搜尋。路線只供參考，學校可按需要調整次序。'))+`<div class="filter-panel"><label class="search-field"><span>${t('Search topics and objectives','搜尋課題及學習重點')}</span><input id="catalogue-search" type="search" maxlength="100" value="${esc(filters.q)}" placeholder="${t('Try fractions, angles or JS8.1','例如：分數、角、JS8.1')}"></label><label>${t('Year','年級')}<select id="year-filter"><option value="all">${t('All years','所有年級')}</option>${[1,2,3,4,5,6].map(n=>`<option ${filters.year==='S'+n?'selected':''}>S${n}</option>`).join('')}</select></label><label>${t('Curriculum scope','課程範圍')}<select id="class-filter">${['all','foundation','non-foundation','enrichment','integrated-statement'].map(c=>`<option value="${c}" ${filters.classification===c?'selected':''}>${c==='all'?t('All topics','所有課題'):statusLabel(c)}</option>`).join('')}</select></label></div><div class="section-heading catalogue-summary"><p id="catalogue-count" class="muted" aria-live="polite"></p><button type="button" class="secondary" data-action="clear-filters">${t('Clear filters','清除篩選')}</button></div><div id="catalogue-grid" class="topic-grid"></div>`;
@@ -218,10 +300,86 @@ function topicView(key){
  const polygonLink = key === 'js-20' ? `<section class="panel pilot-start"><h2>${t('Polygons', '多邊形')}</h2><a class="primary" href="#polygons">${t('Open polygon lessons', '開啟多邊形課節')}</a></section>` : '';
  return inquiryLink+presentationLink+measurementLink+centralLink+organisationLink+coordinateLink+polygonLink+(key==='js-10'?'<section class="panel pilot-start"><div><h2>'+t('Learn integral indices','學習整數指數')+'</h2><p>'+t('Four Foundation lessons, a separate binary lesson and optional hexadecimal enrichment.','四課基礎教材，另設二進制換算及十六進制選修增潤。')+'</p></div><a class="primary" href="#indices">'+t('Open Unit 10 lessons','開啟第十單元課堂')+'</a></section>':'')+(key==='js-14'?`<section class="panel pilot-start"><div><h2>${t('Understand inequalities','理解不等式')}</h2><p>${t('Two bilingual concept lessons and four choice families; solving lessons follow later.','兩課雙語概念教材及四類選擇題；解不等式將在後續加入。')}</p></div><a class="primary" href="#inequalities">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-4'?`<section class="panel pilot-start"><div><h2>${t('Learn roots and number types','學習方根與數的分類')}</h2><p>${t('Two foundation lessons, two additional surd lessons and one optional, manually reviewed construction investigation.','兩節基礎課、兩節額外根式課，以及一項須人手評閱的選修構作探究。')}</p></div><a class="primary" href="#rational">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-3'?`<section class="panel pilot-start"><div><h2>${t('Learn approximation and estimation','學習近似值與估算')}</h2><p>${t('Three core bilingual lessons and an optional, wholly manual investigation.','三課雙語核心教材，以及全題人工評閱的選修探究。')}</p></div><a class="primary" href="#estimation">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-6'?`<section class="panel pilot-start"><div><h2>${t('Learn rates, ratios and proportions','學習率、比及比例')}</h2><p>${t('Four lessons and eleven question sets cover linked ratios, direct and inverse proportion, and park plans.','四課雙語教材及十一類題目涵蓋合併比、正反比例及公園平面圖。')}</p></div><a class="primary" href="#ratios">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-5'?`<section class="panel pilot-start"><div><h2>${t('Learn percentages','學習百分法')}</h2><p>${t('Four bilingual lessons cover changes of base, shop offers, growth and depreciation.','四課雙語教材涵蓋基準量的改變、折扣優惠、增長及折舊。')}</p></div><a class="primary" href="#percentages">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-1'?`<section class="panel pilot-start"><div><h2>${t('Learn basic computation','學習基礎計算')}</h2><p>${t('Four bilingual lessons and eleven question sets cover divisibility, powers, prime factors, short division and exact arithmetic.','四課雙語教材及十一類題目涵蓋整除性、乘方、質因數分解、短除法及準確運算。')}</p></div><a class="primary" href="#basic">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-19'?`<section class="panel pilot-start"><div><h2>${t('Learn angles and parallel lines','學習角與平行線')}</h2><p>${t('Three bilingual lessons and nine question types include angle deductions, auxiliary parallels and a teacher-reviewed proof.','三節雙語課共九類題目，包括角的推論、輔助平行線及由教師評閱的證明。')}</p></div><a class="primary" href="#angles">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-8'?`<section class="panel pilot-start"><div><h2>${t('Learn equations','學習方程')}</h2><p>${t('Solve and check equations, write a model for a book transfer and use a perimeter to find a length.','解方程並檢驗，為書本調動列方程，再由周界求長。')}</p></div><a class="primary" href="#equations">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-7'?`<section class="panel pilot-start"><div><h2>${t('Learn expressions','學習代數式')}</h2><p>${t('Three lessons and nine question types cover words, formulas, growing patterns and input–output rules.','三節課及九類題目涵蓋文字、公式、增長圖案及輸入輸出規則。')}</p></div><a class="primary" href="#expressions">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-2'?`<section class="panel pilot-start"><div><h2>${t('Learn directed numbers','學習有向數')}</h2><p>${t('Four bilingual lessons and nine question sets cover number-line placement, nested operations and signed changes.','四課雙語教材及九類題目涵蓋數線標點、多重括號運算和有向變化。')}</p></div><a class="primary" href="#signed">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+`<a class="back-link" href="#catalogue">${t('Curriculum','課程目錄')}</a>`+title(u.title.en,u.title['zh-Hant'],t('See the goals, preparation and next connections for this topic.','查看學習目標、預備知識及相關課題。'))+`<div class="topic-layout"><div><section class="panel"><div class="section-heading"><h2>${t('What you will work towards','學習目標')}</h2><span class="pill">${t('Content planned','教材規劃中')}</span></div><ul class="objective-list">${u.records.map(r=>`<li><div><strong>${esc(r.description[lang==='zh'?'zh-Hant':'en'])}</strong><small>${esc(r.official_reference||t('Integrated statement','綜合陳述'))} · ${statusLabel(r.official_classification)}${hasS1Subset?' · '+esc(r.suggested_route):''}</small>${r.classification_components?.length?`<ul>${r.classification_components.map(c=>`<li>${esc(c.description[lang==='zh'?'zh-Hant':'en'])} <small>${statusLabel(c.classification)}</small></li>`).join('')}</ul>`:''}</div></li>`).join('')}</ul></section><details class="panel scope"><summary>${t('Scope and source notes','範圍及資料來源')}</summary><p>${esc(u.records[0].scope.site_unit_boundary_summary)}</p><p>${t('The scope summary is an English planning note. Official English and Chinese objective wording is paired in the catalogue.','以上範圍摘要為英文規劃筆記；目錄中的學習重點已配對官方中英文版本。')}</p><a href="planning/source-register.md" target="_blank" rel="noopener">${t('Source register','資料來源記錄')}</a></details></div><aside><section class="panel topic-action"><span class="activity-icon">${icon('practice')}</span><h2>${fs.length?t('Try this topic','試做這個課題'):t('On the learning map','已加入學習地圖')}</h2><p>${fs.length?t('Use a sample session to try the practice workflow.','透過示例題目，體驗練習流程。'):t('Lessons and questions will be authored after the prototype is checked.','原型檢查後，將按規劃編寫教材及題目。')}</p>${fs.length?button(t('Start sample practice','開始示例練習'),'start-topic',`data-topic="${key}"`):`<a class="secondary" href="#setup/practice">${t('Explore sample practice','查看示例練習')}</a>`}</section><section class="panel"><h3>${key==='js-29'?t('Before S1 chart practice','中一統計圖練習的預備知識'):key==='js-30'?t('Before S1 central tendency practice','中一集中趨勢練習的預備知識'):key==='js-26'?t('Before S1 coordinate practice','中一直角坐標練習的預備知識'):t('Before this','預備知識')}</h3>${prereqs.length?`<ul class="link-list">${prereqs.map(r=>`<li><a href="#topic/${r.stage}-${r.unit}">${esc(r.unit_title[lang==='zh'?'zh-Hant':'en'])}</a></li>`).join('')}</ul>`:`<p>${t('Check arithmetic, measurement and vocabulary readiness as needed.','按需要重溫計算、度量及詞彙。')}</p>`}<p class="muted">${t('Preparation helps; it never locks a topic.','預備知識有助學習，但不會限制課題存取。')}</p></section></aside></div>`;
 }
-function setup(mode){
- const isLearn=mode==='learn',isCheck=mode==='check';
- return title(isLearn?'Understand, then try':isCheck?'A fresh look at your understanding':'Make room for practice',isLearn?'先理解，再試做':isCheck?'重新檢視你的理解':'給自己一些練習空間',t(`The ${lessonTopics.length} topic paths are author drafts. Development examples are labelled separately.`,`這 ${lessonTopics.length} 個主題均為作者草稿。開發示例另有標示。`))+`<div class="setup-layout"><form id="session-setup" class="panel"><fieldset><legend>${t('Choose your topics','選擇課題')}</legend><div class="set-list">${families.map(f=>`<label class="set-option"><input type="checkbox" name="family" value="${f.id}" ${f.development||!defaultFamily(f)?'':'checked'}><span><strong>${esc(f.title[lang])}${f.classification==='integrated-statement'?' · '+t('S1 investigation · manual review','中一探究活動 · 人工評閱'):f.classification==='non-foundation'?' · '+t('Non-foundation','非基礎'):f.classification==='enrichment'?' · '+t('Optional enrichment','選修增潤'):f.id==='RI09'?' · '+t('Optional · manual','選修 · 人手評閱'):''}</strong><small>${f.objective} · ${f.optional?t('Optional enrichment','選修增潤'):f.development?t('Development example','開發示例'):t('Pilot draft','試點初稿')}</small></span></label>`).join('')}</div></fieldset><div class="form-row"><label>${t('Questions','題數')}<select name="count">${[4,6,8,12].map(n=>`<option ${n===6?'selected':''}>${n}</option>`).join('')}</select></label><p class="muted">${isCheck?t('Fresh first answers are recorded separately from assisted work.','新題目的首次獨立作答與使用提示後的作答會分開記錄。'):t('Take your time. Hints and solutions are always labelled.','按自己的步伐作答；提示及答案均有清楚標示。')}</p></div><input type="hidden" name="mode" value="${mode}">${button(isLearn?t('Open guided example','開啟引導例子'):t('Start session','開始練習'),'submit-setup','type="submit"')}</form><aside class="panel quiet-panel"><h2>${t('A useful rhythm','一步一步來')}</h2><ol class="step-list"><li><strong>${t('Think it through','先思考')}</strong><span>${t('Read the question and choose a method.','讀題並選擇方法。')}</span></li><li><strong>${t('Try your answer','試作答案')}</strong><span>${t('Use the keyboard or the compact maths pad.','使用鍵盤或簡易數學鍵盤。')}</span></li><li><strong>${t('Learn from the result','從回饋中學習')}</strong><span>${t('Review the reason and decide what comes next.','查看理由，決定下一步。')}</span></li></ol><p>${t('No score predicts a school result or a DSE grade.','這些紀錄不會預測校內成績或文憑試等級。')}</p></aside></div>`;
+function topicsInScope(scope) {
+  if (scope === 'all') return null;
+  return new Set(studyUnits.filter(topic => topic.year === scope || topic.key === scope).map(topic => topic.key));
 }
+
+function pickerSelection(scope) {
+  const topics = topicsInScope(scope);
+  return new Set(families.filter(f =>
+    !f.development && defaultFamily(f) && (!topics || topics.has(f.topic))).map(f => f.id));
+}
+
+function currentPicker() {
+  const key = profile.id + ':' + location.hash;
+  if (!pickerDraft || pickerDraft.key !== key) {
+    pickerDraft = {key, scope:lessonYear, ids:pickerSelection(lessonYear), count:6, open:false};
+  }
+  return pickerDraft;
+}
+
+function selectionText(count) {
+  return count ? t(`${count} selected`, `已選 ${count} 項`) : t('Select at least one type', '請至少選一種題型');
+}
+
+function questionPicker(mode) {
+  const draft = currentPicker(), paper = mode === 'paper';
+  const action = paper ? 'build-paper' : 'submit-setup';
+  const submitLabel = paper ? t('Build worksheet','建立練習紙') : mode === 'learn' ? t('Open guided example','開啟引導例子') :
+    mode === 'check' ? t('Start check','開始檢視') : t('Start practice','開始練習');
+  const topicOptions = studyUnits.map(topic =>
+    `<option value="${topic.key}" ${draft.scope===topic.key?'selected':''}>${t('Unit '+topic.unit,'第 '+topic.unit+' 單元')} · ${esc(topic.title[lang])}</option>`).join('');
+  const topics = topicsInScope(draft.scope);
+  const years = [...new Set(studyUnits.map(topic => topic.year))].sort();
+  const options = families.map(f => {
+    const visible = !topics || (topics.has(f.topic) && !f.development);
+    const type = f.development ? t('Development example','開發示例') : f.optional ? t('Optional enrichment','選修增潤') : statusLabel(f.classification);
+    return `<label class="set-option" data-family-topic="${f.topic}" ${f.development?'data-example':''} ${visible?'':'hidden'}>
+      <input type="checkbox" name="family" value="${f.id}" ${draft.ids.has(f.id)?'checked':''}>
+      <span><strong>${esc(f.title[lang])}</strong><small>${esc(f.objective)}${type?' · '+esc(type):''}${f.classification==='integrated-statement'?t(' · Teacher review',' · 教師評閱'):''}</small></span></label>`;
+  }).join('');
+  return `<div class="picker-fields">
+    <label class="picker-topic">${t('Topic','課題')}<select data-picker="scope">
+      <optgroup label="${t('Mixed topics','混合課題')}"><option value="all">${t('All years · mixed topics','所有年級 · 混合課題')}</option>
+      ${years.map(year=>`<option value="${year}" ${draft.scope===year?'selected':''}>${studyYearLabel(year)} · ${t('mixed topics','混合課題')}</option>`).join('')}</optgroup>
+      <optgroup label="${t('Individual units','個別單元')}">${topicOptions}</optgroup></select></label>
+    <label>${t('Questions','題數')}<select name="count" data-picker="count">${(paper?[3,6,9,12]:[4,6,8,12]).map(n=>
+      `<option ${n===draft.count?'selected':''}>${n}</option>`).join('')}</select></label>
+    <button class="primary" type="submit" data-action="${action}" ${draft.ids.size?'':'disabled'}>${submitLabel}</button></div>
+    ${paper?'':`<input type="hidden" name="mode" value="${mode}">`}
+    <details class="type-picker" data-picker-details ${draft.open?'open':''}><summary>${t('Choose individual question types','自選題型')}
+      <span data-picker-total aria-live="polite">${selectionText(draft.ids.size)}</span></summary>
+      <div class="picker-tools"><button type="button" data-action="picker-suggested">${t('Select suggested types','選取建議題型')}</button>
+      <button type="button" data-action="picker-none">${t('Clear selection','清除選擇')}</button></div>
+      <div class="set-list">${options}</div></details>`;
+}
+
+function syncPickerForm(form, rewriteOptions) {
+  const draft = currentPicker();
+  if (rewriteOptions) {
+    const topics = topicsInScope(draft.scope);
+    for (const label of form.querySelectorAll('[data-family-topic]')) {
+      label.hidden = !!topics && (!topics.has(label.dataset.familyTopic) || label.hasAttribute('data-example'));
+      const checkbox = label.querySelector('input');
+      checkbox.checked = draft.ids.has(checkbox.value);
+    }
+  }
+  form.querySelector('[data-picker-total]').textContent = selectionText(draft.ids.size);
+  form.querySelector('[type="submit"]').disabled = !draft.ids.size;
+}
+
+function setup(mode) {
+  const isLearn = mode === 'learn', isCheck = mode === 'check';
+  const heading = isLearn ? t('Guided example','引導例子') : isCheck ? t('Independent check','獨立檢視') : t('Practice','練習');
+  const description = isLearn ? t('Read a worked example before trying the questions.','先閱讀解題示例，再試做題目。') :
+    isCheck ? t('Answer independently first. You can review your working afterwards.','先獨立作答，完成後可重溫解題過程。') :
+    t('Choose a topic or try a mix. Hints are available as you work.','可選擇單一課題或混合課題。作答期間可查看提示。');
+  return `<header class="page-heading"><h1>${heading}</h1><p class="lede">${description}</p></header>
+    <form id="session-setup" class="panel picker-panel">${questionPicker(mode)}</form>
+    ${mode==='practice'?`<a class="text-link setup-example" href="#setup/learn">${t('See a worked example first','先看解題示例')} →</a>`:''}`;
+}
+
 function learnView(id){
  const s=profile.sessions.find(s=>s.id===id);if(!s)return notFound();
  const q=workedExample(s);
@@ -280,7 +438,7 @@ function progressView(){
 }
 function paperView(){
  const spec=profile.paper;
- return title('A paper, made your way','按需要製作練習紙',t('Choose sample questions, adjust the working space, and keep a reproducible copy.','選擇示例題目、調整作答空間，並保留可重現的副本。'))+`<div class="paper-builder"><section class="panel"><form id="paper-setup"><fieldset><legend>${t('Question sets','題組')}</legend><div class="paper-family-list">${families.map(f=>`<label><input name="family" type="checkbox" value="${f.id}" ${f.development||!defaultFamily(f)?'':'checked'}>${esc(f.title[lang])}${f.classification==='integrated-statement'?' · '+t('S1 investigation · manual review','中一探究活動 · 人工評閱'):f.classification==='non-foundation'?' · '+t('Non-foundation','非基礎'):f.classification==='enrichment'?' · '+t('Optional enrichment','選修增潤'):f.id==='RI09'?' · '+t('Optional · manual','選修 · 人手評閱'):''}${f.development?' · '+t('Development example','開發示例'):''}</label>`).join('')}</div></fieldset><div class="form-row"><label>${t('Questions','題數')}<select name="count">${[3,6,9,12].map(n=>`<option ${n===6?'selected':''}>${n}</option>`).join('')}</select></label>${button(t('Build a new paper','建立新練習紙'),'build-paper','type="submit"')}</div></form><details class="import-panel"><summary>${t('Reopen a saved paper','重新開啟已儲存的練習紙')}</summary><label>${t('Paste the saved specification','貼上已儲存的練習紙規格')}<textarea id="paper-import" rows="4" maxlength="1000000"></textarea></label>${button(t('Reopen paper','重新開啟練習紙'),'import-paper','',true)}<p class="muted">${t('A paper specification contains questions and layout, not learner answers.','練習紙規格包含題目及版面，不包含學習者答案。')}</p></details></section>${spec?`<section class="panel"><div class="form-row"><label class="grow">${t('Paper title','練習紙標題')}<input id="paper-title" value="${esc(spec.title)}" maxlength="100"></label><label>${t('Paper language','練習紙語言')}<select id="paper-lang"><option value="en" ${spec.lang==='en'?'selected':''}>English</option><option value="zh" ${spec.lang==='zh'?'selected':''}>繁體中文</option></select></label></div><h2>${t('Arrange & adjust','編排及調整')}</h2><div class="paper-edit-list">${spec.items.map((item,i)=>`<div class="paper-edit-row"><div><strong>${i+1}. ${esc(families.find(f=>f.id===item.question.id).title[lang])}</strong><small>${esc(item.question.math)}</small></div><label>${t('Marks','分數')}<input type="number" min="1" max="20" value="${item.marks}" data-paper-index="${i}" data-field="marks"></label><label>${t('Lines','行數')}<input type="number" min="1" max="6" value="${item.lines}" data-paper-index="${i}" data-field="lines"></label><button class="icon-button" data-action="paper-up" data-index="${i}" aria-label="${t(`Move question ${i+1} up`,`把第 ${i+1} 題上移`)}" ${i===0?'disabled':''}>↑</button><button class="icon-button" data-action="paper-down" data-index="${i}" aria-label="${t(`Move question ${i+1} down`,`把第 ${i+1} 題下移`)}" ${i===spec.items.length-1?'disabled':''}>↓</button></div>`).join('')}</div><div class="paper-actions">${button(t('Print / save PDF','列印／儲存 PDF'),'print-paper')}${button(t('Download student sheet','下載學生練習紙'),'download-paper','',true)}${button(t('Download solutions','下載答案'),'download-key','',true)}${button(t('Save paper specification','儲存練習紙規格'),'export-paper','',true)}</div><p class="muted">${t('Use the browser’s Save as PDF destination. Downloads are self-contained printable HTML.','可於瀏覽器列印選擇「儲存為 PDF」。下載檔為可獨立開啟及列印的 HTML。')}</p></section><section class="paper-preview"><div class="section-heading"><h2>${t('Print preview','列印預覽')}</h2><button class="secondary" data-action="toggle-key">${paperKey?t('Student sheet','學生練習紙'):t('Show solutions','顯示答案')}</button></div><p class="muted">${t('Paper ID','練習紙編號')}: <span id="paper-id">…</span> · A4</p><div class="paper-preview-scroll"><div id="paper-pages"></div></div></section>`:`<section class="empty-state paper-empty"><span class="activity-icon">${icon('paper')}</span><h2>${t('Start with a few good questions','由幾道好題目開始')}</h2><p>${t('Your paper and matching solutions will appear here.','練習紙及配對答案會顯示於此。')}</p></section>`}</div>`;
+ return title('Worksheets','練習紙',t('Choose the questions and print a pupil worksheet with its answer key.','選好題目後，可列印學生練習紙及配對答案。'))+`<div class="paper-builder"><section class="panel"><form id="paper-setup" class="picker-panel">${questionPicker('paper')}</form><details class="import-panel"><summary>${t('Reopen a saved paper','重新開啟已儲存的練習紙')}</summary><label>${t('Paste the saved specification','貼上已儲存的練習紙規格')}<textarea id="paper-import" rows="4" maxlength="1000000"></textarea></label>${button(t('Reopen paper','重新開啟練習紙'),'import-paper','',true)}<p class="muted">${t('A paper specification contains questions and layout, not learner answers.','練習紙規格包含題目及版面，不包含學習者答案。')}</p></details></section>${spec?`<section class="panel"><h2 id="worksheet-ready" tabindex="-1">${t('Your worksheet','你的練習紙')}</h2><div class="form-row"><label class="grow">${t('Paper title','練習紙標題')}<input id="paper-title" value="${esc(spec.title)}" maxlength="100"></label><label>${t('Paper language','練習紙語言')}<select id="paper-lang"><option value="en" ${spec.lang==='en'?'selected':''}>English</option><option value="zh" ${spec.lang==='zh'?'selected':''}>繁體中文</option></select></label></div><details class="paper-adjustments"><summary>${t('Adjust question order, marks and writing space','調整題目次序、分數及書寫空間')}</summary><div class="paper-edit-list">${spec.items.map((item,i)=>`<div class="paper-edit-row"><div><strong>${i+1}. ${esc(families.find(f=>f.id===item.question.id).title[lang])}</strong><small>${esc(item.question.math)}</small></div><label>${t('Marks','分數')}<input type="number" min="1" max="20" value="${item.marks}" data-paper-index="${i}" data-field="marks"></label><label>${t('Lines','行數')}<input type="number" min="1" max="6" value="${item.lines}" data-paper-index="${i}" data-field="lines"></label><button class="icon-button" data-action="paper-up" data-index="${i}" aria-label="${t(`Move question ${i+1} up`,`把第 ${i+1} 題上移`)}" ${i===0?'disabled':''}>↑</button><button class="icon-button" data-action="paper-down" data-index="${i}" aria-label="${t(`Move question ${i+1} down`,`把第 ${i+1} 題下移`)}" ${i===spec.items.length-1?'disabled':''}>↓</button></div>`).join('')}</div></details><div class="paper-actions">${button(t('Print / save PDF','列印／儲存 PDF'),'print-paper')}${button(t('Download student sheet','下載學生練習紙'),'download-paper','',true)}${button(t('Download solutions','下載答案'),'download-key','',true)}${button(t('Save paper specification','儲存練習紙規格'),'export-paper','',true)}</div><p class="muted">${t('Use the browser’s Save as PDF destination. Downloads are self-contained printable HTML.','可於瀏覽器列印選擇「儲存為 PDF」。下載檔為可獨立開啟及列印的 HTML。')}</p></section><section class="paper-preview"><div class="section-heading"><h2>${t('Print preview','列印預覽')}</h2><button class="secondary" data-action="toggle-key">${paperKey?t('Student sheet','學生練習紙'):t('Show solutions','顯示答案')}</button></div><p class="muted">${t('Paper ID','練習紙編號')}: <span id="paper-id">…</span> · A4</p><div class="paper-preview-scroll"><div id="paper-pages"></div></div></section>`:`<section class="empty-state paper-empty"><span class="activity-icon">${icon('paper')}</span><h2>${t('Start with a few good questions','由幾道好題目開始')}</h2><p>${t('Your paper and matching solutions will appear here.','練習紙及配對答案會顯示於此。')}</p></section>`}</div>`;
 }
 function aboutView(){return title('A bounded teaching pilot','逐步建立的教學試點',t(`${lessonTopics.length} topic paths are available as author drafts. The broader course remains planned.`,`現有 ${lessonTopics.length} 個主題路徑，均為作者草稿。其餘課程仍在規劃中。`))+`<div class="two-columns"><section class="panel"><h2>${t('Available in this draft','目前初稿內容')}</h2><ul><li>${t(`${authoredLessons.length} bilingual lessons and ${authoredFamilies.length} curriculum question families.`,`現有 ${authoredLessons.length} 課雙語教材及 ${authoredFamilies.length} 類課程題型。`)}</li><li>${t('Six retained development examples, labelled separately.','另外保留六種開發示例，並另作標示。')}</li><li>${t('237 mapped objectives across 52 topics; completed curriculum coverage is not claimed.','52 個課題、237 項學習重點記錄；尚未宣稱完成課程覆蓋。')}</li><li>${t('Local profiles, exact checking within declared contracts, and matching A4 student/key exports.','本機學習者記錄、有限格式內的準確核對，以及配對的 A4 學生紙和解答。')}</li></ul><a href="#signed">${t('Open the signed-number path','開啟有向數路線')}</a><h3>${t('Next','下一步')}</h3><p>${t('The topic drafts await independent review of the mathematics, language and classroom use. No score predicts a school or DSE grade.','各主題草稿尚待獨立評審其數學內容、語文及課堂應用。分數不能預測校內或文憑試成績。')}</p></section><section class="panel"><h2>${t('Sources and boundaries','資料來源與範圍')}</h2><p>${t('The map follows EDB 2017 learning content, junior 2020 notes and compulsory notes updated December 2021. All practice tasks are original project-authored work. M1/M2 and examination profiles are not included in this pilot.','課程地圖依據教育局 2017 年學習內容、2020 年初中補充說明，以及 2021 年 12 月更新的必修部分說明。有向數題目由本項目原創；本試點不包括 M1/M2 或考試藍圖。')}</p><a href="planning/source-register.md" target="_blank" rel="noopener">${t('Source register','資料來源記錄')}</a><h3>${t('Your data','你的資料')}</h3><p>${t('Work stays in this browser, without sign-in or external progress storage. Export backups before moving devices. P2 uses a separate local namespace; a P1 backup can be reviewed and imported. Profiles are not password-protected accounts.','資料保留在此瀏覽器，不設登入或外部進度儲存。轉用裝置前請匯出備份。P2 使用獨立的本機儲存範圍，可評閱後匯入 P1 備份；學習者記錄並非受密碼保護的帳戶。')}</p></section></div>`;}
 function notFound(){return title('Let’s find your place','找回你的學習位置')+`<div class="empty-state"><p>${t('This page or session is not available in the current profile.','目前的學習者檔案沒有此頁面或練習紀錄。')}</p><a class="primary" href="#home">${t('Back to overview','返回總覽')}</a></div>`;}
@@ -291,7 +449,7 @@ function render(){
  let content;
  if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id],inquiryPeriod):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
  content+=linkedInquiryActivity(page,lang);
- shell(content,['session','learn','setup'].includes(page)?'setup':page==='lesson'?(parts[1]?.startsWith('IQ')?'inquiry':parts[1]?.startsWith('PD')?'presentation':parts[1]?.startsWith('ME')?'measurement':parts[1]?.startsWith('CT')?'central-tendency':parts[1]?.startsWith('OD')?'organisation':parts[1]?.startsWith('RC')?'coordinates':parts[1]?.startsWith('PG')?'polygons':parts[1]?.startsWith('IX')?'indices':parts[1]?.startsWith('LI')?'inequalities':parts[1]?.startsWith('RI')?'rational':parts[1]?.startsWith('AP')?'estimation':parts[1]?.startsWith('RP')?'ratios':parts[1]?.startsWith('PC')?'percentages':parts[1]?.startsWith('BC')?'basic':parts[1]?.startsWith('GE')?'angles':parts[1]?.startsWith('EQ')?'equations':parts[1]?.startsWith('EX')?'expressions':'signed'):page==='year'?'catalogue':page);
+ shell(content,page);
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
 }
 function download(filename,text,type='application/json'){
@@ -313,7 +471,7 @@ root.addEventListener('submit',e=>{
    const name=String(new FormData(e.target).get('name')).trim();if(!name)throw new Error(t('Enter a name.','請輸入名稱。'));
    const id='learner-'+seed();registry.profiles.push({id,name});registry.active=id;repo.saveRegistry(registry);profile=freshProfile(id,name);storageIssue=repo.volatile?'unavailable':'';save();go('progress');render();
   }
-  if(e.target.id==='paper-setup'){const data=new FormData(e.target);profile.paper=createPaper(data.getAll('family'),seed(),Number(data.get('count')),lang);save();render();}
+  if(e.target.id==='paper-setup'){const data=new FormData(e.target);profile.paper=createPaper(data.getAll('family'),seed(),Number(data.get('count')),lang);save();render();document.querySelector('#worksheet-ready')?.focus();}
  }catch(err){error(err.message);}
 });
 root.addEventListener('input',e=>{
@@ -332,6 +490,7 @@ root.addEventListener('input',e=>{
  const coeff=document.querySelector('#sci-coefficient'),expo=document.querySelector('#sci-exponent');
  if(coeff&&expo){const pair=splitSciDraft(e.target.value)||['','']; if(coeff.value.trim()!==pair[0])coeff.value=pair[0]; if(expo.value.trim()!==pair[1])expo.value=pair[1];}setAnswerDraft(s,s.index,e.target.value);const radixPreviewEl=document.querySelector('#radix-preview');if(radixPreviewEl)radixPreviewEl.innerHTML=radixPreview(e.target.value,s.items[s.index].contract.outputBase);const ixPreview=document.querySelector('#index-preview');if(ixPreview)ixPreview.innerHTML=indexMath(e.target.value);const preview=document.querySelector('#surd-preview');if(preview)preview.innerHTML=surdPreview(e.target.value,lang);const ineqPreview=document.querySelector('#inequality-preview');if(ineqPreview)ineqPreview.innerHTML=inequalityPreview(e.target.value,lang);save();const status=document.querySelector('#reason-review-status');if(status&&s.items[s.index].manualReason)status.textContent=reasonReviewText(s.responses[s.index]);}
  if(s&&e.target.name==='reason'){setReason(s,s.index,e.target.value);save();const review=document.querySelector('[data-action="self-review"]'),status=document.querySelector('#reason-review-status');if(review)review.disabled=!s.responses[s.index].reason.trim();if(status)status.textContent=s.responses[s.index].attempts.length?reasonReviewText(s.responses[s.index]):'';}
+ if(e.target.id==='study-query'){lessonQuery=e.target.value.slice(0,100);updateLessonResults();}
  if(e.target.id==='catalogue-search'){filters.q=e.target.value.slice(0,100);saveFilters();filterCatalogue();}
  if(e.target.id==='paper-title'&&profile.paper){profile.paper.title=e.target.value;save();refreshPaper().catch(err=>error(err.message));}
 });
@@ -341,6 +500,17 @@ root.addEventListener('change',e=>{
   clearBackupReview();
  }
  try{
+  const pickerField=e.target.dataset?.picker;
+  if(pickerField==='scope'){
+    const draft=currentPicker();draft.scope=e.target.value;draft.ids=pickerSelection(draft.scope);
+    syncPickerForm(e.target.form,true);
+  }
+  if(pickerField==='count')currentPicker().count=Number(e.target.value);
+  if(e.target.id==='study-year'){lessonYear=e.target.value;updateLessonResults();}
+  if(e.target.name==='family'&&e.target.form?.querySelector('[data-picker-total]')){
+    const draft=currentPicker();if(e.target.checked)draft.ids.add(e.target.value);else draft.ids.delete(e.target.value);
+    syncPickerForm(e.target.form,false);
+  }
   if(e.target.id==='me-graduation'){
    measurementSettings.step=Number(e.target.value);
    document.querySelector('#me-graduation-result').innerHTML=meGraduationResult(measurementSettings.step,lang);
@@ -415,7 +585,14 @@ root.addEventListener('click',async e=>{
   if(action==='no-mode'){
    const field=document.querySelector('#answer-input');field.value='∅';field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();field.select();
   }
-  if(action==='language'){lang=lang==='en'?'zh':'en';const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();}
+  if(action==='clear-lessons'){
+    lessonQuery='';lessonYear='all';const field=document.querySelector('#study-query');field.value='';document.querySelector('#study-year').value='all';updateLessonResults();field.focus();
+  }
+  if(action==='picker-none'||action==='picker-suggested'){
+    const draft=currentPicker();draft.ids=action==='picker-none'?new Set():pickerSelection(draft.scope);
+    syncPickerForm(control.form,true);
+  }
+  if(action==='language'){const details=root.querySelector?.('[data-picker-details]');if(details)currentPicker().open=details.open;lang=lang==='en'?'zh':'en';const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();root.querySelector?.('[data-action="language"]')?.focus();}
   if(action==='menu')setMenu(!menuOpen);
   if(action==='clear-filters'){filters={q:'',year:'all',classification:'all'};saveFilters();go('catalogue');render();}
   if(action==='start-topic'){
@@ -604,5 +781,12 @@ try{
  if(embedded)catalogue=JSON.parse(embedded.textContent).records;
  else {const response=await fetch(new URL('../../curriculum/catalogue.json',import.meta.url));if(!response.ok)throw Error('Curriculum catalogue unavailable.');catalogue=(await response.json()).records;}
  const map=new Map();for(const r of catalogue){const key=r.stage+'-'+r.unit;if(!map.has(key))map.set(key,{key,stage:r.stage,title:r.unit_title,records:[]});map.get(key).records.push(r);}units=[...map.values()];
+ studyUnits=lessonTopics.map(topic=>{
+   const family=families.find(f=>f.id===topic.lessons[0].families[0]);
+   const key=family.topic;
+   const unit=map.get(key);
+   const year=topic.year||unit.records.find(record=>record.id===family.objective).suggested_route;
+   return {...topic,key,year,unit:unit.records[0].unit,title:{en:unit.title.en,zh:unit.title['zh-Hant']}};
+ }).sort((a,b)=>a.unit-b.unit);
  render();
 }catch(err){root.innerHTML=`<main class="loading"><h1>${t('The workspace could not load','未能載入學習空間')}</h1><p>${t('Open the self-contained Secondary_MathQuiz_Prototype.html directly. For the modular index.html, start the included local server and open its HTTP address.','請直接開啟獨立版 Secondary_MathQuiz_Prototype.html；如使用模組版 index.html，請啟動隨附的本機伺服器並開啟其 HTTP 網址。')}</p><p>${esc(err.message)}</p><button onclick="location.reload()">${t('Retry','重試')}</button></main>`;}
