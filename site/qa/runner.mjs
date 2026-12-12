@@ -749,7 +749,25 @@ document.querySelector('#run').addEventListener('click',async()=>{
    assert(latestSession().responses[0].attempts.length===2,'E notation counted as an attempt.');
    await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#answer-input'),'single-field draft reload');
    assert(el('#answer-input').value===p.coefficient+'e'+p.exponent&&el('#answer-input').closest('details').open,'Single-field draft lost.');
-   return 'Structured exact grading, wrong form, invalid input and both draft modes passed.';
+   frame.width='390';await waitFor(()=>frame.contentWindow.innerWidth===390,'scientific input mobile viewport');
+    const wide=text=>String(text).replace(/[0-9.+-]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));
+    const coeff=wide(p.coefficient),expo=wide(p.exponent),raw=coeff+'＊１０＾'+expo;
+    input('#answer-input',raw);
+    const assertFullDraft=()=>assert(latestSession().id===s.id&&latestSession().responses[0].input===raw&&
+     el('#answer-input').value===raw&&el('#sci-coefficient').value===coeff&&el('#sci-exponent').value===expo,
+     'Full-width draft or its split fields did not survive.');
+    assertFullDraft();click('[data-action="language"]');assertFullDraft();
+    assert(el('#input-help').textContent.includes('integer exponent (negative, zero or positive)'), 'English wording excludes negative exponents.');
+    await reloadApplication();await waitFor(()=>appDocument()?.querySelector('#sci-exponent'),'full-width scientific draft reload');
+    assertFullDraft();
+    input('#sci-exponent','－');
+    assert(el('#sci-coefficient').value===coeff&&el('#answer-input').value===coeff+' × 10^－','Exponent edit replaced the full-width coefficient.');
+    el('#answer-form').requestSubmit();assert(latestSession().responses[0].attempts.length===2,'Partial full-width exponent counted as an attempt.');
+    assert(el('.feedback p').textContent.includes('integer exponent'), 'Invalid-exponent guidance still excludes negative exponents.');
+    input('#sci-exponent',expo);el('#answer-form').requestSubmit();
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Edited full-width answer was not marked correct.');
+    frame.width='1120';
+    return 'Structured grading, wrong form, both draft modes, and full-width edits through language switch and reload at 390px passed.';
   });
   await step('A55',async()=>{
    await go('indices','[data-action="indices-paper"]');click('[data-action="indices-paper"]');

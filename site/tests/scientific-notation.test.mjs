@@ -52,3 +52,24 @@ test('partial draft and scoring stay separate; worksheets localise and keep stud
   assert.ok(key.includes(p.items[0].question.answer));assert.match(key,/<msup>/);
  }
 });
+
+test('splits supported full-width drafts without changing the raw answer or its status',()=>{
+ for(const coefficient of ['4.2','４．２'])for(const sign of ['×','*','＊'])
+  for(const base of ['10','１０','1０','１0'])for(const caret of ['^','＾'])
+   for(const exponent of ['-3','−３','－３']){
+    const raw=coefficient+sign+base+caret+exponent;
+    assert.deepEqual(splitSciDraft(raw),[coefficient,exponent],raw);
+    for(const lang of ['en','zh'])assert.equal(markAnswer(contract(),raw,lang).status,'correct',raw);
+   }
+ assert.deepEqual(splitSciDraft('４．２＊１０＾－'),['４．２','－']);
+ assert.deepEqual(splitSciDraft('４．２＊１０＾'),['４．２','']);
+ assert.equal(splitSciDraft('４．２E－３'),null);
+ assert.match(markAnswer(contract(),'４．２＊１０＾－','en').message,/integer exponent/);
+ assert.match(markAnswer(contract(),'４．２＊１０＾－','zh').message,/整數指數/);
+ const s=createSession(['IX05'],'sci-width','practice',4),raw='４．２０＊１０＾－０３';
+ setAnswerDraft(s,0,raw);
+ const restored=validateSession(JSON.parse(JSON.stringify(s)));
+ assert.equal(restored.responses[0].input,raw);
+ assert.deepEqual(splitSciDraft(restored.responses[0].input),['４．２０','－０３']);
+ assert.equal(restored.responses[0].attempts.length,0);
+});
