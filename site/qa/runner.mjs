@@ -1,10 +1,11 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
+import {similarLessons,similarTitles} from '../src/lessons/similar.mjs';
 import {sectorLessons,sectorTitles} from '../src/lessons/sectors.mjs';
 import {groupedLessons,groupedTitles} from '../src/lessons/grouped.mjs';
 import {pythagorasLessons,pythagorasPaperTitles} from '../src/lessons/pythagoras.mjs';
 import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=204c9abe17b6';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=0c8366089447';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -127,7 +128,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===23&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===24&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -2792,6 +2793,77 @@ await step('A67',async()=>{
     assert(latestSession().responses[0].attempts.at(-1).status==='correct','Arc midpoint choice rejected.');
    }finally{frame.width='1120';}
    return 'Both languages, five phone-width explorations, skill links, saved reasoning, exact arc coefficient, enrichment and paired sheets checked.';
+  });
+  await step('A96',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 22 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S2');input('#study-query',lang==='en'?'22':'相似三角形');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#similar','Similar search lost the S2 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-22','a[href="#similar"]');
+     click('a[href="#similar"]');
+     await waitFor(()=>doc.querySelector('[data-action="similar-paper"]'),'Similar hub');
+     assert(el('.back-link').hash==='#year/S2'&&doc.querySelectorAll('.lesson-card').length===5,'Wrong year or missing similar lesson.');
+     for(const [i,lesson] of similarLessons.entries()){
+      const skill='JS-22-'+[1,2,2,3,4][i],paper='[data-action="similar-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 22 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for similar.');
+      const value=['3','80','8','90','3'][i];
+      change('#st-select',value);
+      assert(el('#st-output').textContent.includes(['24 cm','80°','6 cm','90° + 90°','= 27'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#st-select').value===value,'Changing language reset similar explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.st-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing similar diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=164,'Similar label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 22 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(similarTitles)){
+      const sel='[data-action="similar-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="enrichment"]');
+      await go('similar',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 22 '+scope+' paper');
+      const expected=similarLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed Foundation and enrichment.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .st-figure[data-phase="question"]').length===expected.length,'Unit 22 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 22 answers');
+      assert(doc.querySelectorAll('#paper-pages .st-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('similar','[data-action="similar-check"]');
+    click('[data-action="similar-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'similar check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===12&&q.id==='ST01','Unexpected Foundation mix.');
+    checkAnswer(String(3*m.b),'Use corresponding sides.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Length rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('sides'),'Lost length or reason.');
+    await go('similar','[data-action="similar-practice"]');
+    click('[data-action="similar-practice"][data-scope="enrichment"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form')&&latestSession().items[0].id==='ST13','Fractal activity');
+    assert(latestSession().items.length===4,'Wrong optional group.');
+    checkAnswer('valid','Three copies at half scale.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Fractal rule choice rejected.');
+   }finally{frame.width='1120';}
+   return 'Both languages, five phone-width explorations, skill links, saved reasoning, matching lengths, enrichment and paired sheets checked.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

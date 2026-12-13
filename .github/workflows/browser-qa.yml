@@ -201,6 +201,15 @@ jobs:
           path: ${{ runner.temp }}/polygons-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify S2 Unit 22 worksheets and worked keys
+        run: node tools/proof-similar.mjs "$RUNNER_TEMP/similar-proofs"
+      - name: Upload the eight checked Unit 22 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s2-similar-pdfs
+          path: ${{ runner.temp }}/similar-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify S2 Unit 16 worksheets and worked keys
         run: node tools/proof-sectors.mjs "$RUNNER_TEMP/sectors-proofs"
       - name: Upload the eight checked Unit 16 PDFs
