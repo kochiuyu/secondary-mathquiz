@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.52.0';
+export const acceptanceVersion='0.53.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -51,7 +51,8 @@ export const automaticChecks=[
  ['A93','S2 Unit 25 area proof, converse, two triangles and optional triples in both languages'],
  ['A94','S2 Unit 30 grouped data and weighted means, independent year filters and bilingual worksheets'],
  ['A95','S2 Unit 16 arcs, sectors, composite boundaries and Liu Hui in both languages'],
- ['A96','S2 Unit 22 triangle similarity, plane figures and fractal exploration in both languages']
+ ['A96','S2 Unit 22 triangle similarity, plane figures and fractal exploration in both languages'],
+ ['A97','S2 Unit 23 quadrilaterals, proofs, intercepts and congruence in both languages']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

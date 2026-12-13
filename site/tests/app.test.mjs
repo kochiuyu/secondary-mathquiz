@@ -301,7 +301,7 @@ test('the skill map connects every available objective to its lessons and every 
  if(document.documentElement.lang==='zh-Hant')await click('language');
  const records=new Map(JSON.parse(data).records.map(record=>[record.id,record]));
  const skillIds=new Set(), linksByLesson=new Map();
- for(const [year,units,expected] of [['S1',15,55],['S2',7,33],['S3',2,8]]){
+ for(const [year,units,expected] of [['S1',15,55],['S2',8,39],['S3',2,8]]){
   location.hash='skill-map/'+year;
   const html=root.innerHTML;
   assert.ok(html.includes('class="map-groups"'));
@@ -316,7 +316,7 @@ test('the skill map connects every available objective to its lessons and every 
   assert.equal(ids.length,expected);
   ids.forEach(id=>skillIds.add(id));
  }
- assert.equal(skillIds.size,96);
+ assert.equal(skillIds.size,102);
  for(const id of skillIds){
   location.hash='skill-map/'+id;
   const html=root.innerHTML;
@@ -328,7 +328,7 @@ test('the skill map connects every available objective to its lessons and every 
    linksByLesson.get(lesson).push(id);
   }
  }
- assert.equal(linksByLesson.size,106);
+ assert.equal(linksByLesson.size,112);
  for(const [lesson,ids] of linksByLesson){
   location.hash='lesson/'+lesson;
   for(const id of ids)assert.ok(root.innerHTML.includes('href="#skill-map/'+id+'"'));

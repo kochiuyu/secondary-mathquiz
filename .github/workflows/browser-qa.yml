@@ -201,6 +201,15 @@ jobs:
           path: ${{ runner.temp }}/polygons-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify S2 Unit 23 worksheets and worked keys
+        run: node tools/proof-quad.mjs "$RUNNER_TEMP/quad-proofs"
+      - name: Upload the twelve checked Unit 23 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s2-quad-pdfs
+          path: ${{ runner.temp }}/quad-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify S2 Unit 22 worksheets and worked keys
         run: node tools/proof-similar.mjs "$RUNNER_TEMP/similar-proofs"
       - name: Upload the eight checked Unit 22 PDFs
