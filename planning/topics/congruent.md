@@ -20,4 +20,4 @@ The Foundation proof of equal base angles compares the same triangle in two vert
 
 From `site`, run `node tools/proof-congruent.mjs <output-directory>` with `MATHQUIZ_CHROME` set to the print browser and Poppler on the path. The `foundation`, `non-foundation` and `enrichment` folders each receive an English and a Traditional Chinese pupil sheet and worked key. The proof checks physical A4 page dimensions, page numbering, question alignment, compass starters, key diagrams, answers and marking criteria.
 
-The next unfinished S2 unit is **Unit 25, Pythagoras’ theorem 畢氏定理**, objectives JS-25-1 through JS-25-4. [Suggested teaching order](../../site/curriculum/routes.json)
+Continue with [S2 Unit 25, Pythagoras’ theorem 畢氏定理](pythagoras.md), objectives JS-25-1 through JS-25-4. [Suggested teaching order](../../site/curriculum/routes.json)

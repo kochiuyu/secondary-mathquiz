@@ -1,7 +1,8 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
+import {pythagorasLessons,pythagorasPaperTitles} from '../src/lessons/pythagoras.mjs';
 import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=71d16352d745';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=da6bbe72b06b';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -124,7 +125,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===20&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===21&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -2475,7 +2476,7 @@ await step('A67',async()=>{
     await waitFor(()=>appDocument().querySelector('[data-skill="JS-3-1"]'),'linked rounding skill');
     assert(el('.map-neighbours.after').querySelector('a[href="#skill-map/JS-15-1"]'),'The reverse skill connection is missing.');
     await go('skill-map/JS-4-4','[data-skill="JS-4-4"]');
-    assert(el('.map-neighbours.before').querySelector('a[href="#topic/js-25"]'),'Unimplemented prerequisite lost its catalogue reference.');
+    assert(el('.map-neighbours.before').querySelector('a[href="#skill-map/JS-25-1"]'),'The Unit 4 construction skill must link to the Unit 25 theorem.');
     click('[data-action="language"]');
     await go('skill-map/JS-1-2','[data-skill="JS-1-2"]');
     assert(el('.map-activity').textContent.includes('no saved activity'),'New profile inherited skill activity.');
@@ -2587,6 +2588,64 @@ await step('A67',async()=>{
     await reloadApplication();assert(el('#answer-input').value.includes('page 4'),'Lost construction note.');
    } finally {frame.width='1120';}
    return 'Seven map-linked lessons and fourteen lesson papers, three paper groups in each language, a movable tracing, an SSA counterexample and a retained construction response.';
+  });
+  await step('A93',async()=>{
+   frame.width='390';
+   try {
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Pythagoras phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('topic/js-25','a[href="#pythagoras"]');click('a[href="#pythagoras"]');
+     await waitFor(()=>appDocument().querySelector('[data-action="pythagoras-paper"][data-scope="enrichment"]'),'Unit 25 hub');
+     assert(el('.back-link').hash==='#year/S2','Wrong year route.');
+     for(const [i,lesson] of pythagorasLessons.entries()){
+      const skill='JS-25-'+(i+1),paper='[data-action="pythagoras-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>appDocument().querySelector(paper),'Unit 25 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill.');
+      change('#py-select',['6','10','3','2'][i]);
+      assert(el('#py-output').textContent.includes(['36 + 25 = 61','∠B = 90°','AC = 15 cm','12² + 16²'][i]),lesson.id+' did not update the model.');
+      if(i===1){
+       assert(el('#py-output').querySelector('.py-right'),'Missing verified right angle.');
+       change('#py-select','11');
+       assert(!el('#py-output').querySelector('.py-right'),'Unproved right angle marked.');
+      }
+      const doc=appDocument();
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      click(paper);
+      await waitFor(()=>appDocument().querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 25 lesson worksheet');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(pythagorasPaperTitles)){
+      const button='[data-action="pythagoras-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="enrichment"]');
+      await go('pythagoras',button);click(button);
+      await waitFor(()=>appDocument().querySelector('.paper-page h1')?.textContent===title[lang],'Unit 25 '+scope);
+      const items=currentProfile().paper.items;
+      assert(items.length===(scope==='foundation'?9:3)&&items.every(i=>i.question.classification===scope),'Pythagoras worksheet scope mixed.');
+      if(appDocument().querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      await waitFor(()=>!appDocument().querySelector('#paper-pages .solution'),'pupil view');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>appDocument().querySelectorAll('#paper-pages .solution').length===items.length,'worked answers');
+     }
+    }
+    await go('pythagoras','[data-action="pythagoras-practice"]');
+    click('[data-action="pythagoras-practice"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'Foundation practice');
+    assert(latestSession().items.length===9&&latestSession().items.every(q=>q.classification==='foundation'),'Mixed optional triples into default practice.');
+    checkAnswer(latestSession().items[0].answer,'The side opposite the right angle.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Equation marked incorrectly.');
+    await startSession(['PY08'],'check',4);
+    checkAnswer(latestSession().items[0].answer,'Both triangles share AD.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Incorrect shared-height grading.');
+    await startSession(['PY03','PY04','PY05','PY06'],'practice',4);
+    checkAnswer('Equal gaps','Remove the same four triangles.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='manual','An area proof was automatically scored.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value==='Equal gaps'&&el('#reason-input').value.includes('four triangles'),'Lost the proof on language change or reload.');
+   } finally {frame.width='1120';}
+   return 'Four interactive lessons and eight linked lesson papers, both worksheet groups and keys in both languages, mobile layout, numerical and choice marking and a saved proof.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

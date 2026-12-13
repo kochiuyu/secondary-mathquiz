@@ -6,6 +6,7 @@ Open the [offline quiz](site/Secondary_MathQuiz_Prototype.html) in a browser. In
 
 The complete S1 classroom-trial download covers all 15 units. Extract it and open `index.html`, choose the worksheet language, then search by unit number or topic. Each unit has a pupil worksheet and a teacher guide with worked answers and an observation sheet. [Download instructions and unit guide](planning/next-action.md#s1-classroom-trials)
 
+- [S2 Unit 25, Pythagoras’ theorem, its converse, applications and optional Pythagorean triples](planning/topics/pythagoras.md)
 - [S2 Unit 21, Congruent triangles, compass constructions and constructible angles](planning/topics/congruent.md)
 - [S2 Unit 17, 3-D figures, plane sections, sketches and optional three-view and regular-polyhedron worksheets](planning/topics/solids.md)
 - [S1 Errors in measurement, Foundation and optional investigation worksheets](planning/topics/measurement.md)
@@ -37,7 +38,7 @@ The complete S1 classroom-trial download covers all 15 units. Extract it and ope
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.48.0 draft contains 211 curriculum question families, 88 bilingual lessons and 20 topics, plus six development fixtures. The Unit 15 print pack covers all ten measurement question types, with separate Foundation and optional investigation papers. All 15 units on the suggested S1 route have printable pupil sheets and worked keys checked in English and Traditional Chinese. All 54 numbered S1 objectives and the shared investigation statement have draft tasks. The 237 curriculum records retain their planned review status.
+The v0.49.0 draft contains 223 curriculum question families, 92 bilingual lessons and 21 topics, plus six development fixtures. The Unit 15 print pack covers all ten measurement question types, with separate Foundation and optional investigation papers. All 15 units on the suggested S1 route have printable pupil sheets and worked keys checked in English and Traditional Chinese. All 54 numbered S1 objectives and the shared investigation statement have draft tasks. The 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

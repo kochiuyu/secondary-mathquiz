@@ -1,8 +1,8 @@
-# Secondary MathQuiz · S2 Congruent triangles v0.48.0
+# Secondary MathQuiz · S2 Pythagoras’ theorem v0.49.0
 
-The app contains 211 curriculum question families, 88 bilingual author-draft lessons and 20 topics. S2 Unit 21 adds seven lessons with separate Foundation, Non-foundation and enrichment worksheets. [Unit 21 curriculum and worksheet guide](../planning/topics/congruent.md) S2 Unit 17 adds three Foundation lessons on solids, sections and sketches and two enrichment lessons on views and regular polyhedra. [Unit 17 worksheets and curriculum scope](../planning/topics/solids.md) Unit 15 has four lessons. Its eight Foundation question types cover rounded readings, errors and area limits. The two optional tasks use batch measurements. Each lesson has a worksheet in both languages. The `measurement-pdfs` artifact contains eight A4 PDFs, including the pupil papers and worked keys for both routes. [Unit 15 review](../planning/topics/measurement.md)
+The app contains 223 curriculum question families, 92 bilingual author-draft lessons and 21 topics. S2 Unit 25 adds four lessons with a rearrangement proof, exact converse checks, practical problems and a separate enrichment investigation. [Unit 25 worksheets and curriculum guide](../planning/topics/pythagoras.md) S2 Unit 21 adds seven lessons with separate Foundation, Non-foundation and enrichment worksheets. [Unit 21 curriculum and worksheet guide](../planning/topics/congruent.md) S2 Unit 17 adds three Foundation lessons on solids, sections and sketches and two enrichment lessons on views and regular polyhedra. [Unit 17 worksheets and curriculum scope](../planning/topics/solids.md) Unit 15 has four lessons. Its eight Foundation question types cover rounded readings, errors and area limits. The two optional tasks use batch measurements. Each lesson has a worksheet in both languages. The `measurement-pdfs` artifact contains eight A4 PDFs, including the pupil papers and worked keys for both routes. [Unit 15 review](../planning/topics/measurement.md)
 
-Open `Secondary_MathQuiz_Prototype.html` directly, or run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#home. Search the lesson library in either language or choose a year. In Practice or Worksheets, select a unit or a year and the number of questions. Expand “Choose individual question types” to customise the selection. Open Skill map to see how the 74 objectives with authored questions connect. The map uses the catalogue’s suggested prerequisites and the active learner’s saved lesson and answer history.
+Open `Secondary_MathQuiz_Prototype.html` directly, or run `node tools/serve.mjs` here and open http://127.0.0.1:5175/secondary-mathquiz/#home. Search the lesson library in either language or choose a year. In Practice or Worksheets, select a unit or a year and the number of questions. Expand “Choose individual question types” to customise the selection. Open Skill map to see how the 85 objectives with authored questions connect. The map uses the catalogue’s suggested prerequisites and the active learner’s saved lesson and answer history.
 
 Development commands:
 
@@ -10,6 +10,8 @@ Development commands:
     node --check tests/bundle-syntax.mjs
     node --check tests/acceptance-syntax.mjs
     node --test tests/*.test.mjs
+    node tools/proof-pythagoras.mjs <output-directory>
+    node tools/proof-congruent.mjs <output-directory>
     node tools/proof-solids.mjs <output-directory>
     node tools/proof-measurement.mjs <output-directory>
     node tools/proof-inquiry.mjs <output-directory>
