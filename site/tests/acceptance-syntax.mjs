@@ -4932,6 +4932,233 @@ function generatePythagoras(id,seed,version=1){
     diagram:{type:'pythagoras'},exposureKey:id+':'+JSON.stringify(q.model),...q};
 }
 
+// src/math/sectors.mjs
+
+
+const arcText=dataText;
+const arcRows=[
+  [1,'number','Count equal arcs','數出等長的弧'],
+  [1,'number','Recover the angle at the centre','由弧長求圓心角'],
+  [1,'choice','Compare arcs on two circles','比較兩個圓上的弧長'],
+  [2,'choice','Choose a sector area calculation','選出計算扇形面積的算式'],
+  [2,'number','Find the area outside a small sector','求餘下大扇形的面積'],
+  [2,'choice','Compare sectors when the radius doubles','比較半徑倍增前後的扇形面積'],
+  [3,'number','Find a radius from the area of a circle','由圓面積求半徑'],
+  [3,'number','Find a diameter from the area of a circle','由圓面積求直徑'],
+  [3,'number','Recover the reach of a sprinkler','由灑水面積求射程'],
+  [3,'number','Edge a bed with a semicircular end','為一端呈半圓形的花圃圍邊'],
+  [3,'number','Remove a quarter circle from a sheet','從薄板切去四分之一圓'],
+  [3,'number','Find the area swept by a wiper blade','求雨刷掃過的面積'],
+  [4,'choice','Double the sides of an inscribed polygon','把圓內接正多邊形的邊數加倍'],
+  [4,'number','Estimate π using a polygon area','以多邊形面積估計圓周率'],
+  [4,'choice','Identify the historical ratio','辨認古代的圓周率近似值'],
+  [4,'number','Compare two estimates of a circumference','比較兩個圓周估計值']
+];
+const sectorFamilies=arcRows.map(([n,contract,en,zh],i)=>({
+  id:'AS'+String(i+1).padStart(2,'0'),topic:'js-16',objective:'JS-16-'+n,contract,title:arcText(en,zh),
+  classification:n===4?'enrichment':'foundation',state:'implemented-author-draft',version:1
+}));
+const arcOption=(id,en,zh=en)=>({id,label:arcText(en,zh)});
+const arcUnit=u=>arcText(u,u);
+const arcAnswer=(value,unit)=>({answer:String(value),answerUnit:arcUnit(unit)});
+const arcAngles=[60,90,120,150,180,210,240,270,300];
+const arcPi=k=>k===1?'π':k+'π';
+
+function arcParts(pick){
+  const n=pick([6,8,10,12]),m=pick(Array.from({length:n-1},(_,i)=>i+1)),r=n*pick([1,2,3])/2;
+  const a=m*360/n,k=2*r*m/n;
+  return {model:{kind:'parts',r,n,m,a},...arcAnswer(k,'π cm'),
+    prompt:arcText(`A wheel of radius ${r} cm has ${n} equal divisions. The bold arc covers ${m} of them. Its length is kπ cm. Find k and explain your fraction.`,
+      `車輪的半徑是 ${r} cm，圓周分成 ${n} 等份。粗弧佔其中 ${m} 份，弧長為 kπ cm。求 k 並解釋所用的分數。`),
+    hint:arcText('Compare the selected turn with a full turn. Which part of the circumference is that?','把選取的圓心角與一周角比較。相應的弧佔圓周的幾分之幾？'),
+    solution:arcText(`Equal turns cut off equal arcs. The angle is ${m}/${n} × 360° = ${a}°. The same share of the circumference gives (${m}/${n}) × ${2*r}π = ${arcPi(k)} cm, so k = ${k}.`,
+      `相等的圓心角所對的弧等長。圓心角為 ${m}/${n} × 360° = ${a}°。取圓周的相同比例，弧長為 (${m}/${n}) × ${2*r}π = ${arcPi(k)} cm，故 k = ${k}。`),
+    reasonRubric:arcText('Connect equal turns to equal arcs and use the full circumference.','指出等分圓心角會等分圓周，並用全圓的周長列式。')};
+}
+function arcAngle(pick){
+  const r=pick([6,12,18,24,30]),a=pick(arcAngles),k=2*r*a/360;
+  return {model:{kind:'angle',r,a,k},...arcAnswer(a,'°'),
+    prompt:arcText(`A circular rail of radius ${r} m has a painted arc ${arcPi(k)} m long. Find the angle in degrees swept out at the centre along the painted arc. Show the ratio.`,
+      `圓形欄杆的半徑是 ${r} m，塗上顏色的弧長 ${arcPi(k)} m。沿這段弧在圓心轉過多少度？列出所用的比。`),
+    hint:arcText('Divide the painted length by the full circumference. Could the angle exceed 180°?','用塗色部分的長度除以圓周。圓心角有可能大於 180° 嗎？'),
+    solution:arcText(`The full circumference is 2π × ${r} = ${2*r}π m. The turn is ${arcPi(k)}/(${2*r}π) of a revolution. The angle is (${k}/${2*r}) × 360° = ${a}°.`,
+      `圓周為 2π × ${r} = ${2*r}π m。轉過的角佔一周角的 ${arcPi(k)}/(${2*r}π)，故圓心角為 (${k}/${2*r}) × 360° = ${a}°。`),
+    reasonRubric:arcText('Use the fraction of the circumference to find the fraction of 360°.','利用弧長佔圓周的比例求一周角的相應部分。')};
+}
+function arcCompare(pick,area){
+  const r=pick([6,12,18,24]),a=pick([120,180,240,300]);
+  const b=area?pick([a/4,a/2,a/6]):pick([a/2,a/3,a*3/4]);
+  const r2=2*r,x=(area?r*r:2*r)*a/360,y=(area?r2*r2:2*r2)*b/360;
+  const answer=x===y?'same':x>y?'A':'B';
+  const expr=(d,s,k)=>`(${d}/360) × ${area?s+'²π':2*s+'π'} = ${arcPi(k)}`;
+  const calc=`A = ${expr(a,r,x)}, B = ${expr(b,r2,y)}`;
+  const noun=area?arcText('shaded area','陰影面積'):arcText('bold arc length','粗弧的長度');
+  return {model:{kind:area?'compareArea':'compareArc',r,a,r2,b},answer,
+    options:[arcOption('A','A is greater','A 較大'),arcOption('B','B is greater','B 較大'),arcOption('same','They are equal','兩者相等')],
+    prompt:arcText(`Compare the ${noun.en} in A (${r} cm, ${a}°) and B (${r2} cm, ${b}°). The lengths given are radii. Show both calculations.`,
+      `A 的半徑為 ${r} cm，圓心角為 ${a}°。B 的半徑為 ${r2} cm，圓心角為 ${b}°。比較兩者的${noun.zh}，列出兩個算式。`),
+    hint:area?arcText('Compare the whole circle areas before taking the two shares.','先比較兩圓的面積，再分別取相應的部分。'):arcText('Does a smaller angle always give a shorter arc on a larger circle?','在一個較大的圓上，較小的圓心角所對的弧一定較短嗎？'),
+    solution:arcText(`In ${area?'cm²':'cm'}, ${calc}. Doubling the radius multiplies the ${area?'whole area by four':'circumference by two'}. ${answer==='same'?'The two results are equal.':answer+' is greater.'}`,
+      `以 ${area?'cm²':'cm'} 為單位，${calc}。半徑加倍，${area?'圓面積變為原來的四倍':'圓周也加倍'}。${answer==='same'?'兩者相等。':answer+' 較大。'}`),
+    reasonRubric:arcText('Account for both radii and both fractions of a turn.','同時考慮兩個半徑和兩個圓心角所佔的比例。')};
+}
+function arcAreaChoice(pick){
+  const r=pick([6,12,18,24,30]),a=pick(arcAngles),d=2*r,k=r*r*a/360;
+  const f=`(${a}/360) × `;
+  return {model:{kind:'formula',r,a},answer:'radius',
+    options:[arcOption('radius',f+`π × ${r}²`),arcOption('diameter',f+`π × ${d}²`),
+      arcOption('length',f+`π × ${d}`),arcOption('double',`(${a}/180) × π × ${r}²`)],
+    prompt:arcText(`A circle has diameter ${d} cm. Which calculation gives the area in cm² of its ${a}° sector? Explain the two factors.`,
+      `圓的直徑為 ${d} cm。哪個算式可求出圓心角為 ${a}° 的扇形面積（cm²）？解釋兩個因式的意思。`),
+    hint:arcText('Which length is squared in the area of the whole circle?','計算全圓面積時，哪個長度要平方？'),
+    solution:arcText(`The radius is ${d} ÷ 2 = ${r} cm. Equal angles cut out equal areas in this circle, so take ${a}/360 of π × ${r}². The result is ${k}π cm².`,
+      `半徑為 ${d} ÷ 2 = ${r} cm。同一個圓內，相等的圓心角所對的扇形面積相等，所以取 π × ${r}² 的 ${a}/360，得 ${k}π cm²。`),
+    reasonRubric:arcText('Use the radius and justify the fraction of the whole area.','使用半徑，並解釋所取的面積比例。')};
+}
+function arcRemainder(pick){
+  const r=pick([6,12,18,24,30]),gap=pick([30,60,90,120,150]),a=360-gap,k=r*r*a/360;
+  return {model:{kind:'remainder',r,a,gap},...arcAnswer(k,'π cm²'),
+    prompt:arcText(`A ${gap}° sector is cut from a disc of radius ${r} cm. The remaining area is kπ cm². Find k and show which angle you used.`,
+      `從半徑為 ${r} cm 的圓片切去圓心角為 ${gap}° 的扇形。餘下面積為 kπ cm²。求 k，並寫出所用的圓心角。`),
+    hint:arcText('The labelled angle belongs to the gap. How much of a full turn remains?','標示的角屬於缺口。一周角還餘下多少度？'),
+    solution:arcText(`The remaining angle is 360° − ${gap}° = ${a}°. The area is (${a}/360) × π × ${r}² = ${k}π cm². Thus k = ${k}.`,
+      `餘下的圓心角為 360° − ${gap}° = ${a}°。面積為 (${a}/360) × π × ${r}² = ${k}π cm²，故 k = ${k}。`),
+    reasonRubric:arcText('Subtract the angle or subtract the removed area from the whole disc.','求餘下的角度，或從圓面積減去切去部分的面積。')};
+}
+function arcReverse(pick,mode){
+  const sector=mode==='reach',diameter=mode==='diameter';
+  const r=sector?pick([6,12,18,24,30]):pick([3,4,5,6,7,8,9,11,12,13,14,15,16,18,20,25]);
+  const a=sector?pick([30,60,90,120,150,180,210,240,270]):360,k=r*r*a/360,unit=sector?'m':'cm';
+  const prompt=sector?
+    arcText(`A sprinkler wets a ${a}° sector of area ${k}π m². Find its reach in metres. Show how you recover the full circle area.`,
+      `灑水器灑濕一個圓心角為 ${a}°、面積為 ${k}π m² 的扇形。求射程（m），並列出還原全圓面積的步驟。`):
+    diameter?arcText(`A circular mirror has area ${k}π cm². A strip runs from edge to edge through the centre. How long is it in cm? Show both steps.`,
+      `圓鏡的面積為 ${k}π cm²。一條飾帶從鏡邊穿過圓心直達另一邊。飾帶長多少 cm？列出兩個步驟。`):
+    arcText(`A circular badge has area ${k}π cm². Find the distance in cm from its centre to its rim. Explain which square root you take.`,
+      `圓形襟章的面積為 ${k}π cm²。求圓心至邊緣的距離（cm），並解釋應取哪個平方根。`);
+  const whole=`${k}π × (360/${a}) = ${r*r}π m²`;
+  return {model:{kind:mode,a,k},...arcAnswer(diameter?2*r:r,unit),prompt,
+    hint:sector?arcText('Scale up to 360° first. What does dividing this whole area by π give?','先按比例求出 360° 所對的面積。把這個面積除以 π 會得到甚麼？'):
+      arcText('Divide the area by π. Is that the required distance or the square of a length?','把面積除以 π。所得的是所求距離，還是某長度的平方？'),
+    solution:arcText((sector?`The whole area is ${whole}. `:'')+`Since πr² = ${r*r}π, r² = ${r*r}. A length is positive, so r = √${r*r} = ${r} ${unit}.`+(diameter?` The diameter is 2 × ${r} = ${2*r} cm.`:''),
+      (sector?`全圓面積為 ${whole}。`:'')+`由 πr² = ${r*r}π，得 r² = ${r*r}。長度為正數，故 r = √${r*r} = ${r} ${unit}。`+(diameter?`直徑為 2 × ${r} = ${2*r} cm。`:'')),
+    reasonRubric:sector?arcText('Recover the whole area and take the positive root of r².','還原圓面積並取 r² 的正平方根。'):
+      diameter?arcText('Recover the radius and double it for the strip.','先求半徑，再把半徑加倍。'):arcText('Isolate r² and justify the positive root.','求出 r² 並解釋為何取正平方根。')};
+}
+function arcBed(pick){
+  const r=pick([3.5,7,10.5,14,17.5]),d=2*r,w=d+pick([2,4,5,6,8,10,12]),curve=d*11/7,straight=2*w+d;
+  return {model:{kind:'bed',r,w},...arcAnswer(straight+curve,'m'),
+    prompt:arcText(`A ${w} m by ${d} m rectangular flower bed has a semicircle added along one ${d} m side. Find the outside perimeter in metres. Use 22/7 for π. Explain which edges you count.`,
+      `一個 ${w} m × ${d} m 的長方形花圃沿一條長 ${d} m 的邊向外加建一個半圓。取 π 為 22/7，求外圍的周界（m）。說明計算了哪些邊。`),
+    hint:arcText('Trace the outside once. Which diameter is now inside the bed?','沿外圍走一圈。哪條直徑位於花圃內部？'),
+    solution:arcText(`The shared diameter is inside. Three straight edges total 2 × ${w} + ${d} = ${straight} m. The semicircular arc is π × ${d} ÷ 2 ≈ ${curve} m. The perimeter is about ${straight} + ${curve} = ${straight+curve} m.`,
+      `共用的直徑在內部。三條直邊合長 2 × ${w} + ${d} = ${straight} m。半圓弧長為 π × ${d} ÷ 2 ≈ ${curve} m，故周界約為 ${straight} + ${curve} = ${straight+curve} m。`),
+    reasonRubric:arcText('Include one curved edge and only the three outside straight edges.','計入一段弧和三條外圍直邊。')};
+}
+function arcCut(pick){
+  const r=pick([2,3,4,5,6,7,8,9,10]),h=r+pick([2,3,4,6]),w=h+pick([2,4,6,8]);
+  // Work in 1/400 m² so the stated substitution has no floating-point residue.
+  const removed=314*r*r,area=400*h*w-removed;
+  return {model:{kind:'cut',r,w,h},...arcAnswer(area/400,'m²'),
+    prompt:arcText(`A ${w} m by ${h} m sheet loses a quarter circle of radius ${r} m at one corner. Find the area left in m². Use 3.14 for π without further rounding. Show the subtraction.`,
+      `從一塊 ${w} m × ${h} m 的薄板的一角切去半徑為 ${r} m 的四分之一圓。取 π 為 3.14，求餘下面積（m²）。列出減法算式，毋須再捨入。`),
+    hint:arcText('What area did the sheet have before the cut? What fraction of a disc is missing?','切割前薄板的面積是多少？缺口佔圓面積的幾分之幾？'),
+    solution:arcText(`The sheet started with ${w} × ${h} = ${w*h} m². The missing quarter has area π × ${r}² ÷ 4 ≈ ${removed/400} m². About ${w*h} − ${removed/400} = ${area/400} m² remains.`,
+      `原來面積為 ${w} × ${h} = ${w*h} m²。缺口面積為 π × ${r}² ÷ 4 ≈ ${removed/400} m²。餘下面積約為 ${w*h} − ${removed/400} = ${area/400} m²。`),
+    reasonRubric:arcText('Subtract one quarter of the disc area from the rectangle.','從長方形面積減去四分之一圓的面積。')};
+}
+function arcSweep(pick){
+  const a=pick([60,90,120,150,180]),inner=pick([6,12,18,24]),r=inner+pick([18,24,30,36,42]);
+  const k=(r*r-inner*inner)*a/360;
+  return {model:{kind:'sweep',a,inner,r},...arcAnswer(k,'π cm²'),
+    prompt:arcText(`The ends of a straight wiper blade are ${inner} cm and ${r} cm from its pivot on the same ray. It turns through ${a}° once and wipes kπ cm². Find k. Show both sectors.`,
+      `直雨刷的兩端在以轉軸為起點的同一條射線上，距轉軸分別為 ${inner} cm 和 ${r} cm。雨刷轉過 ${a}° 一次，掃過 kπ cm²。求 k，列式表示兩個扇形。`),
+    hint:arcText('The blade never reaches the centre. Subtract the untouched sector.','雨刷觸不到圓心。減去沒有掃過的內扇形。'),
+    solution:arcText(`Both sectors turn through ${a}°. Subtract their areas to get (${a}/360) × π × (${r}² − ${inner}²) = ${k}π cm². Hence k = ${k}. Squaring the blade length would put its inner end at the pivot.`,
+      `兩個扇形的圓心角均為 ${a}°。兩者面積之差為 (${a}/360) × π × (${r}² − ${inner}²) = ${k}π cm²，故 k = ${k}。若把雨刷長度平方，就等於把內端放在轉軸上。`),
+    reasonRubric:arcText('Keep the common angle and subtract the two squared radii.','保留相同的角度比例，並計算兩個半徑的平方差。')};
+}
+function arcDissect(pick){
+  const n=pick([6,12,24]),steps=pick([1,2,3,4]),next=n*2**steps;
+  return {model:{kind:'dissect',n,steps},answer:'arc',
+    options:[arcOption('arc',`Arc midpoints, ${next} sides`,`各弧的中點，${next} 條邊`),
+      arcOption('line',`Side midpoints, ${next} sides`,`各邊的中點，${next} 條邊`),
+      arcOption('half',`Arc midpoints, ${next/2} sides`,`各弧的中點，${next/2} 條邊`),
+      arcOption('more',`Arc midpoints, ${2*next} sides`,`各弧的中點，${2*next} 條邊`)],
+    prompt:arcText(`Start with an inscribed regular polygon of ${n} sides. In Liu Hui’s method, where do you add the new vertices at each step? Give the final side count after ${steps} doubling${steps===1?'':'s'}. Explain why the area increases.`,
+      `從圓內接正 ${n} 邊形開始。按劉徽的割圓術，每次在哪裏加上新頂點？把邊數加倍 ${steps} 次後有多少條邊？解釋面積為何增加。`),
+    hint:arcText('A new vertex must still lie on the circle. Can a point halfway along a straight side do that?','新頂點必須在圓周上。一條直邊的中點能符合這個條件嗎？'),
+    solution:arcText(`Insert the midpoint of each short arc between neighbours. The counts are ${Array.from({length:steps+1},(_,i)=>n*2**i).join(' → ')}. Each old side gains a triangle outside it, still inside the circle. A midpoint on the straight side would add no area.`,
+      `在每對相鄰頂點之間的劣弧中點加上新頂點，邊數為 ${Array.from({length:steps+1},(_,i)=>n*2**i).join(' → ')}。每條舊邊外側增加一個仍在圓內的三角形。若取直邊中點，面積便不會增加。`),
+    reasonRubric:arcText('Distinguish arc and side midpoints and describe the added triangles.','分辨弧和直邊的中點，說明新增的三角形。')};
+}
+// Polygon areas rounded to 0.01 cm² for a circle of radius 10 cm, then scaled as data.
+// The comparison with the circle below concerns the actual, unrounded polygons.
+const sectorPolygonData=[[6,25981],[12,30000],[24,31058],[48,31326],[96,31394],[192,31410]];
+function arcEstimate(pick){
+  const [n,cents]=pick(sectorPolygonData),scale=pick([1,2,3,4,5]),r=scale*10,area=cents*scale*scale/100;
+  return {model:{kind:'estimate',r,n,area},answer:String(cents/10000),
+    prompt:arcText(`Inside a circle of radius ${r} cm, an inscribed regular ${n}-gon has area about ${area} cm². Use this value to estimate π. Do not round again. Why is the actual polygon area smaller than the disc area?`,
+      `在半徑 ${r} cm 的圓內，內接正 ${n} 邊形的面積約為 ${area} cm²。用此數值估計 π，毋須再捨入。為甚麼多邊形的實際面積小於圓面積？`),
+    hint:arcText('In the formula A = πr², isolate π before substituting the polygon area.','在 A = πr² 中，先以 A 和 r 表示 π，再代入多邊形面積。'),
+    solution:arcText(`Use the polygon area for the disc area in π = A/r². This gives ${area} ÷ ${r}² = ${cents/10000} as an estimate. Each side is a chord and leaves a gap up to the corresponding arc.`,
+      `在 π = A/r² 中，以多邊形面積近似圓面積，得估計值 ${area} ÷ ${r}² = ${cents/10000}。每條邊都是弦，弦與相應的弧之間仍有空隙。`),
+    reasonRubric:arcText('Divide by the squared radius and identify the missing regions.','除以半徑的平方，並指出未覆蓋的部分。')};
+}
+function arcHistory(pick){
+  const d=pick([7,10,14,21,28,35,42,56,70,113]),which=pick(['hui','zu','rough']);
+  const names={hui:arcText('Liu Hui’s Huilu','劉徽的徽率'),zu:arcText('Zu Chongzhi’s Tsulu (milu)','祖沖之的祖率（密率）'),rough:arcText('Zu Chongzhi’s yuelu','祖沖之的約率')};
+  const name=names[which],ratios={hui:'3.14',zu:'(355/113)',rough:'(22/7)'};
+  return {model:{kind:'history',d,which},answer:which,
+    options:Object.entries(ratios).map(([id,v])=>arcOption(id,`${v} × ${d}`)),
+    prompt:arcText(`Which calculation estimates the circumference in cm of a disc of diameter ${d} cm using ${name.en}? State the ratio you chose and explain how the diameter is used.`,
+      `圓片的直徑為 ${d} cm。哪個算式以${name.zh}來估計圓周（cm）？寫出所選的近似值，並解釋怎樣使用直徑。`),
+    hint:arcText('Which approximation belongs to the named mathematician? Recall the ratio of circumference to diameter.','哪個近似值與題目所指的數學家相符？想想圓周與直徑的比。'),
+    solution:arcText(`Huilu is 3.14. Zu Chongzhi’s yuelu is 22/7 and his closer ratio, Tsulu, is 355/113. Since C/d = π, use ${ratios[which]} × ${d} cm. These ratios approximate π.`,
+      `徽率為 3.14。祖沖之的約率為 22/7，較精確的祖率（密率）為 355/113。因為 C/d = π，所以用 ${ratios[which]} × ${d} cm。這些數值都是 π 的近似值。`),
+    reasonRubric:arcText('Match the historical name and multiply the ratio by the diameter.','配對名稱和近似值，並以近似值乘直徑。')};
+}
+function arcDifference(pick){
+  const times=pick([1,2,3,4,5,6,7,8,9,10,11,12]),d=113*times,x=35482*times/100,y=355*times,result=18*times/100;
+  return {model:{kind:'difference',d},...arcAnswer(result,'mm'),
+    prompt:arcText(`Two pupils estimate a hoop’s circumference using 3.14 and 355/113 for π. The diameter is ${d} mm. How many mm apart are the estimates? Show both and say which is closer to the true length. Use π ≈ 3.14159265 to compare.`,
+      `兩位同學分別用 3.14 和 355/113 估計一個直徑為 ${d} mm 的圓環的周長。兩個估計值相差多少 mm？列出兩個估計值，並以 π ≈ 3.14159265 比較哪一個較接近實際周長。`),
+    hint:arcText('Keep the fraction intact when multiplying by the diameter. Compare each multiplier with π.','乘以直徑時先保留分數。比較兩個乘數各自與 π 的距離。'),
+    solution:arcText(`Huilu gives 3.14 × ${d} = ${x} mm. Tsulu gives (355/113) × ${d} = ${y} mm. The gap is ${y} − ${x} = ${result} mm. Since 355/113 ≈ 3.14159292 is closer to π, multiplying both by the same positive diameter keeps it closer.`,
+      `徽率給出 3.14 × ${d} = ${x} mm，祖率給出 (355/113) × ${d} = ${y} mm。相差 ${y} − ${x} = ${result} mm。因 355/113 ≈ 3.14159292 較接近 π，兩者同乘一個正直徑後，祖率的結果仍較接近實際周長。`),
+    reasonRubric:arcText('Compare both products and justify the closer estimate.','比較兩個乘積，並解釋哪個估計值較準確。')};
+}
+const arcTasks=[arcParts,arcAngle,p=>arcCompare(p,false),arcAreaChoice,arcRemainder,p=>arcCompare(p,true),
+  p=>arcReverse(p,'radius'),p=>arcReverse(p,'diameter'),p=>arcReverse(p,'reach'),arcBed,arcCut,arcSweep,
+  arcDissect,arcEstimate,arcHistory,arcDifference];
+function generateSector(id,seed,version=1){
+  const i=sectorFamilies.findIndex(f=>f.id===id),f=sectorFamilies[i];
+  if(!f||version!==1||typeof seed!=='string'||seed.length>80)throw Error('Sector question version unavailable.');
+  const rand=seededRandom(id+':'+seed),q=arcTasks[i](values=>values[Math.floor(rand()*values.length)]);
+  const contract={type:f.contract,answer:q.answer};
+  if(q.options)for(let j=q.options.length-1;j>0;j--){
+    const index=Math.floor(rand()*(j+1));
+    [q.options[j],q.options[index]]=[q.options[index],q.options[j]];
+  }
+  if(f.contract==='number')contract.form='number-literal';
+  return {id,seed,version,objective:f.objective,classification:f.classification,resourceState:'author-draft',contract,
+    manualReason:true,marks:2,lines:5,math:'',diagram:{type:'circle-sector'},exposureKey:id+':'+JSON.stringify(q.model),...q};
+}
+function sectorFeedback(q,input){
+  if(q.diagram?.type!=='circle-sector')return null;
+  const m=q.model,v=Number(input),answer=Number(q.answer);
+  if(m.kind==='angle'&&v===360-answer)return arcText('You measured the other arc. Follow the bold part of the rim.','你求出的是另一段弧所對的角。請沿粗弧轉動。');
+  if(m.kind==='formula'&&input==='diameter')return arcText('The given length crosses the whole disc. Halve it before squaring.','已知長度橫跨整個圓，先把它減半再平方。');
+  if(m.kind==='formula'&&input==='length')return arcText('That uses the circumference. An area needs square units.','你用了圓周。面積要用平方單位。');
+  if(m.kind==='remainder'&&v===m.r*m.r-answer)return arcText('That is the part cut out. Which part is left?','那是切去的部分。餘下的是哪一部分？');
+  if(m.kind==='radius'&&v===m.k)return arcText('That gives r². Which positive length squares to it?','這是 r²。哪一個正數的平方等於它？');
+  if(m.kind==='diameter'&&v===answer/2)return arcText('That reaches the centre. The strip crosses the whole mirror.','這個長度只到達圓心，飾帶橫跨整塊鏡。');
+  if(m.kind==='bed'&&v===answer+2*m.r)return arcText('Check whether the shared diameter touches the outside.','檢查共用的直徑是否位於外圍。');
+  if(m.kind==='sweep'&&v===(m.r-m.inner)**2*m.a/360)return arcText('The inner end moves too. Compare the areas swept by the two radii.','內端也會移動。比較兩條半徑各自掃過的面積。');
+  if(m.kind==='dissect'&&input==='line')return arcText('A midpoint on a straight side stays inside the circle. Where must the new point lie?','直邊的中點在圓內。新頂點應落在哪裏？');
+  return q.hint;
+}
+
 // src/math/grouped.mjs
 
 
@@ -5635,9 +5862,11 @@ function generateInquiry(id,seed,version=1){
 
 
 
+
 const maxQuestionCount=13;
-const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...groupedFamilies,...measurementFamilies,...solidFamilies,...congruentFamilies,...pythagorasFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
+const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...groupedFamilies,...sectorFamilies,...measurementFamilies,...solidFamilies,...congruentFamilies,...pythagorasFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 function generate(id,seed,version){
+ if (sectorFamilies.some(f=>f.id===id)) return generateSector(id,seed,version??1);
  if (groupedFamilies.some(f=>f.id===id)) return generateGrouped(id,seed,version??1);
  if (pythagorasFamilies.some(f=>f.id===id)) return generatePythagoras(id,seed,version??1);
  if (congruentFamilies.some(f=>f.id===id)) return generateCongruent(id,seed,version??1);
@@ -7244,6 +7473,80 @@ const pythagorasLessons=pyLessons.map((l,i)=>{
 const pythagorasExamples=lesson=>lesson.families.map(id=>generatePythagoras(id,'lesson-'+id));
 const recordedPythagorasExamples=studied=>pythagorasLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(pythagorasExamples);
 
+// src/lessons/sectors.mjs
+
+
+const asText=dataText;
+const sectorTitles={
+  foundation:asText('Arc lengths and areas of sectors','弧長和扇形面積'),
+  enrichment:asText('Liu Hui and estimates of π','劉徽與圓周率的估計')
+};
+const asLessons=[
+  {
+    title:asText('How far along the rim?','沿圓周走多遠？'),
+    intro:asText('Follow the tip of a clock hand. Use its turn to find an arc length, then reverse the calculation.','追蹤鐘針尖端的軌跡。由轉角求弧長，再由弧長反求轉角。'),
+    think:asText('A minute hand moves from 12 to 4. What fraction of the rim does the tip trace? What if the hand were twice as long?','分針從 12 走到 4，尖端走過圓周的幾分之幾？若分針長度加倍，答案會怎樣？'),
+    reveal:asText('It traces 4 of 12 equal arcs, or one third of the rim. A longer hand still turns through 120°. Doubling its length doubles the distance travelled.','尖端走過 12 等份中的 4 份，即圓周的三分之一。分針長度加倍後仍轉過 120°，走過的距離則加倍。'),
+    steps:[
+      asText('An arc is part of the circumference. The two radii to its ends mark a turn at the centre. Trace the chosen arc to decide whether the turn is less than, equal to or greater than 180°.','弧是圓周的一部分。連接圓心與弧的兩端，兩條半徑標示圓心角。沿指定的弧轉動，判斷角度小於、等於還是大於 180°。'),
+      asText('Divide a full turn into n equal angles. The sectors fit exactly on top of each other by rotation, so their arcs have equal length. Taking m parts gives m/n of both the turn and the circumference.','把一周角分成 n 等份。各扇形旋轉後可完全重疊，所以各弧等長。取其中 m 份，便同時取了一周角的 m/n 和圓周的 m/n。'),
+      asText('For a turn of θ degrees, arc length ℓ = (θ/360) × 2πr. In the same circle, doubling the angle doubles the arc length. For different circles check the radii too.','若圓心角為 θ 度，弧長 ℓ = (θ/360) × 2πr。在同一個圓內，圓心角加倍，弧長也加倍。若比較不同的圓，還要考慮半徑。'),
+      asText('For radius 9 cm and arc length 6π cm, the turn is 6π/(18π) of a revolution, giving 120°. A chord is the straight segment between the endpoints. It is shorter than the arc.','若半徑為 9 cm，弧長為 6π cm，轉角佔一周角的 6π/(18π)，即 120°。連接兩端的直線段稱為弦，比弧短。')
+    ]
+  },
+  {
+    title:asText('From an arc to a sector','從弧到扇形'),
+    intro:asText('Shade the region between two radii and an arc. Explore how its area changes when the radius grows.','把兩條半徑和弧圍成的區域塗上顏色。探究半徑增大時面積的變化。'),
+    think:asText('A circular card has radius 6 cm. You remove a 90° sector. Is the remaining area 9π cm²?','圓形卡紙的半徑為 6 cm。剪去一個 90° 的扇形，餘下面積是 9π cm² 嗎？'),
+    reveal:asText('9π cm² is the quarter you removed. The remaining 270° sector covers three quarters of 36π cm², giving 27π cm².','9π cm² 是剪去的四分之一圓的面積。餘下的 270° 扇形佔 36π cm² 的四分之三，即 27π cm²。'),
+    steps:[
+      asText('A sector is the region enclosed by two radii and their chosen arc. Equal turns about the same centre in one circle give sectors that match by rotation. Their areas are equal.','扇形由兩條半徑和指定的弧圍成。在同一圓內，圓心角相等的扇形經旋轉後可重疊，面積相等。'),
+      asText('For θ degrees take θ/360 of the whole area. Sector area A = (θ/360) × πr². With a diameter d, use r = d/2 before squaring. Use cm² for area and cm for length.','圓心角為 θ 度，就取圓面積的 θ/360。扇形面積 A = (θ/360) × πr²。若已知直徑 d，先用 r = d/2，再平方。面積用 cm²，長度用 cm。'),
+      asText('Check which region is shaded. For the larger sector, subtract the smaller angle from 360° or subtract the smaller area from the whole circle.','留意陰影的位置。要求較大扇形的面積，可用 360° 減去較小的角，或從圓面積減去較小扇形的面積。'),
+      asText('Keep the turn fixed. Doubling the radius doubles the arc length and multiplies the area by four because (2r)² = 4r².','固定圓心角。半徑加倍，弧長也加倍。由於 (2r)² = 4r²，面積變為原來的四倍。')
+    ]
+  },
+  {
+    title:asText('Work backwards from an area','從面積反求長度'),
+    intro:asText('Find the reach of a sprinkler or the width of a mirror from a known area.','由已知面積求灑水器的射程或圓鏡的寬度。'),
+    think:asText('The area of a circular mat is 49π cm². Will a box 10 cm wide hold it flat?','圓形杯墊的面積是 49π cm²。一個闊 10 cm 的盒能平放這個杯墊嗎？'),
+    reveal:asText('Its radius is √49 = 7 cm. The box needs at least 14 cm of width for the diameter.','杯墊的半徑是 √49 = 7 cm。盒的寬度最少要等於杯墊的直徑 14 cm。'),
+    steps:[
+      asText('If only a sector area is known, divide it by its fraction of a turn first. A 120° sector of area 12π m² belongs to a circle of area 36π m².','若只知道扇形面積，先除以圓心角佔一周角的比例。例如一個 120° 扇形的面積為 12π m²，則全圓面積為 36π m²。'),
+      asText('Divide the full area by π to get r². In this example r² = 36, so r = 6 m. The negative root cannot represent a length.','全圓面積除以 π 得 r²。上例中 r² = 36，所以 r = 6 m。負平方根不能表示長度。'),
+      asText('From the centre to the rim is one radius. Across the centre is a diameter of 2r. Check your choice by putting the radius back into the area formula.','圓心到圓周的距離是半徑。穿過圓心的弦是直徑，長度為 2r。把半徑代回面積公式驗算。')
+    ]
+  },
+  {
+    title:asText('Trace the boundary or cover the surface?','沿邊走還是鋪滿表面？'),
+    intro:asText('Fence a curved flower bed, cut a corner off a sheet and follow a wiper blade.','為花圃圍邊、把薄板切去一角，再觀察雨刷掃過的範圍。'),
+    think:asText('A rectangle and a semicircle meet along the full diameter. Does a fence around the outside follow the join?','長方形與半圓沿整條直徑相接。圍着外圍的欄杆會經過這條接縫嗎？'),
+    reveal:asText('The join lies inside. Keep the other three straight edges and add the semicircular arc. To cover the surface, add the two areas.','接縫在內部。保留另外三條直邊，加上半圓弧長。若要求覆蓋的面積，則把兩個面積相加。'),
+    steps:[
+      asText('Trace the outside once. A separate sector has perimeter ℓ + 2r. When shapes join, cross out every shared inside edge before adding lengths.','沿外圍走一圈。單獨一個扇形的周界為 ℓ + 2r。圖形拼合後，先剔除內部的共用邊，再把各段長度相加。'),
+      asText('For area, split the shape into pieces without overlap. Add the pieces kept, or start with the whole and subtract a missing piece. A right-angled corner spans a quarter turn.','求面積時，把圖形分成互不重疊的部分再相加，或從整體減去缺口。直角佔一周角的四分之一。'),
+      asText('A wiper sweeping from radius r to radius R covers a large sector minus a small one. Use (θ/360) × π × (R² − r²). The blade length R − r alone cannot tell you how far it is from the pivot.','雨刷掃過的範圍由半徑 r 至半徑 R，面積是大扇形減去小扇形，即 (θ/360) × π × (R² − r²)。只知道雨刷長度 R − r，無法確定它與轉軸的距離。'),
+      asText('Keep π in exact answers. For a stated approximation such as 3.14 or 22/7, use it throughout the calculation without extra rounding.','求準確值時保留 π。若題目指定用 3.14 或 22/7 等近似值，就按指示計算，毋須再捨入。')
+    ]
+  },
+  {
+    title:asText('Liu Hui and the gaps around a polygon','劉徽與多邊形外的空隙'),
+    intro:asText('Double the sides of an inscribed polygon. See why its area helps estimate π and compare two historical estimates.','把圓內接正多邊形的邊數加倍。探究如何利用面積估計 π，再比較古代的近似值。'),
+    think:asText('Mark the midpoint of every side of a regular hexagon. If you keep the old corners too, have you gained any area?','在正六邊形每條邊的中點加上記號，保留原有頂點。面積有增加嗎？'),
+    reveal:asText('The straight edges still lie in the same places. Move each new point out to the midpoint of the corresponding arc. Six small triangles join the hexagon.','直邊的位置沒有改變。把每個新點向外移到相應弧的中點，六邊形外就多了六個小三角形。'),
+    steps:[
+      asText('Liu Hui’s Circle Dissection Algorithm starts with a regular hexagon inscribed in a circle. Add a vertex halfway along each short arc and join neighbouring vertices. The side counts go 6, 12, 24, 48, …','劉徽的割圓術從圓內接正六邊形開始。在相鄰頂點間的劣弧中點加上新頂點，順次連接各點。邊數依次為 6、12、24、48、⋯。'),
+      asText('The old polygon fits inside the new one. The new one still leaves narrow gaps at the rim. Its area divided by r² approaches π from below. A drawing can hide the gaps even while they still exist.','舊多邊形在新多邊形內。新多邊形和圓周之間仍有空隙。多邊形面積除以 r²，所得的值由下方逐漸接近 π。圖上看不見空隙，不代表空隙已消失。'),
+      asText('Liu Hui’s approximation 3.14, or 157/50, is called Huilu here. Zu Chongzhi gave 22/7 (yuelu) and 355/113 (milu, also called Tsulu). Each is an approximation.','這裏把劉徽所得的近似值 3.14（即 157/50）稱為徽率。祖沖之提出約率 22/7 和密率 355/113，密率又稱祖率。三者都是近似值。'),
+      asText('Compare 3.14, 22/7 ≈ 3.142857 and 355/113 ≈ 3.141593 with π ≈ 3.14159265. Tsulu is closest. The last two estimates are slightly above π.','把 3.14、22/7 ≈ 3.142857 和 355/113 ≈ 3.141593 跟 π ≈ 3.14159265 比較。祖率最接近 π，約率和祖率都略大於 π。')
+    ]
+  }
+];
+const sectorLessons=asLessons.map((l,i)=>({...l,id:'AS-L'+(i+1),classification:i===4?'enrichment':'foundation',
+  families:sectorFamilies.slice(i*3,i===4?16:i*3+3).map(f=>f.id)}));
+const sectorExamples=lesson=>lesson.families.map(id=>generateSector(id,'lesson-'+id));
+const recordedSectorExamples=studied=>sectorLessons.filter(l=>studied.includes('lesson:'+l.id+':v1')).flatMap(sectorExamples);
+
 // src/lessons/grouped.mjs
 
 
@@ -8782,6 +9085,108 @@ function pythagorasDiagram(q,lang,worked=false){
   }
 }
 
+// src/renderers/sectors.mjs
+
+const arcInk='#153d52',arcBlue='#147267',arcEdge='#a64616',arcSoft='#c8e6df';
+function arcPoint(x,y,r,angle){
+  const t=angle*Math.PI/180;
+  return [x+r*Math.sin(t),y-r*Math.cos(t)].map(v=>+v.toFixed(3)).join(' ');
+}
+const arcPath=(d,stroke=arcInk,width=2,fill='none',dash='')=>
+  `<path d="${d}" stroke="${stroke}" stroke-width="${width}" fill="${fill}" stroke-linejoin="round"${dash?' stroke-dasharray="'+dash+'"':''}/>`;
+const arcLabel=(x,y,t,kind='')=>`<text x="${x}" y="${y}" class="${kind}">${escape(t)}</text>`;
+const arcCircle=(x,y,r,fill='none')=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${arcInk}" stroke-width="1.6" fill="${fill}"/>`;
+const arcCentre=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.1" fill="${arcInk}"/>`;
+const arcCurve=(x,y,r,a)=>`A ${r} ${r} 0 ${a>180?1:0} 1 ${arcPoint(x,y,r,a)}`;
+
+// Start at twelve o’clock. Use the same sweep for the region, outer rim and angle mark.
+function arcSlice(x,y,r,a,{n=0,inner=0,area=false,gap=false}={}){
+  const p=(rho,t)=>arcPoint(x,y,rho,t),curve=rho=>`M ${p(rho,0)} ${arcCurve(x,y,rho,a)}`;
+  const rest=inner?`L ${p(inner,a)} A ${inner} ${inner} 0 ${a>180?1:0} 0 ${p(inner,0)} Z`:`L ${x} ${y} Z`;
+  let svg=arcPath(`M ${p(r,0)} A ${r} ${r} 0 1 0 ${p(r,180)} A ${r} ${r} 0 1 0 ${p(r,0)}`,'#70838d',1.4,'none','4 4');
+  svg+=arcPath(curve(r)+' '+rest,arcInk,1.9,area?arcSoft:'#e9f3f7');
+  if(n)for(let i=1;i<n;i++){
+    const t=360*i/n;
+    if(t!==a)svg+=arcPath(`M ${x} ${y} L ${p(r,t)}`,'#526873',1.1,'none','3 3');
+  }
+  if(inner)svg+=arcPath(curve(inner),arcBlue,3)+arcPath(`M ${p(inner,0)} L ${x} ${y} L ${p(inner,a)}`,arcInk,1.5,'none','3 3');
+  if(!n){
+    const v=inner?Math.min(13,inner*.7):r*.31;
+    svg+=arcPath(gap?`M ${p(v,a)} A ${v} ${v} 0 0 1 ${p(v,0)}`:curve(v),arcEdge,2);
+  }
+  return svg+arcPath(curve(r),area?arcBlue:arcEdge,area?3:5)+arcCentre(x,y);
+}
+function arcPolygon(n,refine){
+  const points=k=>Array.from({length:k},(_,i)=>arcPoint(76,77,64,360*i/k)).join(' L ');
+  return arcCircle(76,77,64,'#fff4df')+
+    (refine?arcPath('M '+points(2*n)+' Z',arcEdge,2,'#eebd7a'):'')+
+    arcPath('M '+points(n)+' Z',arcBlue,2,arcSoft)+arcPath('M 76 77 V 13',arcInk,1.5)+arcCentre(76,77);
+}
+function arcComposite(m,worked){
+  const bed=m.kind==='bed',height=bed?2*m.r:m.h,s=Math.min(98/height,256/(m.w+(bed?m.r:0)));
+  const w=m.w*s,h=height*s,r=m.r*s,x=(320-w-(bed?r:0))/2,y=78-h/2,X=x+w,Y=y+h;
+  const length=arcLabel(x+w/2,Y+19,m.w+' m');
+  if(bed){
+    const rim=`M ${X} ${y} A ${r} ${r} 0 0 1 ${X} ${Y}`;
+    return arcPath(rim+` H ${x} V ${y} Z`,arcInk,worked?3:2,arcSoft)+
+      arcPath(rim,arcEdge,3.5)+arcPath(`M ${X} ${y} V ${Y}`,arcInk,1.5,'none','5 4')+
+      arcCentre(X,y+r)+length+arcLabel(X-30,y+r+5,2*m.r+' m');
+  }
+  const cut=`M ${X-r} ${y} A ${r} ${r} 0 0 0 ${X} ${y+r}`;
+  return arcPath(cut+` V ${Y} H ${x} V ${y} Z`,arcInk,2,arcSoft)+
+    arcPath(cut,arcEdge,3)+arcPath(`M ${X-r} ${y} H ${X} V ${y+r}`,arcInk,1.6,'none','4 3')+
+    arcCentre(X,y)+length+arcLabel(x+28,83,m.h+' m')+arcLabel(X-r/2,20,'r = '+m.r+' m');
+}
+function arcPanel(lines){
+  return lines.map((t,i)=>arcLabel(232,80+(i-(lines.length-1)/2)*30,t,i===0?'as-tag':'')).join('');
+}
+function sectorDiagram(q,lang,worked=false){
+  const m=q.model,z=lang==='zh',t=(en,zh)=>z?zh:en;
+  let art='',label='',lines=[];
+  if(m.kind==='bed'||m.kind==='cut'){
+    art=arcComposite(m,worked);
+    label=m.kind==='bed'?t('Rectangle joined to a semicircle along the dashed diameter.','長方形沿虛線所示的直徑連接半圓。'):
+      t('A quarter disc is missing from the top right corner.','右上角切去四分之一圓。');
+  }else if(['compareArea','compareArc'].includes(m.kind)){
+    const area=m.kind==='compareArea';
+    art=arcSlice(66,72,31,m.a,{area})+arcSlice(232,72,62,m.b,{area})+
+      arcLabel(66,154,`A · ${m.r} cm · ${m.a}°`)+arcLabel(232,154,`B · ${m.r2} cm · ${m.b}°`);
+    label=t('Two circles with radius and central angle shown beneath each.','兩圓下方分別標示半徑和圓心角。');
+  }else if(['dissect','estimate','polygon'].includes(m.kind)){
+    const grow=m.kind==='dissect'&&worked;
+    art=arcPolygon(m.n,grow);
+    lines=[t(`${m.n} sides`,`${m.n} 條邊`)];
+    if(grow)lines.push(t('After one step','第一次加倍後'),t(`${m.n*2} sides`,`${m.n*2} 條邊`));
+    else if(m.r)lines.push(`r = ${m.r} cm`,`A ≈ ${m.area} cm²`);
+    else lines.push(t('Doublings','加倍次數'),m.steps);
+    label=t('A regular polygon with every vertex on the circle.','正多邊形的所有頂點都在圓周上。');
+  }else if(['radius','diameter','history','difference','inverse'].includes(m.kind)){
+    const diameter=m.kind!=='radius',u=m.kind==='difference'?'mm':'cm';
+    art=arcCircle(76,77,63,arcSoft)+arcPath(`M ${diameter?13:76} 77 H 139`,arcEdge,3)+arcCentre(76,77);
+    lines=m.d?[t('Diameter','直徑'),`d = ${m.d} ${u}`,'C ≈ ?']:[`A = ${m.k}π cm²`,diameter?'d = ?':'r = ?'];
+    if(worked&&m.k){
+      const r=Math.sqrt(m.k);
+      lines=[lines[0],`r = ${r} cm`,...(diameter?[`d = ${2*r} cm`]:[])];
+    }
+    label=diameter?t('A diameter crosses the centre.','直徑通過圓心。'):t('A radius joins the centre to the rim.','半徑連接圓心和圓周上的一點。');
+  }else{
+    const area=!['parts','angle','turn'].includes(m.kind);
+    art=arcSlice(76,77,63,m.a,{area,n:m.n,inner:m.inner?63*m.inner/m.r:0,gap:m.kind==='remainder'});
+    const angle=`${m.a}°`,radius=`r = ${m.r} cm`;
+    if(m.kind==='angle')lines=[`r = ${m.r} m`,`ℓ = ${m.k}π m`,worked?angle:'θ = ?'];
+    else if(m.kind==='parts')lines=[radius,t(`${m.m} of ${m.n} parts`,`${m.n} 份中的 ${m.m} 份`),...(worked?[angle]:[])];
+    else if(m.kind==='formula')lines=[`d = ${m.r*2} cm`,angle,...(worked?[radius]:[])];
+    else if(m.kind==='remainder')lines=[radius,t(`Gap ${m.gap}°`,`缺口 ${m.gap}°`),...(worked?[t('Left ','餘下 ')+angle]:[])];
+    else if(m.kind==='reach')lines=[angle,`A = ${m.k}π m²`,worked?`r = ${q.answer} m`:'r = ?'];
+    else if(m.kind==='sweep')lines=[angle,`R = ${m.r} cm`,`r = ${m.inner} cm`];
+    else lines=[angle,radius];
+    label=m.kind==='sweep'?t('The blade sweeps the strip between two concentric arcs.','雨刷掃過兩條同心圓弧之間的帶狀部分。'):
+      area?t('The shaded region is the sector under consideration.','陰影部分是所考慮的扇形。'):t('The thick curve marks the selected arc.','粗線表示選取的弧。');
+  }
+  const alt=escape([label,...lines].join(' '));
+  return `<figure class="as-figure" data-phase="${worked?'worked':'question'}"><svg viewBox="0 0 320 164" role="img" aria-label="${alt}"><title>${alt}</title>${art}${arcPanel(lines)}</svg></figure>`;
+}
+
 // src/renderers/grouped.mjs
 
 
@@ -9345,6 +9750,7 @@ function math(text,id='',lang='en'){
 function diagram(q,lang='en',worked=false){
  if(!q.diagram)return '';
  const d=q.diagram;
+ if (d.type === 'circle-sector') return sectorDiagram(q,lang,worked);
  if (d.type === 'grouped-means') return groupedDiagram(q,lang,worked);
  if (d.type === 'pythagoras') return pythagorasDiagram(q,lang,worked);
  if (d.type === 'congruent-triangle') return congruentDiagram(q,lang,worked);
@@ -10339,6 +10745,72 @@ function pythagorasLessonView(lesson,lang){
   return topicLessonView(pyTopic,lesson,lang,pyActivity(lesson,lang));
 }
 
+// src/app/sectors-views.mjs
+
+
+
+
+
+const asTopic={separateScopes:true,route:'sectors',year:'S2',unit:16,title:sectorTitles.foundation,
+  intro:dataText('Measure a turn, follow its arc and shade its sector. Work backwards from areas and solve problems with curved boundaries. The optional fifth lesson explores how Liu Hui estimated π.',
+    '量度圓心角，沿着弧走，再把扇形塗色。由面積反求長度，處理有曲邊的圖形。第五課是選修增潤，探究劉徽怎樣估計 π。'),
+  lessons:sectorLessons,examples:sectorExamples,stepsTitle:dataText('From the picture to the calculation','由圖形到算式'),
+  worked:(q,lang)=>['parts','angle','formula','remainder','radius','diameter','reach','bed','dissect'].includes(q.model.kind)?sectorDiagram(q,lang,true):''
+};
+function sectorHub(lang,studied=[]){
+  return topicLessonHub(asTopic,lang,studied);
+}
+const asControls={
+  'AS-L1':{values:[4,1,2,3,5,6,7,8,9,10,11],title:dataText('Move around the clock face','沿鐘面轉動'),label:dataText('How many of the 12 divisions does the hand pass through?','指針轉過 12 等份中的多少份？')},
+  'AS-L2':{values:[6,3,9,12,15,18],title:dataText('Keep the same 120° turn','保持 120° 不變'),label:dataText('Radius in cm','半徑（cm）')},
+  'AS-L3':{values:[49,16,25,36,64,81,100],title:dataText('Which mats fit a 10 cm square box?','哪些杯墊能放進邊長 10 cm 的正方形盒？'),label:dataText('Choose k for a whole disc of area kπ cm².','若圓形杯墊的面積為 kπ cm²，選擇 k。')},
+  'AS-L4':{values:[14,7,21,28],title:dataText('A curved end for a flower bed','給花圃加上半圓'),label:dataText('Width in metres, keeping the rectangle 32 m long. Use 22/7 for π.','長方形長 32 m，選擇闊度（m）。取 π 為 22/7。')},
+  'AS-L5':{values:sectorPolygonData.map(([n])=>n),title:dataText('Where do the gaps go?','空隙有甚麼變化？'),label:dataText('Sides of the inscribed regular polygon','圓內接正多邊形的邊數')}
+};
+
+function sectorActivityResult(id,value,lang){
+  const v=Number(value);
+  if(!Object.hasOwn(asControls,id)||!asControls[id].values.includes(v))return '';
+  const t=(en,zh)=>lang==='zh'?zh:en;
+  let model,calcs,note;
+  if(id==='AS-L1'){
+    model={kind:'turn',a:30*v,n:12,r:6};
+    calcs=[`θ = (${v}/12) × 360° = ${30*v}°`,`ℓ = (${v}/12) × 12π = ${v===1?'':v}π cm`];
+    note=t('The hand is 6 cm long. Compare 4 divisions with 8. What doubles?','指針長 6 cm。比較 4 格和 8 格的情況，哪些數值加倍？');
+  }else if(id==='AS-L2'){
+    model={kind:'area',a:120,r:v};
+    calcs=[`ℓ = (1/3) × ${2*v}π = ${2*v/3}π cm`,`A = (1/3) × ${v}²π = ${v*v/3}π cm²`];
+    note=t('Compare radii 6 and 12. Does the area grow at the same rate as the arc length?','比較半徑 6 cm 和 12 cm 的情況。面積和弧長增長的倍數相同嗎？');
+  }else if(id==='AS-L3'){
+    const r=Math.sqrt(v);
+    model={kind:'inverse',k:v};
+    calcs=[`r = √${v} = ${r} cm`,`d = 2 × ${r} = ${2*r} cm`];
+    note=2*r===10?t('An exact fit. The rim touches all four sides.','剛好放得下，圓周與四邊相切。'):
+      2*r>10?t('The diameter is too long. Try a smaller disc.','直徑太長了。試試較小的杯墊。'):t('It fits with room to spare. Try the next size.','放得下，還有空間。試試下一個尺寸。');
+  }else if(id==='AS-L4'){
+    const r=v/2;
+    model={kind:'bed',r,w:32};
+    calcs=[t('Perimeter','周界')+` ≈ 64 + ${v} + ${v*11/7} = ${64+v+v*11/7} m`,
+      t('Area','面積')+` ≈ ${32*v} + ${11*r*r/7} = ${32*v+11*r*r/7} m²`];
+    note=t(`The shared diameter is inside. The arc adds π × ${r} m. The semicircle adds π × ${r}² ÷ 2 m².`,
+      `共用的直徑在內部。弧長為 π × ${r} m，半圓面積為 π × ${r}² ÷ 2 m²。`);
+  }else{
+    const cents=sectorPolygonData.find(([n])=>n===v)[1],area=cents/100;
+    model={kind:'polygon',n:v,r:10,area};
+    calcs=['π'+` ≈ ${area} ÷ 100 = ${cents/10000}`];
+    note=t('The radius stays at 10 cm. The polygon areas are rounded to 0.01 cm². Compare 6, 12 and 24 sides, then look at 192. Can you still see every gap?','半徑固定為 10 cm。多邊形面積取至最接近的 0.01 cm²。比較 6、12 和 24 條邊，再看看 192 條邊。你還看得見每個空隙嗎？');
+  }
+  return `<div class="as-explore">${sectorDiagram({model},lang,true)}<div>${calcs.map(c=>'<p class="as-value">'+c+'</p>').join('')}<p>${note}</p></div></div>`;
+}
+function sectorLessonView(lesson,lang,settings={}){
+  const id=lesson.id,control=asControls[id],current=control.values.find(v=>String(v)===settings[id])??control.values[0];
+  const choices=control.values.map(v=>`<option value="${v}"${v===current?' selected':''}>${v}</option>`).join('');
+  const activity=`<section class="panel as-activity"><h2>${control.title[lang]}</h2>
+    <label for="as-select">${control.label[lang]}</label><select id="as-select" data-lesson="${id}" aria-controls="as-output">${choices}</select>
+    <div id="as-output" aria-live="polite">${sectorActivityResult(id,current,lang)}</div></section>`;
+  return topicLessonView(asTopic,lesson,lang,activity);
+}
+
 // src/app/grouped-views.mjs
 
 
@@ -10501,6 +10973,25 @@ function validatePaper(p){
 
 
 const paperCSS=`
+.as-figure{margin:12px auto;width:100%;max-width:356px;break-inside:avoid}
+.as-figure svg,.paper-question .as-figure svg{display:block;width:100%;height:auto;margin:auto}
+.as-figure svg text{font:16px 'Segoe UI','Microsoft JhengHei',sans-serif;text-anchor:middle;fill:#153d52;stroke:none}
+.as-figure svg text.as-tag{font-weight:700;fill:#105951}
+.as-activity select{display:block;margin:10px 0;min-width:6rem;max-width:100%}
+.as-explore{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:center;gap:16px}
+.as-value{color:#105951;font-size:1.05em;line-height:1.5;font-weight:650;font-variant-numeric:tabular-nums}
+.paper-page .paper-question .as-figure{margin:2px auto 4px;max-width:264px}
+.paper-page .paper-question .as-figure svg{height:auto;width:100%;margin:auto}
+.paper-page[data-as] .paper-question{margin:0;padding:10px 0}
+.paper-page[data-as] .paper-header{margin-bottom:6px}
+.paper-page[data-as] .paper-question+.paper-question{border-top:1px solid #638085}
+.paper-page[data-as] .paper-question h2{font-size:15px;line-height:1.38;margin-bottom:4px}
+.paper-page[data-as] .as-side{display:grid;grid-template-columns:266px 1fr;gap:14px;align-items:center}
+.paper-page[data-as] .as-side .paper-reading-choices{margin:0 0 0 5px;font-size:14px;line-height:1.4}
+.paper-page[data-as] .paper-answer{margin:6px 0;font-size:14px}
+.paper-page[data-as] .solution{font-size:14px;line-height:1.35;margin:6px 0;padding:5px 10px}
+.paper-page[data-as] .solution p{margin:4px 0}
+.paper-page[data-as] .paper-work{height:24px}
 .gm-material{margin:14px 0;font-size:1rem;line-height:1.4}
 .gm-table{max-width:32rem;margin:0 0 1rem}
 .gm-table th,.gm-table td{padding:.44em .5em;overflow-wrap:anywhere}
@@ -10574,14 +11065,17 @@ const paperCSS=`
 .polygon-figure{margin:10px 0} .polygon-figure svg,.paper-question .polygon-figure svg{display:block;width:100%;max-width:310px;height:138px;margin:0 auto}.polygon-figure figcaption{font-size:12px;line-height:1.4}.polygon-drawing-space{box-sizing:border-box;height:72mm;padding:7px;border:1px solid #aab8bb;margin:10px 0;font-size:12px}
 .inequality-sketch-space{height:100px;border:1px solid #bdceca;padding:7px;font-size:11px;margin:8px 0}.inequality-solution{margin:8px 0}.inequality-solution figcaption{font-size:11px}.inequality-option{display:block;width:100%;max-width:440px}.paper-question .inequality-line{width:100%;height:65px;margin:0}.inequality-line text{font-size:16px}.inequality-graph-description{display:block;font-size:11px;line-height:1.3}.paper-graph-option{margin:8px 0}.paper-graph-option>strong{float:left;margin-right:6px}.paper-graph-option>.inequality-option{margin-left:20px;width:calc(100% - 20px)}.construction-figure{margin:8px 0}.construction-figure svg{width:100%;height:120px!important}.construction-figure[data-phase="worked"] svg{height:150px!important}.construction-figure figcaption{font-size:11px;line-height:1.4}.construction-line{stroke:#176d65;stroke-width:2;fill:none}.construction-space{height:150px;border:1px solid #bdceca;margin:10px 0;padding:7px;font-size:11px}.rational-figure{margin:8px 0}.rational-figure svg{width:100%;height:115px!important}.rational-figure figcaption{font-size:11px;line-height:1.4}.basic-figure{margin:12px 0}.basic-cards{display:flex;flex-wrap:wrap;gap:8px}.basic-cards>span{border:1px solid #bdceca;border-radius:8px;padding:10px 14px;font-size:18px;max-width:100%;overflow-wrap:anywhere}.basic-figure figcaption{font-size:12px;margin-top:6px}.basic-lesson-tree svg{display:block;width:100%;max-height:210px}
 body{font:15px/1.5 'Segoe UI','Microsoft JhengHei',sans-serif;color:#172b3d;background:#edf1f3;margin:0}*{box-sizing:border-box}.paper-page{background:#fff;width:210mm;min-height:297mm;padding:14mm 16mm 16mm;margin:18px auto;position:relative;page-break-after:always;break-after:page}.paper-page:last-child{page-break-after:auto;break-after:auto}.paper-header{border-bottom:2px solid #18374b;padding-bottom:8px;margin-bottom:15px}.paper-header h1{font-size:23px;margin:0 0 5px}.paper-header p{margin:4px 0;font-size:12px}.paper-meta{display:flex;justify-content:space-between;gap:20px}.paper-question{break-inside:avoid;page-break-inside:avoid;margin:18px 0 28px}.paper-question header{display:flex;justify-content:space-between;gap:15px}.paper-question h2{font-size:15px;font-weight:500;margin:0 0 10px}.paper-question math{font-size:23px;display:block;margin:10px 0}.paper-question svg{display:block;max-width:100%;height:80px;margin:5px auto}.ink{stroke:#173349;stroke-width:2;fill:none}svg text{font:15px 'Segoe UI',sans-serif;text-anchor:middle;fill:#173349}.paper-work{border-bottom:1px solid #c3cbd0;height:24px}.paper-answer{margin-top:8px}.paper-footer{position:absolute;bottom:8mm;left:16mm;right:16mm;font-size:11px;display:flex;justify-content:space-between}.solution{font-size:14px;padding:7px 12px;border-left:3px solid #176d65}.signed-line-figure{margin:8px 0}.signed-line-figure svg{height:130px!important;max-width:100%;width:100%}.signed-line-figure figcaption{font-size:11px;line-height:1.4;color:#334b5a}.signed-numberline text{font-size:18px;stroke:none}.expression-figure{margin:8px 0}.expression-figure svg{height:120px!important;width:100%;max-width:100%}.expression-figure figcaption{font-size:11px;line-height:1.4}.expression-table-wrap{margin:10px 0}.expression-table{border-collapse:collapse;width:100%;max-width:420px;font-size:13px}.expression-table caption{text-align:left;margin-bottom:5px}.expression-table th,.expression-table td{padding:6px 12px;border:1px solid #bdceca;text-align:center}.machine-flow{display:grid;grid-template-columns:1fr auto 2fr auto 1fr;align-items:center;gap:8px;margin:10px 0;font-size:12px}.machine-flow>div{border:1px solid #bdceca;border-radius:5px;padding:8px;text-align:center;min-width:0}.machine-flow small{display:block;margin-bottom:4px}.machine-flow strong{font-size:17px}.print-action{margin:20px;text-align:center}button{font:inherit;padding:10px 18px}.sample-label{font-weight:600;letter-spacing:.05em;text-transform:uppercase}.equation-panels{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px}.equation-panels section{padding:8px;border:1px solid #bdceca;min-width:0}.equation-panels h3{font-size:12px}.equation-panels math{font-size:18px}.equation-steps{font-size:13px;padding-left:20px}.angle-figure{margin:1rem 0}.angle-figure svg{display:block;width:100%;max-height:360px}.angle-figure figcaption{font-size:.875rem;line-height:1.5;color:#526a77}.angle-geometry text{font:21px 'Segoe UI','Microsoft JhengHei',sans-serif;text-anchor:middle;fill:#173349}.geometry-line{stroke:#173349;stroke-width:2.4;fill:none}.geometry-arc{stroke:#176d65;stroke-width:1.8;fill:none}.geometry-parallel{stroke:#173349;stroke-width:2.2;fill:none}.angle-figure svg{height:200px!important;max-height:none;width:100%}.angle-figure figcaption{font-size:11px} @media print{@page{size:A4;margin:0}body{background:#fff}.paper-page{margin:0;width:210mm;height:297mm;min-height:0;box-shadow:none}.print-action{display:none}a{color:inherit;text-decoration:none}}`;
+function isSectorPaper(spec){
+ return spec.items.every(({question})=>question.diagram?.type==='circle-sector');
+}
 function isGroupedPaper(spec){
  return spec.items.every(({question})=>question.diagram?.type==='grouped-means');
 }
 
 function paginate(spec,key=false){
- // Compact Unit 30 tables share a row with their choices or graph.
+ // Unit 16 diagrams and Unit 30 tables share a row with the choices.
  // Match pupil and key page breaks even if a teacher changes the working space.
- if(isGroupedPaper(spec)){
+ if(isSectorPaper(spec)||isGroupedPaper(spec)){
   return Array.from({length:Math.ceil(spec.items.length/2)},(_,i)=>({start:2*i,items:spec.items.slice(2*i,2*i+2)}));
  }
  const pages=[];let current=[],height=0,start=0;
@@ -10590,13 +11084,13 @@ function paginate(spec,key=false){
   // Conservative block budget, with the original question kept together.
   const promptLines=Math.max(1,Math.ceil(q.prompt[spec.lang].length/(spec.lang==='zh'?36:80)));
   const solutionLines=Math.max(1,Math.ceil(q.solution[spec.lang].length/(spec.lang==='zh'?32:65)));
-  const expressionTask=(['grouped-means','pythagoras','congruent-triangle','solid-figure'].includes(q.diagram?.type)||q.id.startsWith('PD')||q.id.startsWith('ME')||q.id.startsWith('CT')||q.id.startsWith('OD')||q.id.startsWith('PG')||q.id.startsWith('IX')||q.id.startsWith('LI')||q.id.startsWith('RI')||q.id.startsWith('BC')||q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')),optionLines=q.options?q.options.reduce((n,o)=>n+Math.max(1,Math.ceil(optionLabel(o,spec.lang).length/(spec.lang==='zh'?28:60))),0):0;
+  const expressionTask=(['circle-sector','grouped-means','pythagoras','congruent-triangle','solid-figure'].includes(q.diagram?.type)||q.id.startsWith('PD')||q.id.startsWith('ME')||q.id.startsWith('CT')||q.id.startsWith('OD')||q.id.startsWith('PG')||q.id.startsWith('IX')||q.id.startsWith('LI')||q.id.startsWith('RI')||q.id.startsWith('BC')||q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')),optionLines=q.options?q.options.reduce((n,o)=>n+Math.max(1,Math.ceil(optionLabel(o,spec.lang).length/(spec.lang==='zh'?28:60))),0):0;
   const placement=q.diagram?.type==='signed-placement';
   const graphCost=q.options?.some(o=>o.diagram)?q.options.length*110:0;
   const solving=q.contract.type==='linear-inequality';
   const largeDrawing = (q.id.startsWith('PG') || q.diagram?.type==='solid-figure') && q.contract.type === 'manual';
   const type=q.diagram?.type;
-  const diagramCost=type==='grouped-means'?300:type==='pythagoras'?320:type==='congruent-triangle'?(['construction','investigate'].includes(q.model.kind)&&!key?460:q.model.kind==='halves'?60:300):type==='solid-figure'?(q.model.kind==='sketch'&&!key?0:310):type==='perimeter-length'?200:type==='signed-placement'?155:type==='ratio-plan-key'?245:type==='ratio-link'?170:type==='percentage-periods'?235:type==='percentage-offers'?170:type==='estimation-receipt'?220:type==='short-division'?(key?345:260):type==='inquiry'?(key?550:450):type==='presentation'?(key?520:365):type==='measurement'?(key?290:200):type==='central-data'?(q.model.kind!=='raw'||(key&&q.id==='CT05')?270:150):
+  const diagramCost=type==='circle-sector'?300:type==='grouped-means'?300:type==='pythagoras'?320:type==='congruent-triangle'?(['construction','investigate'].includes(q.model.kind)&&!key?460:q.model.kind==='halves'?60:300):type==='solid-figure'?(q.model.kind==='sketch'&&!key?0:310):type==='perimeter-length'?200:type==='signed-placement'?155:type==='ratio-plan-key'?245:type==='ratio-link'?170:type==='percentage-periods'?235:type==='percentage-offers'?170:type==='estimation-receipt'?220:type==='short-division'?(key?345:260):type==='inquiry'?(key?550:450):type==='presentation'?(key?520:365):type==='measurement'?(key?290:200):type==='central-data'?(q.model.kind!=='raw'||(key&&q.id==='CT05')?270:150):
     type==='organisation-data'?310:type==='coordinate-grid'?335:type==='angle-geometry'?280:type==='signed-line'?185:
     q.diagram?(expressionTask?165:90):0;
   const cost=(largeDrawing && !key ? 310 : 0)+(q.id==='LI07'||q.id==='LI08'?200:0)+(solving?key?155:120:0)+graphCost+promptLines*23+50+diagramCost+(!placement&&q.options?expressionTask?optionLines*23:28:0)+(key?Math.max(115,solutionLines*23+100):item.lines*24+28)+28;
@@ -10622,21 +11116,22 @@ function paperAnswerLine(q,lang,numbered){
  const label=numbered?(zh?'選項編號':'Choice number'):
   q.diagram?.type==='inquiry'?(zh?'猜想或結論':'Conjecture or conclusion'):
   q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer');
- const unit=['measurement','pythagoras','grouped-means'].includes(q.diagram?.type)?q.answerUnit?.[lang]:'';
- const reason=q.diagram?.type==='grouped-means'?(zh?'　請在上方寫出理由。':'　Explain in the space above.'):q.manualReason&&q.diagram?.type!=='inquiry'?(zh?'　理由：____________________':'　Reason: ____________________'):'';
+ const unit=['measurement','pythagoras','grouped-means','circle-sector'].includes(q.diagram?.type)?q.answerUnit?.[lang]:'';
+ const reason=['circle-sector','grouped-means'].includes(q.diagram?.type)?(zh?'　請在上方寫出理由。':'　Explain in the space above.'):q.manualReason&&q.diagram?.type!=='inquiry'?(zh?'　理由：____________________':'　Reason: ____________________'):'';
  return label+': ____________________'+(unit?' '+escape(unit):'')+reason;
 }
 
 function renderPaper(spec,fingerprint,key=false){
  const investigationPaper=spec.items.every(({question})=>question.diagram?.type==='inquiry');
  const measurementPaper=spec.items.every(({question})=>question.diagram?.type==='measurement');
+ const asPaper=isSectorPaper(spec);
  const gmPaper=isGroupedPaper(spec);
  const pyPaper=spec.items.every(({question})=>question.diagram?.type==='pythagoras');
  const congruencePaper=spec.items.every(({question})=>question.diagram?.type==='congruent-triangle');
  const hasCompassTask=congruencePaper&&spec.items.some(({question})=>['construction','investigate'].includes(question.model.kind));
  const explainChoices=spec.items.some(({question})=>question.options&&question.manualReason);
  const zh=spec.lang==='zh',pages=paginate(spec,key),pilot=spec.items.some(i=>i.question.resourceState==='author-draft');
- return pages.map(({items,start},pi)=>`<section class="paper-page"${gmPaper?' data-gm':''}><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${gmPaper?(zh?'可用計算機。列出計算步驟和理由，並在適當處註明單位。答案毋須捨入。':'Calculators allowed. Show working and reasons. Include units where appropriate. Do not round.'):pyPaper?(zh?'寫出計算及理由。使用準確值，並在適當處註明單位。':'Show your calculations and reasons. Use exact values and include units where appropriate.'):congruencePaper?(hasCompassTask?(zh?'作圖題請用圓規和無刻度直尺，並保留作圖弧線。':'For construction questions use compasses and an unmarked straightedge. Keep your compass arcs visible.'):(zh?'請配對對應頂點，並寫出計算及推論的理由。':'Match corresponding vertices and give a reason for your calculations and deductions.')):investigationPaper?(zh?'寫下猜想、試過的情況及支持結論的證據。':'Record your conjecture, the cases you tried and the evidence for your conclusion.'):measurementPaper?(zh?'寫出計算步驟，並用量度記錄說明你的答案。':'Show your calculations and use the measurements to explain your answers.'):explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question,side=gmPaper&&q.options&&q.id!=='GM03',numbered=q.diagram?.type==='measurement'&&q.options&&spec.layout.measurementChoices==='numbered';return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${side?'<div class="gm-side">':''}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(['grouped-means','pythagoras','congruent-triangle','solid-figure'].includes(q.diagram?.type)||q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD')||q.id.startsWith('PD')||q.id.startsWith('CT')||q.diagram?.type==='measurement')?`<ol type="${numbered?'1':'A'}" class="paper-reading-choices${gmPaper&&q.id==='GM03'?' gm-compact':''}">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${side?'</div>':''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${paperCorrectOption(q,spec.lang,numbered)}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${(q.id.startsWith('PG')||q.diagram?.type==='solid-figure')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${paperAnswerLine(q,spec.lang,numbered)}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
+ return pages.map(({items,start},pi)=>`<section class="paper-page"${asPaper?' data-as':gmPaper?' data-gm':''}><header class="paper-header"><p class="sample-label">${zh?'原型示例練習':'Prototype sample paper'}${key?zh?' · 答案及評閱指引':' · Solutions & review guide':''}</p><h1>${escape(spec.title)}</h1><div class="paper-meta"><span>${zh?'姓名：________________　班別：________':'Name: ____________________  Class: ________'}</span><span>${zh?'總分':'Total marks'}: ${spec.items.reduce((s,x)=>s+x.marks,0)}</span></div><p>${asPaper?(zh?'可用計算機。列出步驟、理由和單位。除非題目另有指示，否則保留 π。圖形只供參考。':'Calculators allowed. Show working, reasons and units. Keep π unless directed otherwise. Do not measure the figures.'):gmPaper?(zh?'可用計算機。列出計算步驟和理由，並在適當處註明單位。答案毋須捨入。':'Calculators allowed. Show working and reasons. Include units where appropriate. Do not round.'):pyPaper?(zh?'寫出計算及理由。使用準確值，並在適當處註明單位。':'Show your calculations and reasons. Use exact values and include units where appropriate.'):congruencePaper?(hasCompassTask?(zh?'作圖題請用圓規和無刻度直尺，並保留作圖弧線。':'For construction questions use compasses and an unmarked straightedge. Keep your compass arcs visible.'):(zh?'請配對對應頂點，並寫出計算及推論的理由。':'Match corresponding vertices and give a reason for your calculations and deductions.')):investigationPaper?(zh?'寫下猜想、試過的情況及支持結論的證據。':'Record your conjecture, the cases you tried and the evidence for your conclusion.'):measurementPaper?(zh?'寫出計算步驟，並用量度記錄說明你的答案。':'Show your calculations and use the measurements to explain your answers.'):explainChoices?(zh?'課堂練習。請列出所需步驟。選擇題若要求說明，也須寫出理由。':'Classroom practice. Show your working. When a question asks for a reason, explain your choice.'):(zh?'非官方考試試卷。除選擇題外，請列出必要步驟。':'Not an official examination paper. Show necessary working except for selection questions.')}</p></header>${items.map((item,j)=>{const q=item.question,side=asPaper&&q.options||gmPaper&&q.options&&q.id!=='GM03',numbered=q.diagram?.type==='measurement'&&q.options&&spec.layout.measurementChoices==='numbered';return `<article class="paper-question"><header><h2>${start+j+1}. ${escape(q.prompt[spec.lang])}</h2><span>(${item.marks})</span></header>${math(q.math,q.id,spec.lang)}${side?(asPaper?'<div class="as-side">':'<div class="gm-side">'):''}${diagram(q.id==='RI09'&&key?{...q,diagram:{...q.diagram,phase:'worked'}}:q,spec.lang,key)}${q.options?.some(o=>o.diagram)?`<div class="paper-options">${q.options.map((o,oi)=>`<div class="paper-graph-option"><strong>${String.fromCharCode(65+oi)}.</strong>${optionContent(o,spec.lang)}</div>`).join('')}</div>`:q.options&&(['circle-sector','grouped-means','pythagoras','congruent-triangle','solid-figure'].includes(q.diagram?.type)||q.id.startsWith('EX')||q.id.startsWith('EQ')||q.id.startsWith('GE')||q.id.startsWith('PG')||q.id.startsWith('OD')||q.id.startsWith('PD')||q.id.startsWith('CT')||q.diagram?.type==='measurement')?`<ol type="${numbered?'1':'A'}" class="paper-reading-choices${gmPaper&&q.id==='GM03'?' gm-compact':''}">${q.options.map(o=>`<li>${optionContent(o,spec.lang)}</li>`).join('')}</ol>`:q.options&&q.diagram?.type!=='signed-placement'?`<p>${q.options.map((o,oi)=>`${String.fromCharCode(65+oi)}. ${optionContent(o,spec.lang)}`).join('　　')}</p>`:''}${side?'</div>':''}${key?`<div class="solution">${escape(q.solution[spec.lang])}${inequalitySolutionDiagram(q,spec.lang)}${q.options?`<p>${zh?'正確選項':'Correct option'}: ${paperCorrectOption(q,spec.lang,numbered)}</p>`:''}<p>${zh?'本機示例評分':'Local sample marking'}: ${escape(markingGuide(item,spec.lang))}</p></div>`:`${q.contract.type==='linear-inequality'?`<div class="inequality-sketch-space">${zh?'數線繪圖區（人手評閱）':'Number-line drawing space (manual review)'}</div>`:''}${(q.id.startsWith('PG')||q.diagram?.type==='solid-figure')&&q.contract.type==='manual'?`<div class="polygon-drawing-space">${zh?'繪圖區':'Drawing space'}</div>`:''}${q.id==='RI09'?`<div class="construction-space"><span>${zh?'繪圖區：標示各點並保留圓弧。':'Drawing space: label points and retain compass arcs.'}</span></div>`:''}${Array.from({length:item.lines},()=>'<div class="paper-work"></div>').join('')}<p class="paper-answer">${paperAnswerLine(q,spec.lang,numbered)}</p>`}</article>`;}).join('')}<footer class="paper-footer"><span>${escape(fingerprint.slice(0,12))} · ${key?'KEY':'PAPER'} · ${escape(spec.lang.toUpperCase())}</span><span>${pi+1} / ${pages.length}</span></footer></section>`).join('');
 }
 function printableDocument(spec,fingerprint,key){return `<!doctype html><html lang="${spec.lang==='zh'?'zh-Hant':'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(spec.title)} - ${key?'Solutions':'Paper'}</title><style>${paperCSS}</style><div class="print-action"><button onclick="window.print()">Print / Save as PDF · 列印 / 儲存為 PDF</button></div>${renderPaper(spec,fingerprint,key)}</html>`;}
 
@@ -10857,6 +11352,10 @@ const skillNames = {
   'JS-15-2': {en: 'Calculate measurement errors', zh: '計算量度誤差'},
   'JS-15-3': {en: 'Use error bounds to solve a problem', zh: '用誤差界限解題'},
   'JS-15-4': {en: 'Design and test a measurement estimate', zh: '設計並檢驗量度估算'},
+  'JS-16-1': {en: 'Link arc length to the angle at the centre', zh: '理解弧長與圓心角的關係'},
+  'JS-16-2': {en: 'Find a sector’s share of the circle area', zh: '由圓面積求扇形面積'},
+  'JS-16-3': {en: 'Find unknown lengths and areas in composite figures', zh: '反求長度與計算複合圖形的周界和面積'},
+  'JS-16-4': {en: 'Explore Liu Hui’s method, Huilu and Tsulu', zh: '認識劉徽的割圓術、徽率和祖率'},
   'JS-17-1': {en: 'Identify prisms, pyramids and curved solids', zh: '辨認角柱、角錐和曲面立體'},
   'JS-17-2': {en: 'Predict plane sections', zh: '預測平面截面'},
   'JS-17-3': {en: 'Sketch 3-D figures on paper', zh: '繪畫立體圖形的平面圖像'},
@@ -11228,6 +11727,9 @@ const esc=escape;
 
 
 
+
+
+
 const allRationalLessons=[...rationalLessons,...surdLessons,...constructionLessons];
 const lessonTopics=[
  {route:'basic',en:'Basic computation',zh:'基礎計算',lessons:basicLessons},
@@ -11242,6 +11744,7 @@ const lessonTopics=[
  {route:'inequalities',en:'Inequalities',zh:'不等式',lessons:inequalityLessons},
  {route:'inquiry',en:'Inquiry and investigation',zh:'探索與研究',lessons:inquiryLessons,families:inquiryFamilies,year:'S1'},
  {route:'presentation',en:'Presentation of data',zh:'數據的表達',lessons:presentationLessons,families:presentationFamilies},
+ {route:'sectors',en:'Arc lengths and areas of sectors',zh:'弧長和扇形面積',lessons:sectorLessons,families:sectorFamilies,year:'S2',paperTitles:sectorTitles},
  {route:'pythagoras',en:'Pythagoras’ theorem',zh:'畢氏定理',lessons:pythagorasLessons,families:pythagorasFamilies,year:'S2',paperTitles:pythagorasPaperTitles},
  {route:'congruent',en:'Congruent triangles',zh:'全等三角形',lessons:congruentLessons,families:congruentFamilies,year:'S2',paperTitles:congruentPaperTitles},
  {route:'solids',en:'3-D figures',zh:'立體圖形',lessons:solidLessons,families:solidFamilies},
@@ -11260,6 +11763,7 @@ for(const [prefix,unitTitles,lessons] of [
  ['GE',[angleUnitTitle],angleLessons], ['PG',Object.values(polygonPaperTitles),polygonLessons],
  ['RC',[coordinateUnitTitle],coordinateLessons], ['OD',[organisationUnitTitle],organisationLessons],
  ['PD',[presentationUnitTitle],presentationLessons], ['CT',[centralUnitTitle],centralLessons],
+ ['AS',Object.values(sectorTitles),sectorLessons],
  ['GM',Object.values(groupedTitles),groupedLessons],
  ['PY',Object.values(pythagorasPaperTitles),pythagorasLessons],
  ['CG',Object.values(congruentPaperTitles),congruentLessons],
@@ -11281,6 +11785,7 @@ let solidCutIndex=0;
 let polygonTurn=45;
 let coordinateMirror=-1;
 let groupingWidth=3;
+const asSettings={};
 const gmSettings={};
 let centralWait=7,centralCandidate=5;
 let basicFirstDivisor=2;
@@ -11472,6 +11977,7 @@ function topicView(key){
  const inquiryLink=key==='js-32'?`<section class="panel pilot-start"><div><h2>${t('S1 investigations','中一探究活動')}</h2><p>${t('These S1 activities connect algebra, geometry and data within the shared S1–S3 unit. A teacher reviews each investigation record.','這些中一活動把代數、幾何和數據連繫起來，屬於中一至中三共用的單元。每份研究記錄由教師評閱。')}</p></div><a class="primary" href="#inquiry">${t('Open S1 investigations','開啟中一探究活動')}</a></section>`:'';
  const presentationLink=key==='js-29'?`<section class="panel pilot-start"><div><h2>${t('S1 presentation of data','中一數據的表達')}</h2><p>${t('Draw stem-and-leaf diagrams and histograms, read a weather chart and check a headline.','繪畫幹葉圖和直方圖、解讀氣象圖，並用圖中的數據查證標題。')}</p></div><a class="primary" href="#presentation">${t('Open S1 chart lessons','開啟中一統計圖課節')}</a></section>`:'';
  const groupedLink=key==='js-30'?`<section class="panel pilot-start"><div><h2>${t('S2 grouped data and weighted means','中二分組數據與加權平均數')}</h2><p>${t('Estimate a mean and median, find the modal classes and compare weights.','估計平均數和中位數，找出眾數組，並比較權數。')}</p></div><a class="primary" href="#grouped">${t('Open S2 Unit 30 lessons','開啟中二第 30 單元課節')}</a>${button(t('Start S2 practice','開始中二練習'),'grouped-practice','',true)}</section>`:'';
+ const sectorLink=key==='js-16'?`<section class="panel pilot-start"><h2>${t('S2 arcs and sectors','中二弧長和扇形面積')}</h2><a class="primary" href="#sectors">${t('Open Unit 16 lessons','開啟第 16 單元課節')}</a></section>`:'';
  const pythagorasLink=key==='js-25'?`<section class="panel pilot-start"><h2>${t('S2 Pythagoras’ theorem','中二畢氏定理')}</h2><a class="primary" href="#pythagoras">${t('Open Unit 25 lessons','開啟第 25 單元課節')}</a></section>`:'';
  const congruentLink=key==='js-21'?`<section class="panel pilot-start"><h2>${t('S2 Congruent triangles','中二全等三角形')}</h2><a class="primary" href="#congruent">${t('Open Unit 21 lessons','開啟第 21 單元課節')}</a></section>`:'';
  const solidLink=key==='js-17'?`<section class="panel pilot-start"><h2>${t('S2 3-D figures','中二立體圖形')}</h2><a class="primary" href="#solids">${t('Open Unit 17 lessons','開啟第 17 單元課節')}</a></section>`:'';
@@ -11480,7 +11986,7 @@ function topicView(key){
  const organisationLink = key === 'js-28' ? `<section class="panel pilot-start"><div><h2>${t('S1 organisation of data','中一數據的組織')}</h2><p>${t('Compare counts with measurements, correct a frequency table and choose class limits for a set of records.','比較點算和量度數據、修正頻數分佈表，並為一批記錄選擇組別界限。')}</p></div><a class="primary" href="#organisation">${t('Open data organisation lessons','開啟數據的組織課節')}</a></section>` : '';
  const coordinateLink = key === 'js-26' ? `<section class="panel pilot-start"><div><h2>${t('S1 rectangular coordinates', '中一直角坐標')}</h2><p>${t('Read and plot points, measure lengths and areas, and transform points on a grid.', '在方格上讀坐標、標點、量距離、求面積及進行點的變換。')}</p></div><a class="primary" href="#coordinates">${t('Open S1 coordinate lessons', '開啟中一直角坐標課節')}</a></section>` : '';
  const polygonLink = key === 'js-20' ? `<section class="panel pilot-start"><h2>${t('Polygons', '多邊形')}</h2><a class="primary" href="#polygons">${t('Open polygon lessons', '開啟多邊形課節')}</a></section>` : '';
- return pythagorasLink+congruentLink+solidLink+inquiryLink+presentationLink+measurementLink+centralLink+groupedLink+organisationLink+coordinateLink+polygonLink+(key==='js-10'?'<section class="panel pilot-start"><div><h2>'+t('Learn integral indices','學習整數指數')+'</h2><p>'+t('Four Foundation lessons, a separate binary lesson and optional hexadecimal enrichment.','四課基礎教材，另設二進制換算及十六進制選修增潤。')+'</p></div><a class="primary" href="#indices">'+t('Open Unit 10 lessons','開啟第十單元課堂')+'</a></section>':'')+(key==='js-14'?`<section class="panel pilot-start"><div><h2>${t('Understand inequalities','理解不等式')}</h2><p>${t('Two bilingual concept lessons and four choice families; solving lessons follow later.','兩課雙語概念教材及四類選擇題；解不等式將在後續加入。')}</p></div><a class="primary" href="#inequalities">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-4'?`<section class="panel pilot-start"><div><h2>${t('Learn roots and number types','學習方根與數的分類')}</h2><p>${t('Two foundation lessons, two additional surd lessons and one optional, manually reviewed construction investigation.','兩節基礎課、兩節額外根式課，以及一項須人手評閱的選修構作探究。')}</p></div><a class="primary" href="#rational">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-3'?`<section class="panel pilot-start"><div><h2>${t('Learn approximation and estimation','學習近似值與估算')}</h2><p>${t('Three core bilingual lessons and an optional, wholly manual investigation.','三課雙語核心教材，以及全題人工評閱的選修探究。')}</p></div><a class="primary" href="#estimation">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-6'?`<section class="panel pilot-start"><div><h2>${t('Learn rates, ratios and proportions','學習率、比及比例')}</h2><p>${t('Four lessons and eleven question sets cover linked ratios, direct and inverse proportion, and park plans.','四課雙語教材及十一類題目涵蓋合併比、正反比例及公園平面圖。')}</p></div><a class="primary" href="#ratios">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-5'?`<section class="panel pilot-start"><div><h2>${t('Learn percentages','學習百分法')}</h2><p>${t('Four bilingual lessons cover changes of base, shop offers, growth and depreciation.','四課雙語教材涵蓋基準量的改變、折扣優惠、增長及折舊。')}</p></div><a class="primary" href="#percentages">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-1'?`<section class="panel pilot-start"><div><h2>${t('Learn basic computation','學習基礎計算')}</h2><p>${t('Four bilingual lessons and eleven question sets cover divisibility, powers, prime factors, short division and exact arithmetic.','四課雙語教材及十一類題目涵蓋整除性、乘方、質因數分解、短除法及準確運算。')}</p></div><a class="primary" href="#basic">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-19'?`<section class="panel pilot-start"><div><h2>${t('Learn angles and parallel lines','學習角與平行線')}</h2><p>${t('Three bilingual lessons and nine question types include angle deductions, auxiliary parallels and a teacher-reviewed proof.','三節雙語課共九類題目，包括角的推論、輔助平行線及由教師評閱的證明。')}</p></div><a class="primary" href="#angles">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-8'?`<section class="panel pilot-start"><div><h2>${t('Learn equations','學習方程')}</h2><p>${t('Solve and check equations, write a model for a book transfer and use a perimeter to find a length.','解方程並檢驗，為書本調動列方程，再由周界求長。')}</p></div><a class="primary" href="#equations">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-7'?`<section class="panel pilot-start"><div><h2>${t('Learn expressions','學習代數式')}</h2><p>${t('Three lessons and nine question types cover words, formulas, growing patterns and input–output rules.','三節課及九類題目涵蓋文字、公式、增長圖案及輸入輸出規則。')}</p></div><a class="primary" href="#expressions">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-2'?`<section class="panel pilot-start"><div><h2>${t('Learn directed numbers','學習有向數')}</h2><p>${t('Four bilingual lessons and nine question sets cover number-line placement, nested operations and signed changes.','四課雙語教材及九類題目涵蓋數線標點、多重括號運算和有向變化。')}</p></div><a class="primary" href="#signed">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+`<a class="back-link" href="#catalogue">${t('Curriculum','課程目錄')}</a>`+title(u.title.en,u.title['zh-Hant'],t('See the goals, preparation and next connections for this topic.','查看學習目標、預備知識及相關課題。'))+`<div class="topic-layout"><div><section class="panel"><div class="section-heading"><h2>${t('What you will work towards','學習目標')}</h2><span class="pill">${key==='js-30'?t('S1 and S2 lessons available','備有中一及中二課節'):t('Content planned','教材規劃中')}</span></div><ul class="objective-list">${u.records.map(r=>`<li><div><strong>${esc(r.description[lang==='zh'?'zh-Hant':'en'])}</strong><small>${esc(r.official_reference||t('Integrated statement','綜合陳述'))} · ${statusLabel(r.official_classification)}${hasS1Subset?' · '+esc(r.suggested_route):''}</small>${r.classification_components?.length?`<ul>${r.classification_components.map(c=>`<li>${esc(c.description[lang==='zh'?'zh-Hant':'en'])} <small>${statusLabel(c.classification)}</small></li>`).join('')}</ul>`:''}</div></li>`).join('')}</ul></section><details class="panel scope"><summary>${t('Scope and source notes','範圍及資料來源')}</summary><p>${esc(u.records[0].scope.site_unit_boundary_summary)}</p><p>${t('The scope summary is an English planning note. Official English and Chinese objective wording is paired in the catalogue.','以上範圍摘要為英文規劃筆記；目錄中的學習重點已配對官方中英文版本。')}</p><a href="../planning/source-register.md" target="_blank" rel="noopener">${t('Source register','資料來源記錄')}</a></details></div><aside><section class="panel topic-action"><span class="activity-icon">${icon('practice')}</span><h2>${fs.length?t('Try this topic','試做這個課題'):t('On the learning map','已加入學習地圖')}</h2><p>${fs.length?t('Use a sample session to try the practice workflow.','透過示例題目，體驗練習流程。'):t('Lessons and questions will be authored after the prototype is checked.','原型檢查後，將按規劃編寫教材及題目。')}</p>${fs.length?button(key==='js-30'?t('Start S1 practice','開始中一練習'):t('Start sample practice','開始示例練習'),'start-topic',`data-topic="${key}"`):`<a class="secondary" href="#setup/practice">${t('Explore sample practice','查看示例練習')}</a>`}</section><section class="panel"><h3>${key==='js-29'?t('Before S1 chart practice','中一統計圖練習的預備知識'):key==='js-30'?t('Before S1 central tendency practice','中一集中趨勢練習的預備知識'):key==='js-26'?t('Before S1 coordinate practice','中一直角坐標練習的預備知識'):t('Before this','預備知識')}</h3>${prereqs.length?`<ul class="link-list">${prereqs.map(r=>`<li><a href="#topic/${r.stage}-${r.unit}">${esc(r.unit_title[lang==='zh'?'zh-Hant':'en'])}</a></li>`).join('')}</ul>`:`<p>${t('Check arithmetic, measurement and vocabulary readiness as needed.','按需要重溫計算、度量及詞彙。')}</p>`}<p class="muted">${t('Preparation helps; it never locks a topic.','預備知識有助學習，但不會限制課題存取。')}</p></section></aside></div>`;
+ return sectorLink+pythagorasLink+congruentLink+solidLink+inquiryLink+presentationLink+measurementLink+centralLink+groupedLink+organisationLink+coordinateLink+polygonLink+(key==='js-10'?'<section class="panel pilot-start"><div><h2>'+t('Learn integral indices','學習整數指數')+'</h2><p>'+t('Four Foundation lessons, a separate binary lesson and optional hexadecimal enrichment.','四課基礎教材，另設二進制換算及十六進制選修增潤。')+'</p></div><a class="primary" href="#indices">'+t('Open Unit 10 lessons','開啟第十單元課堂')+'</a></section>':'')+(key==='js-14'?`<section class="panel pilot-start"><div><h2>${t('Understand inequalities','理解不等式')}</h2><p>${t('Two bilingual concept lessons and four choice families; solving lessons follow later.','兩課雙語概念教材及四類選擇題；解不等式將在後續加入。')}</p></div><a class="primary" href="#inequalities">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-4'?`<section class="panel pilot-start"><div><h2>${t('Learn roots and number types','學習方根與數的分類')}</h2><p>${t('Two foundation lessons, two additional surd lessons and one optional, manually reviewed construction investigation.','兩節基礎課、兩節額外根式課，以及一項須人手評閱的選修構作探究。')}</p></div><a class="primary" href="#rational">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-3'?`<section class="panel pilot-start"><div><h2>${t('Learn approximation and estimation','學習近似值與估算')}</h2><p>${t('Three core bilingual lessons and an optional, wholly manual investigation.','三課雙語核心教材，以及全題人工評閱的選修探究。')}</p></div><a class="primary" href="#estimation">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-6'?`<section class="panel pilot-start"><div><h2>${t('Learn rates, ratios and proportions','學習率、比及比例')}</h2><p>${t('Four lessons and eleven question sets cover linked ratios, direct and inverse proportion, and park plans.','四課雙語教材及十一類題目涵蓋合併比、正反比例及公園平面圖。')}</p></div><a class="primary" href="#ratios">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-5'?`<section class="panel pilot-start"><div><h2>${t('Learn percentages','學習百分法')}</h2><p>${t('Four bilingual lessons cover changes of base, shop offers, growth and depreciation.','四課雙語教材涵蓋基準量的改變、折扣優惠、增長及折舊。')}</p></div><a class="primary" href="#percentages">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-1'?`<section class="panel pilot-start"><div><h2>${t('Learn basic computation','學習基礎計算')}</h2><p>${t('Four bilingual lessons and eleven question sets cover divisibility, powers, prime factors, short division and exact arithmetic.','四課雙語教材及十一類題目涵蓋整除性、乘方、質因數分解、短除法及準確運算。')}</p></div><a class="primary" href="#basic">${t('Open the learning path','開啟學習路徑')}</a></section>`:'')+(key==='js-19'?`<section class="panel pilot-start"><div><h2>${t('Learn angles and parallel lines','學習角與平行線')}</h2><p>${t('Three bilingual lessons and nine question types include angle deductions, auxiliary parallels and a teacher-reviewed proof.','三節雙語課共九類題目，包括角的推論、輔助平行線及由教師評閱的證明。')}</p></div><a class="primary" href="#angles">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-8'?`<section class="panel pilot-start"><div><h2>${t('Learn equations','學習方程')}</h2><p>${t('Solve and check equations, write a model for a book transfer and use a perimeter to find a length.','解方程並檢驗，為書本調動列方程，再由周界求長。')}</p></div><a class="primary" href="#equations">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-7'?`<section class="panel pilot-start"><div><h2>${t('Learn expressions','學習代數式')}</h2><p>${t('Three lessons and nine question types cover words, formulas, growing patterns and input–output rules.','三節課及九類題目涵蓋文字、公式、增長圖案及輸入輸出規則。')}</p></div><a class="primary" href="#expressions">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+(key==='js-2'?`<section class="panel pilot-start"><div><h2>${t('Learn directed numbers','學習有向數')}</h2><p>${t('Four bilingual lessons and nine question sets cover number-line placement, nested operations and signed changes.','四課雙語教材及九類題目涵蓋數線標點、多重括號運算和有向變化。')}</p></div><a class="primary" href="#signed">${t('Open the learning path','開啟學習路線')}</a></section>`:'')+`<a class="back-link" href="#catalogue">${t('Curriculum','課程目錄')}</a>`+title(u.title.en,u.title['zh-Hant'],t('See the goals, preparation and next connections for this topic.','查看學習目標、預備知識及相關課題。'))+`<div class="topic-layout"><div><section class="panel"><div class="section-heading"><h2>${t('What you will work towards','學習目標')}</h2><span class="pill">${key==='js-16'?t('S2 lessons available','備有中二課節'):key==='js-30'?t('S1 and S2 lessons available','備有中一及中二課節'):t('Content planned','教材規劃中')}</span></div><ul class="objective-list">${u.records.map(r=>`<li><div><strong>${esc(r.description[lang==='zh'?'zh-Hant':'en'])}</strong><small>${esc(r.official_reference||t('Integrated statement','綜合陳述'))} · ${statusLabel(r.official_classification)}${hasS1Subset?' · '+esc(r.suggested_route):''}</small>${r.classification_components?.length?`<ul>${r.classification_components.map(c=>`<li>${esc(c.description[lang==='zh'?'zh-Hant':'en'])} <small>${statusLabel(c.classification)}</small></li>`).join('')}</ul>`:''}</div></li>`).join('')}</ul></section><details class="panel scope"><summary>${t('Scope and source notes','範圍及資料來源')}</summary><p>${esc(u.records[0].scope.site_unit_boundary_summary)}</p><p>${t('The scope summary is an English planning note. Official English and Chinese objective wording is paired in the catalogue.','以上範圍摘要為英文規劃筆記；目錄中的學習重點已配對官方中英文版本。')}</p><a href="../planning/source-register.md" target="_blank" rel="noopener">${t('Source register','資料來源記錄')}</a></details></div><aside><section class="panel topic-action"><span class="activity-icon">${icon('practice')}</span><h2>${fs.length?t('Try this topic','試做這個課題'):t('On the learning map','已加入學習地圖')}</h2><p>${fs.length?t('Use a sample session to try the practice workflow.','透過示例題目，體驗練習流程。'):t('Lessons and questions will be authored after the prototype is checked.','原型檢查後，將按規劃編寫教材及題目。')}</p>${fs.length?button(key==='js-30'?t('Start S1 practice','開始中一練習'):t('Start sample practice','開始示例練習'),'start-topic',`data-topic="${key}"`):`<a class="secondary" href="#setup/practice">${t('Explore sample practice','查看示例練習')}</a>`}</section><section class="panel"><h3>${key==='js-29'?t('Before S1 chart practice','中一統計圖練習的預備知識'):key==='js-30'?t('Before S1 central tendency practice','中一集中趨勢練習的預備知識'):key==='js-26'?t('Before S1 coordinate practice','中一直角坐標練習的預備知識'):t('Before this','預備知識')}</h3>${prereqs.length?`<ul class="link-list">${prereqs.map(r=>`<li><a href="#topic/${r.stage}-${r.unit}">${esc(r.unit_title[lang==='zh'?'zh-Hant':'en'])}</a></li>`).join('')}</ul>`:`<p>${t('Check arithmetic, measurement and vocabulary readiness as needed.','按需要重溫計算、度量及詞彙。')}</p>`}<p class="muted">${t('Preparation helps; it never locks a topic.','預備知識有助學習，但不會限制課題存取。')}</p></section></aside></div>`;
 }
 // One curriculum unit can have different sets of lessons in different years.
 // Retain the original picker value for the first route and scope later ones separately.
@@ -11569,7 +12075,7 @@ function setup(mode) {
 function learnView(id){
  const s=profile.sessions.find(s=>s.id===id);if(!s)return notFound();
  const q=workedExample(s);
- return title('Notice the idea. Try it yourself.','留意概念，再自己試做。',t('Read the model, then try questions whose retained exposure is checked separately.','先看引導例子，再試做題目；系統會另外檢查已儲存的例子曝光紀錄。'))+`<div class="learn-layout"><section class="question-card"><p class="eyebrow">${t('WORKED EXAMPLE','引導例子')}</p><h2>${esc(q.prompt[lang])}</h2><div class="math-display">${math(q.math,q.id,lang)}</div>${diagram(q,lang)}<div class="explanation"><h3>${t('Choose the idea','選擇方法')}</h3><p>${esc(q.hint[lang])}</p><h3>${t('Follow the working','查看步驟')}</h3><p>${esc(q.solution[lang])}</p>${(['grouped-means','pythagoras','congruent-triangle','solid-figure','coordinate-grid','short-division','signed-placement','estimation-receipt','percentage-offers','percentage-periods','ratio-link','ratio-plan-key'].includes(q.diagram?.type)||['SN03','GE08','GE09'].includes(q.id))?diagram(q,lang,true):q.diagram?.type==='inquiry'?inquiryWorked(q,lang):q.id.startsWith('PD')?presentationWorked(q,lang):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}</div>${button(t('Try fresh questions','試做新題目'),'begin-after-learn',`data-session="${s.id}"`)}</section><aside class="panel"><h2>${t('What to carry forward','記住這個重點')}</h2><p>${esc(q.hint[lang])}</p><p>${t('Reading a solution is study. A fresh, unrevealed check provides different evidence.','閱讀答案屬於研習；未看提示的新題目能提供不同的學習證據。')}</p></aside></div>`;
+ return title('Notice the idea. Try it yourself.','留意概念，再自己試做。',t('Read the model, then try questions whose retained exposure is checked separately.','先看引導例子，再試做題目；系統會另外檢查已儲存的例子曝光紀錄。'))+`<div class="learn-layout"><section class="question-card"><p class="eyebrow">${t('WORKED EXAMPLE','引導例子')}</p><h2>${esc(q.prompt[lang])}</h2><div class="math-display">${math(q.math,q.id,lang)}</div>${diagram(q,lang)}<div class="explanation"><h3>${t('Choose the idea','選擇方法')}</h3><p>${esc(q.hint[lang])}</p><h3>${t('Follow the working','查看步驟')}</h3><p>${esc(q.solution[lang])}</p>${(['circle-sector','grouped-means','pythagoras','congruent-triangle','solid-figure','coordinate-grid','short-division','signed-placement','estimation-receipt','percentage-offers','percentage-periods','ratio-link','ratio-plan-key'].includes(q.diagram?.type)||['SN03','GE08','GE09'].includes(q.id))?diagram(q,lang,true):q.diagram?.type==='inquiry'?inquiryWorked(q,lang):q.id.startsWith('PD')?presentationWorked(q,lang):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}</div>${button(t('Try fresh questions','試做新題目'),'begin-after-learn',`data-session="${s.id}"`)}</section><aside class="panel"><h2>${t('What to carry forward','記住這個重點')}</h2><p>${esc(q.hint[lang])}</p><p>${t('Reading a solution is study. A fresh, unrevealed check provides different evidence.','閱讀答案屬於研習；未看提示的新題目能提供不同的學習證據。')}</p></aside></div>`;
 }
 function reasonReviewText(r){return r.manualReview==='self'&&r.reason.trim()?t('Reasoning: self-reviewed, not teacher-verified.','理由：已自行評閱，並未經教師核實。'):t('Your written reason still needs review.','書面理由仍需評閱。');}
 function feedbackHTML(result,q,r){
@@ -11577,7 +12083,7 @@ function feedbackHTML(result,q,r){
  if(['linked-ratio','prime-product','mode-list','median-candidates','mean-counterexample','frequency-table','class-plan','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type))result={...result,...markAnswer(q.contract,result.input??r.input,lang)};
  const words={correct:t('Correct answer','答案正確'),incorrect:t('Try another approach','再試一個方法'),'wrong-form':q.contract.type==='linked-ratio'?t('Reduce all three terms','請將三項一同約簡'):q.contract.type==='prime-product'?t('Complete the prime factorisation','完成質因數分解'):q.contract.type==='scientific-notation'?t('Right value; use the requested form','數值正確；請按要求改寫'):q.contract.type==='index-monomial'?t('Equivalent expression; use collected positive indices','算式等價；請合併因式並用正整數指數'):q.contract.type==='linear-inequality'?t('Equivalent values — isolate x','範圍相同，請把 x 獨立放在一邊'):q.contract.type==='quadratic-surd'?t('Equivalent value — simplify the form','數值相等，請化簡形式'):q.contract.type==='number'?t('Give a final number or fraction','請填寫最終數值或分數'):t('Equivalent value — expand the brackets','數值等價；請展開括號'),invalid:t('Check the input','檢查輸入'),unsupported:t('This input needs another form','請使用支援的輸入形式'),empty:t('Enter your answer','請輸入答案'),manual:t('Ready for review','待評閱')};
  const explanations={manual:t('Recorded for model/rubric review. This response has not been automatically judged correct or incorrect.','已記錄，待按參考例子及評準評閱；系統並未自動判定此作答正確或錯誤。'),correct:t('Your final answer matches.','你的最終答案相符。'),incorrect:t('Check the signs, operations and question conditions.','請檢查正負號、運算及題目條件。'),'wrong-form':q.contract.type==='linked-ratio'?t('Reduce all three terms','請將三項一同約簡'):q.contract.type==='prime-product'?t('Complete the prime factorisation','完成質因數分解'):q.contract.type==='scientific-notation'?t('Right value; use the requested form','數值正確；請按要求改寫'):q.contract.type==='index-monomial'?t('Equivalent expression; use collected positive indices','算式等價；請合併因式並用正整數指數'):q.contract.type==='linear-inequality'?t('Equivalent values — isolate x','範圍相同，請把 x 獨立放在一邊'):q.contract.type==='quadratic-surd'?t('Equivalent value — simplify the form','數值相等，請化簡形式'):q.contract.type==='number'?t('The calculation has the right value. Work it out and enter a final number or fraction.','此算式的值相符。請完成計算，並輸入最終數值或分數。'):t('Your expression is equivalent, but the question asks for an expanded expression.','你的代數式等價，但題目要求展開形式。'),invalid:t('Use a number, fraction or the supported expression notation.','請使用數、分數或支援的代數式格式。'),unsupported:t('Supported here: numbers, fractions, x, +, −, ×, /, brackets and powers 0–2. Variable denominators are not supported.','目前支援數、分數、x、+、−、×、/、括號及 0–2 次方；不支援含變量的分母。'),empty:t('Add an answer before checking.','請先輸入答案，再檢查。')};
- return `<div class="feedback ${result.status==='correct'?'success':'attention'}" role="status" tabindex="-1"><strong>${words[result.status]||words.invalid}</strong><p>${esc(['linked-ratio','prime-product','mode-list','median-candidates','mean-counterexample','frequency-table','class-plan','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type)&&result.message?result.message:result.status==='wrong-form'&&Number.isInteger(q.contract.decimalPlaces)?estimationFeedback(q,r.input)?.[lang]:result.status==='incorrect'?(groupedFeedback(q,r.input)?.[lang]||(['pythagoras','congruent-triangle','solid-figure'].includes(q.diagram?.type)?q.hint[lang]:null)||presentationFeedback(q,r.input)?.[lang]||measurementFeedback(q,r.input)?.[lang]||centralFeedback(q,r.input)?.[lang]||organisationFeedback(q,r.input)?.[lang]||coordinateFeedback(q,r.input)?.[lang]||polygonFeedback(q,r.input)?.[lang]||rationalFeedback(q,r.input)?.[lang]||estimationFeedback(q,r.input)?.[lang]||ratioFeedback(q,r.input)?.[lang]||percentageFeedback(q,r.input)?.[lang]||basicFeedback(q,r.input)?.[lang]||signedFeedback(q,r.input)?.[lang]||explanations.incorrect):(explanations[result.status]||''))}</p></div>`;
+ return `<div class="feedback ${result.status==='correct'?'success':'attention'}" role="status" tabindex="-1"><strong>${words[result.status]||words.invalid}</strong><p>${esc(['linked-ratio','prime-product','mode-list','median-candidates','mean-counterexample','frequency-table','class-plan','ordered-pair','quadratic-surd','linear-inequality','index-monomial','scientific-notation','radix-integer'].includes(q.contract.type)&&result.message?result.message:result.status==='wrong-form'&&Number.isInteger(q.contract.decimalPlaces)?estimationFeedback(q,r.input)?.[lang]:result.status==='incorrect'?(sectorFeedback(q,r.input)?.[lang]||groupedFeedback(q,r.input)?.[lang]||(['pythagoras','congruent-triangle','solid-figure'].includes(q.diagram?.type)?q.hint[lang]:null)||presentationFeedback(q,r.input)?.[lang]||measurementFeedback(q,r.input)?.[lang]||centralFeedback(q,r.input)?.[lang]||organisationFeedback(q,r.input)?.[lang]||coordinateFeedback(q,r.input)?.[lang]||polygonFeedback(q,r.input)?.[lang]||rationalFeedback(q,r.input)?.[lang]||estimationFeedback(q,r.input)?.[lang]||ratioFeedback(q,r.input)?.[lang]||percentageFeedback(q,r.input)?.[lang]||basicFeedback(q,r.input)?.[lang]||signedFeedback(q,r.input)?.[lang]||explanations.incorrect):(explanations[result.status]||''))}</p></div>`;
 }
 function scientificFields(raw,help){
  const parts=splitSciDraft(raw),[coeff,exp]=parts||['',''];
@@ -11599,18 +12105,19 @@ function sessionView(s){
  const investigation=q.diagram?.type==='inquiry';
  const primeProduct=q.contract.type==='prime-product';
  const linkedRatio=q.contract.type==='linked-ratio';
- const help=q.diagram?.type==='pythagoras'&&manual?t('Enter your conclusion here and give your reasoning below. Your teacher reviews both parts.','在此填寫結論，並在下方寫出推理過程。兩部分均由教師評閱。'):q.diagram?.type==='congruent-triangle'&&['construction','investigate'].includes(q.model?.kind)?t('Construct on paper with compasses and an unmarked straightedge. Keep your arcs and record where your teacher can find the drawing.','用圓規和無刻度直尺在紙上作圖。保留弧線，並在此記下作圖所在的頁面供教師評閱。'):q.model?.kind==='sketch'&&q.diagram?.type==='solid-figure'?t('Draw on paper. Record which edge or height you marked perpendicular, and keep your sketch for your teacher.','在紙上繪圖，並在此記下你標示了哪一條棱或高垂直於底面。保留圖畫讓教師評閱。'):q.contract.type==='median-candidates'?t('Separate your candidate times with commas. List each candidate once.','用逗號分隔候選時間，每個候選值只填一次。'):
+ const help=q.diagram?.type==='circle-sector'&&q.answerUnit?.en.startsWith('π')?t('Enter only the number k. The π and units are supplied.','只輸入數值 k。題目已提供 π 和單位。'):q.diagram?.type==='pythagoras'&&manual?t('Enter your conclusion here and give your reasoning below. Your teacher reviews both parts.','在此填寫結論，並在下方寫出推理過程。兩部分均由教師評閱。'):q.diagram?.type==='congruent-triangle'&&['construction','investigate'].includes(q.model?.kind)?t('Construct on paper with compasses and an unmarked straightedge. Keep your arcs and record where your teacher can find the drawing.','用圓規和無刻度直尺在紙上作圖。保留弧線，並在此記下作圖所在的頁面供教師評閱。'):q.model?.kind==='sketch'&&q.diagram?.type==='solid-figure'?t('Draw on paper. Record which edge or height you marked perpendicular, and keep your sketch for your teacher.','在紙上繪圖，並在此記下你標示了哪一條棱或高垂直於底面。保留圖畫讓教師評閱。'):q.contract.type==='median-candidates'?t('Separate your candidate times with commas. List each candidate once.','用逗號分隔候選時間，每個候選值只填一次。'):
    q.contract.type==='mean-counterexample'?t('Enter one whole-minute wait per pupil, separated by commas. Waiting times may repeat.','每名學生填一個整數輪候時間，用逗號分隔。時間可以重複。'):linkedRatio?t('Enter three positive whole numbers separated by colons, for example 2:3:4.','請用冒號分隔三個正整數，例如 2:3:4。'):primeProduct?t('Use × or * between factors and ^ or raised digits for powers. Enter the product only.','用 × 或 * 分隔因數，以 ^ 或上標數字表示乘方。只須輸入乘積。'):investigation?t('Record your conjecture or conclusion here. In the investigation notes, describe your method, cases, reasoning and any limits. A teacher reviews the whole report.','在此寫下猜想或結論。在下方的研究記錄說明方法、例子、理據及限制，整份報告由教師評閱。'):q.contract.unit==='percent'?t('Enter the percentage as an exact number. The % sign is optional.','請以準確的數值輸入百分數，可加上 % 號。'):modeList?t('List every mode, separated by commas, or select No mode (∅).','列出所有眾數，以逗號分隔，或選「沒有眾數」（∅）。'):pairEntry?t('Enter the horizontal coordinate first, then the vertical coordinate, for example (−3, 2).','先輸入橫坐標，再輸入縱坐標，例如 (−3, 2)。'):radix?(q.contract.outputBase===16?t('Use 0–9 and A–F. Lowercase letters are accepted. Enter only the digits, without a prefix.','可用 0 至 9 及 A 至 F，大小寫皆可。只輸入數字與字母，不用加前綴。'):q.contract.outputBase===2?t('Use only 0 and 1. Enter the digits, without a base label.','只可用 0 和 1。只輸入數字，不用標示進制。'):t('Enter ordinary whole-number digits, without a base label.','只輸入十進數的數字，不用標示進制。')):sciFields?t('Use a coefficient of at least 1 but less than 10, and an integer exponent (negative, zero or positive). In the single field, use 4.2 × 10^-3 or 4.2*10^-3. E notation is not used.','系數須大於或等於 1 而小於 10，指數須為整數。使用單一欄位時，可輸入 4.2 × 10^-3 或 4.2*10^-3；本課不使用 E 記法。'):scientific?t('Use ordinary decimal digits and a decimal point if needed. Do not round or use a power of 10.','請用普通十進數書寫，需要時加小數點。不要捨入，也不要用 10 的次方。'):indexEntry?t('Use a and b, ^ for integer indices, and brackets for a compound denominator. Give each variable once, using positive indices. For example, b^2/(2*a^3).','使用 a、b 及 ^ 表示整數指數；分母含多個因式時加上括號。合併同一變量，只用正整數指數，例如 b^2/(2*a^3)。'):inequality?t('Enter all real x as an inequality, for example x >= -3/2 or -3/2 <= x. Isolate x and use an exact number or fraction. Draw on paper and keep the sketch separately.','請輸入所有符合條件的實數 x，例如 x >= -3/2 或 -3/2 <= x。把 x 獨立放在一邊，使用準確數值或分數；繪圖請在紙上另行保存。'):(q.id==='RI09'||(manual&&q.id.startsWith('PG')))?t('Draw on paper and keep the drawing separately. Enter a short summary here and the construction steps/justification below. The whole activity requires manual review.','請在紙上繪圖並另行保存；在此填寫摘要，在下方記錄構作步驟及論證。整項活動均須人手評閱。'):surd?t('Use sqrt(2), 2*sqrt(3), sqrt(3)/2 or sqrt(2)+sqrt(3). Give a simplest exact answer; no variables or binomial denominators.','可輸入 sqrt(2)、2*sqrt(3)、sqrt(3)/2 或 sqrt(2)+sqrt(3)。須給出最簡的準確答案；不支援變量或二項式分母。'):manual&&q.id==='GE06'?t('Record a short proof outline here and explain each step below. The whole proof requires manual review.','先記錄簡短證明提綱，再在下方逐步解釋；全題均需人工評閱。'):q.id==='EQ08'?t('Enter your equation here. Explain the two book counts below. Your teacher reviews your model.','在這裏輸入方程，並在下方解釋兩個書本數量。方程由教師評閱。'):manual?t('Record your formula or proposed term here, then explain below. It is not automatically marked correct or incorrect.','先記錄公式或所提下一項，再在下方解釋；此題不會自動判定正確或錯誤。'):q.contract.type==='expression'?t('Use x, brackets and ordinary notation such as 3(x+2). Equivalent forms are accepted; expansion is not required unless stated.','可用 x、括號及一般格式，如 3(x+2)。接受等價式；除非題目要求，否則不必展開。'):t('Exact fractions such as 3/2 and exact decimals are accepted.','支援準確分數（如 3/2）及準確小數。');
  const tableEntry=q.contract.type==='frequency-table'||q.contract.type==='class-plan';
  const placement=q.diagram?.type==='signed-placement';
  const input=placement?signedPlacementControl(q,r.input,lang):tableEntry?frequencyEntry(q,r.input,lang):plotting?coordinatePlotControl(q,r.input,lang):sciFields?scientificFields(r.input,help):q.options?`<fieldset class="answer-options"><legend>${t('Your answer','你的答案')}</legend>${q.options.map(o=>`<label><input type="radio" name="answer" value="${o.id}" ${r.input===o.id?'checked':''}><span>${optionContent(o,lang)}</span></label>`).join('')}</fieldset>`:`<label class="answer-label" for="answer-input">${inequality?t('All real x satisfying your answer','你的答案：所有符合下列條件的實數 x'):investigation?t('My conjecture or conclusion','我的猜想或結論'):manual?t('Your response (manual review)','你的作答（人工評閱）'):waitList?t('Waiting times (minutes)','輪候時間（分鐘）'):t('Your answer','你的答案')}${q.answerUnit?' ('+esc(q.answerUnit[lang])+')':q.contract.unit==='degree'?t(' (degrees)','（度）'):''}</label><input id="answer-input" name="answer" class="answer-input" value="${esc(r.input)}" autocomplete="off" spellcheck="false" maxlength="${radix?64:manual?200:160}" inputmode="${radix&&q.contract.outputBase!==16?'numeric':'text'}" aria-describedby="input-help"><p id="input-help" class="muted">${help}</p>${modeList?button(t('No mode (∅)','沒有眾數（∅）'),'no-mode','',true):manual||radix||waitList?'':`<details class="math-pad"><summary>${t('Maths pad','數學鍵盤')}</summary><div>${(linkedRatio?[':']:primeProduct?['×','^']:pairEntry?['−','(', ',',')']:indexEntry?['a','b','^','-','/','*','(',')']:inequality?['x','<','<=','>','>=','-','/','(',')']:surd?['-','+','*','/','(',')','sqrt(']:['−','+','×','/','(',')','x','^2']).map(v=>`<button type="button" class="key" data-action="key" data-key="${v}">${v}</button>`).join('')}</div></details>`}`;
 
- return `${r.priorExposure?`<div class="notice">${t('You have seen this example before. It counts as practice, not a fresh independent answer.','你曾看過這個例子；此題會記錄為練習，不作新題的獨立作答證據。')}</div>`:''}<div class="session-top"><a class="back-link" href="#setup/${s.mode}">${t('Session choices','練習設定')}</a><span>${t('Question','第')} ${s.index+1} ${t('of','/')} ${s.items.length}</span></div><div class="session-track" aria-label="${t('Session progress','練習進度')}"><span style="width:${(s.index+1)/s.items.length*100}%"></span></div><div class="session-layout"><section class="question-card"><div class="question-meta"><span class="pill">${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</span><span>${esc(families.find(f=>f.id===q.id).title[lang])}</span></div><h1>${esc(q.prompt[lang])}</h1><div class="math-display">${math(q.math,q.id,lang)}</div><div class="question-diagram">${plotting||tableEntry||placement?'':diagram(q,lang)}</div><form id="answer-form">${input}${radix?'<div id="radix-preview" class="surd-preview" aria-label="'+t('Answer notation preview','答案記法預覽')+'">'+radixPreview(r.input,q.contract.outputBase)+'</div>':''}${indexEntry||scientific?'<div id="index-preview" class="surd-preview" aria-label="'+t('Your entered index expression','輸入的指數算式')+'">'+indexMath(r.input)+'</div>':''}${inequality?`<div id="inequality-preview" class="surd-preview" aria-label="${t('Your entered inequality','輸入的不等式')}">${inequalityPreview(r.input,lang)}</div>`:''}${surd?`<div id="surd-preview" class="surd-preview" aria-label="${t('Interpreted answer','輸入算式預覽')}">${surdPreview(r.input,lang)}</div>`:''}${q.manualReason?`<label class="answer-label" for="reason-input">${investigation?t('Investigation notes','研究記錄'):t('Explain your reason','解釋理由')}</label><textarea id="reason-input" name="reason" maxlength="2000" rows="${investigation?6:3}">${esc(r.reason)}</textarea><p class="muted">${esc(reasonGuidance(q,lang)||t('This written explanation uses manual review.','書面解釋需要人工評閱。'))}</p><p id="reason-review-status" class="muted" role="status">${r.attempts.length?esc(reasonReviewText(r)):''}</p>`:''}${feedbackHTML(result,q,r)}<div class="question-actions">${button(manual?t('Record for review','記錄待評閱'):t('Check answer','檢查答案'),'check','type="submit"')}${last?button(s.index===s.items.length-1?t('Finish & review','完成並檢視'):t('Next question','下一題'),'next','type="button"',true):''}</div></form></section><aside class="session-support"><section class="panel"><h2>${t('Need a little help?','需要一些提示？')}</h2><p>${t('Use a hint when it helps you move forward. Assisted work is recorded separately.','需要時可使用提示；系統會分開記錄使用提示後的作答。')}</p>${button(t('Show a hint','查看提示'),'hint','',true)}${r.hint?`<div class="hint-content">${esc(q.hint[lang])}</div>`:''}<details class="solution-disclosure" ${r.solution?'open':''}><summary data-action="solution">${t('View solution','查看答案')}</summary>${r.solution?`<p>${esc(q.solution[lang])}</p>${q.id==='RI09'?constructionDiagram({phase:'worked'},lang):''}${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||(['grouped-means','pythagoras','congruent-triangle','solid-figure','coordinate-grid','short-division','signed-placement','estimation-receipt','percentage-offers','percentage-periods','ratio-link','ratio-plan-key'].includes(q.diagram?.type)||['SN03','GE08','GE09'].includes(q.id))?diagram(q,lang,true):q.diagram?.type==='inquiry'?inquiryWorked(q,lang):q.id.startsWith('PD')?presentationWorked(q,lang):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}`:''}</details>${q.manualReason&&r.solution&&r.attempts.length?button(manual?t('Mark response as self-reviewed','標示作答已自行評閱'):t('Mark reason as self-reviewed','標示理由已自行評閱'),'self-review',r.reason.trim()?'':'disabled',true):''}</section><section class="panel quiet-panel"><h3>${t('Saved as you work','隨時儲存進度')}</h3><p>${t('You can leave and resume this exact question. Switching language keeps your answer.','可離開後繼續同一道題目；切換語言亦會保留答案。')}</p><a href="#progress">${t('View session records','查看練習紀錄')}</a></section></aside></div>`;
+ return `${r.priorExposure?`<div class="notice">${t('You have seen this example before. It counts as practice, not a fresh independent answer.','你曾看過這個例子；此題會記錄為練習，不作新題的獨立作答證據。')}</div>`:''}<div class="session-top"><a class="back-link" href="#setup/${s.mode}">${t('Session choices','練習設定')}</a><span>${t('Question','第')} ${s.index+1} ${t('of','/')} ${s.items.length}</span></div><div class="session-track" aria-label="${t('Session progress','練習進度')}"><span style="width:${(s.index+1)/s.items.length*100}%"></span></div><div class="session-layout"><section class="question-card"><div class="question-meta"><span class="pill">${s.mode==='check'?t('Independent check','獨立檢視'):s.mode==='learn'?t('Guided practice','引導練習'):t('Practice','練習')}</span><span>${esc(families.find(f=>f.id===q.id).title[lang])}</span></div><h1>${esc(q.prompt[lang])}</h1><div class="math-display">${math(q.math,q.id,lang)}</div><div class="question-diagram">${plotting||tableEntry||placement?'':diagram(q,lang)}</div><form id="answer-form">${input}${radix?'<div id="radix-preview" class="surd-preview" aria-label="'+t('Answer notation preview','答案記法預覽')+'">'+radixPreview(r.input,q.contract.outputBase)+'</div>':''}${indexEntry||scientific?'<div id="index-preview" class="surd-preview" aria-label="'+t('Your entered index expression','輸入的指數算式')+'">'+indexMath(r.input)+'</div>':''}${inequality?`<div id="inequality-preview" class="surd-preview" aria-label="${t('Your entered inequality','輸入的不等式')}">${inequalityPreview(r.input,lang)}</div>`:''}${surd?`<div id="surd-preview" class="surd-preview" aria-label="${t('Interpreted answer','輸入算式預覽')}">${surdPreview(r.input,lang)}</div>`:''}${q.manualReason?`<label class="answer-label" for="reason-input">${investigation?t('Investigation notes','研究記錄'):t('Explain your reason','解釋理由')}</label><textarea id="reason-input" name="reason" maxlength="2000" rows="${investigation?6:3}">${esc(r.reason)}</textarea><p class="muted">${esc(reasonGuidance(q,lang)||t('This written explanation uses manual review.','書面解釋需要人工評閱。'))}</p><p id="reason-review-status" class="muted" role="status">${r.attempts.length?esc(reasonReviewText(r)):''}</p>`:''}${feedbackHTML(result,q,r)}<div class="question-actions">${button(manual?t('Record for review','記錄待評閱'):t('Check answer','檢查答案'),'check','type="submit"')}${last?button(s.index===s.items.length-1?t('Finish & review','完成並檢視'):t('Next question','下一題'),'next','type="button"',true):''}</div></form></section><aside class="session-support"><section class="panel"><h2>${t('Need a little help?','需要一些提示？')}</h2><p>${t('Use a hint when it helps you move forward. Assisted work is recorded separately.','需要時可使用提示；系統會分開記錄使用提示後的作答。')}</p>${button(t('Show a hint','查看提示'),'hint','',true)}${r.hint?`<div class="hint-content">${esc(q.hint[lang])}</div>`:''}<details class="solution-disclosure" ${r.solution?'open':''}><summary data-action="solution">${t('View solution','查看答案')}</summary>${r.solution?`<p>${esc(q.solution[lang])}</p>${q.id==='RI09'?constructionDiagram({phase:'worked'},lang):''}${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||(['circle-sector','grouped-means','pythagoras','congruent-triangle','solid-figure','coordinate-grid','short-division','signed-placement','estimation-receipt','percentage-offers','percentage-periods','ratio-link','ratio-plan-key'].includes(q.diagram?.type)||['SN03','GE08','GE09'].includes(q.id))?diagram(q,lang,true):q.diagram?.type==='inquiry'?inquiryWorked(q,lang):q.id.startsWith('PD')?presentationWorked(q,lang):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}`:''}</details>${q.manualReason&&r.solution&&r.attempts.length?button(manual?t('Mark response as self-reviewed','標示作答已自行評閱'):t('Mark reason as self-reviewed','標示理由已自行評閱'),'self-review',r.reason.trim()?'':'disabled',true):''}</section><section class="panel quiet-panel"><h3>${t('Saved as you work','隨時儲存進度')}</h3><p>${t('You can leave and resume this exact question. Switching language keeps your answer.','可離開後繼續同一道題目；切換語言亦會保留答案。')}</p><a href="#progress">${t('View session records','查看練習紀錄')}</a></section></aside></div>`;
 }
 function resultView(s){
  const summary=evidenceSummary(s);
  const inquiryReturn=s.items.every(q=>q.diagram?.type==='inquiry')?`<a class="back-link" href="#inquiry">${t('Return to Inquiry and investigation','返回探索與研究課題')}</a>`:'';
  const presentationReturn=s.items.every(q=>q.id.startsWith('PD'))?`<a class="back-link" href="#presentation">${t('Return to Presentation of data','返回數據的表達課題')}</a>`:'';
+ const sectorReturn=s.items.every(q=>q.diagram?.type==='circle-sector')?`<a class="back-link" href="#sectors">${t('Return to arcs and sectors','返回弧長和扇形面積')}</a>`:'';
  const groupedReturn=s.items.every(q=>q.diagram?.type==='grouped-means')?`<a class="back-link" href="#grouped">${t('Return to grouped data and weighted means','返回分組數據與加權平均數')}</a>`:'';
  const pythagorasReturn=s.items.every(q=>q.diagram?.type==='pythagoras')?`<a class="back-link" href="#pythagoras">${t('Return to Pythagoras’ theorem','返回畢氏定理課題')}</a>`:'';
  const congruentReturn=s.items.every(q=>q.diagram?.type==='congruent-triangle')?`<a class="back-link" href="#congruent">${t('Return to Congruent triangles','返回全等三角形課題')}</a>`:'';
@@ -11620,7 +12127,7 @@ function resultView(s){
  const organisationReturn = s.items.every(q => q.id.startsWith('OD')) ? `<a class="back-link" href="#organisation">${t('Return to Organisation of data','返回數據的組織課題')}</a>` : '';
  const coordinateReturn = s.items.every(q => q.id.startsWith('RC')) ? `<a class="back-link" href="#coordinates">${t('Return to Rectangular coordinates','返回直角坐標課題')}</a>` : '';
  const polygonReturn = s.items.every(q => q.id.startsWith('PG')) ? `<a class="back-link" href="#polygons">${t('Return to Polygons', '返回多邊形課題')}</a>` : '';
- return groupedReturn+pythagorasReturn+congruentReturn+solidReturn+inquiryReturn+presentationReturn+measurementReturn+centralReturn+organisationReturn+coordinateReturn+polygonReturn+(s.items.every(q=>q.id.startsWith('AP'))?`<section class="panel"><h2>${t('Match the precision to the purpose','準確程度配合用途')}</h2><p>${t('State the rounding rule and keep meaningful zeros. Open estimation strategies remain wholly manual; a correct value does not verify a written argument.','說清捨入規則並保留有意義的零。開放估算策略全題人工評閱；數值正確並不核實書面論證。')}</p><a href="#estimation">${t('Return to approximation and estimation','返回近似值與估算')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('RP'))?`<section class="panel"><h2>${t('Keep the units and the fixed condition','保留單位及固定條件')}</h2><p>${t('Compare in common units; use the same ratio for direct proportion and its reciprocal for inverse proportion. Correct values do not verify written explanations.','統一單位再比較；正比例用相同比，反比例用倒數比。數值正確不代表理由已獲核實。')}</p><a href="#ratios">${t('Return to rates and ratios','返回率與比例')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('PC'))?`<section class="panel"><h2>${t('Name the base and track the changes','說清基準，追蹤變化')}</h2><p>${t('Multiply forwards, divide to recover, and keep each reference quantity explicit. Correct final values do not verify written explanations.','求新值用乘法，還原用除法，並清楚標明每個基準量。最終值正確不代表理由已獲核實。')}</p><a href="#percentages">${t('Return to percentages','返回百分法')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('GE'))?`<section class="panel"><h2>${t('A conclusion needs its givens and reasons','結論需要已知條件和理由')}</h2><p>${t('Name the pair, separate a premise from a conclusion and justify each step. A recorded proof remains manually reviewed, never automatically verified.','辨認角對、分清前提與結論，並逐步給理由。已記錄的證明仍須人工評閱，不會自動獲核實。')}</p><a href="#angles">${t('Return to the angles path','返回角的學習路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EQ'))?`<section class="panel"><h2>${t('Preserve equality and interpret the result','保持等式成立並解釋結果')}</h2><p>${t('Test in the original equation, keep each operation equal on both sides, and check the situation’s units. Correct final answers do not verify written reasoning.','代入原方程、兩邊同作運算，並檢查情境單位。最終答案正確不代表書面推理已獲核實。')}</p><a href="#equations">${t('Return to the equations path','返回方程路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EX'))?`<section class="panel"><h2>${t('Keep the meaning, not just the symbols','保留意思，不只記住符號')}</h2><p>${t('Read both ways, preserve grouping, and distinguish a proposed pattern from a supplied rule. Formula and pattern explanations remain manual evidence.','要能雙向理解、保留分組，並分清提出的規律與已知規則。公式和數列解釋仍屬人工評閱證據。')}</p><a href="#expressions">${t('Return to the expressions path','返回代數式路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('SN'))?`<section class="panel"><h2>${t('Carry the idea forward','把概念帶到下一步')}</h2><p>${t('Use a reference, read the operation, and distinguish a change from a final value. Correct numbers do not verify written explanations.','先定基準、讀清運算，並分清變化與最後數值。數值正確不代表書面解釋已獲核實。')}</p><a href="#signed">${t('Return to the three-session path','返回三節課路線')}</a></section>`:'')+title('Look at what you learned','看看這次的收穫',t('Review the answers, then choose one useful next step.','檢視答案，再選擇一個有幫助的下一步。'))+`<div class="result-grid"><div class="metric"><strong>${summary.automaticTotal?summary.correct+' / '+summary.automaticTotal:'—'}</strong><span>${t('Automatically checked answers correct','自動核對的答案正確')}</span></div><div class="metric"><strong>${s.mode==='check'&&summary.automaticTotal?summary.independentCorrect:'—'}</strong><span>${t('First independent answers correct','首次獨立作答正確')}</span></div><div class="metric"><strong>${summary.assisted}</strong><span>${t('Questions with help viewed','曾查看提示或答案')}</span></div><div class="metric"><strong>${summary.manualPending}</strong><span>${t('Manual responses/reasons awaiting review','待評閱的作答／理由')}</span></div></div>${summary.manualSubmitted?`<p class="notice">${t('Manual responses are excluded from the automatic-score denominator. A self-review is not an independent correctness judgement.','人工題目不計入自動分數的分母；自行評閱不代表已獲獨立核實。')}</p>`:''}<section class="panel"><h2>${t('Your question review','題目檢視')}</h2>${s.items.map((q,i)=>{const r=s.responses[i],last=checkedAttempt(q,r.attempts.at(-1),lang);return `<details class="review-row"><summary><span>${i+1}. ${esc(q.prompt[lang])}</span><span class="pill ${last?.status==='correct'?'success-pill':''}">${last?.status==='correct'?t('Correct','正確'):t('Review','待重溫')}</span></summary><div class="math-display">${math(q.math,q.id,lang)}</div><p>${t('Your answer','你的答案')}: ${esc((q.id.startsWith('BC')||q.id.startsWith('SN'))&&q.options?(optionLabel(q.options.find(o=>o.id===(last?.input??r.input))??{label:'—'},lang)):(q.id.startsWith('PD')||q.id.startsWith('ME')||q.diagram?.type==='grouped-means'||q.diagram?.type==='solid-figure')&&q.options?(q.options.find(o=>o.id===(last?.input ?? r.input))?.label[lang]||'—'):q.id.startsWith('CT')?centralAnswerText(q,last?.input ?? r.input,lang):q.id.startsWith('OD')?organisationAnswerText(q,last?.input ?? r.input,lang):(last?.input ?? r.input))}</p><p>${esc(q.solution[lang])}</p>${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||(['grouped-means','pythagoras','congruent-triangle','solid-figure','coordinate-grid','short-division','signed-placement','estimation-receipt','percentage-offers','percentage-periods','ratio-link','ratio-plan-key'].includes(q.diagram?.type)||['SN03','GE08','GE09'].includes(q.id))?diagram(q,lang,true):q.diagram?.type==='inquiry'?inquiryWorked(q,lang):q.id.startsWith('PD')?presentationWorked(q,lang):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}${q.manualReason?`<p>${t('Your reason','你的理由')}: ${esc(r.reason)||t('No reason entered.','未填寫理由。')}</p><p>${r.manualReview==='self'&&r.reason.trim()?t('Self-reviewed; not independently verified.','已自行評閱，未經獨立核實。'):t('Manual review pending.','待人工評閱。')}</p>`:''}<p class="muted">${r.hint||r.solution?t('Help was viewed.','曾查看提示或答案。'):t('No help was viewed before submission.','作答前未查看提示或答案。')}</p></details>`;}).join('')}</section><div class="next-step panel"><div><h2>${t('Make the next step count','選擇下一步')}</h2><p>${t('Try fresh questions on the topics you want to strengthen.','以新題目鞏固想重溫的課題。')}</p></div>${button(t('New questions on these topics','同課題的新題目'),'retry-session',`data-session="${s.id}"`)}<a class="secondary" href="#progress">${t('View progress','查看紀錄')}</a></div>`;
+ return sectorReturn+groupedReturn+pythagorasReturn+congruentReturn+solidReturn+inquiryReturn+presentationReturn+measurementReturn+centralReturn+organisationReturn+coordinateReturn+polygonReturn+(s.items.every(q=>q.id.startsWith('AP'))?`<section class="panel"><h2>${t('Match the precision to the purpose','準確程度配合用途')}</h2><p>${t('State the rounding rule and keep meaningful zeros. Open estimation strategies remain wholly manual; a correct value does not verify a written argument.','說清捨入規則並保留有意義的零。開放估算策略全題人工評閱；數值正確並不核實書面論證。')}</p><a href="#estimation">${t('Return to approximation and estimation','返回近似值與估算')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('RP'))?`<section class="panel"><h2>${t('Keep the units and the fixed condition','保留單位及固定條件')}</h2><p>${t('Compare in common units; use the same ratio for direct proportion and its reciprocal for inverse proportion. Correct values do not verify written explanations.','統一單位再比較；正比例用相同比，反比例用倒數比。數值正確不代表理由已獲核實。')}</p><a href="#ratios">${t('Return to rates and ratios','返回率與比例')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('PC'))?`<section class="panel"><h2>${t('Name the base and track the changes','說清基準，追蹤變化')}</h2><p>${t('Multiply forwards, divide to recover, and keep each reference quantity explicit. Correct final values do not verify written explanations.','求新值用乘法，還原用除法，並清楚標明每個基準量。最終值正確不代表理由已獲核實。')}</p><a href="#percentages">${t('Return to percentages','返回百分法')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('GE'))?`<section class="panel"><h2>${t('A conclusion needs its givens and reasons','結論需要已知條件和理由')}</h2><p>${t('Name the pair, separate a premise from a conclusion and justify each step. A recorded proof remains manually reviewed, never automatically verified.','辨認角對、分清前提與結論，並逐步給理由。已記錄的證明仍須人工評閱，不會自動獲核實。')}</p><a href="#angles">${t('Return to the angles path','返回角的學習路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EQ'))?`<section class="panel"><h2>${t('Preserve equality and interpret the result','保持等式成立並解釋結果')}</h2><p>${t('Test in the original equation, keep each operation equal on both sides, and check the situation’s units. Correct final answers do not verify written reasoning.','代入原方程、兩邊同作運算，並檢查情境單位。最終答案正確不代表書面推理已獲核實。')}</p><a href="#equations">${t('Return to the equations path','返回方程路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('EX'))?`<section class="panel"><h2>${t('Keep the meaning, not just the symbols','保留意思，不只記住符號')}</h2><p>${t('Read both ways, preserve grouping, and distinguish a proposed pattern from a supplied rule. Formula and pattern explanations remain manual evidence.','要能雙向理解、保留分組，並分清提出的規律與已知規則。公式和數列解釋仍屬人工評閱證據。')}</p><a href="#expressions">${t('Return to the expressions path','返回代數式路線')}</a></section>`:'')+(s.items.every(q=>q.id.startsWith('SN'))?`<section class="panel"><h2>${t('Carry the idea forward','把概念帶到下一步')}</h2><p>${t('Use a reference, read the operation, and distinguish a change from a final value. Correct numbers do not verify written explanations.','先定基準、讀清運算，並分清變化與最後數值。數值正確不代表書面解釋已獲核實。')}</p><a href="#signed">${t('Return to the three-session path','返回三節課路線')}</a></section>`:'')+title('Look at what you learned','看看這次的收穫',t('Review the answers, then choose one useful next step.','檢視答案，再選擇一個有幫助的下一步。'))+`<div class="result-grid"><div class="metric"><strong>${summary.automaticTotal?summary.correct+' / '+summary.automaticTotal:'—'}</strong><span>${t('Automatically checked answers correct','自動核對的答案正確')}</span></div><div class="metric"><strong>${s.mode==='check'&&summary.automaticTotal?summary.independentCorrect:'—'}</strong><span>${t('First independent answers correct','首次獨立作答正確')}</span></div><div class="metric"><strong>${summary.assisted}</strong><span>${t('Questions with help viewed','曾查看提示或答案')}</span></div><div class="metric"><strong>${summary.manualPending}</strong><span>${t('Manual responses/reasons awaiting review','待評閱的作答／理由')}</span></div></div>${summary.manualSubmitted?`<p class="notice">${t('Manual responses are excluded from the automatic-score denominator. A self-review is not an independent correctness judgement.','人工題目不計入自動分數的分母；自行評閱不代表已獲獨立核實。')}</p>`:''}<section class="panel"><h2>${t('Your question review','題目檢視')}</h2>${s.items.map((q,i)=>{const r=s.responses[i],last=checkedAttempt(q,r.attempts.at(-1),lang);return `<details class="review-row"><summary><span>${i+1}. ${esc(q.prompt[lang])}</span><span class="pill ${last?.status==='correct'?'success-pill':''}">${last?.status==='correct'?t('Correct','正確'):t('Review','待重溫')}</span></summary><div class="math-display">${math(q.math,q.id,lang)}</div><p>${t('Your answer','你的答案')}: ${esc((q.id.startsWith('BC')||q.id.startsWith('SN'))&&q.options?(optionLabel(q.options.find(o=>o.id===(last?.input??r.input))??{label:'—'},lang)):(q.id.startsWith('PD')||q.id.startsWith('ME')||q.diagram?.type==='grouped-means'||q.diagram?.type==='solid-figure')&&q.options?(q.options.find(o=>o.id===(last?.input ?? r.input))?.label[lang]||'—'):q.id.startsWith('CT')?centralAnswerText(q,last?.input ?? r.input,lang):q.id.startsWith('OD')?organisationAnswerText(q,last?.input ?? r.input,lang):(last?.input ?? r.input))}</p><p>${esc(q.solution[lang])}</p>${(q.diagram?.type==='polygon-model'&&q.diagram.kind!=='properties')||(['circle-sector','grouped-means','pythagoras','congruent-triangle','solid-figure','coordinate-grid','short-division','signed-placement','estimation-receipt','percentage-offers','percentage-periods','ratio-link','ratio-plan-key'].includes(q.diagram?.type)||['SN03','GE08','GE09'].includes(q.id))?diagram(q,lang,true):q.diagram?.type==='inquiry'?inquiryWorked(q,lang):q.id.startsWith('PD')?presentationWorked(q,lang):q.id.startsWith('ME')?measurementWorked(q,lang):q.id.startsWith('CT')?centralWorked(q,lang):organisationSolution(q,lang)}${inequalitySolutionDiagram(q,lang)}${q.manualReason?`<p>${t('Your reason','你的理由')}: ${esc(r.reason)||t('No reason entered.','未填寫理由。')}</p><p>${r.manualReview==='self'&&r.reason.trim()?t('Self-reviewed; not independently verified.','已自行評閱，未經獨立核實。'):t('Manual review pending.','待人工評閱。')}</p>`:''}<p class="muted">${r.hint||r.solution?t('Help was viewed.','曾查看提示或答案。'):t('No help was viewed before submission.','作答前未查看提示或答案。')}</p></details>`;}).join('')}</section><div class="next-step panel"><div><h2>${t('Make the next step count','選擇下一步')}</h2><p>${t('Try fresh questions on the topics you want to strengthen.','以新題目鞏固想重溫的課題。')}</p></div>${button(t('New questions on these topics','同課題的新題目'),'retry-session',`data-session="${s.id}"`)}<a class="secondary" href="#progress">${t('View progress','查看紀錄')}</a></div>`;
 }
 function progressView(){
  const done=profile.sessions.filter(s=>s.completedAt),ind=done.filter(s=>s.mode==='check').reduce((n,s)=>n+evidenceSummary(s).independentCorrect,0);
@@ -11637,7 +12144,7 @@ function render(){
  backupReview.cancel();
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  let content;
- if(page==='skill-map')content=mapPage(parts[1]);else if(page==='grouped')content=groupedHub(lang,profile.studied);else if(page==='pythagoras')content=pythagorasHub(lang,profile.studied);else if(page==='congruent')content=congruentHub(lang,profile.studied);else if(page==='solids')content=solidHub(lang,profile.studied);else if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('GM')?groupedLessonView(lesson,lang,gmSettings):lesson.id.startsWith('PY')?pythagorasLessonView(lesson,lang):lesson.id.startsWith('CG')?congruentLessonView(lesson,lang):lesson.id.startsWith('SF')?solidLessonView(lesson,lang,solidCutIndex):lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id],inquiryPeriod):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
+ if(page==='skill-map')content=mapPage(parts[1]);else if(page==='sectors')content=sectorHub(lang,profile.studied);else if(page==='grouped')content=groupedHub(lang,profile.studied);else if(page==='pythagoras')content=pythagorasHub(lang,profile.studied);else if(page==='congruent')content=congruentHub(lang,profile.studied);else if(page==='solids')content=solidHub(lang,profile.studied);else if(page==='inquiry')content=inquiryHub(lang,profile.studied);else if(page==='presentation')content=presentationHub(lang,profile.studied);else if(page==='measurement')content=measurementHub(lang,profile.studied);else if(page==='central-tendency')content=centralHub(lang,profile.studied);else if(page==='organisation')content=organisationHub(lang,profile.studied);else if(page==='coordinates')content=coordinateHub(lang,profile.studied);else if(page==='polygons')content=polygonHub(lang,profile.studied);else if(page==='indices')content=indexHub(lang,profile.studied);else if(page==='inequalities')content=inequalityHub(lang,profile.studied);else if(page==='rational')content=rationalHub(lang,profile.studied);else if(page==='estimation')content=estimationHub(lang,profile.studied);else if(page==='ratios')content=ratioHub(lang,profile.studied);else if(page==='percentages')content=percentageHub(lang,profile.studied);else if(page==='basic')content=basicHub(lang,profile.studied);else if(page==='angles')content=angleHub(lang,profile.studied);else if(page==='equations')content=equationHub(lang,profile.studied);else if(page==='expressions')content=expressionHub(lang,profile.studied);else if(page==='signed')content=signedHub(lang,profile.studied);else if(page==='lesson'){const lesson=authoredLessons.find(l=>l.id===parts[1]);if(lesson){const key='lesson:'+lesson.id+':v'+(lesson.studyVersion||1);if(!profile.studied.includes(key)){profile.studied.push(key);profile.studied=profile.studied.slice(-100);save();}content=lesson.id.startsWith('AS')?sectorLessonView(lesson,lang,asSettings):lesson.id.startsWith('GM')?groupedLessonView(lesson,lang,gmSettings):lesson.id.startsWith('PY')?pythagorasLessonView(lesson,lang):lesson.id.startsWith('CG')?congruentLessonView(lesson,lang):lesson.id.startsWith('SF')?solidLessonView(lesson,lang,solidCutIndex):lesson.id.startsWith('IQ')?inquiryLessonView(lesson,lang,inquirySettings[lesson.id],inquiryPeriod):lesson.id.startsWith('PD')?presentationLessonView(lesson,lang,presentationSettings):lesson.id.startsWith('ME')?measurementLessonView(lesson,lang,measurementSettings):lesson.id.startsWith('CT')?centralLessonView(lesson,lang,centralWait,centralCandidate):lesson.id.startsWith('OD')?organisationLessonView(lesson,lang,groupingWidth):lesson.id.startsWith('RC')?coordinateLessonView(lesson,lang,coordinateMirror):lesson.id.startsWith('PG')?polygonLessonView(lesson,lang,polygonTurn):lesson.id.startsWith('IX')?indexLessonView(lesson.id,lang):lesson.id.startsWith('LI')?inequalityLessonView(lesson.id,lang):lesson.id.startsWith('RI')?rationalLessonView(lesson.id,lang):lesson.id.startsWith('AP')?estimationLessonView(lesson.id,lang):lesson.id.startsWith('RP')?ratioLessonView(lesson.id,lang):lesson.id.startsWith('PC')?percentageLessonView(lesson.id,lang):lesson.id.startsWith('BC')?basicLessonView(lesson.id,lang,basicFirstDivisor):lesson.id.startsWith('GE')?angleLessonView(lesson.id,lang):lesson.id.startsWith('EQ')?equationLessonView(lesson.id,lang):lesson.id.startsWith('EX')?expressionLessonView(lesson.id,lang):signedLessonView(lesson.id,lang,signedStudyPoint);}else content=notFound();}else if(page==='home')content=home();else if(page==='catalogue')content=catalogueView();else if(page==='year'&&/^S[1-6]$/.test(parts[1]))content=catalogueView(parts[1]);else if(page==='topic')content=topicView(parts[1]);else if(page==='setup')content=setup(['check','learn'].includes(parts[1])?parts[1]:'practice');else if(page==='learn')content=learnView(parts[1]);else if(page==='session')content=sessionView(active());else if(page==='progress')content=progressView();else if(page==='paper')content=paperView();else if(page==='about')content=aboutView();else content=notFound();
  if(page==='lesson')content+=lessonMapLinks(skillModel,parts[1],lang);
  content+=linkedInquiryActivity(page,lang);
  shell(content,page);
@@ -11647,7 +12154,7 @@ function download(filename,text,type='application/json'){
  const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function start(ids,mode,count){
- const s=avoidExposedExamples(createSession(ids,seed(),mode,count),profile.sessions,[...recordedGroupedExamples(profile.studied),...recordedPythagorasExamples(profile.studied),...recordedCongruentExamples(profile.studied),...recordedSolidExamples(profile.studied),...recordedInquiryExamples(profile.studied),...recordedPresentationExamples(profile.studied),...recordedMeasurementExamples(profile.studied),...recordedCentralExamples(profile.studied),...recordedOrganisationExamples(profile.studied),...recordedCoordinateExamples(profile.studied),...recordedPolygonExamples(profile.studied),...recordedIndexExamples(profile.studied),...recordedInequalityExamples(profile.studied),...recordedConstructionExamples(profile.studied),...recordedSurdExamples(profile.studied),...recordedRationalExamples(profile.studied),...recordedEstimationExamples(profile.studied),...recordedRatioExamples(profile.studied),...recordedPercentageExamples(profile.studied),...recordedBasicExamples(profile.studied),...recordedLessonExamples(profile.studied),...recordedExpressionExamples(profile.studied),...recordedEquationExamples(profile.studied),...recordedAngleExamples(profile.studied)]);
+ const s=avoidExposedExamples(createSession(ids,seed(),mode,count),profile.sessions,[...recordedSectorExamples(profile.studied),...recordedGroupedExamples(profile.studied),...recordedPythagorasExamples(profile.studied),...recordedCongruentExamples(profile.studied),...recordedSolidExamples(profile.studied),...recordedInquiryExamples(profile.studied),...recordedPresentationExamples(profile.studied),...recordedMeasurementExamples(profile.studied),...recordedCentralExamples(profile.studied),...recordedOrganisationExamples(profile.studied),...recordedCoordinateExamples(profile.studied),...recordedPolygonExamples(profile.studied),...recordedIndexExamples(profile.studied),...recordedInequalityExamples(profile.studied),...recordedConstructionExamples(profile.studied),...recordedSurdExamples(profile.studied),...recordedRationalExamples(profile.studied),...recordedEstimationExamples(profile.studied),...recordedRatioExamples(profile.studied),...recordedPercentageExamples(profile.studied),...recordedBasicExamples(profile.studied),...recordedLessonExamples(profile.studied),...recordedExpressionExamples(profile.studied),...recordedEquationExamples(profile.studied),...recordedAngleExamples(profile.studied)]);
   profile.sessions.push(s);if(profile.sessions.length>100)profile.sessions.shift();save();go((mode==='learn'?'learn/':'session/')+s.id);
 }
 function error(message){let el=document.querySelector('#action-error');if(!el){el=document.createElement('div');el.id='action-error';el.className='notice warning';el.setAttribute('role','alert');document.querySelector('#main').prepend(el);}el.textContent=message;el.scrollIntoView({block:'nearest'});}
@@ -11750,6 +12257,11 @@ root.addEventListener('change',e=>{
    coordinateMirror=Number(e.target.value);
    document.querySelector('#rc-mirror-prompt').innerHTML=diagram(coordinateMirrorExample(coordinateMirror),lang);
    document.querySelector('#rc-mirror-result').innerHTML=coordinateMirrorResult(coordinateMirror,lang);
+  }
+  if(e.target.id==='as-select'){
+   const id=e.target.dataset.lesson;
+   asSettings[id]=e.target.value;
+   document.querySelector('#as-output').innerHTML=sectorActivityResult(id,e.target.value,lang);
   }
   if(e.target.id==='gm-select'){
    const id=e.target.dataset.lesson;
@@ -11883,7 +12395,7 @@ root.addEventListener('click',async e=>{
     profile.paper.title=solidPaperTitles.enrichment[lang];
     save(); go('paper');
   }
-  const topicAction = /^(grouped|pythagoras|congruent|solids|coordinates|polygons|organisation|central-tendency|measurement|presentation|inquiry)-(practice|check|paper)$/.exec(action);
+  const topicAction = /^(sectors|grouped|pythagoras|congruent|solids|coordinates|polygons|organisation|central-tendency|measurement|presentation|inquiry)-(practice|check|paper)$/.exec(action);
   if (topicAction) {
     const topic = lessonTopics.find(t => t.route === topicAction[1]);
     const lesson = topic.lessons.find(l => l.id === control.dataset.lesson);
@@ -11894,7 +12406,7 @@ root.addEventListener('click',async e=>{
     const ids = lesson ? lesson.families : selected.map(f => f.id);
     const count = lesson && (topic.route === 'coordinates' || lesson.classification === 'foundation') ? 4 : ids.length;
     if (topicAction[2] === 'paper') {
-      profile.paper = createPaper(ids, seed(), ['grouped','pythagoras','congruent','solids','coordinates','polygons','organisation','presentation','central-tendency','measurement'].includes(topic.route) ? ids.length : count, lang);
+      profile.paper = createPaper(ids, seed(), ['sectors','grouped','pythagoras','congruent','solids','coordinates','polygons','organisation','presentation','central-tendency','measurement'].includes(topic.route) ? ids.length : count, lang);
       if (topic.paperTitles) profile.paper.title = (lesson?.title || topic.paperTitles[scope||'foundation'])[lang];
       if (topic.route === 'solids') profile.paper.title = (lesson?.title || solidPaperTitles.foundation)[lang];
       if (topic.route === 'measurement') profile.paper.title = (lesson?.paperTitle || lesson?.title || measurementFoundationTitle)[lang];

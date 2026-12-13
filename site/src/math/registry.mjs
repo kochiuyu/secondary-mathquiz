@@ -16,6 +16,7 @@ import {expressionFamilies,generateExpression} from './expressions.mjs';
 import {equationFamilies,generateEquation} from './equations.mjs';
 import {inquiryFamilies,generateInquiry} from './inquiry.mjs';
 import {presentationFamilies,generatePresentation} from './presentation.mjs';
+import {sectorFamilies,generateSector} from './sectors.mjs';
 import {groupedFamilies,generateGrouped} from './grouped.mjs';
 import {pythagorasFamilies,generatePythagoras} from './pythagoras.mjs';
 import {congruentFamilies,generateCongruent} from './congruent.mjs';
@@ -29,8 +30,9 @@ import {angleFamilies,generateAngle} from './angles.mjs';
 import {basicFamilies,generateBasic} from './basic.mjs';
 export {FIXTURE_VERSION};
 export const maxQuestionCount=13;
-export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...groupedFamilies,...measurementFamilies,...solidFamilies,...congruentFamilies,...pythagorasFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
+export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...groupedFamilies,...sectorFamilies,...measurementFamilies,...solidFamilies,...congruentFamilies,...pythagorasFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 export function generate(id,seed,version){
+ if (sectorFamilies.some(f=>f.id===id)) return generateSector(id,seed,version??1);
  if (groupedFamilies.some(f=>f.id===id)) return generateGrouped(id,seed,version??1);
  if (pythagorasFamilies.some(f=>f.id===id)) return generatePythagoras(id,seed,version??1);
  if (congruentFamilies.some(f=>f.id===id)) return generateCongruent(id,seed,version??1);

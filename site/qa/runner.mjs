@@ -1,9 +1,10 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
+import {sectorLessons,sectorTitles} from '../src/lessons/sectors.mjs';
 import {groupedLessons,groupedTitles} from '../src/lessons/grouped.mjs';
 import {pythagorasLessons,pythagorasPaperTitles} from '../src/lessons/pythagoras.mjs';
 import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=996f61bf4540';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=204c9abe17b6';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -126,7 +127,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===22&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===23&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -2720,6 +2721,77 @@ await step('A67',async()=>{
     assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('halfway'),'Lost estimate or explanation.');
    }finally{frame.width='1120';}
    return 'S1 and S2 stay separate. Both languages, four interactive lessons, topic and section sheets, worked graph guides, choices and saved numerical reasoning checked.';
+  });
+  await step('A95',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 16 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S2');input('#study-query',lang==='en'?'16':'弧長');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#sectors','Sector search lost the S2 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-16','a[href="#sectors"]');
+     click('a[href="#sectors"]');
+     await waitFor(()=>doc.querySelector('[data-action="sectors-paper"]'),'Sector hub');
+     assert(el('.back-link').hash==='#year/S2'&&doc.querySelectorAll('.lesson-card').length===5,'Wrong year or missing sector lesson.');
+     for(const [i,lesson] of sectorLessons.entries()){
+      const skill='JS-16-'+[1,2,3,3,4][i],paper='[data-action="sectors-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 16 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for sectors.');
+      const value=['8','12','25','21','192'][i];
+      change('#as-select',value);
+      assert(el('#as-output').textContent.includes(['= 8π cm','= 48π cm²','= 10 cm','= 118 m','= 3.141'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#as-select').value===value,'Changing language reset sector explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.as-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing sector diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=164,'Sector label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 16 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(sectorTitles)){
+      const sel='[data-action="sectors-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="enrichment"]');
+      await go('sectors',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 16 '+scope+' paper');
+      const expected=sectorLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed Foundation and enrichment.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .as-figure[data-phase="question"]').length===expected.length,'Unit 16 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 16 answers');
+      assert(doc.querySelectorAll('#paper-pages .as-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('sectors','[data-action="sectors-check"]');
+    click('[data-action="sectors-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'sector check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===12&&q.id==='AS01','Unexpected Foundation mix.');
+    checkAnswer(String(2*m.r*m.m/m.n),'Equal angles give equal arcs.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Coefficient rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('arcs'),'Lost coefficient or reason.');
+    await go('sectors','[data-action="sectors-practice"]');
+    click('[data-action="sectors-practice"][data-scope="enrichment"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form')&&latestSession().items[0].id==='AS13','Liu Hui activity');
+    assert(latestSession().items.length===4,'Wrong optional group.');
+    checkAnswer('arc','New triangles fit inside the circle.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Arc midpoint choice rejected.');
+   }finally{frame.width='1120';}
+   return 'Both languages, five phone-width explorations, skill links, saved reasoning, exact arc coefficient, enrichment and paired sheets checked.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

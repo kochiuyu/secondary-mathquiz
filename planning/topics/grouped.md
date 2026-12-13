@@ -24,4 +24,4 @@ The full topic check includes all twelve types. Each half has its own practice, 
 
 [Education Bureau explanatory notes, Unit 30, pp. 72–74](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/EN_KS3_e.pdf#page=77) · [教育局課程闡釋，第 30 單元，第 61 至 62 頁](https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/EN_KS3_tc.pdf#page=65)
 
-The [suggested S2 route](../../site/curriculum/routes.json) continues with **Unit 16, Arc lengths and areas of sectors 弧長和扇形面積**, JS-16-1 to JS-16-4.
+The [suggested S2 route](../../site/curriculum/routes.json) continues with [**Unit 16, Arc lengths and areas of sectors 弧長和扇形面積**](sectors.md), JS-16-1 to JS-16-4.
