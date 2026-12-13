@@ -19,6 +19,8 @@ export function buildSkillMap(records, units, questionFamilies) {
       if (record.stage + '-' + record.unit !== unit.key || !familiesBySkill.has(record.id)) continue;
       const families = familiesBySkill.get(record.id);
       const lessons = unit.lessons.filter(lesson => lesson.families.some(id => familyToSkill.get(id) === record.id));
+      // A later route for the same unit must not replace the earlier year's skills.
+      if (!lessons.length) continue;
       const title = skillNames[record.id] || {en: record.description.en, zh: record.description['zh-Hant']};
       const skill = {
         id: record.id, record, title, unit, lessons, families,
@@ -69,7 +71,7 @@ export function findMapSkills(model, year, query) {
     if (skill.unit.year !== year) return false;
     const {record, unit, title} = skill;
     const terms = [title.en, title.zh, record.description.en, record.description['zh-Hant'],
-      unit.title.en, unit.title.zh, skill.id, record.official_reference, ...skill.lessons.flatMap(lesson => [lesson.title.en, lesson.title.zh])];
+      unit.title.en, unit.title.zh, record.unit_title?.en, record.unit_title?.['zh-Hant'], skill.id, record.official_reference, ...skill.lessons.flatMap(lesson => [lesson.title.en, lesson.title.zh])];
     return matchesUnitSearch(query, unit.unit, terms.join(' '));
   });
 }

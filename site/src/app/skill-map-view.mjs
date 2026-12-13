@@ -62,9 +62,9 @@ export function skillDirectory(model, year, query, stats, lang, expanded) {
       const labels = [skillScope(skill.record,lang), skillActivityLabel(stats.get(skill.id),lang)].filter(Boolean);
       return `<li><a href="#skill-map/${skill.id}"><span>${escape(skill.title[lang])}${labels.length ? `<small>${labels.join(' · ')}</small>` : ''}</span><span aria-hidden="true">→</span></a></li>`;
     }).join('');
-    const open = query.trim() || (expanded.get(unit.key) ?? groups.size === 1);
+    const open = query.trim() || (expanded.get(unit.pickerKey || unit.key) ?? groups.size === 1);
     return `<details class="map-group" ${open ? 'open' : ''}>
-      <summary data-map-unit="${unit.key}"><span><span class="map-unit-tag">${z ? `第 ${unit.unit} 單元` : `Unit ${unit.unit}`}</span><strong>${escape(unit.title[lang])}</strong></span>
+      <summary data-map-unit="${unit.pickerKey || unit.key}"><span><span class="map-unit-tag">${z ? `第 ${unit.unit} 單元` : `Unit ${unit.unit}`}</span><strong>${escape(unit.title[lang])}</strong></span>
       <span class="map-group-count">${z ? `${skills.length} 項技能` : `${skills.length} ${skills.length === 1 ? 'skill' : 'skills'}`}</span></summary><ul>${links}</ul></details>`;
   }).join('');
   return {summary, html};

@@ -201,6 +201,15 @@ jobs:
           path: ${{ runner.temp }}/polygons-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify S2 Unit 30 worksheets and worked keys
+        run: node tools/proof-grouped.mjs "$RUNNER_TEMP/grouped-proofs"
+      - name: Upload the eight checked Unit 30 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s2-grouped-pdfs
+          path: ${{ runner.temp }}/grouped-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify S2 Unit 25 worksheets and worked keys
         run: node tools/proof-pythagoras.mjs "$RUNNER_TEMP/pythagoras-proofs"
       - name: Upload the eight checked Unit 25 PDFs

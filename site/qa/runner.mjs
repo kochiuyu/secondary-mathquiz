@@ -1,8 +1,9 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
+import {groupedLessons,groupedTitles} from '../src/lessons/grouped.mjs';
 import {pythagorasLessons,pythagorasPaperTitles} from '../src/lessons/pythagoras.mjs';
 import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=da6bbe72b06b';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=996f61bf4540';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -125,7 +126,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===21&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===22&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -1268,10 +1269,10 @@ await step('A65', async () => {
   });
 await step('A67',async()=>{
    const card='#catalogue-grid [href="#topic/js-30"]';
-   for(const [year,objectiveCount] of [['S2',3],['S1',3]]){
+   for(const [year,objectiveCount] of [['S3',1],['S2',3],['S1',3]]){
     await go('year/'+year,card);
     await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value===year&&
-      (year==='S1'?/Pilot draft|試點初稿/:/Planned|規劃中/).test(el(card+' .pill').textContent),'correct Unit 30 year scope');
+      (year==='S3'?/Planned|規劃中/:/Pilot draft|試點初稿/).test(el(card+' .pill').textContent),'correct Unit 30 year scope');
     assert(el(card+' .topic-bottom').textContent.includes(String(objectiveCount)),'Unit 30 year scope includes the wrong objectives');
    }
    click(card);
@@ -2646,6 +2647,79 @@ await step('A67',async()=>{
     assert(el('#answer-input').value==='Equal gaps'&&el('#reason-input').value.includes('four triangles'),'Lost the proof on language change or reload.');
    } finally {frame.width='1120';}
    return 'Four interactive lessons and eight linked lesson papers, both worksheet groups and keys in both languages, mobile layout, numerical and choice marking and a saved proof.';
+  });
+  await step('A94',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 30 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S2');input('#study-query','30');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#grouped','S2 number search returned an S1 lesson.');
+     click('[data-action="clear-lessons"]');
+     for(const route of ['setup/practice','paper']){
+      const form=route==='paper'?'#paper-setup':'#session-setup';
+      await go(route,form);
+      for(const [scope,n1,n2] of [['S1',11,0],['S2',0,12],['js-30',11,0],['js-30-s2',0,12]]){
+       change(form+' [data-picker="scope"]',scope);
+       for(const [prefix,count] of [['CT',n1],['GM',n2]]){
+        const boxes=[...el(form).querySelectorAll('[name="family"][value^="'+prefix+'"]')];
+        assert(boxes.filter(b=>b.checked).length===count&&boxes.filter(b=>!b.closest('label').hidden).length===count,'Year filter mixed Unit 30 tasks in '+scope);
+       }
+      }
+     }
+     await go('topic/js-30','a[href="#grouped"]');
+     assert(doc.querySelector('a[href="#central-tendency"]'),'S1 link lost.');
+     click('a[href="#grouped"]');
+     await waitFor(()=>doc.querySelector('[data-action="grouped-paper"]'),'Grouped data hub');
+     assert(el('.back-link').hash==='#year/S2','Incorrect grouped data year.');
+     for(const [i,lesson] of groupedLessons.entries()){
+      const skill='JS-30-'+[3,3,6,7][i],paper='[data-action="grouped-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 30 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill.');
+      const value=['3','4','2:6','80'][i];
+      change('#gm-select',value);
+      assert(el('#gm-output').textContent.includes(['66 ÷ 10 = 6.6','(1/1) × 4 = 8','÷ 8 = 78','75.2 ≥ 75'][i]),'Explorer failed for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#gm-select').value===value,'Switching language reset an investigation.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows the phone.');
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 30 lesson title');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Lesson paper mixed types.');
+     }
+     for(const [scope,title] of Object.entries(groupedTitles)){
+      const selector='[data-action="grouped-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('grouped',selector);click(selector);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 30 '+scope+' worksheet');
+      const expected=groupedLessons.slice(scope==='weighted'?2:0,scope==='grouped'?2:4).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed worksheet sections.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      await waitFor(()=>!doc.querySelector('#paper-pages .solution'),'pupil sheet');
+      assert(!doc.querySelector('#paper-pages .gm-guide'),'Median shown on pupil sheet.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 30 worked answers');
+      assert(doc.querySelectorAll('#paper-pages .gm-guide').length===(scope==='weighted'?0:2),'Median guides missing.');
+     }
+    }
+    await go('grouped','[data-action="grouped-check"]');
+    click('[data-action="grouped-check"][data-scope="weighted"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'weighted check');
+    assert(latestSession().items.length===6&&latestSession().items[0].id==='GM07','Unexpected weighted question.');
+    checkAnswer('weighted','Each weight counts that many copies.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Incorrect weight formula marking.');
+    await startSession(['GM04'],'check',4);
+    const q=latestSession().items[0];
+    checkAnswer(q.answer,'Read the halfway level.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Median rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('halfway'),'Lost estimate or explanation.');
+   }finally{frame.width='1120';}
+   return 'S1 and S2 stay separate. Both languages, four interactive lessons, topic and section sheets, worked graph guides, choices and saved numerical reasoning checked.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

@@ -22,4 +22,4 @@ In the offline quiz choose **Lessons → S2 → Pythagoras’ theorem**, or sear
 
 From `site`, set `MATHQUIZ_CHROME` to the print browser, put Poppler on the path and run `node tools/proof-pythagoras.mjs <output-directory>`. Each of the `foundation` and `enrichment` folders receives an English and a Traditional Chinese pupil sheet and worked key. The nine Foundation questions carry 21 marks and the three optional questions carry 7. Both editions use the same numbers and six lines of working space per question.
 
-The [suggested S2 route](../../site/curriculum/routes.json) next returns to **Unit 30, Measures of central tendency 集中趨勢的度量**. The remaining S2 objectives are JS-30-3 for grouped data and JS-30-6 and JS-30-7 for weighted mean. The S1 lessons cover a different subset.
+The [suggested S2 route](../../site/curriculum/routes.json) next returns to **Unit 30, Measures of central tendency 集中趨勢的度量**. The [S2 Unit 30 lessons](grouped.md) cover JS-30-3 for grouped data and JS-30-6 and JS-30-7 for weighted mean. The S1 lessons cover a different subset.
