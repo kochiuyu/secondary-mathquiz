@@ -6,6 +6,7 @@ Open the [offline quiz](site/Secondary_MathQuiz_Prototype.html) in a browser. In
 
 The complete S1 classroom-trial download covers all 15 units. Extract it and open `index.html`, choose the worksheet language, then search by unit number or topic. Each unit has a pupil worksheet and a teacher guide with worked answers and an observation sheet. [Download instructions and unit guide](planning/next-action.md#s1-classroom-trials)
 
+- [S2 Unit 31, Probability](planning/topics/probability.md)
 - [S2 Unit 23, Quadrilaterals](planning/topics/quad.md)
 - [S2 Unit 22, Similar triangles](planning/topics/similar.md)
 - [S2 Unit 16, Arc lengths and areas of sectors](planning/topics/sectors.md)
@@ -42,7 +43,7 @@ The complete S1 classroom-trial download covers all 15 units. Extract it and ope
 - [Optional hexadecimal enrichment](site/planning/release-hexadecimal-v1.md)
 - [Next actions](planning/next-action.md)
 
-The v0.53.0 draft contains 287 curriculum question families, 112 bilingual lessons and 25 topic paths across 24 units, plus six development fixtures. The Unit 15 print pack covers all ten measurement question types, with separate Foundation and optional investigation papers. All 15 units on the suggested S1 route have printable pupil sheets and worked keys checked in English and Traditional Chinese. All 54 numbered S1 objectives and the shared investigation statement have draft tasks. The 237 curriculum records retain their planned review status.
+The v0.54.0 draft contains 299 curriculum question families, 116 bilingual lessons and 26 topic paths across 25 units, plus six development fixtures. The Unit 15 print pack covers all ten measurement question types, with separate Foundation and optional investigation papers. All 15 units on the suggested S1 route have printable pupil sheets and worked keys checked in English and Traditional Chinese. All 54 numbered S1 objectives and the shared investigation statement have draft tasks. The 237 curriculum records retain their planned review status.
 
 Unit 14 now implements all eight planned inequality families and four lessons as author drafts: meaning and number lines, order properties, exact real-inequality solving, and contextual models/feasible integer counts. LI07 directly translates stated quantities and strict/inclusive limits. LI08 finds maximum-affordable or minimum-sufficient nonnegative whole counts and verifies the chosen count and its neighbor in the original constraint.
 

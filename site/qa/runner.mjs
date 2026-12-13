@@ -1,4 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
+import {probabilityLessons,probabilityTitles} from '../src/lessons/probability.mjs';
 import {quadLessons,quadTitles} from '../src/lessons/quad.mjs';
 import {similarLessons,similarTitles} from '../src/lessons/similar.mjs';
 import {sectorLessons,sectorTitles} from '../src/lessons/sectors.mjs';
@@ -6,7 +7,7 @@ import {groupedLessons,groupedTitles} from '../src/lessons/grouped.mjs';
 import {pythagorasLessons,pythagorasPaperTitles} from '../src/lessons/pythagoras.mjs';
 import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=d502795ce7ef';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=8d2ff2c85baf';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -129,7 +130,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===25&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===26&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -2936,6 +2937,77 @@ await step('A67',async()=>{
     assert(latestSession().responses[0].attempts.at(-1).status==='correct','Square choice rejected.');
    }finally{frame.width='1120';}
    return 'Both languages, six phone-width explorations, skill links, saved reasoning, opposite sides, enrichment and paired sheets checked.';
+  });
+  await step('A98',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 31 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S2');input('#study-query',lang==='en'?'31':'概率');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#probability','Probability search lost the S2 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-31','a[href="#probability"]');
+     click('a[href="#probability"]');
+     await waitFor(()=>doc.querySelector('[data-action="probability-paper"]'),'Probability hub');
+     assert(el('.back-link').hash==='#year/S2'&&doc.querySelectorAll('.lesson-card').length===4,'Wrong year or missing probability lesson.');
+     for(const [i,lesson] of probabilityLessons.entries()){
+      const skill='JS-31-'+[1,2,3,4,5,6][i],paper='[data-action="probability-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 31 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for probability.');
+      const value=['2','3','1','2'][i];
+      change('#pb-select',value);
+      assert(el('#pb-output').textContent.includes(['6/6','/100','2/6','3/9'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#pb-select').value===value,'Changing language reset probability explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.pb-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing probability diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=svg.viewBox.baseVal.height,'Probability label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 31 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(probabilityTitles)){
+      const sel='[data-action="probability-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('probability',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 31 '+scope+' paper');
+      const expected=probabilityLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed Foundation and enrichment.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .pb-figure[data-phase="question"]').length===expected.length,'Unit 31 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 31 answers');
+      assert(doc.querySelectorAll('#paper-pages .pb-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('probability','[data-action="probability-check"]');
+    click('[data-action="probability-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'probability check');
+    const q=latestSession().items[0];
+    assert(latestSession().items.length===12&&q.id==='PB01','Unexpected probability mix.');
+    checkAnswer(q.answer,'Count the cards.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Classification rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#reason-input').value.includes('cards'),'Lost reason.');
+    await go('lesson/PB-L3','[data-action="probability-practice"]');
+    click('[data-action="probability-practice"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form')&&latestSession().items[0].id==='PB07','Ordered pairs');
+    const m=latestSession().items[0].model;
+    checkAnswer((2*m.hits.length)+'/'+(2*m.grid.flat().length),'List the pairs.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Equivalent fraction rejected.');
+   }finally{frame.width='1120';}
+   return 'Four bilingual explorations, skill links, classification, equivalent fractions and paired sheets checked.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

@@ -15,6 +15,7 @@ import {measurementDiagram} from './measurement.mjs';
 import {centralDiagram} from './central-tendency.mjs';
 import {organisationDiagram} from './organisation.mjs';
 import {coordinateDiagram} from './coordinates.mjs';
+import {probabilityDiagram} from './probability.mjs';
 import {quadDiagram} from './quad.mjs';
 import {similarDiagram} from './similar.mjs';
 import {sectorDiagram} from './sectors.mjs';
@@ -65,6 +66,7 @@ export function math(text,id='',lang='en'){
 export function diagram(q,lang='en',worked=false){
  if(!q.diagram)return '';
  const d=q.diagram;
+ if (d.type === 'probability-grid') return probabilityDiagram(q,lang,worked);
  if (d.type === 'quad-figure') return quadDiagram(q,lang,worked);
  if (d.type === 'similar-figure') return similarDiagram(q,lang,worked);
  if (d.type === 'circle-sector') return sectorDiagram(q,lang,worked);
