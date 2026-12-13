@@ -1,4 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
+import {polynomialsLessons,polynomialsTitles} from '../src/lessons/polynomials.mjs';
 import {probabilityLessons,probabilityTitles} from '../src/lessons/probability.mjs';
 import {quadLessons,quadTitles} from '../src/lessons/quad.mjs';
 import {similarLessons,similarTitles} from '../src/lessons/similar.mjs';
@@ -7,7 +8,7 @@ import {groupedLessons,groupedTitles} from '../src/lessons/grouped.mjs';
 import {pythagorasLessons,pythagorasPaperTitles} from '../src/lessons/pythagoras.mjs';
 import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=8d2ff2c85baf';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=f3df66cd0407';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -130,7 +131,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===26&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===27&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -3008,6 +3009,76 @@ await step('A67',async()=>{
     assert(latestSession().responses[0].attempts.at(-1).status==='correct','Equivalent fraction rejected.');
    }finally{frame.width='1120';}
    return 'Four bilingual explorations, skill links, classification, equivalent fractions and paired sheets checked.';
+  });
+  await step('A99',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 11 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S2');input('#study-query',lang==='en'?'11':'多項式');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#polynomials','Polynomials search lost the S2 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-11','a[href="#polynomials"]');
+     click('a[href="#polynomials"]');
+     await waitFor(()=>doc.querySelector('[data-action="polynomials-paper"]'),'Polynomials hub');
+     assert(el('.back-link').hash==='#year/S2'&&doc.querySelectorAll('.lesson-card').length===3,'Wrong year or missing polynomials lesson.');
+     for(const [i,lesson] of polynomialsLessons.entries()){
+      const skill='JS-11-'+(i+1),paper='[data-action="polynomials-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 11 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for polynomials.');
+      const value=['2','2','1'][i];
+      change('#pl-select',value);
+      assert(el('#pl-output').textContent.includes(['3, 1, 0','2y','7x'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#pl-select').value===value,'Changing language reset polynomials explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.pl-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing polynomials diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=svg.viewBox.baseVal.height,'Polynomials label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 11 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(polynomialsTitles)){
+      const sel='[data-action="polynomials-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('polynomials',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 11 '+scope+' paper');
+      const expected=polynomialsLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed Foundation and enrichment.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .pl-figure[data-phase="question"]').length===expected.length,'Unit 11 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 11 answers');
+      assert(doc.querySelectorAll('#paper-pages .pl-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('polynomials','[data-action="polynomials-check"]');
+    click('[data-action="polynomials-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'polynomials check');
+    const q=latestSession().items[0];
+    assert(latestSession().items.length===12&&q.id==='PL01','Unexpected polynomial mix.');
+    checkAnswer(q.answer,'Keep the sign.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Coefficient rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#reason-input').value.includes('sign'),'Lost reason.');
+    await go('lesson/PL-L3','[data-action="polynomials-practice"]');
+    click('[data-action="polynomials-practice"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form')&&latestSession().items[0].id==='PL09','Common factor');
+    checkAnswer(latestSession().items[0].answer,'Extract the shared factor.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='manual','Unreviewed product auto-marked.');
+   }finally{frame.width='1120';}
+   return 'Three bilingual explorers, skill links, saved coefficient, manual factorisation and paired sheets checked.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.54.0';
+export const acceptanceVersion='0.55.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -53,7 +53,8 @@ export const automaticChecks=[
  ['A95','S2 Unit 16 arcs, sectors, composite boundaries and Liu Hui in both languages'],
  ['A96','S2 Unit 22 triangle similarity, plane figures and fractal exploration in both languages'],
  ['A97','S2 Unit 23 quadrilaterals, proofs, intercepts and congruence in both languages'],
- ['A98','S2 Unit 31 probability tables and experiments in both languages']
+ ['A98','S2 Unit 31 probability tables and experiments in both languages'],
+ ['A99','S2 Unit 11 polynomials and factorisation in both languages']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

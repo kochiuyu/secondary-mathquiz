@@ -201,6 +201,15 @@ jobs:
           path: ${{ runner.temp }}/polygons-proofs/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify S2 Unit 11 worksheets and worked keys
+        run: node tools/proof-polynomials.mjs "$RUNNER_TEMP/polynomials-proofs"
+      - name: Upload the four checked Unit 11 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s2-polynomials-pdfs
+          path: ${{ runner.temp }}/polynomials-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify S2 Unit 31 worksheets and worked keys
         run: node tools/proof-probability.mjs "$RUNNER_TEMP/probability-proofs"
       - name: Upload the four checked Unit 31 PDFs
