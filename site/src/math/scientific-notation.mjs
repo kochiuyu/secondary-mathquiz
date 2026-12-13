@@ -34,9 +34,11 @@ export function compareSci(left,right){
  return x===y?0:x>y?1:-1;
 }
 export function splitSciDraft(input){
- const m=sciParts.exec(String(input).trim());
+ const raw=String(input).trim();
+ // Match supported width variants without rewriting either input field.
+ const m=/^([^×*＊]+)[×*＊]\s*[1１][0０]\s*[\^＾]\s*(.*)$/u.exec(raw);
  if(m)return [m[1].trim(),m[2].trim()];
- return !String(input).trim()?['','']:null;
+ return raw?null:['',''];
 }
 export function markScientificNotation(contract,input,lang='en'){
  const fn=(s,en,zh)=>sciMessage(s,en,zh,lang);
@@ -57,7 +59,7 @@ export function markScientificNotation(contract,input,lang='en'){
  if(parts){
   const coeff=parts[1].trim(),e=parts[2].trim();
   if(!sciExponent.test(e)||(value=sciPairValue(coeff,Number(e)))===null)
-   return fn('invalid','Enter a decimal coefficient and a whole-number exponent.','請輸入小數系數及整數指數。');
+   return fn('invalid','Enter a decimal coefficient and an integer exponent (negative, zero or positive).','請輸入小數系數及整數指數。');
   if(Math.abs(Number(e))>24)return fn('unsupported','Use an exponent from −24 to 24.','請使用 −24 至 24 的整數指數。');
   const k=sciPairValue(coeff);
   normal=k.n!==0n&&String(k.n).length+k.scale===1;
