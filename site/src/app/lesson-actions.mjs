@@ -1,5 +1,5 @@
-export function topicLessonActions(route,lang,lesson) {
-  const z=lang==='zh', target=lesson?` data-lesson="${lesson.id}"`:'';
+export function topicLessonActions(route,lang,lesson,scope) {
+  const z=lang==='zh', target=lesson?` data-lesson="${lesson.id}"`:scope?` data-scope="${scope}"`:'';
   const actions=[
     ['practice',z?'開始練習':'Start practice'],['check',z?'獨立檢視':'Independent check'],['paper',z?'製作練習紙':'Make a worksheet']
   ];

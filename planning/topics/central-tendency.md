@@ -27,4 +27,6 @@ The Education Bureau lists the definitions and limitations, calculations on ungr
 
 The explanatory notes encourage changing a data set to explore the measures. They ask pupils to evaluate survey claims, including the influence of extreme observations and how little a modal value or interval may reveal when frequencies are close. [English, printed pp. 72–73](https://www.edb.gov.hk/attachment/en/curriculum-development/kla/ma/curr/EN_KS3_e.pdf#page=77) · [繁體中文，印刷第 61–62 頁](https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/EN_KS3_tc.pdf#page=65)
 
+For the next year, see [S2 grouped data and weighted means](grouped.md). Its lessons, skills and practice selections are separate from this S1 route.
+
 The next topic in the S1 review sequence is [Unit 32, Inquiry and investigation](inquiry.md), shared across the junior secondary years.
