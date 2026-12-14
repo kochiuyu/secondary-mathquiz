@@ -210,6 +210,15 @@ jobs:
           path: ${{ runner.temp }}/investigations-proofs/*/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify S3 Unit 32 worksheets and worked keys
+        run: node tools/proof-fieldwork.mjs "$RUNNER_TEMP/fieldwork-proofs"
+      - name: Upload the four checked Unit 32 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-integrated-fieldwork-pdfs
+          path: ${{ runner.temp }}/fieldwork-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify S2 Unit 9 worksheets and worked keys
         run: node tools/proof-simultaneous.mjs "$RUNNER_TEMP/simultaneous-proofs"
       - name: Upload the four checked Unit 9 PDFs

@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.66.0';
+export const acceptanceVersion='0.67.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -65,7 +65,8 @@ export const automaticChecks=[
  ['A107','S3 Unit 27 trigonometry and bearings in both languages'],
  ['A108','S3 Unit 29 polygons and curves in both languages'],
  ['A109','S3 expected value, fair costs and bilingual worksheets'],
- ['A110','S3 formulae, algebraic fractions, substitution and rearrangement']
+ ['A110','S3 formulae, algebraic fractions, substitution and rearrangement'],
+ ['A111','S3 investigations, teacher review and the shared skill map']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],
