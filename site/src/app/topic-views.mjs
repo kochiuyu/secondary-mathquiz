@@ -12,7 +12,7 @@ export function topicLessonHub(topic,lang,studied){
   return `<a class="back-link" href="#year/${year}">${yearName}${z?'學習路線':' learning route'}</a>
     <div class="page-heading"><h1>${escape(topic.title[lang])}</h1><p class="lede">${escape(topic.intro[lang])}</p></div>
     ${core.length?cards(yearName+((optional.length||nonFoundation.length)?(z?'基礎課節':' Foundation lessons'):(z?'課節':' lessons')),core):''}
-    ${core.length?`<section class="panel"><h2>${(optional.length||nonFoundation.length)?(z?'基礎綜合練習':'Practise the Foundation lessons'):(z?'綜合練習':'Practise across the topic')}</h2>${topicLessonActions(topic.route,lang)}</section>`:''}
+    ${core.length?`<section class="panel"><h2>${(optional.length||nonFoundation.length)?(z?'基礎綜合練習':'Practise the Foundation lessons'):(z?'綜合練習':'Practise across the topic')}</h2>${topic.coreActions?topic.coreActions(lang):topicLessonActions(topic.route,lang)}</section>`:''}
     ${nonFoundation.length?cards(z?'非基礎課節':'Non-foundation lessons',nonFoundation)+topicLessonActions(topic.route,lang,null,'non-foundation'):''}
     ${optional.length?cards(z?'選修增潤':'Optional enrichment',optional)+(topic.separateScopes?topicLessonActions(topic.route,lang,null,'enrichment'):''):''}
     <a href="#topic/js-${topic.unit}">${z?`查看第 ${topic.unit} 單元的課程重點`:`View the Unit ${topic.unit} curriculum objectives`}</a>`;

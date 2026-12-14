@@ -5,6 +5,7 @@ import {identitiesLessons,identitiesTitles} from '../src/lessons/identities.mjs'
 import {polynomialsLessons,polynomialsTitles} from '../src/lessons/polynomials.mjs';
 import {probabilityLessons,probabilityTitles} from '../src/lessons/probability.mjs';
 import {centresLessons,centresTitles} from '../src/lessons/centres.mjs';
+import {mensurationLessons,mensurationTitles} from '../src/lessons/mensuration.mjs';
 import {sectionLessons,sectionTitles} from '../src/lessons/section.mjs';
 import {changesLessons,changesTitles} from '../src/lessons/changes.mjs';
 import {quadLessons,quadTitles} from '../src/lessons/quad.mjs';
@@ -14,7 +15,7 @@ import {groupedLessons,groupedTitles} from '../src/lessons/grouped.mjs';
 import {pythagorasLessons,pythagorasPaperTitles} from '../src/lessons/pythagoras.mjs';
 import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=7267a357658c';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=1565aadb60b7';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -137,7 +138,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===33&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===34&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -3500,6 +3501,71 @@ await step('A67',async()=>{
     assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('readings'),'Lost mean or reason.');
    }finally{frame.width='1120';}
    return 'Changes to every reading, bilingual models, written reasons and worksheets checked.';
+  });
+  await step('A106',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 18 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'18':'求積法');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#mensuration','Mensuration search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-18','a[href="#mensuration"]');
+     click('a[href="#mensuration"]');
+     await waitFor(()=>doc.querySelector('[data-action="mensuration-paper"]'),'Mensuration hub');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===5,'Wrong year or missing mensuration lesson.');
+     for(const [i,lesson] of mensurationLessons.entries()){
+      const skill='JS-18-'+[1,2,3,4,5][i],paper='[data-action="mensuration-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 18 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for mensuration.');
+      const value=['1','1','1','1','1'][i];
+      change('#ms-select',value);
+      assert(el('#ms-output').textContent.includes(['12π','24π','27','51π','1128.4'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#ms-select').value===value,'Changing language reset mensuration explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.ms-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing mensuration diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=164,'Mensuration label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 18 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(mensurationTitles)){
+      const sel='[data-action="mensuration-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('mensuration',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 18 '+scope+' paper');
+      const expected=mensurationLessons.filter((l,i)=>scope==='foundation'?i<2:scope==='applications'?i===2||i===3:i===4).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed Foundation and enrichment.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .ms-figure[data-phase="question"]').length===expected.length,'Unit 18 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 18 answers');
+      assert(doc.querySelectorAll('#paper-pages .ms-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('mensuration','[data-action="mensuration-check"]');
+    click('[data-action="mensuration-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'mensuration check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===10&&q.id==='MS01','Unexpected Foundation mix.');
+    checkAnswer(String(36*m.a**3),'Base area times length.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Volume rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('length'),'Lost volume or reason.');
+   }finally{frame.width='1120';}
+   return 'Mensuration, volume and area, bilingual diagrams and separate worksheet scopes checked.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

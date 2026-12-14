@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.61.0';
+export const acceptanceVersion='0.62.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -60,7 +60,8 @@ export const automaticChecks=[
  ['A102','S2 integrated inquiry, shared skill and written evidence in both languages'],
  ['A103','S3 Unit 24 bisectors, centres and circles in both languages'],
  ['A104','S3 Unit 26 coordinate formulas in both languages'],
- ['A105','S3 Unit 30 changing every value in both languages']
+ ['A105','S3 Unit 30 changing every value in both languages'],
+ ['A106','S3 Unit 18 mensuration and A4 box exploration in both languages']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],
