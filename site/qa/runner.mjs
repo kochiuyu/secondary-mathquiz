@@ -2577,7 +2577,7 @@ await step('A67',async()=>{
       }
       if(lesson.id==='CG-L2'){change('#cg-rule','SSA');assert(el('#cg-rule-result').textContent.includes(lang==='en'?'twice':'兩點'),'Missing SSA counterexample.');}
       if(lesson.id==='CG-L5'){change('#cg-method','square');assert(el('#cg-method-result details').textContent.includes('ABCD')||el('#cg-method-result details').textContent.includes('AB'),'No square construction steps.');}
-      const doc=appDocument();assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,'Unit 21 lesson exceeds phone width.');
+      const doc=appDocument();assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,'Unit 21 '+lesson.id+' '+lang+' exceeds phone width at '+doc.documentElement.scrollWidth+'px.');
       click(paper);
       await waitFor(()=>appDocument().querySelector('.paper-page h1')?.textContent===lesson.title[lang],lesson.id+' worksheet '+lang);
       assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Incorrect lesson question set.');

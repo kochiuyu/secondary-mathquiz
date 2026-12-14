@@ -213,3 +213,7 @@
   .map-neighbours.before.has-nodes::after { top: 100%; }
   .map-neighbours.after.has-nodes::after { top: -22px; }
 }
+
+/* Fit the longest compass construction choice on narrow phones. */
+#cg-method,#cg-rule{display:block;min-width:0;max-width:100%;margin-top:.5rem}
+#cg-method-result,#cg-rule-result,.cg-diagram figcaption{overflow-wrap:anywhere}
