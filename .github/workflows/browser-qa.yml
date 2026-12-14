@@ -255,6 +255,15 @@ jobs:
           path: ${{ runner.temp }}/centres-proofs/*/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify S3 Unit 26 worksheets and worked keys
+        run: node tools/proof-section.mjs "$RUNNER_TEMP/section-proofs"
+      - name: Upload the twelve checked Unit 26 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-section-pdfs
+          path: ${{ runner.temp }}/section-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify S2 Unit 23 worksheets and worked keys
         run: node tools/proof-quad.mjs "$RUNNER_TEMP/quad-proofs"
       - name: Upload the twelve checked Unit 23 PDFs
