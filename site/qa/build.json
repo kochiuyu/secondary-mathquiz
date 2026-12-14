@@ -1,6 +1,6 @@
 {
-  "prototypeVersion": "0.62.0",
-  "sourceHash": "42f5c0fd77be330c04a2ac30a0d564a03c7b864506a217ea4b56e95bca08cdd1",
+  "prototypeVersion": "0.63.0",
+  "sourceHash": "63ca370f7cb031e135eaf22666d47e3e9f4935d0063df060f5441bdf89b10af9",
   "changes": [
     "isolated test-storage namespace",
     "relative source-document links"

@@ -22,6 +22,7 @@ import {polynomialsDiagram} from './polynomials.mjs';
 import {probabilityDiagram} from './probability.mjs';
 import {centresDiagram} from './centres.mjs';
 import {mensurationDiagram} from './mensuration.mjs';
+import {trigonometryDiagram} from './trigonometry.mjs';
 import {sectionDiagram} from './section.mjs';
 import {changesDiagram} from './changes.mjs';
 import {quadDiagram} from './quad.mjs';
@@ -81,6 +82,7 @@ export function diagram(q,lang='en',worked=false){
  if (d.type === 'probability-grid') return probabilityDiagram(q,lang,worked);
  if (d.type === 'centres-figure') return centresDiagram(q,lang,worked);
  if (d.type === 'mensuration-figure') return mensurationDiagram(q,lang,worked);
+ if (d.type === 'trigonometry-figure') return trigonometryDiagram(q,lang,worked);
  if (d.type === 'section-figure') return sectionDiagram(q,lang,worked);
  if (d.type === 'changes-figure') return changesDiagram(q,lang,worked);
  if (d.type === 'quad-figure') return quadDiagram(q,lang,worked);
