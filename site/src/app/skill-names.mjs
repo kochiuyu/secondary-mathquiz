@@ -56,6 +56,8 @@ export const skillNames = {
   'JS-31-1': {en: 'Classify events', zh: '判斷事件的類別'},
   'JS-31-2': {en: 'Connect probability and relative frequency', zh: '聯繫概率與相對次數'},
   'JS-31-3': {en: 'List and count equally likely outcomes', zh: '列出等可能結果並數算'},
+  'JS-31-5': {en: 'Understand expected value', zh: '認識期望值'},
+  'JS-31-6': {en: 'Solve expected value problems', zh: '解涉及期望值的應用題'},
   'JS-31-4': {en: 'Solve probability problems', zh: '解涉及概率的應用題'},
   'JS-29-4': {en: 'Draw frequency and cumulative frequency charts', zh: '繪畫頻數圖與累積頻數圖'},
   'JS-29-5': {en: 'Read frequencies, quartiles and percentiles', zh: '解讀頻數、四分位數及百分位數'},

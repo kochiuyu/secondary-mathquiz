@@ -27,6 +27,7 @@ import {trigonometryFamilies,generateTrigonometry} from './trigonometry.mjs';
 import {frequencyFamilies,generateFrequency} from './frequency.mjs';
 import {sectionFamilies,generateSection} from './section.mjs';
 import {changesFamilies,generateChanges} from './changes.mjs';
+import {expectationFamilies,generateExpectation} from './expectation.mjs';
 import {quadFamilies,generateQuad} from './quad.mjs';
 import {similarFamilies,generateSimilar} from './similar.mjs';
 import {sectorFamilies,generateSector} from './sectors.mjs';
@@ -43,7 +44,7 @@ import {angleFamilies,generateAngle} from './angles.mjs';
 import {basicFamilies,generateBasic} from './basic.mjs';
 export {FIXTURE_VERSION};
 export const maxQuestionCount=13;
-export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...groupedFamilies,...investigationsFamilies,...simultaneousFamilies,...identitiesFamilies,...polynomialsFamilies,...probabilityFamilies,...centresFamilies,...mensurationFamilies,...trigonometryFamilies,...frequencyFamilies,...sectionFamilies,...changesFamilies,...quadFamilies,...similarFamilies,...sectorFamilies,...measurementFamilies,...solidFamilies,...congruentFamilies,...pythagorasFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
+export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...groupedFamilies,...investigationsFamilies,...simultaneousFamilies,...identitiesFamilies,...polynomialsFamilies,...probabilityFamilies,...centresFamilies,...mensurationFamilies,...trigonometryFamilies,...frequencyFamilies,...sectionFamilies,...changesFamilies,...expectationFamilies,...quadFamilies,...similarFamilies,...sectorFamilies,...measurementFamilies,...solidFamilies,...congruentFamilies,...pythagorasFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 export function generate(id,seed,version){
  if (investigationsFamilies.some(f=>f.id===id)) return generateInvestigations(id,seed,version??1);
  if (simultaneousFamilies.some(f=>f.id===id)) return generateSimultaneous(id,seed,version??1);
@@ -56,6 +57,7 @@ export function generate(id,seed,version){
  if (frequencyFamilies.some(f=>f.id===id)) return generateFrequency(id,seed,version??1);
  if (sectionFamilies.some(f=>f.id===id)) return generateSection(id,seed,version??1);
  if (changesFamilies.some(f=>f.id===id)) return generateChanges(id,seed,version??1);
+ if (expectationFamilies.some(f=>f.id===id)) return generateExpectation(id,seed,version??1);
  if (quadFamilies.some(f=>f.id===id)) return generateQuad(id,seed,version??1);
  if (similarFamilies.some(f=>f.id===id)) return generateSimilar(id,seed,version??1);
  if (sectorFamilies.some(f=>f.id===id)) return generateSector(id,seed,version??1);

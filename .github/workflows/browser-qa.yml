@@ -300,6 +300,15 @@ jobs:
           path: ${{ runner.temp }}/changes-proofs/*/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify S3 Unit 31 worksheets and worked keys
+        run: node tools/proof-expectation.mjs "$RUNNER_TEMP/expectation-proofs"
+      - name: Upload the eight checked Unit 31 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-expectation-pdfs
+          path: ${{ runner.temp }}/expectation-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify S2 Unit 23 worksheets and worked keys
         run: node tools/proof-quad.mjs "$RUNNER_TEMP/quad-proofs"
       - name: Upload the twelve checked Unit 23 PDFs
