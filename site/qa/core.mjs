@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.57.0';
+export const acceptanceVersion='0.58.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -56,7 +56,8 @@ export const automaticChecks=[
  ['A98','S2 Unit 31 probability tables and experiments in both languages'],
  ['A99','S2 Unit 11 polynomials and factorisation in both languages'],
  ['A100','S2 Unit 12 identities, counterexamples and products in both languages'],
- ['A101','S2 Unit 9 graphs, algebra and modelling in both languages']
+ ['A101','S2 Unit 9 graphs, algebra and modelling in both languages'],
+ ['A102','S2 integrated inquiry, shared skill and written evidence in both languages']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

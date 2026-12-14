@@ -118,16 +118,18 @@ function mapActivityView(stats, lang) {
 
 export function skillDetail(model, skill, stats, lang) {
   const z = lang === 'zh', scope = skillScope(skill.record,lang);
-  const lessons = skill.lessons.map(lesson => `<li><a href="#lesson/${lesson.id}">${escape(lesson.title[lang])}<span aria-hidden="true"> →</span></a></li>`).join('');
-  return `<a class="back-link" href="#skill-map/${skill.unit.year}">← ${z ? `${mapYearName(skill.unit.year,lang)}技能地圖` : `${skill.unit.year} skill map`}</a>
-    <header class="page-heading map-detail-heading"><p class="map-unit-tag">${mapUnitTag(skill.unit,lang)} · ${escape(skill.unit.title[lang])}${scope ? ' · ' + scope : ''}</p>
+  const yearLabel=lesson=>skill.units?mapYearName(skill.units.find(u=>u.lessons.includes(lesson)).year,lang)+' · ':'';
+  const lessons = skill.lessons.map(lesson => `<li><a href="#lesson/${lesson.id}">${yearLabel(lesson)}${escape(lesson.title[lang])}<span aria-hidden="true"> →</span></a></li>`).join('');
+  const routes=skill.units||[skill.unit];
+  return `${routes.map(unit=>`<a class="back-link" href="#skill-map/${unit.year}">← ${mapYearName(unit.year,lang)}${z?'技能地圖':' skill map'}</a>`).join(' · ')}
+    <header class="page-heading map-detail-heading"><p class="map-unit-tag">${routes.map(u=>mapUnitTag(u,lang)).join(' / ')} · ${escape(skill.unit.title[lang])}${scope ? ' · ' + scope : ''}</p>
     <h1>${escape(skill.title[lang])}</h1></header>
     <section class="skill-connections" aria-label="${z ? '技能之間的連繫' : 'Skill connections'}">
       ${mapNeighbours(model,skill.before,'before',lang)}
       <section class="map-current"><h2>${z ? '這項技能' : 'This skill'}</h2>
         <p>${escape(skill.record.description[z ? 'zh-Hant' : 'en'])}</p>
-        <div class="map-actions"><button type="button" class="primary" data-action="skill-practice" data-skill="${skill.id}">${z ? '練習這項技能' : 'Practise this skill'}</button>
-        <button type="button" class="secondary" data-action="skill-check" data-skill="${skill.id}">${z ? '獨立檢視' : 'Independent check'}</button></div>
+        ${routes.map(unit=>`<div class="map-actions"><button type="button" class="primary" data-action="skill-practice" data-skill="${skill.id}" data-group="${unit.pickerKey}">${skill.units?mapYearName(unit.year,lang)+' · ':''}${z ? '練習這項技能' : 'Practise this skill'}</button>
+        <button type="button" class="secondary" data-action="skill-check" data-skill="${skill.id}" data-group="${unit.pickerKey}">${skill.units?mapYearName(unit.year,lang)+' · ':''}${z ? '獨立檢視' : 'Independent check'}</button></div>`).join('')}
         ${skill.manualOnly ? `<small>${z ? '書寫答案須由教師評閱。' : 'A teacher reviews these written responses.'}</small>` : ''}
         <details class="map-question-types"><summary>${z ? '練習題型' : 'Question types'} (${skill.families.length})</summary>
           <ul>${skill.families.map(family=>`<li>${escape(family.title[lang])}</li>`).join('')}</ul></details></section>

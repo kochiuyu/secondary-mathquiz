@@ -2,6 +2,8 @@ import {inequalitySolutionDiagram} from '../renderers/inequality-answer.mjs';
 import {markingGuide} from '../renderers/review.mjs';
 import {escape,math,diagram,optionLabel,optionContent} from '../renderers/math.mjs';
 export const paperCSS=`
+.paper-page .paper-question .as-figure.iv-figure{max-width:350px;margin:14px auto}
+.paper-page .paper-question .iv-figure~.paper-work{height:40px}
 .as-figure{margin:12px auto;width:100%;max-width:356px;break-inside:avoid}
 .as-figure svg,.paper-question .as-figure svg{display:block;width:100%;height:auto;margin:auto}
 .as-figure svg text{font:16px 'Segoe UI','Microsoft JhengHei',sans-serif;text-anchor:middle;fill:#153d52;stroke:none}
@@ -107,6 +109,7 @@ function isGroupedPaper(spec){
 }
 
 export function paginate(spec,key=false){
+ if(spec.items.every(i=>i.question.diagram?.type==='investigations-grid'))return spec.items.map((item,start)=>({items:[item],start}));
  // Unit 16 diagrams and Unit 30 tables share a row with the choices.
  // Match pupil and key page breaks even if a teacher changes the working space.
  if(isSideBySidePaper(spec)||isGroupedPaper(spec)){
@@ -124,7 +127,7 @@ export function paginate(spec,key=false){
   const solving=q.contract.type==='linear-inequality';
   const largeDrawing = (q.id.startsWith('PG') || q.diagram?.type==='solid-figure') && q.contract.type === 'manual';
   const type=q.diagram?.type;
-  const diagramCost=type==='simultaneous-grid'?340:type==='identities-grid'?300:type==='polynomials-grid'?300:type==='probability-grid'?300:type==='quad-figure'?300:type==='similar-figure'?300:type==='circle-sector'?300:type==='grouped-means'?300:type==='pythagoras'?320:type==='congruent-triangle'?(['construction','investigate'].includes(q.model.kind)&&!key?460:q.model.kind==='halves'?60:300):type==='solid-figure'?(q.model.kind==='sketch'&&!key?0:310):type==='perimeter-length'?200:type==='signed-placement'?155:type==='ratio-plan-key'?245:type==='ratio-link'?170:type==='percentage-periods'?235:type==='percentage-offers'?170:type==='estimation-receipt'?220:type==='short-division'?(key?345:260):type==='inquiry'?(key?550:450):type==='presentation'?(key?520:365):type==='measurement'?(key?290:200):type==='central-data'?(q.model.kind!=='raw'||(key&&q.id==='CT05')?270:150):
+  const diagramCost=type==='investigations-grid'?470:type==='simultaneous-grid'?340:type==='identities-grid'?300:type==='polynomials-grid'?300:type==='probability-grid'?300:type==='quad-figure'?300:type==='similar-figure'?300:type==='circle-sector'?300:type==='grouped-means'?300:type==='pythagoras'?320:type==='congruent-triangle'?(['construction','investigate'].includes(q.model.kind)&&!key?460:q.model.kind==='halves'?60:300):type==='solid-figure'?(q.model.kind==='sketch'&&!key?0:310):type==='perimeter-length'?200:type==='signed-placement'?155:type==='ratio-plan-key'?245:type==='ratio-link'?170:type==='percentage-periods'?235:type==='percentage-offers'?170:type==='estimation-receipt'?220:type==='short-division'?(key?345:260):type==='inquiry'?(key?550:450):type==='presentation'?(key?520:365):type==='measurement'?(key?290:200):type==='central-data'?(q.model.kind!=='raw'||(key&&q.id==='CT05')?270:150):
     type==='organisation-data'?310:type==='coordinate-grid'?335:type==='angle-geometry'?280:type==='signed-line'?185:
     q.diagram?(expressionTask?165:90):0;
   const cost=(largeDrawing && !key ? 310 : 0)+(q.id==='LI07'||q.id==='LI08'?200:0)+(solving?key?155:120:0)+graphCost+promptLines*23+50+diagramCost+(!placement&&q.options?expressionTask?optionLines*23:28:0)+(key?Math.max(115,solutionLines*23+100):item.lines*24+28)+28;
@@ -148,15 +151,15 @@ function paperAnswerLine(q,lang,numbered){
  if(q.diagram?.type==='congruent-triangle'&&q.contract.type==='manual')return ['construction','investigate'].includes(q.model.kind)?(zh?'作圖及弧線見上圖。':'Construction and compass arcs on the figure above.'):(zh?'證明：見以上步驟。':'Proof in the working above.');
  if(q.diagram?.type==='solid-figure'&&q.contract.type==='manual')return zh?'我所標示的垂直關係：____________________':'The perpendicular I marked: ____________________';
  const label=numbered?(zh?'選項編號':'Choice number'):
-  q.diagram?.type==='inquiry'?(zh?'猜想或結論':'Conjecture or conclusion'):
+  ['inquiry','investigations-grid'].includes(q.diagram?.type)?(zh?'猜想或結論':'Conjecture or conclusion'):
   q.contract.type==='frequency-table'?(zh?'總頻數':'Total frequency'):(zh?'答案':'Answer');
  const unit=['measurement','pythagoras','grouped-means','simultaneous-grid','identities-grid','polynomials-grid','probability-grid','quad-figure','similar-figure','circle-sector'].includes(q.diagram?.type)?q.answerUnit?.[lang]:'';
- const reason=['simultaneous-grid','identities-grid','polynomials-grid','probability-grid','quad-figure','similar-figure','circle-sector','grouped-means'].includes(q.diagram?.type)?(zh?'　請在上方寫出理由。':'　Explain in the space above.'):q.manualReason&&q.diagram?.type!=='inquiry'?(zh?'　理由：____________________':'　Reason: ____________________'):'';
+ const reason=['simultaneous-grid','identities-grid','polynomials-grid','probability-grid','quad-figure','similar-figure','circle-sector','grouped-means'].includes(q.diagram?.type)?(zh?'　請在上方寫出理由。':'　Explain in the space above.'):q.manualReason&&!['inquiry','investigations-grid'].includes(q.diagram?.type)?(zh?'　理由：____________________':'　Reason: ____________________'):'';
  return label+': ____________________'+(unit?' '+escape(unit):'')+reason;
 }
 
 export function renderPaper(spec,fingerprint,key=false){
- const investigationPaper=spec.items.every(({question})=>question.diagram?.type==='inquiry');
+ const investigationPaper=spec.items.every(({question})=>['inquiry','investigations-grid'].includes(question.diagram?.type));
  const measurementPaper=spec.items.every(({question})=>question.diagram?.type==='measurement');
  const asPaper=isSideBySidePaper(spec);
  const gmPaper=isGroupedPaper(spec);
