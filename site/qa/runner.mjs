@@ -1,4 +1,5 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
+import {simultaneousLessons,simultaneousTitles} from '../src/lessons/simultaneous.mjs';
 import {identitiesLessons,identitiesTitles} from '../src/lessons/identities.mjs';
 import {polynomialsLessons,polynomialsTitles} from '../src/lessons/polynomials.mjs';
 import {probabilityLessons,probabilityTitles} from '../src/lessons/probability.mjs';
@@ -9,7 +10,7 @@ import {groupedLessons,groupedTitles} from '../src/lessons/grouped.mjs';
 import {pythagorasLessons,pythagorasPaperTitles} from '../src/lessons/pythagoras.mjs';
 import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=d34e463b77cf';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=954b8f50caf6';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -132,7 +133,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===28&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===29&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -3150,6 +3151,76 @@ await step('A67',async()=>{
     assert(latestSession().responses[0].attempts.at(-1).status==='manual','Unreviewed product auto-marked.');
    }finally{frame.width='1120';}
    return 'Three bilingual explorers, skill links, saved classification, manual factorisation and paired sheets checked.';
+  });
+  await step('A101',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 9 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S2');input('#study-query',lang==='en'?'two unknowns':'二元一次方程');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#simultaneous','Simultaneous search lost the S2 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-9','a[href="#simultaneous"]');
+     click('a[href="#simultaneous"]');
+     await waitFor(()=>doc.querySelector('[data-action="simultaneous-paper"]'),'Simultaneous hub');
+     assert(el('.back-link').hash==='#year/S2'&&doc.querySelectorAll('.lesson-card').length===5,'Wrong year or missing simultaneous lesson.');
+     for(const [i,lesson] of simultaneousLessons.entries()){
+      const skill='JS-9-'+(i+1),paper='[data-action="simultaneous-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 9 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for simultaneous.');
+      const value=['1','2','1','2','1'][i];
+      change('#se-select',value);
+      assert(el('#se-output').textContent.includes(['x = 2','(3, 3)','0 = 1','13','7/3'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#se-select').value===value,'Changing language reset simultaneous explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.se-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing simultaneous diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=svg.viewBox.baseVal.height,'Simultaneous label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 9 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(simultaneousTitles)){
+      const sel='[data-action="simultaneous-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('simultaneous',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 9 '+scope+' paper');
+      const expected=simultaneousLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed Foundation and enrichment.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .se-figure[data-phase="question"]').length===expected.length,'Unit 9 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 9 answers');
+      assert(doc.querySelectorAll('#paper-pages .se-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('simultaneous','[data-action="simultaneous-check"]');
+    click('[data-action="simultaneous-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'simultaneous check');
+    const q=latestSession().items[0];
+    assert(latestSession().items.length===12&&q.id==='SE01','Unexpected equations mix.');
+    checkAnswer(q.answer,'Check every coordinate.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Classification rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#reason-input').value.includes('every'),'Lost reason.');
+    await go('lesson/SE-L4','[data-action="simultaneous-practice"]');
+    click('[data-action="simultaneous-practice"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form')&&latestSession().items[0].id==='SE09','Bills');
+    checkAnswer(latestSession().items[0].answer,'Define both prices.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='manual','Unreviewed model auto-marked.');
+   }finally{frame.width='1120';}
+   return 'Five bilingual explorers, skill links, saved classification, manual modelling and paired sheets checked.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

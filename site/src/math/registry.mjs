@@ -16,6 +16,7 @@ import {expressionFamilies,generateExpression} from './expressions.mjs';
 import {equationFamilies,generateEquation} from './equations.mjs';
 import {inquiryFamilies,generateInquiry} from './inquiry.mjs';
 import {presentationFamilies,generatePresentation} from './presentation.mjs';
+import {simultaneousFamilies,generateSimultaneous} from './simultaneous.mjs';
 import {identitiesFamilies,generateIdentities} from './identities.mjs';
 import {polynomialsFamilies,generatePolynomials} from './polynomials.mjs';
 import {probabilityFamilies,generateProbability} from './probability.mjs';
@@ -35,8 +36,9 @@ import {angleFamilies,generateAngle} from './angles.mjs';
 import {basicFamilies,generateBasic} from './basic.mjs';
 export {FIXTURE_VERSION};
 export const maxQuestionCount=13;
-export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...groupedFamilies,...identitiesFamilies,...polynomialsFamilies,...probabilityFamilies,...quadFamilies,...similarFamilies,...sectorFamilies,...measurementFamilies,...solidFamilies,...congruentFamilies,...pythagorasFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
+export const families=[...inequalityConceptFamilies,...inequalitySolvingFamilies,...inequalityContextFamilies,...constructionFamilies,...surdFamilies,...rationalFamilies,...estimationFamilies,...ratioFamilies,...percentageFamilies,...basicFamilies,...curriculumFamilies,...expressionFamilies,...equationFamilies,...angleFamilies,...polygonFamilies,...coordinateFamilies,...organisationFamilies,...centralFamilies,...groupedFamilies,...simultaneousFamilies,...identitiesFamilies,...polynomialsFamilies,...probabilityFamilies,...quadFamilies,...similarFamilies,...sectorFamilies,...measurementFamilies,...solidFamilies,...congruentFamilies,...pythagorasFamilies,...presentationFamilies,...inquiryFamilies,...indexFamilies,...scientificFamilies,...radixFamilies,...fixtureFamilies.map(f=>({...f,development:true}))];
 export function generate(id,seed,version){
+ if (simultaneousFamilies.some(f=>f.id===id)) return generateSimultaneous(id,seed,version??1);
  if (identitiesFamilies.some(f=>f.id===id)) return generateIdentities(id,seed,version??1);
  if (polynomialsFamilies.some(f=>f.id===id)) return generatePolynomials(id,seed,version??1);
  if (probabilityFamilies.some(f=>f.id===id)) return generateProbability(id,seed,version??1);

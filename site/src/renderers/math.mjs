@@ -15,6 +15,7 @@ import {measurementDiagram} from './measurement.mjs';
 import {centralDiagram} from './central-tendency.mjs';
 import {organisationDiagram} from './organisation.mjs';
 import {coordinateDiagram} from './coordinates.mjs';
+import {simultaneousDiagram} from './simultaneous.mjs';
 import {identitiesDiagram} from './identities.mjs';
 import {polynomialsDiagram} from './polynomials.mjs';
 import {probabilityDiagram} from './probability.mjs';
@@ -68,6 +69,7 @@ export function math(text,id='',lang='en'){
 export function diagram(q,lang='en',worked=false){
  if(!q.diagram)return '';
  const d=q.diagram;
+ if (d.type === 'simultaneous-grid') return simultaneousDiagram(q,lang,worked);
  if (d.type === 'identities-grid') return identitiesDiagram(q,lang,worked);
  if (d.type === 'polynomials-grid') return polynomialsDiagram(q,lang,worked);
  if (d.type === 'probability-grid') return probabilityDiagram(q,lang,worked);
