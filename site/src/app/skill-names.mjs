@@ -57,6 +57,8 @@ export const skillNames = {
   'JS-31-2': {en: 'Connect probability and relative frequency', zh: '聯繫概率與相對次數'},
   'JS-31-3': {en: 'List and count equally likely outcomes', zh: '列出等可能結果並數算'},
   'JS-31-4': {en: 'Solve probability problems', zh: '解涉及概率的應用題'},
+  'JS-29-4': {en: 'Draw frequency and cumulative frequency charts', zh: '繪畫頻數圖與累積頻數圖'},
+  'JS-29-5': {en: 'Read frequencies, quartiles and percentiles', zh: '解讀頻數、四分位數及百分位數'},
   'JS-27-1': {en: 'Identify the three acute-angle ratios', zh: '辨認銳角的三角比'},
   'JS-27-2': {en: 'Apply properties of trigonometric ratios', zh: '運用三角比的性質'},
   'JS-27-3': {en: 'Derive exact ratios for special angles', zh: '推導特殊角的三角比真確值'},

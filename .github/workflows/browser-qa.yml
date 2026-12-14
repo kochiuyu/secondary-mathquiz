@@ -273,6 +273,15 @@ jobs:
           path: ${{ runner.temp }}/trigonometry-proofs/*/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify S3 Unit 29 worksheets and worked keys
+        run: node tools/proof-frequency.mjs "$RUNNER_TEMP/frequency-proofs"
+      - name: Upload the eight checked Unit 29 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-frequency-pdfs
+          path: ${{ runner.temp }}/frequency-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify S3 Unit 26 worksheets and worked keys
         run: node tools/proof-section.mjs "$RUNNER_TEMP/section-proofs"
       - name: Upload the twelve checked Unit 26 PDFs
