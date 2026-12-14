@@ -123,6 +123,7 @@ export const skillNames = {
   'JS-30-2': {en: 'Calculate the mean, median and mode', zh: '計算平均數、中位數和眾數'},
   'JS-30-3': {en: 'Estimate a grouped mean and median and find the modal class', zh: '估計分組數據的平均數和中位數並找出眾數組'},
   'JS-30-4': {en: 'Judge a claim made with an average', zh: '判斷有關平均值的說法'},
+  'JS-30-5': {en:'Predict changes to mean, median and mode', zh:'預測平均數、中位數及眾數的變化'},
   'JS-30-6': {en: 'Explain how weights affect the mean', zh: '解釋權數如何影響平均數'},
   'JS-30-7': {en: 'Solve problems using weighted means', zh: '用加權平均數解應用題'},
   'JS-UNIT32-STATEMENT': {en: 'Investigate a mathematical question', zh: '探究數學問題'}
