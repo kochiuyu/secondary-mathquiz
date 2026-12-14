@@ -35,7 +35,7 @@ test('800 index checkpoints regenerate and mark against independent arithmetic',
   }
   assert.equal(modes.size,caseCounts[j]);assert.throws(()=>generate(id,'unit',2),/unavailable/);
  }
- assert.equal(families.filter(f=>!f.development).length,341);
+ assert.equal(families.filter(f=>!f.development).length,351);
 });
 test('indices render as superscripts without evaluating or corrupting learner notation',()=>{
  const grouped=indexMath('(-2)^-3');assert.match(grouped,/<msup><mrow><mo>\(<\/mo>/);

@@ -4,6 +4,7 @@ import {simultaneousLessons,simultaneousTitles} from '../src/lessons/simultaneou
 import {identitiesLessons,identitiesTitles} from '../src/lessons/identities.mjs';
 import {polynomialsLessons,polynomialsTitles} from '../src/lessons/polynomials.mjs';
 import {probabilityLessons,probabilityTitles} from '../src/lessons/probability.mjs';
+import {centresLessons,centresTitles} from '../src/lessons/centres.mjs';
 import {quadLessons,quadTitles} from '../src/lessons/quad.mjs';
 import {similarLessons,similarTitles} from '../src/lessons/similar.mjs';
 import {sectorLessons,sectorTitles} from '../src/lessons/sectors.mjs';
@@ -11,7 +12,7 @@ import {groupedLessons,groupedTitles} from '../src/lessons/grouped.mjs';
 import {pythagorasLessons,pythagorasPaperTitles} from '../src/lessons/pythagoras.mjs';
 import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=059e3381f4b0';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=5ccad540da3b';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -134,7 +135,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===30&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===31&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -3291,6 +3292,71 @@ await step('A67',async()=>{
     await waitFor(()=>appDocument().querySelector('#answer-form')&&latestSession().items.every(q=>q.id.startsWith('IV')),'S2 inquiry practice');
    }finally{frame.width='1120';}
    return 'Shared skill, three bilingual activities, written evidence and paired sheets checked.';
+  });
+  await step('A103',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 24 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'24':'三角形的心');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#centres','Centres search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-24','a[href="#centres"]');
+     click('a[href="#centres"]');
+     await waitFor(()=>doc.querySelector('[data-action="centres-paper"]'),'Centres hub');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===3,'Wrong year or missing centres lesson.');
+     for(const [i,lesson] of centresLessons.entries()){
+      const skill='JS-24-'+[1,2,3][i],paper='[data-action="centres-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 24 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for centres.');
+      const value=['1','2','3'][i];
+      change('#tc-select',value);
+      assert(el('#tc-output').textContent.includes(['PB = PC','OA = OB','H'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#tc-select').value===value,'Changing language reset centres explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.tc-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing centres diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=164,'Centres label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 24 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(centresTitles)){
+      const sel='[data-action="centres-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('centres',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 24 '+scope+' paper');
+      const expected=centresLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed Foundation and Non-foundation.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .tc-figure[data-phase="question"]').length===expected.length,'Unit 24 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 24 answers');
+      assert(doc.querySelectorAll('#paper-pages .tc-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('centres','[data-action="centres-check"]');
+    click('[data-action="centres-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'centres check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===4&&q.id==='TC01','Unexpected Foundation mix.');
+    checkAnswer(String(m.a),'Equal distances to sides.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Length rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('sides'),'Lost length or reason.');
+   }finally{frame.width='1120';}
+   return 'Triangle centres, bisector reasoning, bilingual diagrams and separate worksheet scopes checked.';
   });
  }catch(error){document.querySelector('#summary').textContent='Runner could not finish: '+error.message;}
  finally{setBusy(false);drawResults();summary();}

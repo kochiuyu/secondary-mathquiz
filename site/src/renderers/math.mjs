@@ -20,6 +20,7 @@ import {simultaneousDiagram} from './simultaneous.mjs';
 import {identitiesDiagram} from './identities.mjs';
 import {polynomialsDiagram} from './polynomials.mjs';
 import {probabilityDiagram} from './probability.mjs';
+import {centresDiagram} from './centres.mjs';
 import {quadDiagram} from './quad.mjs';
 import {similarDiagram} from './similar.mjs';
 import {sectorDiagram} from './sectors.mjs';
@@ -75,6 +76,7 @@ export function diagram(q,lang='en',worked=false){
  if (d.type === 'identities-grid') return identitiesDiagram(q,lang,worked);
  if (d.type === 'polynomials-grid') return polynomialsDiagram(q,lang,worked);
  if (d.type === 'probability-grid') return probabilityDiagram(q,lang,worked);
+ if (d.type === 'centres-figure') return centresDiagram(q,lang,worked);
  if (d.type === 'quad-figure') return quadDiagram(q,lang,worked);
  if (d.type === 'similar-figure') return similarDiagram(q,lang,worked);
  if (d.type === 'circle-sector') return sectorDiagram(q,lang,worked);
