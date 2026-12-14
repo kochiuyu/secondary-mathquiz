@@ -27,6 +27,7 @@ import {frequencyDiagram} from './frequency.mjs';
 import {sectionDiagram} from './section.mjs';
 import {changesDiagram} from './changes.mjs';
 import {expectationDiagram} from './expectation.mjs';
+import {formulaeDiagram} from './formulae.mjs';
 import {quadDiagram} from './quad.mjs';
 import {similarDiagram} from './similar.mjs';
 import {sectorDiagram} from './sectors.mjs';
@@ -89,6 +90,7 @@ export function diagram(q,lang='en',worked=false){
  if (d.type === 'section-figure') return sectionDiagram(q,lang,worked);
  if (d.type === 'changes-figure') return changesDiagram(q,lang,worked);
  if (d.type === 'expectation-figure') return expectationDiagram(q,lang,worked);
+ if (d.type === 'formulae-figure') return formulaeDiagram(q,lang,worked);
  if (d.type === 'quad-figure') return quadDiagram(q,lang,worked);
  if (d.type === 'similar-figure') return similarDiagram(q,lang,worked);
  if (d.type === 'circle-sector') return sectorDiagram(q,lang,worked);
