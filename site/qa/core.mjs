@@ -1,4 +1,4 @@
-export const acceptanceVersion='0.58.0';
+export const acceptanceVersion='0.67.0';
 export const automaticChecks=[
  ['A01','Load the application'],['A02','Catalogue and cleared URL filters'],
  ['A03','Draft, language switch and reload'],['A04','Reason review after editing'],
@@ -57,7 +57,16 @@ export const automaticChecks=[
  ['A99','S2 Unit 11 polynomials and factorisation in both languages'],
  ['A100','S2 Unit 12 identities, counterexamples and products in both languages'],
  ['A101','S2 Unit 9 graphs, algebra and modelling in both languages'],
- ['A102','S2 integrated inquiry, shared skill and written evidence in both languages']
+ ['A102','S2 integrated inquiry, shared skill and written evidence in both languages'],
+ ['A103','S3 Unit 24 bisectors, centres and circles in both languages'],
+ ['A104','S3 Unit 26 coordinate formulas in both languages'],
+ ['A105','S3 Unit 30 changing every value in both languages'],
+ ['A106','S3 Unit 18 mensuration and A4 box exploration in both languages'],
+ ['A107','S3 Unit 27 trigonometry and bearings in both languages'],
+ ['A108','S3 Unit 29 polygons and curves in both languages'],
+ ['A109','S3 expected value, fair costs and bilingual worksheets'],
+ ['A110','S3 formulae, algebraic fractions, substitution and rearrangement'],
+ ['A111','S3 investigations, teacher review and the shared skill map']
 ];
 export const manualChecks=[
  ['M01','Desktop and mobile appearance in both languages'],

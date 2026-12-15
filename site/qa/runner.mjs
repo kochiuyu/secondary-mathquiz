@@ -1,9 +1,18 @@
 import {recordedInequalityExamples} from '../src/lessons/inequalities.mjs';
 import {investigationsLessons,investigationsTitles} from '../src/lessons/investigations.mjs';
+import {fieldworkLessons,fieldworkTitles} from '../src/lessons/fieldwork.mjs';
 import {simultaneousLessons,simultaneousTitles} from '../src/lessons/simultaneous.mjs';
 import {identitiesLessons,identitiesTitles} from '../src/lessons/identities.mjs';
 import {polynomialsLessons,polynomialsTitles} from '../src/lessons/polynomials.mjs';
 import {probabilityLessons,probabilityTitles} from '../src/lessons/probability.mjs';
+import {centresLessons,centresTitles} from '../src/lessons/centres.mjs';
+import {mensurationLessons,mensurationTitles} from '../src/lessons/mensuration.mjs';
+import {trigonometryLessons,trigonometryTitles} from '../src/lessons/trigonometry.mjs';
+import {frequencyLessons,frequencyTitles} from '../src/lessons/frequency.mjs';
+import {sectionLessons,sectionTitles} from '../src/lessons/section.mjs';
+import {changesLessons,changesTitles} from '../src/lessons/changes.mjs';
+import {expectationLessons,expectationTitles} from '../src/lessons/expectation.mjs';
+import {formulaeLessons,formulaeTitles} from '../src/lessons/formulae.mjs';
 import {quadLessons,quadTitles} from '../src/lessons/quad.mjs';
 import {similarLessons,similarTitles} from '../src/lessons/similar.mjs';
 import {sectorLessons,sectorTitles} from '../src/lessons/sectors.mjs';
@@ -11,7 +20,7 @@ import {groupedLessons,groupedTitles} from '../src/lessons/grouped.mjs';
 import {pythagorasLessons,pythagorasPaperTitles} from '../src/lessons/pythagoras.mjs';
 import {congruentLessons,congruentPaperTitles} from '../src/lessons/congruent.mjs';
 import {solidLessons,solidPaperTitles} from '../src/lessons/solids.mjs';
-import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=059e3381f4b0';
+import {automaticChecks,manualChecks,acceptancePrefix,acceptanceReport} from './core.mjs?v=e2e9310cc97d';
 import {createPaper,identity} from '../src/papers/paper.mjs';
 import {angleFamilies} from '../src/math/angles.mjs';
 import {angleUnitTitle} from '../src/lessons/angles.mjs';
@@ -134,7 +143,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
    input('#study-query','zzzz');
    assert(doc.querySelector('.study-empty')&&el('#study-result-count').textContent.includes('0'),'No-match state missing.');
    click('[data-action="clear-lessons"]');
-   assert(doc.querySelectorAll('.study-topic').length===30&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
+   assert(doc.querySelectorAll('.study-topic').length===39&&doc.activeElement===el('#study-query'),'Clear did not restore the topics and keyboard focus.');
    click('[data-action="language"]');
    return 'Full library, S1 filter, unit number, bilingual lesson search, clear and viewport width checked.';
   });
@@ -1009,7 +1018,7 @@ document.querySelector('#run').addEventListener('click',async()=>{
   await step('A63', async () => {
    await go('year/S3','#catalogue-grid [href="#topic/js-26"]');
    const unitCard='#catalogue-grid [href="#topic/js-26"]';
-   await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value==='S3' && /Planned|規劃中/.test(el(unitCard+' .pill').textContent),'later coordinate objectives marked as planned');
+   await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value==='S3' && /Pilot draft|試點初稿/.test(el(unitCard+' .pill').textContent),'S3 coordinate practice available');
    assert(el(unitCard+' .topic-bottom').textContent.includes('6'),'S3 coordinate objective count');
    await go('year/S1','#catalogue-grid [href="#topic/js-26"]');
    await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value==='S1' && /Pilot draft|試點初稿/.test(el(unitCard+' .pill').textContent),'S1 coordinate practice available');
@@ -1280,7 +1289,7 @@ await step('A67',async()=>{
    for(const [year,objectiveCount] of [['S3',1],['S2',3],['S1',3]]){
     await go('year/'+year,card);
     await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value===year&&
-      (year==='S3'?/Planned|規劃中/:/Pilot draft|試點初稿/).test(el(card+' .pill').textContent),'correct Unit 30 year scope');
+      /Pilot draft|試點初稿/.test(el(card+' .pill').textContent),'correct Unit 30 year scope');
     assert(el(card+' .topic-bottom').textContent.includes(String(objectiveCount)),'Unit 30 year scope includes the wrong objectives');
    }
    click(card);
@@ -1542,7 +1551,7 @@ await step('A67',async()=>{
   });
   await step('A71',async()=>{
    const routeCard='#catalogue-grid a[href="#topic/js-29"]';
-   for(const [year,badge] of [['S3',/Planned|規劃中/],['S1',/Pilot draft|試點初稿/]]){
+   for(const [year,badge] of [['S3',/Pilot draft|試點初稿/],['S1',/Pilot draft|試點初稿/]]){
     await go('year/'+year,routeCard);
     await waitFor(()=>appDocument()?.querySelector('#year-filter')?.value===year&&badge.test(el(routeCard+' .pill').textContent),'Unit 29 status on '+year+' route');
    }
@@ -3286,9 +3295,629 @@ await step('A67',async()=>{
     click('[data-action="language"]');await reloadApplication();
     assert(el('#reason-input').value.includes('every'),'Lost written evidence.');
     await go('skill-map/JS-UNIT32-STATEMENT','.map-lessons');
-    assert(appDocument().querySelectorAll('.map-resources .map-lessons a').length===6,'Shared map lost a lesson.');
+    assert(appDocument().querySelectorAll('.map-resources .map-lessons a').length===9,'Shared map lost a lesson.');
     click('[data-action="skill-practice"][data-group="js-32-s2"]');
     await waitFor(()=>appDocument().querySelector('#answer-form')&&latestSession().items.every(q=>q.id.startsWith('IV')),'S2 inquiry practice');
+   }finally{frame.width='1120';}
+   return 'Shared skill, three bilingual activities, written evidence and paired sheets checked.';
+  });
+  await step('A103',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 24 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'24':'三角形的心');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#centres','Centres search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-24','a[href="#centres"]');
+     click('a[href="#centres"]');
+     await waitFor(()=>doc.querySelector('[data-action="centres-paper"]'),'Centres hub');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===3,'Wrong year or missing centres lesson.');
+     for(const [i,lesson] of centresLessons.entries()){
+      const skill='JS-24-'+[1,2,3][i],paper='[data-action="centres-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 24 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for centres.');
+      const value=['1','2','3'][i];
+      change('#tc-select',value);
+      assert(el('#tc-output').textContent.includes(['PB = PC','OA = OB','H'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#tc-select').value===value,'Changing language reset centres explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.tc-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing centres diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=164,'Centres label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 24 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(centresTitles)){
+      const sel='[data-action="centres-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('centres',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 24 '+scope+' paper');
+      const expected=centresLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed Foundation and Non-foundation.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .tc-figure[data-phase="question"]').length===expected.length,'Unit 24 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 24 answers');
+      assert(doc.querySelectorAll('#paper-pages .tc-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('centres','[data-action="centres-check"]');
+    click('[data-action="centres-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'centres check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===4&&q.id==='TC01','Unexpected Foundation mix.');
+    checkAnswer(String(m.a),'Equal distances to sides.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Length rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('sides'),'Lost length or reason.');
+   }finally{frame.width='1120';}
+   return 'Triangle centres, bisector reasoning, bilingual diagrams and separate worksheet scopes checked.';
+  });
+  await step('A104',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 26 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'26':'直角坐標系');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#section','Section search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-26','a[href="#section"]');
+     click('a[href="#section"]');
+     await waitFor(()=>doc.querySelector('[data-action="section-paper"]'),'Section hub');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===7,'Wrong year or missing section lesson.');
+     for(const [i,lesson] of sectionLessons.entries()){
+      const skill='JS-26-'+[5,6,7,8,9,6,10][i],paper='[data-action="section-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 26 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for section.');
+      const value=['1','2','1','1','2','1','2'][i];
+      change('#sd-select',value);
+      assert(el('#sd-output').textContent.includes(['AB =','M =','m =','−1/2','M(AC)','t =','t ='][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#sd-select').value===value,'Changing language reset section explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.sd-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing section diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=164,'Section label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 26 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(sectionTitles)){
+      const sel='[data-action="section-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('section',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 26 '+scope+' paper');
+      const expected=sectionLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed Foundation and Non-foundation.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .sd-figure[data-phase="question"]').length===expected.length,'Unit 26 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 26 answers');
+      assert(doc.querySelectorAll('#paper-pages .sd-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('section','[data-action="section-check"]');
+    click('[data-action="section-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'section check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===10&&q.id==='SD01','Unexpected Foundation mix.');
+    checkAnswer(String(Math.hypot(m.x-m.a,m.y-m.b)),'Use both sides.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Length rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('sides'),'Lost length or reason.');
+   }finally{frame.width='1120';}
+   return 'Distance, midpoint, division ratios, bilingual diagrams and separate worksheet scopes checked.';
+  });
+  await step('A105',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 30 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'30':'改變每一項數據');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#changes','Changes search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     for(const route of ['setup/practice','paper']){
+      const form=route==='paper'?'#paper-setup':'#session-setup';
+      await go(route,form);
+      for(const scope of ['js-30','js-30-s2','S3','js-30-s3']){
+       change(form+' [data-picker="scope"]',scope);
+       const shown=[...el(form).querySelectorAll('[name="family"][value^="DC"]')].filter(b=>!b.closest('label').hidden);
+       assert(shown.length===(scope==='S3'||scope==='js-30-s3'?12:0),'Wrong S3 statistics visibility.');
+       assert(shown.filter(b=>b.checked).length===(scope==='js-30-s3'?12:0),'Non-foundation defaults mixed with Foundation.');
+      }
+     }
+     await go('topic/js-30','a[href="#changes"]');
+     click('a[href="#changes"]');
+     await waitFor(()=>doc.querySelector('[data-action="changes-paper"]'),'Changes hub');
+     assert(!doc.querySelector('[data-action="changes-check"]:not([data-scope])'),'Empty Foundation group on a non-foundation topic.');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===3,'Wrong year or missing changes lesson.');
+     for(const [i,lesson] of changesLessons.entries()){
+      const skill='JS-30-5',paper='[data-action="changes-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 30 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for changes.');
+      const value=['1','1','2'][i];
+      change('#dc-select',value);
+      assert(el('#dc-output').textContent.includes('→'),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#dc-select').value===value,'Changing language reset changes explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.dc-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing changes diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=svg.viewBox.baseVal.height,'Changes label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 30 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(changesTitles)){
+      const sel='[data-action="changes-paper"]'+(scope==='foundation'?'[data-scope="non-foundation"]':'[data-scope="'+scope+'"]');
+      await go('changes',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 30 '+scope+' paper');
+      const expected=changesLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Wrong S3 Unit 30 selection.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .dc-figure[data-phase="question"]').length===expected.length,'Unit 30 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 30 answers');
+      assert(doc.querySelectorAll('#paper-pages .dc-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('changes','[data-action="changes-check"]');
+    click('[data-action="changes-check"][data-scope="non-foundation"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'changes check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===12&&q.id==='DC01','Unexpected non-foundation mix.');
+    checkAnswer(String(m.values.reduce((a,b)=>a+b,0)/m.values.length+m.shift),'All readings change.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Mean rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('readings'),'Lost mean or reason.');
+   }finally{frame.width='1120';}
+   return 'Changes to every reading, bilingual models, written reasons and worksheets checked.';
+  });
+  await step('A106',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 18 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'18':'求積法');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#mensuration','Mensuration search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-18','a[href="#mensuration"]');
+     click('a[href="#mensuration"]');
+     await waitFor(()=>doc.querySelector('[data-action="mensuration-paper"]'),'Mensuration hub');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===5,'Wrong year or missing mensuration lesson.');
+     for(const [i,lesson] of mensurationLessons.entries()){
+      const skill='JS-18-'+[1,2,3,4,5][i],paper='[data-action="mensuration-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 18 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for mensuration.');
+      const value=['1','1','1','1','1'][i];
+      change('#ms-select',value);
+      assert(el('#ms-output').textContent.includes(['12π','24π','27','51π','1128.4'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#ms-select').value===value,'Changing language reset mensuration explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.ms-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing mensuration diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=164,'Mensuration label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 18 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(mensurationTitles)){
+      const sel='[data-action="mensuration-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('mensuration',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 18 '+scope+' paper');
+      const expected=mensurationLessons.filter((l,i)=>scope==='foundation'?i<2:scope==='applications'?i===2||i===3:i===4).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed Foundation and enrichment.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .ms-figure[data-phase="question"]').length===expected.length,'Unit 18 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 18 answers');
+      assert(doc.querySelectorAll('#paper-pages .ms-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('mensuration','[data-action="mensuration-check"]');
+    click('[data-action="mensuration-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'mensuration check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===10&&q.id==='MS01','Unexpected Foundation mix.');
+    checkAnswer(String(36*m.a**3),'Base area times length.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Volume rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('length'),'Lost volume or reason.');
+   }finally{frame.width='1120';}
+   return 'Mensuration, volume and area, bilingual diagrams and separate worksheet scopes checked.';
+  });
+  await step('A107',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 27 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'27':'三角學');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#trigonometry','Trigonometry search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-27','a[href="#trigonometry"]');
+     click('a[href="#trigonometry"]');
+     await waitFor(()=>doc.querySelector('[data-action="trigonometry-paper"]'),'Trigonometry hub');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===5,'Wrong year or missing trigonometry lesson.');
+     for(const [i,lesson] of trigonometryLessons.entries()){
+      const skill='JS-27-'+[1,2,3,4,5][i],paper='[data-action="trigonometry-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 27 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for trigonometry.');
+      const value=['1','1','1','1','1'][i];
+      change('#tg-select',value);
+      assert(el('#tg-output').textContent.includes(['4/5','0.707','√2','12','150°'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#tg-select').value===value,'Changing language reset trigonometry explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.tg-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing trigonometry diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=164,'Trigonometry label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 27 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(trigonometryTitles)){
+      const sel='[data-action="trigonometry-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('trigonometry',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 27 '+scope+' paper');
+      const expected=trigonometryLessons.filter((l,i)=>scope==='foundation'?i<3:i>=3).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed worksheet groups.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .tg-figure[data-phase="question"]').length===expected.length,'Unit 27 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 27 answers');
+      assert(doc.querySelectorAll('#paper-pages .tg-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('trigonometry','[data-action="trigonometry-check"]');
+    click('[data-action="trigonometry-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'trigonometry check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===12&&q.id==='TG01','Unexpected Foundation mix.');
+    checkAnswer(m.u+'/'+m.w,'Opposite over hypotenuse.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Ratio rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===m.u+'/'+m.w&&el('#reason-input').value.includes('hypotenuse'),'Lost ratio or reason.');
+   }finally{frame.width='1120';}
+   return 'Trigonometry, acute ratios and bearings, bilingual diagrams and separate worksheet scopes checked.';
+  });
+  await step('A108',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 29 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'29':'頻數圖');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#frequency','Chart search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     for(const route of ['setup/practice','paper']){
+      const form=route==='paper'?'#paper-setup':'#session-setup';
+      await go(route,form);
+      for(const scope of ['js-29','S3','js-29-s3']){
+       change(form+' [data-picker="scope"]',scope);
+       const shown=[...el(form).querySelectorAll('[name="family"][value^="FC"]')].filter(b=>!b.closest('label').hidden);
+       assert(shown.length===(scope==='js-29'?0:16)&&shown.every(b=>b.checked),'Wrong S3 chart selection.');
+      }
+     }
+     await go('topic/js-29','a[href="#frequency"]');
+     click('a[href="#frequency"]');
+     await waitFor(()=>doc.querySelector('[data-action="frequency-paper"]'),'Frequency hub');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===4,'Wrong year or missing frequency lesson.');
+     for(const [i,lesson] of frequencyLessons.entries()){
+      const skill='JS-29-'+[4,4,5,5][i],paper='[data-action="frequency-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 29 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for frequency.');
+      const value=['1','1','1','1','1'][i];
+      change('#fc-select',value);
+      assert(el('#fc-output').textContent.includes(['35','14','30%','50%'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#fc-select').value===value,'Changing language reset frequency explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.fc-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing frequency diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=380&&b.y>=0&&b.y+b.height<=254,'Frequency label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 29 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(frequencyTitles)){
+      const sel='[data-action="frequency-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('frequency',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 29 '+scope+' paper');
+      const expected=frequencyLessons.filter((l,i)=>scope==='foundation'?i<2:i>=2).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed worksheet groups.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .fc-figure[data-phase="question"]').length===expected.length,'Unit 29 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 29 answers');
+      assert(doc.querySelectorAll('#paper-pages .fc-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('frequency','[data-action="frequency-check"]');
+    click('[data-action="frequency-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'frequency check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===8&&q.id==='FC01','Unexpected Foundation mix.');
+    checkAnswer(String(m.f[m.j]),'Tally the class.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Count rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===String(m.f[m.j])&&el('#reason-input').value.includes('class'),'Lost count or reason.');
+   }finally{frame.width='1120';}
+   return 'Frequency, chart construction and interpretation, bilingual diagrams and separate worksheet scopes checked.';
+  });
+  await step('A109',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 31 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'31':'期望值');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#expectation','Expectation search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     for(const route of ['setup/practice','paper']){
+      const form=route==='paper'?'#paper-setup':'#session-setup';
+      await go(route,form);
+      for(const scope of ['js-31','S3','js-31-s3']){
+       change(form+' [data-picker="scope"]',scope);
+       const shown=[...el(form).querySelectorAll('[name="family"][value^="EV"]')].filter(b=>!b.closest('label').hidden);
+       assert(shown.length===(scope==='S3'||scope==='js-31-s3'?8:0),'Wrong S3 expectation visibility.');
+       assert(shown.filter(b=>b.checked).length===(scope==='js-31-s3'?8:0),'Non-foundation defaults mixed with Foundation.');
+      }
+     }
+     await go('topic/js-31','a[href="#expectation"]');
+     click('a[href="#expectation"]');
+     await waitFor(()=>doc.querySelector('[data-action="expectation-paper"]'),'Expectation hub');
+     assert(!doc.querySelector('[data-action="expectation-check"]:not([data-scope])'),'Empty Foundation group on a non-foundation topic.');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===2,'Wrong year or missing expectation lesson.');
+     for(const [i,lesson] of expectationLessons.entries()){
+      const skill='JS-31-'+(5+i),paper='[data-action="expectation-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 31 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for expectation.');
+      const value=['1','1','2'][i];
+      change('#ev-select',value);
+      assert(el('#ev-output').textContent.includes('→'),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#ev-select').value===value,'Changing language reset expectation explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.ev-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing expectation diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=svg.viewBox.baseVal.height,'Expectation label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 31 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(expectationTitles)){
+      const sel='[data-action="expectation-paper"]'+(scope==='foundation'?'[data-scope="non-foundation"]':'[data-scope="'+scope+'"]');
+      await go('expectation',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 31 '+scope+' paper');
+      const expected=expectationLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Wrong S3 Unit 31 selection.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .ev-figure[data-phase="question"]').length===expected.length,'Unit 31 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 31 answers');
+      assert(doc.querySelectorAll('#paper-pages .ev-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('expectation','[data-action="expectation-check"]');
+    click('[data-action="expectation-check"][data-scope="non-foundation"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'expectation check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===8&&q.id==='EV01','Unexpected non-foundation mix.');
+    checkAnswer(String(m.values.reduce((a,b)=>a+b,0)/m.values.length),'Weight four cards equally.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Mean rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('cards'),'Lost mean or reason.');
+   }finally{frame.width='1120';}
+   return 'Expected value, bilingual models, written reasons and worksheets checked.';
+  });
+  await step('A110',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 13 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'13':'公式');
+     const doc=appDocument();
+     assert([...doc.querySelectorAll('.study-topic')].some(a=>a.hash==='#formulae'),'Formulae search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-13','a[href="#formulae"]');
+     click('a[href="#formulae"]');
+     await waitFor(()=>doc.querySelector('[data-action="formulae-paper"]'),'Formulae hub');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===3,'Wrong year or missing formulae lesson.');
+     for(const [i,lesson] of formulaeLessons.entries()){
+      const skill='JS-13-'+(1+i),paper='[data-action="formulae-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 13 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for formulae.');
+      const value=['1','1','2'][i];
+      change('#fm-select',value);
+      assert(el('#fm-output').textContent.includes('→'),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#fm-select').value===value,'Changing language reset formulae explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.fm-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing formulae diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=svg.viewBox.baseVal.height,'Formulae label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 13 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(formulaeTitles)){
+      const sel='[data-action="formulae-paper"]'+(scope==='foundation'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('formulae',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 13 '+scope+' paper');
+      const expected=formulaeLessons.filter(l=>l.classification===scope).flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Wrong S3 Unit 13 selection.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .fm-figure[data-phase="question"]').length===expected.length,'Unit 13 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 13 answers');
+      assert(doc.querySelectorAll('#paper-pages .fm-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('formulae','[data-action="formulae-check"]');
+    click('[data-action="formulae-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'formulae check');
+    const q=latestSession().items[0],m=q.model;
+    assert(latestSession().items.length===12&&q.id==='FM01','Unexpected Foundation mix.');
+    checkAnswer(String(parseInt(m.given.slice(1),10)),'Cancel common factors.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='correct','Coefficient rejected.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#answer-input').value===q.answer&&el('#reason-input').value.includes('factors'),'Lost coefficient or reason.');
+   }finally{frame.width='1120';}
+   return 'Formulae, bilingual models, written reasons and worksheets checked.';
+  });
+  await step('A111',async()=>{
+   frame.width='390';
+   try{
+    await waitFor(()=>frame.contentWindow.innerWidth===390,'Unit 32 phone viewport');
+    for(const lang of ['en','zh']){
+     if(appDocument().documentElement.lang!==(lang==='en'?'en':'zh-Hant'))click('[data-action="language"]');
+     await go('home','#study-query');change('#study-year','S3');input('#study-query',lang==='en'?'32':'探索與研究');
+     const doc=appDocument();
+     assert(doc.querySelectorAll('.study-topic').length===1&&el('.study-topic').hash==='#fieldwork','Fieldwork search lost the S3 topic.');
+     click('[data-action="clear-lessons"]');
+     await go('topic/js-32','a[href="#fieldwork"]');
+     click('a[href="#fieldwork"]');
+     await waitFor(()=>doc.querySelector('[data-action="fieldwork-paper"]'),'Fieldwork hub');
+     assert(el('.back-link').hash==='#year/S3'&&doc.querySelectorAll('.lesson-card').length===3,'Wrong year or missing fieldwork lesson.');
+     for(const [i,lesson] of fieldworkLessons.entries()){
+      const skill='JS-UNIT32-STATEMENT',paper='[data-action="fieldwork-paper"][data-lesson="'+lesson.id+'"]';
+      await go('skill-map/'+skill,'[data-skill="'+skill+'"]');
+      click('.map-lessons a[href="#lesson/'+lesson.id+'"]');
+      await waitFor(()=>doc.querySelector(paper),'Unit 32 '+lesson.id);
+      assert(el('.map-lesson-footer a').hash==='#skill-map/'+skill,'Wrong return skill for fieldwork.');
+      const value=['1','2','1'][i];
+      change('#fw-select',value);
+      assert(el('#fw-output').textContent.includes(['= 36','2u + 5','jp = 36'][i]),'Explorer result for '+lesson.id);
+      click('[data-action="language"]');
+      assert(el('#fw-select').value===value,'Changing language reset fieldwork explorer.');
+      click('[data-action="language"]');
+      doc.querySelectorAll('.lesson-model details').forEach(d=>d.open=true);
+      assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+2,lesson.id+' overflows a phone.');
+      const diagrams=[...doc.querySelectorAll('.fw-figure svg')];
+      assert(diagrams.length>=lesson.families.length+1&&diagrams.every(svg=>svg.getAttribute('aria-label')&&svg.getBoundingClientRect().width>100),'Missing fieldwork diagrams.');
+      for(const svg of diagrams)for(const text of svg.querySelectorAll('text')){
+       const b=text.getBBox();
+       assert(b.x>=0&&b.x+b.width<=320&&b.y>=0&&b.y+b.height<=svg.viewBox.baseVal.height,'Fieldwork label clips in '+lesson.id);
+      }
+      click(paper);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===lesson.title[lang],'Unit 32 lesson paper');
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===lesson.families.join(),'Wrong single-lesson paper.');
+     }
+     for(const [scope,title] of Object.entries(fieldworkTitles)){
+      const sel='[data-action="fieldwork-paper"]'+(scope==='integrated'?':not([data-scope])':'[data-scope="'+scope+'"]');
+      await go('fieldwork',sel);click(sel);
+      await waitFor(()=>doc.querySelector('.paper-page h1')?.textContent===title[lang],'Unit 32 '+scope+' paper');
+      const expected=fieldworkLessons.flatMap(l=>l.families);
+      assert(currentProfile().paper.items.map(i=>i.question.id).join()===expected.join(),'Mixed investigation years.');
+      if(doc.querySelector('#paper-pages .solution'))click('[data-action="toggle-key"]');
+      // Rebuilding the preview clears the old sheets until the new fingerprint is ready.
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .fw-figure[data-phase="question"]').length===expected.length,'Unit 32 pupil diagrams');
+      assert(!doc.querySelector('#paper-pages .solution'),'Worked answers visible on pupil sheets.');
+      click('[data-action="toggle-key"]');
+      await waitFor(()=>doc.querySelectorAll('#paper-pages .solution').length===expected.length,'Unit 32 answers');
+      assert(doc.querySelectorAll('#paper-pages .fw-figure[data-phase="worked"]').length===expected.length,'Missing worked diagrams.');
+     }
+    }
+    await go('fieldwork','[data-action="fieldwork-check"]');
+    click('[data-action="fieldwork-check"]:not([data-scope])');
+    await waitFor(()=>appDocument().querySelector('#answer-form'),'fieldwork check');
+    const q=latestSession().items[0];
+    assert(latestSession().items.length===6&&q.id==='FW01','Wrong investigation set.');
+    checkAnswer('My prediction','I checked every area.');
+    assert(latestSession().responses[0].attempts.at(-1).status==='manual','A conjecture received an automatic grade.');
+    click('[data-action="language"]');await reloadApplication();
+    assert(el('#reason-input').value.includes('every'),'Lost written evidence.');
+    await go('skill-map/JS-UNIT32-STATEMENT','.map-lessons');
+    assert(appDocument().querySelectorAll('.map-resources .map-lessons a').length===9,'Shared map lost a lesson.');
+    click('[data-action="skill-practice"][data-group="js-32-s3"]');
+    await waitFor(()=>appDocument().querySelector('#answer-form')&&latestSession().items.every(q=>q.id.startsWith('FW')),'S3 inquiry practice');
    }finally{frame.width='1120';}
    return 'Shared skill, three bilingual activities, written evidence and paired sheets checked.';
   });

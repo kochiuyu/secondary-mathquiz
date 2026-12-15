@@ -210,6 +210,15 @@ jobs:
           path: ${{ runner.temp }}/investigations-proofs/*/*.pdf
           if-no-files-found: error
           retention-days: 30
+      - name: Print and verify S3 Unit 32 worksheets and worked keys
+        run: node tools/proof-fieldwork.mjs "$RUNNER_TEMP/fieldwork-proofs"
+      - name: Upload the four checked Unit 32 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-integrated-fieldwork-pdfs
+          path: ${{ runner.temp }}/fieldwork-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Print and verify S2 Unit 9 worksheets and worked keys
         run: node tools/proof-simultaneous.mjs "$RUNNER_TEMP/simultaneous-proofs"
       - name: Upload the four checked Unit 9 PDFs
@@ -244,6 +253,78 @@ jobs:
         with:
           name: s2-probability-pdfs
           path: ${{ runner.temp }}/probability-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify S3 Unit 24 worksheets and worked keys
+        run: node tools/proof-centres.mjs "$RUNNER_TEMP/centres-proofs"
+      - name: Upload the eight checked Unit 24 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-centres-pdfs
+          path: ${{ runner.temp }}/centres-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify S3 Unit 18 worksheets and worked keys
+        run: node tools/proof-mensuration.mjs "$RUNNER_TEMP/mensuration-proofs"
+      - name: Upload the twelve checked Unit 18 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-mensuration-pdfs
+          path: ${{ runner.temp }}/mensuration-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify S3 Unit 27 worksheets and worked keys
+        run: node tools/proof-trigonometry.mjs "$RUNNER_TEMP/trigonometry-proofs"
+      - name: Upload the eight checked Unit 27 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-trigonometry-pdfs
+          path: ${{ runner.temp }}/trigonometry-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify S3 Unit 29 worksheets and worked keys
+        run: node tools/proof-frequency.mjs "$RUNNER_TEMP/frequency-proofs"
+      - name: Upload the eight checked Unit 29 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-frequency-pdfs
+          path: ${{ runner.temp }}/frequency-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify S3 Unit 26 worksheets and worked keys
+        run: node tools/proof-section.mjs "$RUNNER_TEMP/section-proofs"
+      - name: Upload the twelve checked Unit 26 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-section-pdfs
+          path: ${{ runner.temp }}/section-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify S3 Unit 30 worksheets and worked keys
+        run: node tools/proof-changes.mjs "$RUNNER_TEMP/changes-proofs"
+      - name: Upload the twelve checked Unit 30 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-changes-pdfs
+          path: ${{ runner.temp }}/changes-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify S3 Unit 31 worksheets and worked keys
+        run: node tools/proof-expectation.mjs "$RUNNER_TEMP/expectation-proofs"
+      - name: Upload the eight checked Unit 31 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-expectation-pdfs
+          path: ${{ runner.temp }}/expectation-proofs/*/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+      - name: Print and verify S3 Unit 13 worksheets and worked keys
+        run: node tools/proof-formulae.mjs "$RUNNER_TEMP/formulae-proofs"
+      - name: Upload the twelve checked Unit 13 PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: s3-formulae-pdfs
+          path: ${{ runner.temp }}/formulae-proofs/*/*.pdf
           if-no-files-found: error
           retention-days: 30
       - name: Print and verify S2 Unit 23 worksheets and worked keys
