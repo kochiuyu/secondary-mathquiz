@@ -4,6 +4,8 @@ English/Traditional Chinese mathematics lessons, practice and printable workshee
 
 Open the [offline quiz](site/Secondary_MathQuiz_Prototype.html) in a browser. In Lessons, search by unit number or a lesson title in either language. In Practice or Worksheets, choose a unit or a whole year and the number of questions. In Skill map, choose an S1, S2 or S3 skill to see its suggested prerequisites, follow-on skills, lessons and focused practice.
 
+The [S3 review guide](planning/s3-review.md) links all 11 units in English and Traditional Chinese. The 36 S3 entries include optional enrichment and six investigations for teacher review.
+
 The complete S1 classroom-trial download covers all 15 units. Extract it and open `index.html`, choose the worksheet language, then search by unit number or topic. Each unit has a pupil worksheet and a teacher guide with worked answers and an observation sheet. [Download instructions and unit guide](planning/next-action.md#s1-classroom-trials)
 
 - [S2 Unit 32, Inquiry and investigation](planning/topics/investigations.md)
