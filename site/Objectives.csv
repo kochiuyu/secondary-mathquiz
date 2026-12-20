@@ -1,0 +1,92 @@
+﻿id,level,status,en,zh,direct,support,revision
+CP-1-1,foundation,Direct,solve quadratic equations by the factor method,以因式法解二次方程,"01 P1 Q3, 01 P1 Q5, 02 P2 Q44",,A · Q1
+CP-1-2,foundation,Direct,form quadratic equations from given roots,由已知根建立二次方程,"03 P1 Q1, 03 P2 Q7",,D · Q1
+CP-1-3,foundation,Direct,solve the equation ax² + bx + c = 0 by plotting the graph of the parabola y = ax² + bx + c and reading the x-intercepts,由繪畫拋物線 y = ax² + bx + c 的圖像及讀取該圖像的 x 截距解方程 ax² + bx + c = 0,03 P1 Q10,,E · Q1
+CP-1-4,foundation,Direct,solve quadratic equations by the quadratic formula,以二次公式解二次方程,03 P1 Q2,02 P1 Q13,F · Q1
+CP-1-5,foundation,Direct,understand the relations between the discriminant of a quadratic equation and the nature of its roots,理解二次方程的判別式與其根的性質之關係,"01 P1 Q18, 01 P2 Q39, 02 P1 Q5, 02 P2 Q39, 03 P2 Q30",,G · Q1
+CP-1-6,foundation,Direct,solve problems involving quadratic equations,解涉及二次方程的應用題,"02 P1 Q11, 02 P1 Q13",,H · Q1
+CP-1-7,non-foundation,Direct,understand the relations between the roots and coefficients and form quadratic equations using these relations,理解根與係數的關係及以此關係建立二次方程,"01 P2 Q9, 02 P2 Q9, 03 P1 Q1",,J · Q1
+CP-1-8,foundation,Direct,appreciate the development of the number systems including the system of complex numbers,欣賞數系（ 包括複數系 ） 的發展,"03 P1 Q17, 03 P2 Q29",,I · Q1
+CP-1-9,non-foundation,Direct,"perform addition, subtraction, multiplication and division of complex numbers",進行複數的加 、減 、乘和除運算,"03 P1 Q17, 03 P2 Q40",,K · Q1
+CP-2-1,foundation,Direct,"recognise the intuitive concepts of functions, domains and co-domains, independent and dependent variables",認識函數、定義域和上域、自變量和應變量的直觀概念,03 P1 Q5,01 P1 Q11,D · Q2
+CP-2-2,foundation,Direct,"recognise the notation of functions and use tabular, algebraic and graphical methods to represent functions",認識函數的記法及運用表列 、 代數和圖像方法來表達函數,"01 P1 Q5, 01 P2 Q8, 02 P2 Q10, 03 P2 Q28",,A · Q4
+CP-2-3,foundation,Direct,understand the features of the graphs of quadratic functions,理解二次函數圖像的特徵,"03 P1 Q10, 03 P2 Q8","01 P2 Q10, 02 P2 Q14",F · Q6
+CP-2-4,non-foundation,Direct,find the maximum and minimum values of quadratic functions by the algebraic method,以代數方法求二次函數的極大值和極小值,"01 P1 Q11, 01 P2 Q10, 02 P2 Q14",,L · Q1
+CP-3-1,non-foundation,Direct,understand the definitions of rational indices,理解有理數指數的定義,02 P2 Q31,,C · Q1
+CP-3-2,non-foundation,Direct,understand the laws of rational indices,理解有理指數的定律,03 P2 Q31,"01 P2 Q31, 02 P1 Q16",H · Q4
+CP-3-3,non-foundation,Direct,understand the definition and properties of logarithms (including the change of base),理解對數的定義及其性質 （ 包括換底公式）,01 P2 Q32,"01 P1 Q16, 02 P2 Q32",I · Q2
+CP-3-4,non-foundation,Direct,understand the properties of exponential functions and logarithmic functions and recognise the features of their graphs,理解指數函數和對數函數的性質及認識其圖像的特徵,03 P1 Q19,"01 P1 Q16, 02 P1 Q16",J · Q2
+CP-3-5,non-foundation,Direct,solve exponential equations and logarithmic equations,解指數方程和對數方程,"01 P1 Q16, 01 P2 Q31, 02 P1 Q16, 02 P2 Q32, 03 P1 Q19, 03 P2 Q44",01 P2 Q45,"K · Q2, P · Q2"
+CP-3-6,non-foundation,Direct,appreciate the applications of logarithms in real- life situations,欣賞對數在現實生活情境中的應用,03 P1 Q16,,L · Q2
+CP-3-7,non-foundation,Direct,appreciate the development of the concepts of logarithms,欣賞對數概念的發展,03 P1 Q16,,M · Q2
+CP-4-1,foundation,Direct,perform division of polynomials,進行多項式除法,03 P1 Q3,"01 P1 Q14, 02 P1 Q13",E · Q2
+CP-4-2,foundation,Direct,understand the remainder theorem,理解餘式定理,"01 P1 Q14, 01 P2 Q12, 03 P1 Q3, 03 P2 Q12",,B · Q4
+CP-4-3,foundation,Direct,understand the factor theorem,理解因式定理,"01 P1 Q14, 02 P1 Q13, 02 P2 Q11",,G · Q2
+CP-4-4,non-foundation,Direct,understand the concepts of the greatest common divisor and the least common multiple of polynomials,理解最大公因式和最小公倍式的概念,03 P1 Q18,,M · Q1
+CP-4-5,non-foundation,Direct,"perform addition, subtraction, multiplication and division of rational functions",進行有理函數的加 、減 、 乘和除,03 P1 Q18,02 P1 Q3,N · Q1
+CP-5-1,non-foundation,Direct,"use the graphical method to solve simultaneous equations in two unknowns, one linear and one quadratic in the form y = ax² + bx + c",運用圖解法解分別為二元一次及二元二次的聯立方程 ， 其中二元二次方程只限於 y = ax² + bx + c 的形式,03 P1 Q10,,C · Q2
+CP-5-2,non-foundation,Direct,"use the algebraic method to solve simultaneous equations in two unknowns, one linear and one quadratic",運用代數方法解分別為二元一次及二元二次的聯立方程,"01 P1 Q18, 01 P2 Q39",,N · Q2
+CP-5-3,non-foundation,Direct,"solve equations (including fractional equations, exponential equations, logarithmic equations and trigonometric equations) which can be transformed into quadratic equations",解可變換為二次方程的方程 （ 其中包括分式方程、指數方程、對數方程和三角方程）,"01 P1 Q16, 01 P2 Q43, 02 P1 Q11, 02 P1 Q16",,L · Q6
+CP-5-4,non-foundation,Direct,solve problems involving equations which can be transformed into quadratic equations,解涉及可變換為二次方程的方程之應用題,02 P1 Q11,,O · Q1
+CP-6-1,foundation,Direct,"understand direct variations and inverse variations, and their applications to solving real- life problems",理解正變和反變及其在解現實生活問題時的應用,"01 P2 Q7, 02 P2 Q13",,A · Q6
+CP-6-2,foundation,Direct,understand the graphs of direct and inverse variations,理解正變和反變的圖像,"03 P1 Q4, 03 P2 Q27",,D · Q5
+CP-6-3,foundation,Direct,"understand joint and partial variations, and their applications to solving real-life problems",理解聯變和部分變及其在解現實生活問題時的應用,"03 P1 Q14, 03 P2 Q10",,F · Q2
+CP-7-1,non-foundation,Direct,understand the concept and the properties of arithmetic sequences,理解等差數列的概念及其性質,03 P2 Q32,"01 P2 Q33, 02 P1 Q15",H · Q3
+CP-7-2,non-foundation,Direct,understand the general term of an arithmetic sequence,理解等差數列的通項,01 P2 Q33,,C · Q4
+CP-7-3,non-foundation,Direct,understand the concept and the properties of geometric sequences,理解等比數列的概念及其性質,03 P2 Q33,"01 P1 Q15, 02 P2 Q33",I · Q3
+CP-7-4,non-foundation,Direct,understand the general term of a geometric sequence,理解等比數列的通項,"01 P1 Q15, 02 P2 Q33",02 P2 Q45,J · Q3
+CP-7-5,non-foundation,Direct,understand the general formulae of the sum to a finite number of terms of an arithmetic sequence and a geometric sequence and use the formulae to solve related problems,理解等差數列和等比數列的有限項求和公式及運用該些公式解有關的應用題,"01 P1 Q15, 02 P1 Q15, 02 P2 Q34",,K · Q3
+CP-7-6,non-foundation,Direct,explore the general formulae of the sum to infinity for certain geometric sequences and use the formulae to solve related problems,探究某些等比數列的無限項求和公式及運用該公式解有關的應用題,"01 P2 Q34, 03 P2 Q34",,L · Q3
+CP-7-7,non-foundation,Direct,solve related real-life problems,解現實生活中相關的應用題,"01 P2 Q45, 02 P2 Q45",02 P1 Q10,"M · Q3, P · Q3"
+CP-8-1,foundation,Direct,solve compound linear inequalities in one unknown,解複合一元一次不等式,"01 P1 Q4, 02 P2 Q12, 03 P2 Q11",,B · Q1
+CP-8-2,foundation,Direct,solve quadratic inequalities in one unknown by the graphical method,以圖解法解一元二次不等式,03 P1 Q10,,G · Q3
+CP-8-3,non-foundation,Direct,solve quadratic inequalities in one unknown by the algebraic method,以代數方法解一元二次不等式,"01 P1 Q11, 01 P1 Q16, 02 P1 Q16, 02 P2 Q39",,I · Q4
+CP-8-4,non-foundation,Direct,represent the graphs of linear inequalities in two unknowns in the rectangular coordinate plane,在直角坐標平面上表示二元一次不等式的圖像,03 P1 Q9,01 P1 Q19,K · Q4
+CP-8-5,non-foundation,Direct,solve systems of linear inequalities in two unknowns,解聯立二元一次不等式,01 P1 Q19,"01 P2 Q41, 02 P2 Q43",M · Q4
+CP-8-6,non-foundation,Direct,solve linear programming problems,解線性規畫應用題,"01 P1 Q19, 01 P2 Q41, 02 P2 Q43, 03 P2 Q45",,"O · Q2, P · Q5"
+CP-9-1,mixed,Direct,"sketch and compare graphs of various types of functions including constant, linear, quadratic, trigonometric, exponential and logarithmic functions",描繪及比較不同函數的圖像 ， 包括常值函數、線性函數、二次函數、三角函數、 指數函數和對數函數的圖像,03 P1 Q19,,E · Q6
+CP-9-2,foundation,Direct,solve the equation f (x) = k using the graph of y = f (x),運用 y = f (x) 的圖像解方程 f (x) = k,03 P1 Q10,,B · Q5
+CP-9-3,foundation,Direct,"solve the inequalities f (x) > k , f (x) < k , f (x) ≥ k and f (x) ≤ k using the graph of y = f (x)",運用 y = f (x) 的圖像解不等式 f (x) > k、 f (x) < k、f (x) ≥ k 和 f (x) ≤ k,03 P1 Q10,,H · Q2
+CP-9-4,non-foundation,Direct,"understand the transformations of the function f (x) including f (x) + k , f (x + k) , k f (x) and f (kx) from tabular, symbolic and graphical perspectives",從表列、符號和圖像的角度理解函數 f (x) 的變換 ，包括 f (x) + k、f (x + k)、k f (x) 和 f (kx),"03 P1 Q19, 03 P2 Q41",,N · Q3
+CP-10-1,foundation,Direct,understand the equation of a straight line,理解直線方程,"02 P1 Q19, 02 P2 Q21",01 P2 Q17,A · Q2
+CP-10-2,foundation,Direct,understand the possible intersection of two straight lines,理解兩直線相交的各種可能情況,03 P2 Q9,02 P2 Q22,F · Q5
+CP-11-1,foundation,Direct,understand the properties of chords and arcs of a circle,理解圓上弦和弧的性質,"02 P2 Q20, 02 P2 Q42",,A · Q5
+CP-11-2,foundation,Direct,understand the angle properties of a circle,理解圓上角的性質,01 P2 Q19,02 P1 Q12,D · Q3
+CP-11-3,foundation,Direct,understand the properties of a cyclic quadrilateral,理解圓內接四邊形的性質,"03 P1 Q13, 03 P2 Q16",,F · Q3
+CP-11-4,non-foundation,Direct,understand the tests for concyclic points and cyclic quadrilaterals,理解四點共圓和圓內接四邊形的判別法,03 P1 Q13,,I · Q5
+CP-11-5,non-foundation,Direct,understand the properties of tangents to a circle and angles in the alternate segments,理解圓切線和其內錯弓形的圓周角的性質,"01 P2 Q42, 02 P1 Q19",,"K · Q5, P · Q6"
+CP-11-6,non-foundation,Direct,use the basic properties of circles to perform simple geometric proofs,運用圓的基本性質作簡單幾何證明,03 P1 Q13,,N · Q4
+CP-12-1,foundation,Direct,understand the concept of loci,理解軌跡的概念,"03 P1 Q6, 03 P2 Q17","01 P2 Q20, 02 P2 Q23",E · Q3
+CP-12-2,foundation,Direct,describe and sketch the locus of points satisfying given conditions,描述及描繪滿足某些已知條件的點之軌跡,03 P1 Q6,"01 P2 Q20, 02 P2 Q23",G · Q5
+CP-12-3,foundation,Direct,describe the locus of points with algebraic equations,以代數方程描述點的軌跡,"01 P2 Q20, 02 P2 Q23, 03 P1 Q6",,B · Q6
+CP-13-1,foundation,Direct,understand the equation of a circle,理解圓方程,"01 P1 Q12, 01 P2 Q18, 02 P1 Q12, 02 P1 Q19, 03 P2 Q20",02 P2 Q23,B · Q2
+CP-13-2,non-foundation,Direct,find the coordinates of the intersections of a straight line and a circle and understand the possible intersection of a straight line and a circle,求直線與圓交點的坐標及理解直線與圓相交的各種可能情況,01 P1 Q12,02 P1 Q19,O · Q3
+CP-14-1,foundation,Direct,"understand the functions sine, cosine and tangent, and their graphs and properties, including maximum and minimum values and periodicity",理解正弦 、 餘弦和正切函數及其圖像和性質 ， 包括極大值 、極小值和週期性,03 P1 Q8,02 P2 Q40,E · Q5
+CP-14-2,mixed,Direct,"solve the trigonometric equations a sin θ = b , a cos θ = b , a tan θ = b (solutions in the interval from 0° to 360° ) and other trigonometric equations (solutions in the interval from 0° to 360° )",解三角方程 a sin θ = b、a cos θ = b、 a tan θ = b（ 其解限於 0° 至 360° 區間 ） 和其他的三角方程（ 其解限於 0° 至 360° 區間 ）,"01 P2 Q40, 02 P2 Q40",,C · Q6
+CP-14-3,non-foundation,Direct,understand the formula ½ ab sin C for areas of triangles,理解三角形面積公式 ½ ab sin C,02 P1 Q18,,H · Q5
+CP-14-4,non-foundation,Direct,understand the sine and cosine formulae,理解正弦和餘弦公式,"01 P2 Q44, 02 P1 Q18, 02 P2 Q41",,J · Q4
+CP-14-5,non-foundation,Direct,understand Heron’s formula,理解希羅公式,03 P1 Q15,,L · Q4
+CP-14-6,non-foundation,Direct,understand the concept of projection,理解投影的概念,"03 P1 Q15, 03 P2 Q42",,M · Q5
+CP-14-7,non-foundation,Direct,"understand the angle between a line and a plane, and the angle between 2 planes",理解一線與一平面的相交角和兩平面的相交角,"03 P1 Q15, 03 P2 Q43",,N · Q5
+CP-14-8,non-foundation,Direct,understand the theorem of three perpendiculars,理解三垂線定理,03 P1 Q15,,O · Q4
+CP-14-9,non-foundation,Direct,solve related 2-dimensional and 3-dimensional problems,解二維和三維空間中相關的應用題,"01 P1 Q13, 03 P1 Q15",,P · Q1
+CP-15-1,non-foundation,Direct,understand the addition rule and multiplication rule in the counting principle,理解計數原理的加法法則和乘法法則,02 P2 Q35,,H · Q6
+CP-15-2,non-foundation,Direct,understand the concept and notation of permutation,理解排列的概念和記法,01 P2 Q35,,C · Q3
+CP-15-3,non-foundation,Direct,solve problems on the permutation of distinct objects without repetition,解不同物件的無重排列應用題,02 P2 Q35,,J · Q5
+CP-15-4,non-foundation,Direct,understand the concept and notation of combination,理解組合的概念和記法,03 P2 Q35,"01 P1 Q17, 01 P2 Q36, 02 P2 Q36",L · Q5
+CP-15-5,non-foundation,Direct,solve problems on the combination of distinct objects without repetition,解不同物件的無重組合應用題,"01 P1 Q17, 01 P2 Q36, 02 P2 Q36",,N · Q6
+CP-16-1,non-foundation,Direct,"recognise the notation of set language including union, intersection and complement",認識集合的記法，包括併集、交集和餘集的記法,03 P2 Q36,01 P2 Q37,I · Q6
+CP-16-2,non-foundation,Direct,understand the addition law of probability and the concepts of mutually exclusive events and complementary events,理解概率加法定律及互斥事件和互補事件的概念,"01 P1 Q9, 01 P2 Q37, 02 P1 Q17",02 P2 Q37,C · Q5
+CP-16-3,non-foundation,Direct,understand the multiplication law of probability and the concept of independent events,理解概率乘法定律和獨立事件的概念,"01 P1 Q9, 02 P1 Q17, 02 P2 Q26, 02 P2 Q37",,K · Q6
+CP-16-4,non-foundation,Direct,recognise the concept and notation of conditional probability,認識條件概率的概念和記法,"01 P1 Q17, 01 P2 Q37, 01 P2 Q38, 02 P1 Q17, 02 P2 Q38, 03 P2 Q37",01 P1 Q9,"M · Q6, P · Q4"
+CP-16-5,non-foundation,Direct,use permutation and combination to solve problems related to probability,運用排列與組合解與概率有關的應用題,01 P1 Q17,,O · Q5
+CP-17-1,foundation,Direct,understand the concept of dispersion,理解離差的概念,03 P1 Q7,,D · Q4
+CP-17-2,foundation,Direct,understand the concepts of range and inter- quartile range,理解分佈域和四分位數間距的概念,"01 P1 Q8, 02 P1 Q14, 03 P1 Q12, 03 P2 Q23",,A · Q3
+CP-17-3,foundation,Direct,construct and interpret the box-and-whisker diagram and use it to compare the distributions of different sets of data,製作及闡釋框線圖及運用框線圖比較不同組別的數據分佈,"03 P1 Q12, 03 P2 Q24",,E · Q4
+CP-17-4,foundation,Direct,understand the concept of standard deviation for both grouped and ungrouped data sets,理解分組數據和不分組數據的標準差之概念,03 P1 Q7,01 P2 Q26,F · Q4
+CP-17-5,foundation,Direct,compare the dispersions of different sets of data using appropriate measures,運用合適的量度方法比較不同組別數據的離差,"03 P1 Q7, 03 P1 Q12",,G · Q4
+CP-17-6,non-foundation,Direct,understand the applications of standard deviation to real-life problems involving standard scores and the normal distribution,理解標準差在涉及標準分和正態分佈的現實生活問題時的應用,"03 P2 Q38, 03 P2 Q39",,J · Q6
+CP-17-7,non-foundation,Direct,understand the effect of the following operations on the dispersion of the data: (i) adding a common constant to each item of the set of data (ii) multiplying each item of the set of data by a common constant,理解下列情況對數據的離差之影響： (i) 對數據的每一項加上一個相同的常數 (ii) 對數據的每一項乘以一個相同的常數,"01 P2 Q26, 02 P2 Q28",,O · Q6
+CP-18-1,foundation,Direct,recognise different techniques in survey sampling and the basic principles of questionnaire design,認識抽取調查樣本的不同技巧及製作問卷的基本原則,"03 P1 Q11, 03 P2 Q25",,D · Q6
+CP-18-2,foundation,Direct,discuss and recognise the uses and abuses of statistical methods in various daily-life activities or investigations,討論及認識各種日常活動或調查中統計方法的應用及誤用,"03 P1 Q11, 03 P2 Q26",,B · Q3
+CP-18-3,foundation,Direct,"assess statistical investigations presented in different sources such as news media, research reports, etc.",評估從新聞媒介、研究報告等不同來源所獲得的統計調查報告,03 P1 Q11,,G · Q6

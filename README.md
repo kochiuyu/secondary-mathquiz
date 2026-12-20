@@ -1,3 +1,13 @@
+## S1?S6 public review edition
+
+[Home](https://kochiuyu.github.io/secondary-mathquiz/) ? [Printable papers](https://kochiuyu.github.io/secondary-mathquiz/site/Library.html) ? [Revision](https://kochiuyu.github.io/secondary-mathquiz/site/Quiz.html#s6-revision)
+
+The static release lives in site/ with index.html as the homepage and Quiz.html as the bilingual learning app. Legacy lesson fragments pass through to Quiz.html. Keep the relative paths and filename case when deploying. Pupil progress stays in browser storage. Teacher summaries require manual transfer. Worked solutions are public.
+
+The source, build instructions and test evidence below describe the earlier junior edition. Running that build over this release will replace the homepage. Use a separate working copy for the junior build. Independent academic review and classroom trials remain pending.
+
+---
+
 # Secondary MathQuiz
 
 English/Traditional Chinese mathematics lessons, practice and printable worksheets for Hong Kong secondary schools.

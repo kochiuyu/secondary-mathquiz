@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S6 · MathQuiz Mock 01</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:860px;padding:20px;background:#f2f6f5;color:#18344a;font:17px/1.55 Arial,Microsoft JhengHei,sans-serif}
+header,nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+section,article{padding:clamp(14px,3vw,28px);background:white;border:1px solid #ccdcd8;border-radius:14px;margin:18px 0}
+h1,h2{line-height:1.18;margin:14px 0}h1{font-size:clamp(27px,5vw,42px)}a{color:#006355}
+button,a{display:inline-block;padding:10px 14px;border:1px solid #8fb7ac;border-radius:8px;background:white;font:inherit;cursor:pointer;color:#125b53}
+button:hover,a:hover,label:hover{background:#dcf4eb}button.main{background:#076653;color:white}
+label{display:block;margin:8px 0;padding:10px;border:1px solid #c8d6d2;border-radius:7px}
+label:has(:checked){background:#dcf4eb;border-color:#076653}textarea{font:inherit;width:100%;min-height:150px}
+article,p.math{font:19px/1.6 "Cambria Math","Microsoft JhengHei",sans-serif}
+aside{position:sticky;top:0;background:#173b4b;color:white;padding:10px;border-radius:8px;display:flex;justify-content:space-between}
+output{font-variant-numeric:tabular-nums}strong{color:#006355}details{padding:12px 0}summary{cursor:pointer}
+</style>
+<style>.mqbar{display:flex;gap:6px;flex-wrap:wrap;background:#0c4246;padding:7px;border-radius:12px;margin-bottom:18px}.mqbar a{background:none;border:none;font:600 14px/1.4 system-ui;color:white;text-decoration:none;padding:8px;border-radius:7px}.mqbar a:hover,.mqbar a[aria-current]{background:#296368;color:white}@media print{.mqbar{display:none}}</style><div class="mqbar" role="navigation"></div><script>
+(()=>{const bar=document.querySelector('.mqbar');function sync(){
+ const z=document.documentElement.lang.startsWith('zh');
+ bar.innerHTML=[['index','∠ Home','∠ 首頁',''],['Quiz','Lessons','課節','#catalogue'],['Quiz','S6 sets','中六題組','#s6-revision'],['index','Mocks','模擬試','#mocks'],['Dashboard','My revision','我的溫習',''],['Teacher','Teacher','教師版',''],['Coverage','Exam map','考題對照','']].map(([f,a,b,h])=>'<a '+(f+'.html'==='index.html'&&f!=='index'?'aria-current="page" ':'')+'href="../'+f+'.html?lang='+(z?'zh':'en')+h+'" target="_blank" rel="noopener">'+ (z?b:a)+'</a>').join('')
+ }sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();
+</script><header><b>MathQuiz &nbsp; / &nbsp; S6 &nbsp; · &nbsp; Mock 01</b><button id="language">繁體中文</button></header>
+<main></main>
+<script>
+const papers=[[{"en": "Simplify 3(2x − 5) − 2(x + 4). Hence evaluate it at x = −2.", "zh": "化簡 3(2x − 5) − 2(x + 4)，並求當 x = −2 時的值。", "key": "6x − 15 − 2x − 8 [1] = 4x − 23 [1]. 4(−2) − 23 = −31 [1].", "marks": 3, "section": "A(1)"}, {"en": "A jacket costs $408 after a 15% discount. Find its original price and the percentage increase needed to restore it. Give the percentage to 3 significant figures.", "zh": "外套八五折後售 $408。求原價及由折後價回升至原價所需的百分增幅，百分數取三位有效數字。", "key": "0.85p = 408 [1], p = $480 [1]. (480 − 408)/408 × 100% [1] ≈ 17.6% [1].", "marks": 4, "section": "A(1)"}, {"en": "Factorise 6x² + x − 2. Hence solve 6x² + x = 2.", "zh": "因式分解 6x² + x − 2，並解 6x² + x = 2。", "key": "6x² + 4x − 3x − 2 [1] = (2x − 1)(3x + 2) [1]. x = 1/2 [1], −2/3 [1].", "marks": 4, "section": "A(1)"}, {"en": "Solve 2 − 3x ≤ 11 and 2x + 1 < 8 simultaneously. List the integer solutions.", "zh": "解聯立不等式 2 − 3x ≤ 11 及 2x + 1 < 8，並列出整數解。", "key": "x ≥ −3 [1], x < 7/2 [1]. −3 ≤ x < 7/2 [1]. {−3, −2, −1, 0, 1, 2, 3} [1].", "marks": 4, "section": "A(1)"}, {"en": "Given f(x) = x² + ax − 3 and f(2) = 9, find a. Solve f(x) = −3.", "zh": "已知 f(x) = x² + ax − 3 及 f(2) = 9，求 a，並解 f(x) = −3。", "key": "4 + 2a − 3 = 9 [1], a = 4 [1]. x(x + 4) = 0 [1], x = 0, −4 [1].", "marks": 4, "section": "A(1)"}, {"en": "A cylinder has radius 3 cm and height 8 cm. Find its volume in terms of π. It is melted into spheres of radius 1 cm without loss. How many spheres are made?", "zh": "圓柱體半徑為 3 cm，高為 8 cm。以 π 表示體積。把它熔成半徑 1 cm 的球體，材料沒有損耗。可製成多少個球體？", "key": "V = π(3²)(8) [1] = 72π cm³ [1]. V₁ = 4π/3 cm³ [1]. 72π ÷ (4π/3) = 54 [1].", "marks": 4, "section": "A(1)"}, {"en": "A(−3, 2) and B(5, 8) are endpoints of a segment. Find its midpoint and length.", "zh": "線段兩端點為 A(−3, 2) 及 B(5, 8)。求中點坐標及長度。", "key": "M = ((−3+5)/2, (2+8)/2) [1] = (1, 5) [1]. AB = √(8² + 6²) [1] = 10 [1].", "marks": 4, "section": "A(1)"}, {"en": "The ordered data 2, 4, 5, 7, k, 12 have mean 7. Find k, the median and the range.", "zh": "已排序的數據 2、4、5、7、k、12 的平均值為 7。求 k、中位數及分佈域。", "key": "30 + k = 6 × 7 [1], k = 12 [1]. (5 + 7)/2 = 6 [1]. 12 − 2 = 10 [1].", "marks": 4, "section": "A(1)"}, {"en": "A bag contains 5 red and 3 blue beads. Draw two at random without replacement. Find the probabilities of two red beads and of one bead of each colour.", "zh": "袋內有 5 顆紅珠及 3 顆藍珠。隨機抽兩顆，抽後不放回。求兩顆均為紅色及兩色各一顆的概率。", "key": "P(RR) = (5/8)(4/7) [1] = 5/14 [1]. P(RB) + P(BR) = 2(5/8)(3/7) [1] = 15/28 [1].", "marks": 4, "section": "A(1)"}, {"en": "A club sells 120 tickets at $50 for adults and $30 for students, collecting $4560. Find the number of each sold. Next time both prices rise by 10%. With 120 tickets sold, find the least number of adult tickets needed to collect at least $5200. Check your boundary.", "zh": "學會售出成人票及學生票共 120 張，票價分別為 $50 及 $30，共收 $4560。求兩種票各售多少張。下次兩種票均加價 10%，仍售出 120 張。若收入最少為 $5200，求最少須售的成人票數，並核對分界。", "key": "50a + 30(120−a) = 4560 [1]. 20a = 960 [1]. (48, 72) [1]. 55n + 33(120−n) ≥ 5200 [1]. 22n ≥ 1240 [1]. n = 57 [1]. n = 56, 57 → $5192, $5214 [1].", "marks": 7, "section": "A(2)"}, {"en": "A rectangle against a wall needs 40 m of fencing for its other three sides. Let x m be the side perpendicular to the wall. State its possible range. Express the area in completed-square form. Find the maximum area and both dimensions. For which x is the area at least 192 m²?", "zh": "長方形一邊靠牆，另三邊共用 40 m 圍欄。設垂直於牆的邊長為 x m。寫出 x 的範圍，以配方法表示面積，求最大面積及此時的長和闊。面積最少為 192 m² 時，x 的範圍是甚麼？", "key": "0 < x < 20 [1]. A = x(40−2x) [1] = 200 − 2(x−10)² [1]. A ≤ 200 m² [1], 10 m × 20 m [1]. (x−10)² ≤ 4 [1], 8 ≤ x ≤ 12 [1].", "marks": 7, "section": "A(2)"}, {"en": "The circle x² + y² − 6x + 4y − 12 = 0 has centre C. Find C and its radius. A horizontal line y = 1 cuts it at P and Q. Find both points and the area of triangle CPQ.", "zh": "圓 x² + y² − 6x + 4y − 12 = 0 的圓心為 C。求 C 及半徑。水平線 y = 1 與圓交於 P 和 Q。求兩交點及三角形 CPQ 的面積。", "key": "(x−3)² + (y+2)² = 25 [1]. C(3,−2) [1], r = 5 [1]. (x−3)² = 16 [1]. (−1,1), (7,1) [1]. PQ = 8, h = 3 [1]. A = 8 × 3/2 = 12 [1].", "marks": 7, "section": "A(2)"}, {"en": "From A on level ground the angle of elevation of the top of a vertical tower is 30°. Walk 24 m directly towards its foot to B. The new angle is 60°. Find the exact height and the distance from A to the foot. Find the angle at the midpoint of AB to 0.1°. Ignore eye height.", "zh": "在水平地面 A 點望向直塔頂，仰角為 30°。向塔底直行 24 m 至 B，仰角變為 60°。求塔高及 A 至塔底距離的準確值。求在 AB 中點的仰角，準確至 0.1°。忽略眼睛高度。", "key": "BF = x, h = x√3 [1] = (x+24)/√3 [1]. 3x = x+24, x = 12 [1]. h = 12√3 m [1], AF = 36 m [1]. tan θ = 12√3/24 [1], θ ≈ 40.9° [1].", "marks": 7, "section": "A(2)"}, {"en": "P(x) = x³ + ax² + bx + 6 has factor x − 1. Division by x + 1 leaves remainder 12. Find a and b. Factorise P completely and solve P(x) = 0.", "zh": "P(x) = x³ + ax² + bx + 6 有因式 x − 1，除以 x + 1 餘 12。求 a 和 b，把 P 完全因式分解並解 P(x) = 0。", "key": "P(1) = 0 → a+b = −7 [1]. P(−1) = 12 → a−b = 7 [1]. a = 0 [1], b = −7 [1]. P = (x−1)(x²+x−6) [1] = (x−1)(x+3)(x−2) [1]. x = 1, −3, 2 [1].", "marks": 7, "section": "A(2)"}, {"en": "A geometric sequence has positive terms with T₂ = 12 and T₅ = 324. Determine the ratio and first term. Obtain the sum of the first n terms. Find the least n for which this sum exceeds 10000. Justify minimality.", "zh": "等比數列各項均為正數，T₂ = 12，T₅ = 324。求公比及首項，寫出首 n 項之和。求該和超過 10000 的最小 n，並證明其最小性。", "key": "r³ = 324/12 [1], r = 3 [1], a = 4 [1]. Sₙ = 4(3ⁿ−1)/(3−1) [1] = 2(3ⁿ−1) [1]. S₇ = 4372 < 10000 < S₈ = 13120 [1]. Tₙ > 0 → n = 8 [1].", "marks": 7, "section": "B"}, {"en": "Solve log₂(x−1) + log₂(x−3) = 3, giving the domain and checking all candidates. For the same domain solve log₂(x−1) + log₂(x−3) ≤ 3.", "zh": "解 log₂(x−1) + log₂(x−3) = 3，列明定義域並檢驗所有候選值。在相同定義域解 log₂(x−1) + log₂(x−3) ≤ 3。", "key": "x > 3 [1]. (x−1)(x−3) = 8 [1]. (x−5)(x+1) = 0 [1]. x = −1, 5 [1]. −1 < 3, x = 5 ✓ [1]. 2 > 1 → (x−5)(x+1) ≤ 0 [1]. 3 < x ≤ 5 [1].", "marks": 7, "section": "B"}, {"en": "A committee of 3 is selected uniformly from 5 girls and 4 boys. Find the probability of exactly two girls. Given that at least one girl is selected, find the probability of exactly two girls. A particular girl and a particular boy may not serve together. Count the permissible committees containing both sexes.", "zh": "從 5 名女生及 4 名男生中等可能地選出 3 人組成委員會。求恰有兩名女生的概率。已知至少有一名女生，求恰有兩名女生的條件概率。若指定的一名女生與指定的一名男生不可同時入選，求包含男女兩性的可行委員會數目。", "key": "C(9,3) = 84 [1]. C(5,2) × 4 = 40 [1]. P = 40/84 = 10/21 [1]. 84 − C(4,3) = 80 [1]. 40/80 = 1/2 [1]. 84 − 10 − 4 = 70 [1]. 70 − 7 = 63 [1].", "marks": 7, "section": "B"}, {"en": "A line y = 2x + k meets the parabola y = x² − 4x + 8. Find the range of k for two distinct intersections. For k = 3 find both points and their distance. Find k for tangency and the point of contact.", "zh": "直線 y = 2x + k 與拋物線 y = x² − 4x + 8 相交。若有兩相異交點，求 k 的範圍。當 k = 3 時求兩交點及其距離。求相切時的 k 及切點。", "key": "x² − 6x + 8 − k = 0 [1]. Δ = 4 + 4k [1], k > −1 [1]. k = 3 → (x−1)(x−5) = 0 [1]. (1,5), (5,13) [1]. √(16+64) = 4√5 [1]. Δ = 0 → k = −1, (3,5) [1].", "marks": 7, "section": "B"}, {"en": "A workshop makes x stools and y benches daily, both non-negative integers. Cutting limits production to 2x + y ≤ 16 and assembly to x + 2y ≤ 14. Profit is $30 per stool and $40 per bench. Find the feasible vertices and maximum profit. If profit per stool becomes $20, find every optimal integer plan and justify completeness.", "zh": "工場每天製造 x 張凳及 y 張長椅，兩者均為非負整數。切割及裝配限制為 2x + y ≤ 16 及 x + 2y ≤ 14。每張凳及長椅分別賺 $30 和 $40。求可行區域的頂點及最大利潤。若每張凳改賺 $20，求所有最優整數方案並證明沒有遺漏。", "key": "(0,0), (8,0), (0,7) [1]. 2x+y = 16, x+2y = 14 → (6,4) [1]. $0, $240, $280, $340 [1]. Max $340 at (6,4) [1]. 20(x+2y) ≤ 280 [1]. x = 14−2y, 4 ≤ y ≤ 7 [1]. (6,4), (4,5), (2,6), (0,7) [1].", "marks": 7, "section": "B"}], [{"en": "−8 + 3 × (−4)", "zh": "−8 + 3 × (−4)", "options": ["−44", "−20", "−4", "20"], "correct": 1, "key": "−8 − 12 = −20", "section": "A"}, {"en": "0.00648 to 2 significant figures", "zh": "0.00648 取兩位有效數字", "options": ["0.0064", "0.0065", "0.006", "0.065"], "correct": 1, "key": "6.48 × 10⁻³ ≈ 6.5 × 10⁻³", "section": "A"}, {"en": "Divide $84 in the ratio 3 to 4. Find the smaller share.", "zh": "把 $84 按 3 比 4 分配，求較小份額。", "options": ["48", "36", "28", "21"], "correct": 1, "key": "84 × 3/7 = 36", "section": "A"}, {"en": "Increase $500 by 20%, then decrease the result by 20%.", "zh": "把 $500 增加 20%，再把所得減少 20%。", "options": ["500", "520", "480", "460"], "correct": 2, "key": "500 × 1.2 × 0.8 = 480", "section": "A"}, {"en": "Solve 3(x − 2) = 2x + 7.", "zh": "解 3(x − 2) = 2x + 7。", "options": ["13", "1", "−13", "5"], "correct": 0, "key": "3x − 2x = 7 + 6", "section": "A"}, {"en": "Factorise 9a² − 16.", "zh": "因式分解 9a² − 16。", "options": ["(3a−4)(3a+4)", "(9a−4)(a+4)", "(3a−4)²", "(3a+4)²"], "correct": 0, "key": "(3a)² − 4²", "section": "A"}, {"en": "If y varies inversely as x and y = 8 at x = 3, find y at x = 12.", "zh": "y 與 x 成反比。x = 3 時 y = 8，求 x = 12 時的 y。", "options": ["32", "2", "4", "6"], "correct": 1, "key": "xy = 24 → y = 24/12", "section": "A"}, {"en": "For f(x) = 2x² − 1, find f(−3).", "zh": "設 f(x) = 2x² − 1，求 f(−3)。", "options": ["−19", "35", "17", "11"], "correct": 2, "key": "2 × 9 − 1 = 17", "section": "A"}, {"en": "Find the sum of the roots of x² − 7x + 10 = 0.", "zh": "求 x² − 7x + 10 = 0 的兩根之和。", "options": ["10", "7", "−7", "−10"], "correct": 1, "key": "(x−2)(x−5) = 0 → 2+5", "section": "A"}, {"en": "Find the minimum of (x + 4)² − 6 for real x.", "zh": "求實數 x 下 (x + 4)² − 6 的最小值。", "options": ["−4", "4", "−6", "6"], "correct": 2, "key": "(x+4)² ≥ 0, x = −4", "section": "A"}, {"en": "Solve 5 − 2x > 11.", "zh": "解 5 − 2x > 11。", "options": ["x > −3", "x < 3", "x > 3", "x < −3"], "correct": 3, "key": "−2x > 6 → x < −3", "section": "A"}, {"en": "Find the remainder when x³ − 2x + 4 is divided by x − 2.", "zh": "求 x³ − 2x + 4 除以 x − 2 的餘數。", "options": ["0", "4", "12", "8"], "correct": 3, "key": "P(2) = 8 − 4 + 4", "section": "A"}, {"en": "A regular polygon has exterior angle 24°. Find its number of sides.", "zh": "正多邊形外角為 24°，求邊數。", "options": ["12", "16", "15", "18"], "correct": 2, "key": "360/24 = 15", "section": "A"}, {"en": "Similar triangles have corresponding sides in the ratio 2 to 5. Find the smaller area if the larger is 75 cm².", "zh": "相似三角形對應邊之比為 2 比 5。大三角形面積為 75 cm²，求小三角形面積。", "options": ["30 cm²", "15 cm²", "12 cm²", "18 cm²"], "correct": 2, "key": "75 × (2/5)² = 12", "section": "A"}, {"en": "Find the length of a 60° arc of radius 9 cm.", "zh": "求半徑 9 cm、圓心角 60° 的弧長。", "options": ["6π cm", "3π cm", "9π cm", "1.5π cm"], "correct": 1, "key": "18π × 60/360", "section": "A"}, {"en": "Find the gradient through (−2, 5) and (4, −4).", "zh": "求經 (−2, 5) 和 (4, −4) 的直線斜率。", "options": ["3/2", "−3/2", "−2/3", "2/3"], "correct": 1, "key": "(−4−5)/(4+2)", "section": "A"}, {"en": "Which line is perpendicular to y = 3x − 1?", "zh": "哪條直線垂直於 y = 3x − 1？", "options": ["x + 3y = 6", "3x + y = 6", "x − 3y = 6", "3x − y = 6"], "correct": 0, "key": "3 × (−1/3) = −1", "section": "A"}, {"en": "Find the centre of (x − 2)² + (y + 5)² = 25.", "zh": "求 (x − 2)² + (y + 5)² = 25 的圓心。", "options": ["(−2, 5)", "(2, 5)", "(−2, −5)", "(2, −5)"], "correct": 3, "key": "x − 2 = y + 5 = 0", "section": "A"}, {"en": "An angle at the centre is 124°. Find the inscribed angle standing on the same minor arc.", "zh": "圓心角為 124°，求同一劣弧所對的圓周角。", "options": ["56°", "118°", "62°", "248°"], "correct": 2, "key": "124° ÷ 2", "section": "A"}, {"en": "Find the locus of points equidistant from (−1, 3) and (7, 3).", "zh": "求與 (−1, 3) 及 (7, 3) 等距的點的軌跡。", "options": ["y = 3", "x = 4", "x = 3", "y = 4"], "correct": 2, "key": "x = (−1 + 7)/2", "section": "A"}, {"en": "If θ is acute and sin θ = 5/13, find tan θ.", "zh": "θ 為銳角，sin θ = 5/13，求 tan θ。", "options": ["12/5", "12/13", "13/5", "5/12"], "correct": 3, "key": "√(13²−5²) = 12 → 5/12", "section": "A"}, {"en": "A cone has radius 6 cm and height 5 cm. Find its volume.", "zh": "圓錐半徑為 6 cm，高為 5 cm，求體積。", "options": ["180π cm³", "30π cm³", "90π cm³", "60π cm³"], "correct": 3, "key": "π × 36 × 5/3", "section": "A"}, {"en": "Solve x + y = 9 and x − y = 3 for xy.", "zh": "已知 x + y = 9 及 x − y = 3，求 xy。", "options": ["27", "12", "18", "6"], "correct": 2, "key": "x = 6, y = 3 → xy = 18", "section": "A"}, {"en": "Find the median of 8, 2, 9, 5, 2, 7.", "zh": "求 8、2、9、5、2、7 的中位數。", "options": ["6", "5", "7", "5.5"], "correct": 0, "key": "2,2,5,7,8,9 → (5+7)/2", "section": "A"}, {"en": "Four numbers have mean 12. Remove 18. Find the new mean.", "zh": "四數的平均值為 12。刪去 18 後，求新平均值。", "options": ["9", "11", "14", "10"], "correct": 3, "key": "(48−18)/3", "section": "A"}, {"en": "The standard deviation of x is 4. Find that of 3x + 7.", "zh": "x 的標準差為 4，求 3x + 7 的標準差。", "options": ["19", "36", "4", "12"], "correct": 3, "key": "3 × 4 = 12", "section": "A"}, {"en": "A fair die is rolled once. Find the probability of a prime number.", "zh": "擲一枚均勻骰子一次，求得質數的概率。", "options": ["1/2", "1/3", "2/3", "1/6"], "correct": 0, "key": "{2,3,5} → 3/6", "section": "A"}, {"en": "A scale is 1 to 25000. What distance does 8 cm represent?", "zh": "比例尺為 1 比 25000。圖上 8 cm 代表多少實際距離？", "options": ["20 km", "0.2 km", "200 km", "2 km"], "correct": 3, "key": "8 × 25000 cm = 2 km", "section": "A"}, {"en": "A length is 7.2 cm correct to the nearest 0.1 cm. Find the maximum absolute error.", "zh": "長度準確至 0.1 cm 為 7.2 cm，求最大絕對誤差。", "options": ["0.1 cm", "0.05 cm", "0.01 cm", "0.5 cm"], "correct": 1, "key": "0.1/2 = 0.05", "section": "A"}, {"en": "A bus travels 90 km at 60 km/h and 90 km at 90 km/h. Find the average speed in km/h.", "zh": "巴士以 60 km/h 及 90 km/h 各行 90 km，求平均速率（km/h）。", "options": ["75", "72", "70", "78"], "correct": 1, "key": "180/(1.5+1)", "section": "A"}, {"en": "Solve 4ˣ = 8.", "zh": "解 4ˣ = 8。", "options": ["2/3", "2", "3/2", "3"], "correct": 2, "key": "2x = 3", "section": "B"}, {"en": "Find log₃ 54 − log₃ 2.", "zh": "求 log₃ 54 − log₃ 2。", "options": ["9", "3", "27", "4"], "correct": 1, "key": "log₃ 27 = 3", "section": "B"}, {"en": "For an arithmetic sequence T₄ = 13 and T₉ = 33. Find T₁₅.", "zh": "等差數列中 T₄ = 13，T₉ = 33。求 T₁₅。", "options": ["57", "53", "61", "49"], "correct": 0, "key": "d = 20/5 = 4 → 33 + 6 × 4", "section": "B"}, {"en": "Find the sum to infinity of 12 − 6 + 3 − ⋯ with constant ratio.", "zh": "求等比級數 12 − 6 + 3 − ⋯ 的無窮和。", "options": ["8", "24", "6", "18"], "correct": 0, "key": "12/(1 + 1/2)", "section": "B"}, {"en": "How many different arrangements are there of all the letters of LEVEL?", "zh": "把 LEVEL 的全部字母排列，有多少種不同排法？", "options": ["30", "60", "120", "20"], "correct": 0, "key": "5!/(2! × 2!)", "section": "B"}, {"en": "Choose 2 of 6 prefects. A and B cannot both be chosen. How many pairs are allowed?", "zh": "從 6 名領袖生選 2 人，甲乙不可同時入選。有多少種選法？", "options": ["15", "10", "14", "12"], "correct": 2, "key": "C(6,2) − 1", "section": "B"}, {"en": "P(A) = 0.6, P(B) = 0.5 and P(A ∪ B) = 0.8. Find P(A given B).", "zh": "P(A) = 0.6，P(B) = 0.5，P(A ∪ B) = 0.8。已知 B 發生，求 A 發生的條件概率。", "options": ["0.6", "0.3", "0.5", "0.8"], "correct": 0, "key": "(0.6+0.5−0.8)/0.5", "section": "B"}, {"en": "Two fair dice are rolled independently. Given an even sum, find the probability of doubles.", "zh": "獨立擲兩枚均勻骰子。已知和為偶數，求兩數相同的概率。", "options": ["1/6", "1/3", "1/2", "2/3"], "correct": 1, "key": "6/(3 × 3 + 3 × 3)", "section": "B"}, {"en": "For which k is y = 4x + k tangent to y = x² + 1?", "zh": "當 k 為何值時，y = 4x + k 與 y = x² + 1 相切？", "options": ["3", "−4", "−3", "5"], "correct": 2, "key": "x² − 4x + 1 − k = 0 → 16 − 4(1−k) = 0", "section": "B"}, {"en": "Find the sum of all solutions of 2 sin x = 1 for 0° ≤ x ≤ 360°.", "zh": "求 0° ≤ x ≤ 360° 內 2 sin x = 1 的所有解之和。", "options": ["150°", "210°", "360°", "180°"], "correct": 3, "key": "30° + 150°", "section": "B"}, {"en": "For x ≥ 0, y ≥ 0, x + y ≤ 8, x ≤ 5, maximise 3x + 2y.", "zh": "若 x ≥ 0、y ≥ 0、x + y ≤ 8、x ≤ 5，求 3x + 2y 的最大值。", "options": ["24", "16", "19", "21"], "correct": 3, "key": "2(x+y)+x ≤ 16+5, (5,3)", "section": "B"}, {"en": "A tangent from P to a circle touches it at T. OP = 17, OT = 8 where O is the centre. Find PT.", "zh": "從 P 引圓的切線，切點為 T。O 為圓心，OP = 17，OT = 8。求 PT。", "options": ["15", "9", "25", "12"], "correct": 0, "key": "PT = √(17² − 8²)", "section": "B"}, {"en": "Find the product of the real solutions of x⁴ − 5x² + 4 = 0.", "zh": "求 x⁴ − 5x² + 4 = 0 所有實根之積。", "options": ["−4", "2", "−2", "4"], "correct": 3, "key": "(x²−1)(x²−4) = 0 → (−1)(1)(−2)(2)", "section": "B"}, {"en": "In triangle ABC, AB = 5, AC = 7 and angle BAC = 60°. Find BC.", "zh": "三角形 ABC 中，AB = 5，AC = 7，角 BAC = 60°。求 BC。", "options": ["√39", "√74", "√109", "√24"], "correct": 0, "key": "BC² = 25 + 49 − 70 cos 60° = 39", "section": "B"}, {"en": "A fund grows by 5% each year. After how many complete years will it first exceed twice its initial value?", "zh": "基金每年增長 5%。最少經過多少個完整年才首次超過原值的兩倍？", "options": ["14", "16", "15", "20"], "correct": 2, "key": "1.05¹⁴ ≈ 1.980 < 2 < 1.05¹⁵ ≈ 2.079", "section": "B"}]];
+const main=document.querySelector('main');
+const series=true;
+let zh=new URLSearchParams(location.search).get('lang')==='zh',active=-1,cache=[null,null],persistent=true;
+const t=(en,cn)=>zh?cn:en;
+const storageKey='mathquiz-mock-01-v1';
+try{cache=JSON.parse(localStorage.getItem(storageKey))||cache}catch{persistent=false}
+function save(){
+  try{localStorage.setItem(storageKey,JSON.stringify(cache))}
+  catch{persistent=false}
+  const warn=document.querySelector('#warn');
+  if(warn&&!persistent)warn.textContent=t('Keep this page open. Saving is unavailable.','無法儲存，請保持本頁開啟。');
+}
+function remaining(s){return Math.max(0,Math.ceil((s.end-Date.now())/1000))}
+function render(){
+  document.documentElement.lang=zh?'zh-Hant':'en';
+  document.querySelector('#language').textContent=t('繁體中文','English');
+  const lang=zh?'zh':'en';
+  if(active<0){
+    main.innerHTML='<h1>'+t('Mathematics · Compulsory Part','數學 · 必修部分')+'</h1><p>'+t('Original HKDSE-style practice. Answer all questions. Each timer continues while you are away. Written work needs a human marker.','原創香港中學文憑試模擬練習。須回答全部問題。離開後仍會繼續計時。試卷一由人手評閱。')+'</p><div id="warn"></div>';
+    papers.forEach((items,i)=>{
+      const s=cache[i],done=s&&(s.done||!remaining(s));
+      main.innerHTML+='<section><strong>'+t('Paper ','試卷 ')+(i+1)+' · '+(i?'35%':'65%')+'</strong><h2>'+(i?t('Multiple choice','多項選擇題'):t('Written questions','傳統題'))+'</h2><p>'+items.length+t(' questions',' 題')+' · '+(i?75:135)+t(' minutes',' 分鐘')+' · '+(i?45:105)+t(' marks',' 分')+'</p><nav><button class="main" data-start="'+i+'">'+(done?t('Review','檢討'):s?t('Resume','繼續'):t('Start timer','開始計時'))+'</button><a href="'+lang+'-'+(i+1)+'-paper.pdf">'+t('Question PDF','試卷 PDF')+'</a><a href="'+lang+'-'+(i+1)+'-key.pdf">'+t('Worked key','詳解')+'</a></nav></section>';
+    });
+    main.innerHTML+='<a href="../Quiz.html?lang='+lang+'#s6-revision">'+t('Practise more skills','重溫更多技巧')+'</a>';
+    if(series)main.innerHTML+=' <a href="../Dashboard.html?lang='+lang+'">'+t('My revision','我的溫習計劃')+'</a>';
+    save();return;
+  }
+  const s=cache[active],items=papers[active];
+  if(!remaining(s))s.done=true;
+  const score=items.filter((q,i)=>q.correct===s.answers[i]).length;
+  main.innerHTML='<nav><button data-home>'+t('Back to papers','返回試卷')+'</button><b>'+t('Paper ','試卷 ')+(active+1)+'</b></nav><p id="warn"></p><aside><span id="count"></span><output></output></aside>';
+  if(s.done)main.innerHTML+='<h2>'+(active?t('Score ','得分 ')+score+'/45':t('Mark your work using the guide below','按下列指引評閱答案'))+'</h2>';
+  else if(!active)main.innerHTML+='<p>'+t('Show working on paper or type it below. Each [1] in the guide is worth one mark.','請在紙上或下方列出步驟。評分指引每個 [1] 佔一分。')+'</p>';
+  if(series&&s.done){
+    if(!active)main.innerHTML+='<p>'+t('Enter marks below after checking your work, including work on paper. Leave unchecked questions unmarked.','核對答案（包括紙上的步驟）後，請在下方輸入得分。未評閱的題目請留空。')+'</p>';
+    main.innerHTML+='<p>'+t('Send marks only to your local dashboard. Marks may appear in browser history.','只將分數帶到本機的溫習計劃。瀏覽記錄可能會顯示分數。')+'</p><a data-plan target="_blank" rel="noopener"></a>';
+  }
+  items.forEach((q,i)=>{
+    const card=document.createElement('article');
+    const field=active?q.options.map((o,j)=>'<label><input type="radio" name="q'+i+'" data-i="'+i+'" value="'+j+'" '+(s.answers[i]===j?'checked ':'')+(s.done?'disabled':'')+'> '+ 'ABCD'[j]+'. '+o+'</label>').join(''):'<textarea aria-label="'+t('Working ','步驟 ')+(i+1)+'" data-i="'+i+'"></textarea>';
+    card.innerHTML='<b>'+q.section+' · '+(i+1)+'</b> '+q[lang]+(active?'':' ['+q.marks+']')+field;
+    if(!active){card.querySelector('textarea').value=s.answers[i]||'';card.querySelector('textarea').readOnly=s.done}
+    if(s.done){
+      const guide=document.createElement('p');
+      guide.textContent=(active?((s.answers[i]===q.correct?t('Correct','正確'):t('Review','重溫'))+' · '+ 'ABCD'[q.correct]+' · '):'')+q.key;
+      card.append(guide);
+      if(series&&!active){
+        const select=document.createElement('select');
+        select.style.font='inherit';
+        select.dataset.mark=i;
+        select.setAttribute('aria-label',t('Marks Q','得分 題')+(i+1));
+        select.add(new Option(t('Unmarked','未評閱'),'_'));
+        select.add(new Option(t('Blank','未答'),'b'));
+        for(let n=0;n<=q.marks;n++)select.add(new Option(n+' / '+q.marks,n));
+        select.value=s.marks?.[i]??'_';
+        card.append(select);
+      }
+    }
+    main.append(card);
+  });
+  main.insertAdjacentHTML('beforeend',s.done?'<button data-reset>'+t('Clear this attempt and retry','清除此卷紀錄再試')+'</button>':'<button class="main" data-finish>'+t('Finish and review','交卷及檢討')+'</button>');
+  if(series&&s.done){
+    main.append(main.querySelector('[data-plan]').cloneNode());
+    updatePlan();
+  }
+  save();tick();
+}
+function updatePlan(){
+ const s=cache[active];
+ const result=papers[active].map((q,i)=>active?(s.answers[i]==null?'b':s.answers[i]===q.correct?'1':'0'):s.marks?.[i]??'_').join('.');
+ for(const a of main.querySelectorAll('[data-plan]')){
+   a.textContent=t('Plan my revision ↗','制定溫習計劃 ↗');
+   a.href='../Dashboard.html?lang='+t('en','zh')+'#'+storageKey.split('-')[2]+(active+1)+'-'+result;
+ }
+}
+main.onchange=e=>{
+ if(e.target.matches('[data-mark]')&&active===0&&cache[0].done){
+   (cache[0].marks??={})[e.target.dataset.mark]=e.target.value;
+   save();updatePlan();
+ }
+}
+function tick(){
+  if(active<0)return;
+  const s=cache[active],left=remaining(s);
+  if(!s.done&&!left){s.done=true;render();scrollTo(0,0);return}
+  document.querySelector('#count').textContent=t('Answered ','已答 ')+s.answers.filter(a=>a!==null&&String(a).trim()).length+'/'+s.answers.length;
+  document.querySelector('output').textContent=s.done?t('Finished','已完成'):Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+}
+main.oninput=e=>{
+  if(active<0||cache[active].done)return;
+  if(!remaining(cache[active]))return tick();
+  cache[active].answers[e.target.dataset.i]=active?Number(e.target.value):e.target.value;
+  save();tick();
+};
+main.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.hasAttribute('data-start')){
+    active=Number(b.dataset.start);
+    cache[active]??={end:Date.now()+(active?75:135)*60000,answers:Array(papers[active].length).fill(null),done:false};
+  }else if(b.hasAttribute('data-home'))active=-1;
+  else if(b.hasAttribute('data-finish')){
+    if(!confirm(t('Finish this paper and lock answers?','交卷並鎖定答案？')))return;
+    cache[active].done=true;
+  }else if(b.hasAttribute('data-reset')){
+    if(!confirm(t('Erase this attempt?','清除此卷紀錄？')))return;
+    cache[active]=null;active=-1;
+  }
+  render();scrollTo(0,0);
+};
+document.querySelector('#language').onclick=()=>{zh=!zh;render()};
+render();setInterval(tick,1000);
+</script></html>

@@ -1,0 +1,193 @@
+﻿ref,marks,direct,support,en,zh
+01 P1 Q1,3,JS-11-2,JS-13-2,Simplify 3(2x − 5) − 2(x + 4). Hence evaluate it at x = −2.,化簡 3(2x − 5) − 2(x + 4)，並求當 x = −2 時的值。
+01 P1 Q2,4,JS-5-2,JS-5-1,A jacket costs $408 after a 15% discount. Find its original price and the percentage increase needed to restore it. Give the percentage to 3 significant figures.,外套八五折後售 $408。求原價及由折後價回升至原價所需的百分增幅，百分數取三位有效數字。
+01 P1 Q3,4,CP-1-1 JS-11-3,,Factorise 6x² + x − 2. Hence solve 6x² + x = 2.,因式分解 6x² + x − 2，並解 6x² + x = 2。
+01 P1 Q4,4,CP-8-1,JS-14-3,Solve 2 − 3x ≤ 11 and 2x + 1 < 8 simultaneously. List the integer solutions.,解聯立不等式 2 − 3x ≤ 11 及 2x + 1 < 8，並列出整數解。
+01 P1 Q5,4,CP-2-2 CP-1-1,,"Given f(x) = x² + ax − 3 and f(2) = 9, find a. Solve f(x) = −3.",已知 f(x) = x² + ax − 3 及 f(2) = 9，求 a，並解 f(x) = −3。
+01 P1 Q6,4,JS-18-4,JS-18-1,A cylinder has radius 3 cm and height 8 cm. Find its volume in terms of π. It is melted into spheres of radius 1 cm without loss. How many spheres are made?,圓柱體半徑為 3 cm，高為 8 cm。以 π 表示體積。把它熔成半徑 1 cm 的球體，材料沒有損耗。可製成多少個球體？
+01 P1 Q7,4,JS-26-6 JS-26-5,,"A(−3, 2) and B(5, 8) are endpoints of a segment. Find its midpoint and length.","線段兩端點為 A(−3, 2) 及 B(5, 8)。求中點坐標及長度。"
+01 P1 Q8,4,JS-30-2 CP-17-2,,"The ordered data 2, 4, 5, 7, k, 12 have mean 7. Find k, the median and the range.",已排序的數據 2、4、5、7、k、12 的平均值為 7。求 k、中位數及分佈域。
+01 P1 Q9,4,CP-16-3 CP-16-2,CP-16-4,A bag contains 5 red and 3 blue beads. Draw two at random without replacement. Find the probabilities of two red beads and of one bead of each colour.,袋內有 5 顆紅珠及 3 顆藍珠。隨機抽兩顆，抽後不放回。求兩顆均為紅色及兩色各一顆的概率。
+01 P1 Q10,7,JS-9-5 JS-14-4,JS-9-4,"A club sells 120 tickets at $50 for adults and $30 for students, collecting $4560. Find the number of each sold. Next time both prices rise by 10%. With 120 tickets sold, find the least number of adult tickets needed to collect at least $5200. Check your boundary.",學會售出成人票及學生票共 120 張，票價分別為 $50 及 $30，共收 $4560。求兩種票各售多少張。下次兩種票均加價 10%，仍售出 120 張。若收入最少為 $5200，求最少須售的成人票數，並核對分界。
+01 P1 Q11,7,CP-2-4 CP-8-3,CP-2-1,A rectangle against a wall needs 40 m of fencing for its other three sides. Let x m be the side perpendicular to the wall. State its possible range. Express the area in completed-square form. Find the maximum area and both dimensions. For which x is the area at least 192 m²?,長方形一邊靠牆，另三邊共用 40 m 圍欄。設垂直於牆的邊長為 x m。寫出 x 的範圍，以配方法表示面積，求最大面積及此時的長和闊。面積最少為 192 m² 時，x 的範圍是甚麼？
+01 P1 Q12,7,CP-13-2 CP-13-1,JS-26-3,The circle x² + y² − 6x + 4y − 12 = 0 has centre C. Find C and its radius. A horizontal line y = 1 cuts it at P and Q. Find both points and the area of triangle CPQ.,圓 x² + y² − 6x + 4y − 12 = 0 的圓心為 C。求 C 及半徑。水平線 y = 1 與圓交於 P 和 Q。求兩交點及三角形 CPQ 的面積。
+01 P1 Q13,7,CP-14-9 JS-27-5,JS-27-3,From A on level ground the angle of elevation of the top of a vertical tower is 30°. Walk 24 m directly towards its foot to B. The new angle is 60°. Find the exact height and the distance from A to the foot. Find the angle at the midpoint of AB to 0.1°. Ignore eye height.,在水平地面 A 點望向直塔頂，仰角為 30°。向塔底直行 24 m 至 B，仰角變為 60°。求塔高及 A 至塔底距離的準確值。求在 AB 中點的仰角，準確至 0.1°。忽略眼睛高度。
+01 P1 Q14,7,CP-4-3 CP-4-2 JS-11-3,CP-4-1,P(x) = x³ + ax² + bx + 6 has factor x − 1. Division by x + 1 leaves remainder 12. Find a and b. Factorise P completely and solve P(x) = 0.,P(x) = x³ + ax² + bx + 6 有因式 x − 1，除以 x + 1 餘 12。求 a 和 b，把 P 完全因式分解並解 P(x) = 0。
+01 P1 Q15,7,CP-7-5 CP-7-4,CP-7-3,A geometric sequence has positive terms with T₂ = 12 and T₅ = 324. Determine the ratio and first term. Obtain the sum of the first n terms. Find the least n for which this sum exceeds 10000. Justify minimality.,等比數列各項均為正數，T₂ = 12，T₅ = 324。求公比及首項，寫出首 n 項之和。求該和超過 10000 的最小 n，並證明其最小性。
+01 P1 Q16,7,CP-3-5 CP-5-3 CP-8-3,CP-3-3 CP-3-4,"Solve log₂(x−1) + log₂(x−3) = 3, giving the domain and checking all candidates. For the same domain solve log₂(x−1) + log₂(x−3) ≤ 3.",解 log₂(x−1) + log₂(x−3) = 3，列明定義域並檢驗所有候選值。在相同定義域解 log₂(x−1) + log₂(x−3) ≤ 3。
+01 P1 Q17,7,CP-16-5 CP-16-4 CP-15-5,CP-15-4,"A committee of 3 is selected uniformly from 5 girls and 4 boys. Find the probability of exactly two girls. Given that at least one girl is selected, find the probability of exactly two girls. A particular girl and a particular boy may not serve together. Count the permissible committees containing both sexes.",從 5 名女生及 4 名男生中等可能地選出 3 人組成委員會。求恰有兩名女生的概率。已知至少有一名女生，求恰有兩名女生的條件概率。若指定的一名女生與指定的一名男生不可同時入選，求包含男女兩性的可行委員會數目。
+01 P1 Q18,7,CP-5-2 CP-1-5 JS-26-5,,A line y = 2x + k meets the parabola y = x² − 4x + 8. Find the range of k for two distinct intersections. For k = 3 find both points and their distance. Find k for tangency and the point of contact.,直線 y = 2x + k 與拋物線 y = x² − 4x + 8 相交。若有兩相異交點，求 k 的範圍。當 k = 3 時求兩交點及其距離。求相切時的 k 及切點。
+01 P1 Q19,7,CP-8-6 CP-8-5,CP-8-4,"A workshop makes x stools and y benches daily, both non-negative integers. Cutting limits production to 2x + y ≤ 16 and assembly to x + 2y ≤ 14. Profit is $30 per stool and $40 per bench. Find the feasible vertices and maximum profit. If profit per stool becomes $20, find every optimal integer plan and justify completeness.",工場每天製造 x 張凳及 y 張長椅，兩者均為非負整數。切割及裝配限制為 2x + y ≤ 16 及 x + 2y ≤ 14。每張凳及長椅分別賺 $30 和 $40。求可行區域的頂點及最大利潤。若每張凳改賺 $20，求所有最優整數方案並證明沒有遺漏。
+01 P2 Q1,1,JS-2-2,,−8 + 3 × (−4),−8 + 3 × (−4)
+01 P2 Q2,1,JS-3-1,,0.00648 to 2 significant figures,0.00648 取兩位有效數字
+01 P2 Q3,1,JS-6-1,,Divide $84 in the ratio 3 to 4. Find the smaller share.,把 $84 按 3 比 4 分配，求較小份額。
+01 P2 Q4,1,JS-5-2,,"Increase $500 by 20%, then decrease the result by 20%.",把 $500 增加 20%，再把所得減少 20%。
+01 P2 Q5,1,JS-8-1,,Solve 3(x − 2) = 2x + 7.,解 3(x − 2) = 2x + 7。
+01 P2 Q6,1,JS-12-3,,Factorise 9a² − 16.,因式分解 9a² − 16。
+01 P2 Q7,1,CP-6-1,,"If y varies inversely as x and y = 8 at x = 3, find y at x = 12.",y 與 x 成反比。x = 3 時 y = 8，求 x = 12 時的 y。
+01 P2 Q8,1,CP-2-2,,"For f(x) = 2x² − 1, find f(−3).",設 f(x) = 2x² − 1，求 f(−3)。
+01 P2 Q9,1,CP-1-7,,Find the sum of the roots of x² − 7x + 10 = 0.,求 x² − 7x + 10 = 0 的兩根之和。
+01 P2 Q10,1,CP-2-4,CP-2-3,Find the minimum of (x + 4)² − 6 for real x.,求實數 x 下 (x + 4)² − 6 的最小值。
+01 P2 Q11,1,JS-14-3,,Solve 5 − 2x > 11.,解 5 − 2x > 11。
+01 P2 Q12,1,CP-4-2,,Find the remainder when x³ − 2x + 4 is divided by x − 2.,求 x³ − 2x + 4 除以 x − 2 的餘數。
+01 P2 Q13,1,JS-20-3,,A regular polygon has exterior angle 24°. Find its number of sides.,正多邊形外角為 24°，求邊數。
+01 P2 Q14,1,JS-18-3,,Similar triangles have corresponding sides in the ratio 2 to 5. Find the smaller area if the larger is 75 cm².,相似三角形對應邊之比為 2 比 5。大三角形面積為 75 cm²，求小三角形面積。
+01 P2 Q15,1,JS-16-1,,Find the length of a 60° arc of radius 9 cm.,求半徑 9 cm、圓心角 60° 的弧長。
+01 P2 Q16,1,JS-26-7,,"Find the gradient through (−2, 5) and (4, −4).","求經 (−2, 5) 和 (4, −4) 的直線斜率。"
+01 P2 Q17,1,JS-26-8,CP-10-1,Which line is perpendicular to y = 3x − 1?,哪條直線垂直於 y = 3x − 1？
+01 P2 Q18,1,CP-13-1,,Find the centre of (x − 2)² + (y + 5)² = 25.,求 (x − 2)² + (y + 5)² = 25 的圓心。
+01 P2 Q19,1,CP-11-2,,An angle at the centre is 124°. Find the inscribed angle standing on the same minor arc.,圓心角為 124°，求同一劣弧所對的圓周角。
+01 P2 Q20,1,CP-12-3,CP-12-1 CP-12-2,"Find the locus of points equidistant from (−1, 3) and (7, 3).","求與 (−1, 3) 及 (7, 3) 等距的點的軌跡。"
+01 P2 Q21,1,JS-27-2,,"If θ is acute and sin θ = 5/13, find tan θ.",θ 為銳角，sin θ = 5/13，求 tan θ。
+01 P2 Q22,1,JS-18-1,,A cone has radius 6 cm and height 5 cm. Find its volume.,圓錐半徑為 6 cm，高為 5 cm，求體積。
+01 P2 Q23,1,JS-9-3,,Solve x + y = 9 and x − y = 3 for xy.,已知 x + y = 9 及 x − y = 3，求 xy。
+01 P2 Q24,1,JS-30-2,,"Find the median of 8, 2, 9, 5, 2, 7.",求 8、2、9、5、2、7 的中位數。
+01 P2 Q25,1,JS-30-2,,Four numbers have mean 12. Remove 18. Find the new mean.,四數的平均值為 12。刪去 18 後，求新平均值。
+01 P2 Q26,1,CP-17-7,CP-17-4,The standard deviation of x is 4. Find that of 3x + 7.,x 的標準差為 4，求 3x + 7 的標準差。
+01 P2 Q27,1,JS-31-3,,A fair die is rolled once. Find the probability of a prime number.,擲一枚均勻骰子一次，求得質數的概率。
+01 P2 Q28,1,JS-6-2,,A scale is 1 to 25000. What distance does 8 cm represent?,比例尺為 1 比 25000。圖上 8 cm 代表多少實際距離？
+01 P2 Q29,1,JS-15-2,,A length is 7.2 cm correct to the nearest 0.1 cm. Find the maximum absolute error.,長度準確至 0.1 cm 為 7.2 cm，求最大絕對誤差。
+01 P2 Q30,1,JS-6-2,,A bus travels 90 km at 60 km/h and 90 km at 90 km/h. Find the average speed in km/h.,巴士以 60 km/h 及 90 km/h 各行 90 km，求平均速率（km/h）。
+01 P2 Q31,1,CP-3-5,CP-3-2,Solve 4ˣ = 8.,解 4ˣ = 8。
+01 P2 Q32,1,CP-3-3,,Find log₃ 54 − log₃ 2.,求 log₃ 54 − log₃ 2。
+01 P2 Q33,1,CP-7-2,CP-7-1,For an arithmetic sequence T₄ = 13 and T₉ = 33. Find T₁₅.,等差數列中 T₄ = 13，T₉ = 33。求 T₁₅。
+01 P2 Q34,1,CP-7-6,,Find the sum to infinity of 12 − 6 + 3 − ⋯ with constant ratio.,求等比級數 12 − 6 + 3 − ⋯ 的無窮和。
+01 P2 Q35,1,CP-15-2,,How many different arrangements are there of all the letters of LEVEL?,把 LEVEL 的全部字母排列，有多少種不同排法？
+01 P2 Q36,1,CP-15-5,CP-15-4,Choose 2 of 6 prefects. A and B cannot both be chosen. How many pairs are allowed?,從 6 名領袖生選 2 人，甲乙不可同時入選。有多少種選法？
+01 P2 Q37,1,CP-16-4 CP-16-2,CP-16-1,"P(A) = 0.6, P(B) = 0.5 and P(A ∪ B) = 0.8. Find P(A given B).",P(A) = 0.6，P(B) = 0.5，P(A ∪ B) = 0.8。已知 B 發生，求 A 發生的條件概率。
+01 P2 Q38,1,CP-16-4,,"Two fair dice are rolled independently. Given an even sum, find the probability of doubles.",獨立擲兩枚均勻骰子。已知和為偶數，求兩數相同的概率。
+01 P2 Q39,1,CP-5-2 CP-1-5,,For which k is y = 4x + k tangent to y = x² + 1?,當 k 為何值時，y = 4x + k 與 y = x² + 1 相切？
+01 P2 Q40,1,CP-14-2,,Find the sum of all solutions of 2 sin x = 1 for 0° ≤ x ≤ 360°.,求 0° ≤ x ≤ 360° 內 2 sin x = 1 的所有解之和。
+01 P2 Q41,1,CP-8-6,CP-8-5,"For x ≥ 0, y ≥ 0, x + y ≤ 8, x ≤ 5, maximise 3x + 2y.",若 x ≥ 0、y ≥ 0、x + y ≤ 8、x ≤ 5，求 3x + 2y 的最大值。
+01 P2 Q42,1,CP-11-5,JS-25-1,"A tangent from P to a circle touches it at T. OP = 17, OT = 8 where O is the centre. Find PT.",從 P 引圓的切線，切點為 T。O 為圓心，OP = 17，OT = 8。求 PT。
+01 P2 Q43,1,CP-5-3,,Find the product of the real solutions of x⁴ − 5x² + 4 = 0.,求 x⁴ − 5x² + 4 = 0 所有實根之積。
+01 P2 Q44,1,CP-14-4,,"In triangle ABC, AB = 5, AC = 7 and angle BAC = 60°. Find BC.",三角形 ABC 中，AB = 5，AC = 7，角 BAC = 60°。求 BC。
+01 P2 Q45,1,CP-7-7,CP-3-5,A fund grows by 5% each year. After how many complete years will it first exceed twice its initial value?,基金每年增長 5%。最少經過多少個完整年才首次超過原值的兩倍？
+02 P1 Q1,3,JS-10-4,,Express 0.000072 in scientific notation. Hence calculate 0.000072 ÷ (3 × 10⁻⁵).,以科學記數法表示 0.000072，並計算 0.000072 ÷ (3 × 10⁻⁵)。
+02 P1 Q2,4,JS-13-3 JS-13-2,,"Make t the subject of v = u + at, where a ≠ 0. Find t when u = −4, v = 14 and a = 3.",已知 v = u + at，a ≠ 0。以 t 作公式主項。當 u = −4、v = 14、a = 3 時，求 t。
+02 P1 Q3,4,JS-13-1 JS-11-3,CP-4-5,Simplify (x² − 25)/(x² + 3x − 10). State all excluded real values of x in the original expression.,化簡 (x² − 25)/(x² + 3x − 10)，並列出原式中 x 不可取的所有實數值。
+02 P1 Q4,4,JS-18-3,,"Two similar solids have volumes 54 cm³ and 250 cm³. Find the ratio of their corresponding lengths, smaller to larger. The smaller surface area is 81 cm². Find the larger surface area.",兩相似立體的體積為 54 cm³ 及 250 cm³。求小立體與大立體的對應邊長之比。若小立體表面面積為 81 cm²，求大立體表面面積。
+02 P1 Q5,4,CP-1-5,,The equation x² − 6x + k = 0 has two equal real roots. Find k and the repeated root. What happens to the real roots if k increases by 1?,方程 x² − 6x + k = 0 有兩相等實根。求 k 和重根。若 k 增加 1，實根的情況有何改變？
+02 P1 Q6,4,JS-16-2 JS-16-1,,A 120° sector has area 48π cm². Find the radius and perimeter of the sector in exact form.,一扇形的圓心角為 120°，面積為 48π cm²。求半徑及周界的準確值。
+02 P1 Q7,4,JS-26-6 JS-26-7,,"The midpoint of AB is (2, −1) and A is (−4, 3). Find B and the gradient of AB.","AB 的中點為 (2, −1)，A 為 (−4, 3)。求 B 的坐標及 AB 的斜率。"
+02 P1 Q8,4,JS-30-7,,A class of 20 has mean score 68. Another class of 30 has mean score 78. Find the combined mean. A score of 46 in the first class was recorded as 64. Find the corrected combined mean.,甲班 20 人平均得 68 分，乙班 30 人平均得 78 分。求兩班的總平均分。其後發現甲班一名學生的 46 分誤記為 64 分。求修正後的總平均分。
+02 P1 Q9,4,JS-31-4,,A box contains only red and green counters. The probability of drawing a red counter at random is 3/7. There are 16 green counters. Find the original number of red counters and how many red counters must be added to make the probability 1/2.,盒內只有紅色及綠色棋子。隨機抽出紅子的概率為 3/7，綠子有 16 枚。求原有紅子數目及須加入多少枚紅子才可使抽得紅子的概率變為 1/2。
+02 P1 Q10,7,JS-5-2,CP-7-7,"A phone loses 20% of its value in year one and 15% of its remaining value in year two. It is then worth $4080. Find its initial value, its value after year one and the overall percentage loss. A second phone starts at the same price and loses the same percentage each year. Find that annual percentage for the same final value, to 0.1%.",手機首年貶值 20%，次年再按餘值貶值 15%，兩年後值 $4080。求原值、首年末價值及總貶值百分率。另一部同價手機每年的貶值百分率相同。若兩年後價值相同，求每年貶值百分率，準確至 0.1%。
+02 P1 Q11,7,CP-5-4 CP-5-3 CP-1-6,,A train covers 120 km at a constant speed of v km/h. Increasing its speed by 10 km/h saves 24 minutes. Form a quadratic equation in v and solve it. Find the two journey times in minutes and verify the saving.,列車以每小時 v 公里等速行駛 120 公里。若時速增加 10 公里，可節省 24 分鐘。建立關於 v 的二次方程並求解。以分鐘表示兩次車程所需時間，核對節省的時間。
+02 P1 Q12,7,JS-26-9 CP-13-1,CP-11-2,"A(−2, 1), B(4, 3) and C(2, 9) are vertices of a triangle. Prove that it is right-angled and isosceles. Find its area. Determine the equation of the circle through A, B and C, explaining your choice of centre.","三角形的頂點為 A(−2, 1)、B(4, 3) 和 C(2, 9)。證明它是等腰直角三角形。求其面積及過 A、B、C 三點的圓方程，並解釋選取圓心的理由。"
+02 P1 Q13,7,CP-4-3 CP-1-6,CP-1-4 CP-4-1,"A 30 cm by 20 cm sheet has a square of side x cm removed from each corner. Fold up the sides to form an open box. State the domain of x and express its volume V as a product. Given V = 1000 cm³, show that x = 5 is a solution. Factorise the resulting cubic and find every feasible x in exact form.",從一張長 30 cm、闊 20 cm 的紙板四角各剪去邊長 x cm 的正方形，摺成無蓋盒。寫出 x 的範圍，以乘積表示體積 V。已知 V = 1000 cm³，證明 x = 5 是一解。把所得三次式因式分解，求所有可行的 x 的準確值。
+02 P1 Q14,7,CP-17-2 JS-30-2 JS-30-1,,"A café records the numbers of drinks sold in ten equal time slots. The counts are 3, 4, 4, 6, 7, 8, 9, 9, 10, 40. Find the mean, median and interquartile range using the median of each half. The last count should be 10. Recalculate all three measures and explain why the mean changes more than the median.",咖啡店記錄十個等長時段的飲品銷量，依次為 3、4、4、6、7、8、9、9、10、40。求平均值、中位數及四分位數間距，以每半組的中位數求四分位數。末項應為 10。重新計算三項量數，並解釋為何平均值的變化較中位數大。
+02 P1 Q15,7,CP-7-5,CP-7-1,"In an arithmetic sequence, the sum of the first 6 terms is 63 and that of the first 10 terms is 165. Find its first term and common difference. Obtain a formula for the sum of the first n terms. Find the least n for which the sum exceeds 1000.",等差數列首 6 項之和為 63，首 10 項之和為 165。求首項、公差及首 n 項之和的公式。求該和超過 1000 的最小 n。
+02 P1 Q16,7,CP-5-3 CP-3-5 CP-8-3,CP-3-4 CP-3-2,Solve 9ˣ − 10 × 3ˣ + 9 = 0 by substitution. Hence solve 9ˣ − 10 × 3ˣ + 9 < 0. Find every integer x satisfying 9ˣ − 10 × 3ˣ + 9 ≤ 0 and the sum of the corresponding values of 3ˣ.,以代入法解 9ˣ − 10 × 3ˣ + 9 = 0，並解 9ˣ − 10 × 3ˣ + 9 < 0。求所有滿足 9ˣ − 10 × 3ˣ + 9 ≤ 0 的整數 x 及相應的 3ˣ 值之和。
+02 P1 Q17,7,CP-16-4 CP-16-3 CP-16-2,,"Box A has 3 white and 2 black balls. Box B has 1 white and 3 black balls. Transfer one random ball from A to B, then draw one random ball from B. Find the probability of drawing white and the probability that both balls involved are white. Given that white is drawn, find the probability that black was transferred. Are the two colour events independent? Justify.",甲盒有 3 白球及 2 黑球，乙盒有 1 白球及 3 黑球。從甲盒隨機移一球至乙盒，再從乙盒隨機抽一球。求抽得白球的概率及移入和抽得的球均為白色的概率。已知抽得白球，求移入黑球的概率。移入黑球與抽得白球兩事件是否獨立？解釋理由。
+02 P1 Q18,7,CP-14-4 CP-14-3,,"In triangle ABC, AB = 8 cm, AC = 6 cm and angle BAC = 120°. Find BC and the area in exact form. Find the exact sine of angle ABC and explain which inverse sine branch is valid. D lies on BC with BD : DC = 1 : 3. Find the area of triangle ABD.",三角形 ABC 中，AB = 8 cm，AC = 6 cm，角 BAC = 120°。求 BC 和面積的準確值。求角 ABC 的正弦值的準確值，並解釋為何只可取其中一個反求的角。D 在 BC 上，BD : DC = 1 : 3。求三角形 ABD 的面積。
+02 P1 Q19,7,CP-13-1 CP-10-1 CP-11-5,CP-13-2,"A circle has equation x² + y² − 8x − 6y = 0. Find its centre and radius. Verify that P(7, 7) lies on it. Find the tangent at P and its intercepts on both axes. Find the area of the triangle formed by this tangent and the axes.","圓的方程為 x² + y² − 8x − 6y = 0。求圓心及半徑。驗證 P(7, 7) 在圓上。求過 P 的切線方程和切線與兩坐標軸的交點，並求切線與兩軸所圍三角形的面積。"
+02 P2 Q1,1,JS-2-2,,Evaluate (−3)² − 2³.,求 (−3)² − 2³ 的值。
+02 P2 Q2,1,JS-4-2,,Which fraction equals 0.375?,哪個分數等於 0.375？
+02 P2 Q3,1,JS-1-4,,Find the least common multiple of 18 and 24.,求 18 及 24 的最小公倍數。
+02 P2 Q4,1,JS-5-2,,A price including a 10% service charge is $242. Find the service charge.,連同一成服務費共 $242。求服務費。
+02 P2 Q5,1,JS-5-1,,A population falls from 800 to 680. Find the percentage decrease.,人口由 800 減至 680，求百分減幅。
+02 P2 Q6,1,JS-10-1,,Simplify (3a²b)² for real a and b.,化簡 (3a²b)²，其中 a 和 b 為實數。
+02 P2 Q7,1,JS-8-1,,Solve (x + 1)/3 = (x − 2)/2.,解 (x + 1)/3 = (x − 2)/2。
+02 P2 Q8,1,JS-8-3,,The sum of three consecutive odd integers is 75. Find the largest.,三個連續奇數之和為 75，求最大的一個。
+02 P2 Q9,1,CP-1-7,,Find the product of the roots of 3x² + 5x − 2 = 0.,求 3x² + 5x − 2 = 0 的兩根之積。
+02 P2 Q10,1,CP-2-2,,"If f(x) = 4 − 3x and f(a) = 19, find a.",若 f(x) = 4 − 3x 且 f(a) = 19，求 a。
+02 P2 Q11,1,CP-4-3,,Which value of k makes x + 2 a factor of x³ + kx + 14?,若 x + 2 為 x³ + kx + 14 的因式，求 k。
+02 P2 Q12,1,CP-8-1,,How many integers satisfy −2 < 3x + 1 ≤ 10?,有多少個整數滿足 −2 < 3x + 1 ≤ 10？
+02 P2 Q13,1,CP-6-1,,The mass of a uniform wire varies directly as its length. A 2.4 m piece weighs 90 g. Find the mass of 4 m.,均勻金屬線的質量與長度成正比。長 2.4 m 的金屬線重 90 g，求長 4 m 的質量。
+02 P2 Q14,1,CP-2-4,CP-2-3,For which x is y = 5 − (x − 3)² greatest?,當 x 為何值時，y = 5 − (x − 3)² 最大？
+02 P2 Q15,1,JS-20-2,,The interior angle sum of a convex polygon is 1260°. How many sides has it?,凸多邊形的內角和為 1260°，求邊數。
+02 P2 Q16,1,JS-19-5,,The angles of a triangle are in the ratio 2 : 3 : 7. Find the smallest exterior angle.,三角形的內角之比為 2 : 3 : 7。求最小的外角。
+02 P2 Q17,1,JS-23-2,JS-25-1,The diagonal of a square is 10 cm. Find its area.,正方形的對角線長 10 cm，求面積。
+02 P2 Q18,1,JS-18-2,,A sphere has surface area 100π cm². Find its diameter.,球體的表面面積為 100π cm²，求直徑。
+02 P2 Q19,1,JS-16-1,,The shorter arc between two points on a circle is one fifth of the circumference. Find the smaller central angle.,兩點之間的劣弧長為圓周長的五分之一。求較小的圓心角。
+02 P2 Q20,1,CP-11-1,,A chord of length 16 cm is 6 cm from the centre. Find the radius.,一條長 16 cm 的弦與圓心相距 6 cm。求半徑。
+02 P2 Q21,1,CP-10-1,,Find the y-intercept of 3x − 4y = 12.,求 3x − 4y = 12 的 y 截距。
+02 P2 Q22,1,JS-9-3,CP-10-2,Which point lies on both y = 2x and y = 9 − x?,哪一點同時在 y = 2x 和 y = 9 − x 上？
+02 P2 Q23,1,CP-12-3,CP-12-1 CP-12-2 CP-13-1,"A point moves exactly 4 units from (−3, 1) at all times. Find its locus.","動點與 (−3, 1) 的距離恆為 4，求其軌跡。"
+02 P2 Q24,1,JS-27-4,,A ladder 10 m long makes an angle of 60° with level ground. How high does its top reach?,長 10 m 的梯與水平地面成 60°，梯頂離地多高？
+02 P2 Q25,1,JS-27-5,,B is on a bearing of 135° from A. Find the bearing of A from B.,從 A 觀測 B 的方位角為 135°。求從 B 觀測 A 的方位角。
+02 P2 Q26,1,CP-16-3,JS-31-3,A fair coin is tossed three times independently. Find the probability of exactly one head.,獨立擲一枚均勻硬幣三次，求恰有一次正面向上的概率。
+02 P2 Q27,1,JS-30-2,,"The values 1, 2, 3 have frequencies 2, 5, 3 respectively. Find the mean.",數值 1、2、3 的頻數依次為 2、5、3，求平均值。
+02 P2 Q28,1,CP-17-7,,Which measure must stay unchanged if 7 is added to every observation?,每個觀測值加 7，哪個量數必定不變？
+02 P2 Q29,1,JS-5-2,,"A sample contains 24 pupils who cycle to school, representing 15% of the sample. How many pupils were sampled?",樣本中有 24 名學生騎單車上學，佔樣本的 15%。樣本共有多少人？
+02 P2 Q30,1,JS-6-2,,A pie chart represents 240 responses. How many responses correspond to 105°?,圓形圖表示 240 個回覆。105° 的扇形代表多少個回覆？
+02 P2 Q31,1,CP-3-1,,Evaluate 27 raised to the power −2/3.,求 27 的 −2/3 次方。
+02 P2 Q32,1,CP-3-5,CP-3-3,"If log₅ x = 2 + log₅ 3, find x.",若 log₅ x = 2 + log₅ 3，求 x。
+02 P2 Q33,1,CP-7-4,CP-7-3,The third and sixth terms of a geometric sequence are 20 and 160. Find its second term.,等比數列第三項及第六項為 20 和 160。求第二項。
+02 P2 Q34,1,CP-7-5,,Find the sum of the odd integers from 11 to 29 inclusive.,求 11 至 29（包括兩端）的所有奇數之和。
+02 P2 Q35,1,CP-15-3 CP-15-1,,"How many four-digit even numbers can be made using 1, 2, 3 and 4 once each?",用 1、2、3、4 各一次可組成多少個四位偶數？
+02 P2 Q36,1,CP-15-5,CP-15-4,Choose three books from five novels and four biographies. How many selections contain exactly one biography?,從五本小說及四本傳記中選三本不同的書，恰有一本傳記的選法有多少種？
+02 P2 Q37,1,CP-16-3,CP-16-2,Independent events A and B have probabilities 0.4 and 0.7. Find the probability that neither occurs.,獨立事件 A 和 B 的概率為 0.4 和 0.7。求兩者均不發生的概率。
+02 P2 Q38,1,CP-16-4,,"A number is chosen uniformly from 1 to 20 inclusive. Given it is a multiple of 3, find the probability it is even.",從 1 至 20 的整數中等可能地選一數。已知它是 3 的倍數，求它是偶數的概率。
+02 P2 Q39,1,CP-1-5 CP-8-3,,For which k does x² + 2kx + 9 = 0 have no real root?,若 x² + 2kx + 9 = 0 沒有實根，求 k 的範圍。
+02 P2 Q40,1,CP-14-2,CP-14-1,Find the number of solutions of cos 2x = 0 for 0° ≤ x ≤ 360°.,求 0° ≤ x ≤ 360° 內 cos 2x = 0 的解的數目。
+02 P2 Q41,1,CP-14-4,,"The sides of a triangle are 5, 6, 7. Find the cosine of its largest angle.",三角形的邊長為 5、6、7。求最大角的餘弦值。
+02 P2 Q42,1,CP-11-1,,"Two chords intersect at P inside a circle. One is divided into lengths 3 and 12, the other into 4 and x. Find x.",兩弦在圓內交於 P。一弦分成長 3 和 12 的兩段，另一弦分成長 4 和 x 的兩段。求 x。
+02 P2 Q43,1,CP-8-6,CP-8-5,"If x and y are non-negative integers with 3x + 2y ≤ 13, what is the greatest possible value of x + y?",若 x 和 y 是非負整數且 3x + 2y ≤ 13，求 x + y 的最大值。
+02 P2 Q44,1,CP-1-1,,Find the number of distinct real roots of (x² − 4)(x² − 2x) = 0.,求 (x² − 4)(x² − 2x) = 0 的相異實根數目。
+02 P2 Q45,1,CP-7-7,CP-7-4,A game starts with 10 tokens. The number triples every 2 rounds. After how many rounds will there be 810 tokens?,遊戲開始時有 10 枚代幣，每兩輪代幣數量變成原來的三倍。多少輪後有 810 枚？
+03 P1 Q1,3,CP-1-2 CP-1-7,,Form a monic quadratic equation with roots −3 and 7. State the sum and product of its roots.,建立一條首項係數為 1、根為 −3 和 7 的二次方程。寫出兩根之和及積。
+03 P1 Q2,4,CP-1-4,,Use the quadratic formula to solve 2x² − 3x − 4 = 0. Give the positive root also to 3 significant figures.,用二次公式解 2x² − 3x − 4 = 0，並把正根另寫成三位有效數字。
+03 P1 Q3,4,CP-4-1 CP-4-2,,Divide 2x³ − 5x + 4 by x − 2. Show the division and verify the remainder by substitution.,以 x − 2 除 2x³ − 5x + 4。列出除法步驟，並以代入法驗證餘式。
+03 P1 Q4,4,CP-6-2,,Sketch y = 2x and y = 8/x on the same axes for x > 0. Identify each type of variation and mark their intersection.,在同一坐標平面上略繪 x > 0 時 y = 2x 和 y = 8/x 的圖像。指出各自的變分種類，並標示交點。
+03 P1 Q5,4,CP-2-1,,"For f(x) = x² from {−2,0,2} to {0,1,4,9}, state the domain, codomain and range. Explain whether this is a function.","設 f(x) = x² 從 {−2,0,2} 映至 {0,1,4,9}。寫出定義域、上域及值域，並解釋這是否函數。"
+03 P1 Q6,4,CP-12-1 CP-12-2 CP-12-3,,"A(−2,1) and B(4,1) are fixed. Describe and sketch the locus of points equidistant from A and B. Give its equation and its intersection with y = 3x − 1.","定點 A(−2,1) 和 B(4,1) 已知。描述並略繪與 A、B 等距的點的軌跡，求軌跡方程及與 y = 3x − 1 的交點。"
+03 P1 Q7,4,CP-17-1 CP-17-4 CP-17-5,,"A population consists of 2, 2, 6, 6. Calculate its mean and population standard deviation. Compare its spread with 3, 3, 5, 5 using the same measure.",一總體為 2、2、6、6。計算平均數和總體標準差。用相同量度比較它與 3、3、5、5 的離差。
+03 P1 Q8,4,CP-14-1,,"For 0° ≤ x ≤ 360°, find the maximum, minimum and period of y = 3 sin 2x + 1. Find every x at which it is greatest.",設 0° ≤ x ≤ 360°，求 y = 3 sin 2x + 1 的最大值、最小值和週期。求使 y 最大的所有 x。
+03 P1 Q9,4,CP-8-4,,"Draw the region x + 2y ≤ 6. Mark the intercepts and explain whether (2,3) belongs to the region.","畫出 x + 2y ≤ 6 的區域，標示截距，並解釋 (2,3) 是否在區域內。"
+03 P1 Q10,7,CP-1-3 CP-2-3 CP-9-2 CP-9-3 CP-8-2 CP-5-1,,"On paper, for −3 ≤ x ≤ 3 plot f(x) = x² − 4 at integer x and draw a smooth curve. Mark the vertex and axis. From the graph solve f(x) = 0, f(x) = −3 and f(x) < 0. Draw y = x − 2 and read both intersections with the curve.",在紙上，於 −3 ≤ x ≤ 3，以整數 x 描點繪畫 f(x) = x² − 4 的平滑曲線。標出頂點和對稱軸。從圖像解 f(x) = 0、f(x) = −3 及 f(x) < 0。畫出 y = x − 2 並讀出與曲線的兩個交點。
+03 P1 Q11,7,CP-18-1 CP-18-2 CP-18-3,,"A school of 800 pupils asks 50 cycling club members “Do you support our excellent new cycle racks?” 42 say yes. A headline says “84% of the school supports the racks.” Check the figure, critique the claim and wording, propose a fair sample of 50 and a neutral question, and rewrite the headline.",學校有 800 名學生，訪問 50 名單車學會會員：「你支持我們優質的新單車架嗎？」42 人支持。標題稱「全校 84% 支持」。核對數字，評論推論及措辭，提出公平抽取 50 人的方法及中立問題，並改寫標題。
+03 P1 Q12,7,CP-17-3 CP-17-2 CP-17-5,,"Waiting times in minutes have five-number summaries A (1,4,6,8,23) and B (2,3,6,11,14), in order from minimum to maximum. Draw both boxplots on one scale with whiskers to the extremes. Compare ranges, IQRs and medians. Recommend a queue for consistent middle-half waits and explain why the ranges suggest otherwise.","輪候時間（分鐘）的五數摘要由小至大為 A (1,4,6,8,23) 和 B (2,3,6,11,14)。用相同比例繪兩幅框線圖，鬚線伸至極值。比較分佈域、四分位數間距和中位數。若重視中間一半時間的穩定性，選哪隊？為何按分佈域選擇會不同？"
+03 P1 Q13,7,CP-11-3 CP-11-4 CP-11-6,,"In convex ABCD, ∠ABC = 112°, ∠ADC = 68° and ∠BAC = 37°. Prove A,B,C,D are concyclic. Find ∠BCA and ∠BDC. If AB = BC were claimed, prove or disprove it. Extend BC beyond C to E and prove ∠DCE = ∠DAB.",凸四邊形 ABCD 中，∠ABC = 112°，∠ADC = 68°，∠BAC = 37°。證明四點共圓。求 ∠BCA 和 ∠BDC。判斷 AB = BC 是否成立並證明。延長 BC 至 E，證明 ∠DCE = ∠DAB。
+03 P1 Q14,7,CP-6-3,,"A hire fee F consists of a fixed charge and a part varying jointly as the number of bikes b and hours h. Two bikes for 3 hours cost $94. Four for 5 hours cost $220. Find the model and the cost for five bikes for 2 hours. With $310, how many whole hours can six bikes be hired for? Check the boundary.",租金 F 由固定費及隨單車數 b 和時數 h 聯變的部分組成。兩輛租 3 小時收 $94，四輛租 5 小時收 $220。求模型及五輛租 2 小時的費用。用 $310 最多可租六輛多少整小時？核對分界。
+03 P1 Q15,7,CP-14-5 CP-14-6 CP-14-7 CP-14-8 CP-14-9,,"On level ground HA = 13, HB = 15 and AB = 14 metres. D is the foot from H to AB. P is 9 m vertically above H. Use Heron’s formula to find the area of HAB and hence HD. Identify the projection of PD, prove PD perpendicular to AB, and find PD and the angle PD makes with the ground to 0.1°.",水平地面上 HA = 13、HB = 15、AB = 14 米。D 是 H 至 AB 的垂足。P 在 H 正上方 9 米。用希羅公式求 HAB 的面積及 HD。指出 PD 的水平投影，證明 PD 垂直 AB，求 PD 和 PD 與地面的夾角（至 0.1°）。
+03 P1 Q16,7,CP-3-6 CP-3-7,,"Sound level L = 10 log₁₀(I/I₀) dB with fixed I₀ > 0. A is 60 dB, B is 80 dB. Find both intensity ratios to I₀, then B’s intensity relative to A. Levels cannot be added directly. Find the level for their summed intensity to 0.1 dB. Explain how log tables and inverse lookup once simplified multiplying two positive numbers.",聲級 L = 10 log₁₀(I/I₀) dB，I₀ 為正常數。甲為 60 dB，乙為 80 dB。求兩者強度與 I₀ 的比及乙與甲的強度比。聲級不能直接相加，求強度相加後的聲級至 0.1 dB。解釋以往如何用對數表及反查簡化兩正數的乘法。
+03 P1 Q17,7,CP-1-8 CP-1-9,,"Explain why extending the reals by i with i² = −1 permits solutions of x² + 9 = 0. Give both roots. For z = 2 + 3i and w = 1 − i, find z + w, z − w, zw and z/w in the form a + bi. Show the division step.",解釋為何把實數系擴充至包含 i（i² = −1）後可解 x² + 9 = 0，寫出兩根。設 z = 2 + 3i，w = 1 − i，求 z + w、z − w、zw 和 z/w，以 a + bi 表示，列出除法步驟。
+03 P1 Q18,7,CP-4-4 CP-4-5,,Let A = x² − 1 and B = x² − 2x + 1. Factor both. Find their monic GCD and LCM. Simplify 1/A + 1/B as one fraction with restrictions. Solve 1/A + 1/B = 0.,設 A = x² − 1，B = x² − 2x + 1。把兩式因式分解，求首項係數為 1 的最大公因式和最小公倍式。化簡 1/A + 1/B 成單一分式，列出限制，並解 1/A + 1/B = 0。
+03 P1 Q19,7,CP-3-4 CP-9-1 CP-9-4 CP-3-5,,"Sketch y = 2ˣ and y = log₂ x on the same axes. Show two points per curve and both asymptotes. Explain the symmetry. For g(x) = 2^(x−2) + 1, describe the transformations, give its range and find where g(x) = 9.",在同一坐標平面略繪 y = 2ˣ 和 y = log₂ x。每條曲線標示兩點及漸近線，解釋對稱關係。設 g(x) = 2^(x−2) + 1，描述變換，求值域並解 g(x) = 9。
+03 P2 Q1,1,JS-5-2,,A $360 bag is discounted by 25%. Find the price.,一個 $360 的袋以七五折出售，求售價。
+03 P2 Q2,1,JS-3-1,,Round 0.007956 to two significant figures.,把 0.007956 取兩位有效數字。
+03 P2 Q3,1,JS-6-2,,"A recipe uses flour and sugar in the ratio 5 to 2. For 210 g total, how much sugar?",麵粉與糖之比為 5 比 2，共 210 克，糖有多少克？
+03 P2 Q4,1,JS-11-2,,Simplify 4(2a − 1) − 3a.,化簡 4(2a − 1) − 3a。
+03 P2 Q5,1,JS-8-1,,Solve (x − 1)/4 = 3.,解 (x − 1)/4 = 3。
+03 P2 Q6,1,JS-10-3,,For x ≠ 0 simplify x⁵ ÷ x⁻².,設 x ≠ 0，化簡 x⁵ ÷ x⁻²。
+03 P2 Q7,1,CP-1-2,,Which equation has roots 2 and −5?,哪條方程的根為 2 和 −5？
+03 P2 Q8,1,CP-2-3,,Find the axis of y = 4 − (x + 3)².,求 y = 4 − (x + 3)² 的對稱軸。
+03 P2 Q9,1,CP-10-2,,Which line has no point in common with y = 2x − 3?,哪條直線與 y = 2x − 3 沒有交點？
+03 P2 Q10,1,CP-6-3,,"A varies jointly as b and c. If b triples and c halves, what is the new A?",A 隨 b 和 c 聯變。若 b 變為三倍而 c 減半，新值為何？
+03 P2 Q11,1,CP-8-1,,How many integers satisfy 1 ≤ 2x − 3 < 9?,有多少個整數滿足 1 ≤ 2x − 3 < 9？
+03 P2 Q12,1,CP-4-2,,Find the remainder when x³ + 2x − 5 is divided by x + 2.,求 x³ + 2x − 5 除以 x + 2 的餘式。
+03 P2 Q13,1,JS-16-1,,A sector has radius 6 cm and arc length 4π cm. Find its angle.,扇形半徑 6 cm，弧長 4π cm，求圓心角。
+03 P2 Q14,1,JS-18-1,,Find the volume of a sphere of radius 3 cm.,求半徑為 3 cm 的球體體積。
+03 P2 Q15,1,JS-20-2,,A regular polygon has interior angle 156°. How many sides?,正多邊形的內角為 156°，有多少邊？
+03 P2 Q16,1,CP-11-3,,"In cyclic ABCD, ∠BAD = 81°. Find ∠BCD.",圓內接四邊形 ABCD 中，∠BAD = 81°，求 ∠BCD。
+03 P2 Q17,1,CP-12-1,,"Which point lies on the locus of points 5 units from (1,2)?","哪一點在距離 (1,2) 五個單位的軌跡上？"
+03 P2 Q18,1,JS-26-6,,"Find the midpoint of (−3,7) and (9,−1).","求 (−3,7) 和 (9,−1) 的中點。"
+03 P2 Q19,1,JS-27-5,,A 6 m pole casts a 6√3 m shadow on level ground. Find the Sun’s elevation.,高 6 米的直桿在水平地面的影長為 6√3 米，求太陽仰角。
+03 P2 Q20,1,CP-13-1,,"Which is the equation of the circle with centre (2,−1) and radius 3?","哪條是圓心 (2,−1)、半徑 3 的圓方程？"
+03 P2 Q21,1,JS-31-2,,A bag contains 4 red and 6 white balls. One is drawn at random. Find P(white).,袋中有 4 顆紅球及 6 顆白球。隨機抽一球，求抽到白球的概率。
+03 P2 Q22,1,JS-30-2,,"The mean of 3, 7, x is 8. Find x.",3、7、x 的平均數為 8，求 x。
+03 P2 Q23,1,CP-17-2,,Which data set has the smallest range?,哪組數據的分佈域最小？
+03 P2 Q24,1,CP-17-3,,"A boxplot has Q₁ = 8, median 11, Q₃ = 15. Find its IQR.",框線圖的下四分位數為 8，中位數為 11，上四分位數為 15，求四分位數間距。
+03 P2 Q25,1,CP-18-1,,Which sampling plan gives each of 600 pupils the same chance of selection?,哪種抽樣方法使全校 600 名學生有相同機會被選中？
+03 P2 Q26,1,CP-18-2,,A chart shows sales rising from 98 to 100. Its bars start at 97. What is exaggerated?,銷量由 98 升至 100，棒形圖以 97 為起點。甚麼被誇大？
+03 P2 Q27,1,CP-6-2,,"The line y = kx contains (6,9). What is k?","直線 y = kx 經過 (6,9)，求 k。"
+03 P2 Q28,1,CP-2-2,,"If f(x) = 3x + 2, solve f(x) = 17.",若 f(x) = 3x + 2，解 f(x) = 17。
+03 P2 Q29,1,CP-1-8,,Which smallest number system listed contains a solution to x² = −4?,以下最小而包含方程 x² = −4 的解的數系是哪個？
+03 P2 Q30,1,CP-1-5,,Find the discriminant of x² − 4x + 7 = 0.,求 x² − 4x + 7 = 0 的判別式。
+03 P2 Q31,1,CP-3-2,,For x > 0 simplify x^(5/6) ÷ x^(1/3).,設 x > 0，化簡 x^(5/6) ÷ x^(1/3)。
+03 P2 Q32,1,CP-7-1,,"Find the middle term of three consecutive arithmetic terms 7, t, 23.",等差數列中三個連續項為 7、t、23，求 t。
+03 P2 Q33,1,CP-7-3,,"Three consecutive geometric terms are 3, t, 48. How many real values of t are possible?",等比數列中連續三項為 3、t、48。t 有多少個可能的實數值？
+03 P2 Q34,1,CP-7-6,,What is the sum to infinity of 8 + 2 + 1/2 + … with constant ratio?,求等比級數 8 + 2 + 1/2 + … 的無窮和。
+03 P2 Q35,1,CP-15-4,,"Evaluate C(8,3).","求 C(8,3)。"
+03 P2 Q36,1,CP-16-1,,Which expression means A occurs but B does not?,哪式表示 A 發生而 B 不發生？
+03 P2 Q37,1,CP-16-4,,"If P(A ∩ B) = 0.18 and P(B) = 0.3, find P(A given B).",若 P(A ∩ B) = 0.18，P(B) = 0.3，求已知 B 發生時 A 發生的概率。
+03 P2 Q38,1,CP-17-6,,A score of 78 has mean 60 and standard deviation 12 in its group. Find its standard score.,某組平均分 60，標準差 12，求 78 分的標準分。
+03 P2 Q39,1,CP-17-6,,"For normal heights with mean 165 cm and standard deviation 5 cm, P(Z ≤ 2) = 0.9772 for standard normal Z. Find P(height > 175 cm).",身高服從平均值 165 cm、標準差 5 cm 的正態分佈。標準正態變量 Z 滿足 P(Z ≤ 2) = 0.9772。求身高超過 175 cm 的概率。
+03 P2 Q40,1,CP-1-9,,"If i² = −1, find i²⁰²⁶.",若 i² = −1，求 i²⁰²⁶。
+03 P2 Q41,1,CP-9-4,,"Point (3,5) lies on y = f(x). Which point must lie on y = 2f(x + 1)?","點 (3,5) 在 y = f(x) 上。哪一點必在 y = 2f(x + 1) 上？"
+03 P2 Q42,1,CP-14-6,,A 10 m segment makes an angle of 60° with a plane. Find its projected length on the plane.,一條長 10 米的線段與平面夾角為 60°，求在平面上的投影長。
+03 P2 Q43,1,CP-14-7,,Two planes meet along l. Which pair of rays from the same point on l measures the dihedral angle?,兩平面交於 l。從 l 上同一點引出哪對射線可量度二面角？
+03 P2 Q44,1,CP-3-5,,Solve log₃(x + 1) = 2.,解 log₃(x + 1) = 2。
+03 P2 Q45,1,CP-8-6,,"For non-negative x and y with x + 2y ≤ 12 and x ≤ 8, find the maximum of 2x + 3y.",設 x、y 非負，x + 2y ≤ 12 且 x ≤ 8，求 2x + 3y 的最大值。
