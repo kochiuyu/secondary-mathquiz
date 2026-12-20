@@ -1,0 +1,67 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MathQuiz · Protractor</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:16px;max-width:850px;font:17px/1.5 system-ui,sans-serif;color:#153a46;background:#f3f7f5}header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}a{color:#00685d;font-weight:650}button,input{font:inherit;min-height:44px;border:1px solid #9ebbb9;background:white;color:#124b50;border-radius:10px;padding:7px 13px}button{cursor:pointer}button[aria-pressed=true],.go{background:#075857;color:white}h1{font-size:clamp(26px,5vw,38px);margin:14px 0 8px;letter-spacing:-.03em}section{background:white;border-radius:18px;margin-top:14px;padding:14px;box-shadow:0 3px 14px #1438400b}svg{display:block;width:100%;user-select:none;touch-action:none;cursor:crosshair}svg text{font-family:Arial,sans-serif;font-weight:bold;text-anchor:middle;dominant-baseline:central}#prompt{font-weight:650;margin:4px 0}#hint{font-size:15px;color:#375660;margin:6px 0}#status{background:#e6f4ed;border-radius:10px;padding:12px;margin:10px 0;font-weight:600}input{width:90px}#controls{justify-content:center}footer{margin-top:15px}button:focus-visible,input:focus-visible{outline:3px solid #ca6400}small{color:#36655e}nav button{flex:auto} @media(max-width:530px){body{padding:9px;font-size:16px}section{padding:7px}button{padding:6px 9px}svg{width:104%;margin-left:-2%}}</style>
+<header><a id="back"></a><button id="language"></button></header>
+<h1></h1><nav></nav><section>
+<div class="row"><button id="side"></button><small id="scale"></small></div>
+<p id="prompt"></p>
+<svg viewBox="0 0 800 434" role="img" id="dial"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#e3edec"/></pattern></defs>
+<rect width="800" height="434" fill="url(#grid)"/><path d="M36 390A364 364 0 0 1 764 390Z" fill="#e3f3f2" stroke="#478582" stroke-width="2"/>
+<path d="M181 390A219 219 0 0 1 619 390Z" fill="white" stroke="#8cb5b1" stroke-width="2"/>
+<path d="M400 390V26" stroke="#749f9c" stroke-dasharray="6 7" stroke-width="2"/>
+<g id="marks"></g><g id="rays"></g></svg>
+<div class="row" id="controls"></div><div id="status" role="status"></div><p id="hint"></p></section>
+<footer><a id="trial"></a></footer>
+<script>
+const $=id=>document.getElementById(id),svg=$('dial');
+let zh=new URLSearchParams(location.search).get('lang')==='zh',left=false,mode=0,angle=55,target=65,reply='',result='',turn=0;
+const t=(en,cn)=>zh?cn:en;
+function pt(a,r){let rad=a*Math.PI/180;return [400+r*Math.cos(rad),390-r*Math.sin(rad)]}
+function line(a,r,s,c,w){let [x,y]=pt(a,r),[u,v]=pt(a,s);return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
+function marks(){
+ let str='';
+ for(let a=0;a<=180;a++){
+ str+=line(a,364,a%10===0?327:a%5===0?339:350,'#214654',a%10===0?3:a%5===0?2:1.3);
+ if(a%10===0)for(let outer of [true,false]){
+ let [x,y]=pt(a,outer?304:252),active=outer===left;
+ str+='<text x="'+x+'" y="'+(y-(a%180===0?17:0))+'" fill="'+(active?'#005952':'#536678')+'" font-size="'+(active?25:21)+'">'+(outer?180-a:a)+'</text>'
+ }}
+ $('marks').innerHTML=str
+}
+function paint(){
+ const a=left?180-angle:angle,[x,y]=pt(a,200),[u,v]=pt(a,382);
+ $('rays').innerHTML='<path d="M400 390L'+(left?200:600)+' 390 A200 200 0 0 '+(left?1:0)+' '+x+' '+y+'Z" fill="#ffbc5c" fill-opacity=".38"/>'+line(left?180:0,0,389,'#00695e',7)+line(a,0,382,'#be4218',4)+'<circle cx="'+u+'" cy="'+v+'" r="10" fill="#ce491d" stroke="white" stroke-width="3"/><circle cx="400" cy="390" r="8" fill="white" stroke="#123e49" stroke-width="4"/><text x="400" y="418" font-size="21" fill="#173a41">O</text>';
+ let kind=angle===0?t('zero angle','零角'):angle<90?t('acute','銳角'):angle===90?t('right angle','直角'):angle<180?t('obtuse','鈍角'):t('straight angle','平角');
+ let goal=mode===1?angle:target;
+ $('status').textContent=!mode?angle+'° · '+kind:result==='yes'?t('Correct! ','答對了！')+goal+'° · '+kind:result==='scale'?t('You read the other scale. Start at the green zero.','你讀了另一圈刻度。從綠色的零度開始。'):result==='invalid'?t('Enter a whole number from 0 to 180.','請輸入 0 至 180 的整數。'):result==='retry'?(mode===2?(angle<goal?t('Make the angle larger.','把角度調大。'):t('Make the angle smaller.','把角度調小。')):t('Try again. Count the small marks from the nearest ten.','再試一次。由最接近的整十度刻度開始數小格。')):t('Each small division is 1°.','每小格代表 1°。');
+}
+function start(){
+ result=reply='';let value=[65,120,38,145,90,77,104,25][turn%8];
+ if(turn>=8)value=5+Math.floor(Math.random()*171);
+ if(mode===1)angle=value;else if(mode===2){target=value;angle=0}else angle=55;
+ render()
+}
+function change(n){angle=Math.min(180,Math.max(0,n));result='';paint()}
+function render(){
+ document.documentElement.lang=t('en','zh-Hant');let l=t('en','zh');
+ $('language').textContent=t('繁體中文','English');$('back').href='Quiz.html?lang='+l+'#year/S1';$('back').textContent=t('← S1 lessons','← 中一課節');
+ $('trial').href='S1-First-Session.html?lang='+l;$('trial').textContent=t('S1 starting assessment →','中一入門評估 →');
+ document.title=document.querySelector('h1').textContent=t('Measuring angles','用量角器量度角度');
+ document.querySelector('nav').innerHTML=t(['Explore','Read an angle','Draw an angle'],['探索','讀角度','畫角']).map((s,i)=>'<button aria-pressed="'+(mode===i)+'" data-mode="'+i+'">'+s+'</button>').join('');
+ $('side').textContent=left?t('Start from right','改從右邊開始'):t('Start from left','改從左邊開始');
+ $('scale').textContent=left?t('Left zero · outer scale','左端 0° · 外圈'):t('Right zero · inner scale','右端 0° · 內圈');
+ $('prompt').textContent=mode===1?t('What angle is shaded?','陰影部分是多少度？'):mode===2?t('Draw an angle of ','畫一個角，度數為 ')+target+'°':t('Drag the orange tip or tap the scale.','拖動橙色圓點，或點按刻度。');
+ svg.style.touchAction=mode===1?'auto':'none';svg.style.cursor=mode===1?'default':'crosshair';svg.setAttribute('aria-label',t('Semicircular protractor with vertex O','以 O 為頂點的半圓形量角器'));
+ $('hint').textContent=t('Place the centre on vertex O. Align the green arm with 0°. Follow that scale to the orange arm.','把量角器中心對準頂點 O，綠色邊對準 0°，沿同一圈刻度讀出橙色邊的度數。');
+ $('controls').innerHTML=(mode===1?'<label>'+t('Angle ','角度 ')+'<input id="answer" type="number" inputmode="numeric" min="0" max="180"> °</label>':[-10,-1,1,10].map(n=>'<button data-step="'+n+'">'+(n>0?'+':'')+n+'°</button>').join(''))+(mode?'<button class="go" id="check">'+t('Check','核對')+'</button><button id="next">'+t('Next','下一題')+'</button>':'');
+ if(mode===1){$('answer').value=reply;$('answer').oninput=e=>{reply=e.target.value;result='';paint()};$('answer').onkeydown=e=>{if(e.key==='Enter')$('check').click()}}
+ if(mode){$('check').onclick=()=>{let n=mode===1?Number(reply):angle;result=mode===1&&(!reply||!Number.isInteger(n)||n<0||n>180)?'invalid':n===(mode===1?angle:target)?'yes':mode===1&&n===180-angle?'scale':'retry';paint()};$('next').onclick=()=>{turn++;left=!left;start()}}
+ marks();paint()
+}
+document.onclick=e=>{let b=e.target.dataset;if(b.mode!==undefined){mode=+b.mode;turn=0;start()}if(b.step)change(angle+Number(b.step))};
+$('language').onclick=()=>{zh=!zh;render()};$('side').onclick=()=>{left=!left;render()};
+function move(e){let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),dx=p.x-400,dy=Math.max(0,390-p.y);if(Math.hypot(dx,dy)<30)return;let a=Math.round(Math.atan2(dy,dx)*180/Math.PI);change(left?180-a:a)}
+svg.onpointerdown=e=>{if(mode===1)return;svg.setPointerCapture(e.pointerId);move(e)};svg.onpointermove=e=>{if(mode!==1&&svg.hasPointerCapture(e.pointerId))move(e)};
+render()
+</script></html>
