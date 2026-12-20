@@ -1,7 +1,7 @@
 ﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MathQuiz · Protractor</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:16px;max-width:850px;font:17px/1.5 system-ui,sans-serif;color:#153a46;background:#f3f7f5}header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}a{color:#00685d;font-weight:650}button,input{font:inherit;min-height:44px;border:1px solid #9ebbb9;background:white;color:#124b50;border-radius:10px;padding:7px 13px}button{cursor:pointer}button[aria-pressed=true],.go{background:#075857;color:white}h1{font-size:clamp(26px,5vw,38px);margin:14px 0 8px;letter-spacing:-.03em}section{background:white;border-radius:18px;margin-top:14px;padding:14px;box-shadow:0 3px 14px #1438400b}svg{display:block;width:100%;user-select:none;touch-action:none;cursor:crosshair}svg text{font-family:Arial,sans-serif;font-weight:bold;text-anchor:middle;dominant-baseline:central}#prompt{font-weight:650;margin:4px 0}#hint{font-size:15px;color:#375660;margin:6px 0}#status{background:#e6f4ed;border-radius:10px;padding:12px;margin:10px 0;font-weight:600}input{width:90px}#controls{justify-content:center}footer{margin-top:15px}button:focus-visible,input:focus-visible{outline:3px solid #ca6400}small{color:#36655e}nav button{flex:auto} @media(max-width:530px){body{padding:9px;font-size:16px}section{padding:7px}button{padding:6px 9px}svg{width:104%;margin-left:-2%}}</style>
+*{box-sizing:border-box}body{margin:auto;padding:16px;max-width:850px;font:17px/1.5 system-ui,sans-serif;color:#153a46;background:#f3f7f5}header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}a{color:#00685d;font-weight:650}button,input{font:inherit;min-height:44px;border:1px solid #9ebbb9;background:white;color:#124b50;border-radius:10px;padding:7px 13px}button{cursor:pointer}button[aria-pressed=true],.go{background:#075857;color:white}h1{font-size:clamp(26px,5vw,38px);margin:14px 0 8px;letter-spacing:-.03em}section{background:white;border-radius:18px;margin-top:14px;padding:14px;box-shadow:0 3px 14px #1438400b}svg{display:block;width:100%;user-select:none;touch-action:none;cursor:crosshair}svg text{font-family:Arial,sans-serif;font-weight:bold;text-anchor:middle;dominant-baseline:central}#prompt{font-weight:650;margin:4px 0}#hint{font-size:15px;color:#375660;margin:6px 0}#status{background:#e6f4ed;border-radius:10px;padding:12px;margin:10px 0;font-weight:600}input{width:90px}#controls{justify-content:center}footer{margin-top:15px}button:focus-visible,input:focus-visible{outline:3px solid #ca6400}small{color:#36655e}nav button{flex:auto} @media(max-width:530px){body{padding:9px;font-size:16px}section{padding:7px}button{padding:6px 9px}svg{width:104%;margin-left:-2%}}button:disabled{opacity:.45;cursor:default}#board:focus-visible{outline:3px solid teal}#ticks text{paint-order:stroke;stroke:white;stroke-width:3px}</style>
 <header><a id="back"></a><button id="language"></button></header>
 <h1></h1><nav></nav><section>
 <div class="row"><button id="side"></button><small id="scale"></small></div>
@@ -11,11 +11,19 @@
 <path d="M181 390A219 219 0 0 1 619 390Z" fill="white" stroke="#8cb5b1" stroke-width="2"/>
 <path d="M400 390V26" stroke="#749f9c" stroke-dasharray="6 7" stroke-width="2"/>
 <g id="marks"></g><g id="rays"></g></svg>
-<div class="row" id="controls"></div><div id="status" role="status"></div><p id="hint"></p></section>
+<svg id="board" tabindex="0" viewBox="0 0 960 745" style="touch-action:none;cursor:default">
+<rect width="960" height="745" fill="url(#grid)"/><g id="fixed"></g><text x="480" y="517" font-size="28" fill="#162f3e">O</text>
+<g id="tool" style="cursor:grab">
+<path d="M36 390A364 364 0 0 1 764 390Z" fill="#8bd4d4" fill-opacity=".2" stroke="#417d80" stroke-width="3"/>
+<path d="M181 390A219 219 0 0 1 619 390" fill="none" stroke="#74a4a0" stroke-width="2"/>
+<path d="M400 390V26" stroke="#749f9c" stroke-dasharray="6 7" stroke-width="2"/>
+<g id="ticks"></g><g id="cross" stroke-width="4" fill="none"><circle cx="400" cy="390" r="22"/><path d="M368 390h64M400 358v64"/></g>
+<circle cx="400" cy="390" r="57" fill="transparent"/>
+<g id="turn" style="cursor:grab"><path d="M0 0V-55" stroke="#7044a6" stroke-width="6"/><circle r="39" fill="#6739a1"/><text y="-2" font-size="52" fill="white">↻</text><circle r="58" fill="transparent"/></g></g></svg><div class="row" id="controls"></div><div id="status" role="status"></div><p id="hint"></p></section>
 <footer><a id="trial"></a></footer>
 <script>
 const $=id=>document.getElementById(id),svg=$('dial');
-let zh=new URLSearchParams(location.search).get('lang')==='zh',left=false,mode=0,angle=55,target=65,reply='',result='',turn=0;
+let zh=new URLSearchParams(location.search).get('lang')==='zh',left=false,mode=3,angle=55,target=65,reply='',result='',turn=0;
 const t=(en,cn)=>zh?cn:en;
 function pt(a,r){let rad=a*Math.PI/180;return [400+r*Math.cos(rad),390-r*Math.sin(rad)]}
 function line(a,r,s,c,w){let [x,y]=pt(a,r),[u,v]=pt(a,s);return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
@@ -36,6 +44,69 @@ function paint(){
  let goal=mode===1?angle:target;
  $('status').textContent=!mode?angle+'° · '+kind:result==='yes'?t('Correct! ','答對了！')+goal+'° · '+kind:result==='scale'?t('You read the other scale. Start at the green zero.','你讀了另一圈刻度。從綠色的零度開始。'):result==='invalid'?t('Enter a whole number from 0 to 180.','請輸入 0 至 180 的整數。'):result==='retry'?(mode===2?(angle<goal?t('Make the angle larger.','把角度調大。'):t('Make the angle smaller.','把角度調小。')):t('Try again. Count the small marks from the nearest ten.','再試一次。由最接近的整十度刻度開始數小格。')):t('Each small division is 1°.','每小格代表 1°。');
 }
+const board=$('board'),tool=$('tool');
+let x=393,y=365,rot=0,drag=null,task=0,response='',message='';
+const cases=[[55,-20],[120,18],[37,12],[145,-14],[90,-24],[74,22],[108,-17],[28,16]];
+function pose(){
+ const [degrees,tilt]=cases[task%cases.length];
+ return {degrees,tilt,reverse:task%2===1}
+}
+function aligned(){return x===480&&y===470}
+function position(){
+ const {tilt,reverse,degrees}=pose();
+ tool.setAttribute('transform','translate('+x+' '+y+') rotate('+rot+') translate(-400 -390)');
+ $('turn').setAttribute('transform','translate('+(reverse?704:96)+' 445)');
+ $('cross').setAttribute('stroke',aligned()?'#00725a':'#244059');
+ let ready=aligned()&&rot===tilt;
+ $('status').textContent=!aligned()?t('1 · Move the centre cross onto O.','1 · 把中心十字移到 O 點。'):!ready?t('2 · Turn the purple handle until the baseline follows the green ray.','2 · 拖動紫色手柄，讓底線與綠色射線重合。'):message==='ok'?t('Correct! ','答對了！')+degrees+'°':message==='scale'?t('That is the opposite scale. Start from 0° on the green ray.','你讀了另一圈刻度。從綠色射線上的 0° 開始。'):message==='retry'?t('Count each 1° mark from the nearest ten.','從最接近的整十度刻度開始，每小格是 1°。'):message==='invalid'?t('Enter a whole number from 0 to 180.','請輸入 0 至 180 的整數。'):t('3 · Aligned! Read from the green 0° to the orange ray.','3 · 已對齊！由綠色邊的 0° 讀到橙色射線。');
+ $('scale').textContent=ready?(reverse?t('Left zero · outer scale','左端 0° · 外圈'):t('Right zero · inner scale','右端 0° · 內圈')):t('Move the tool · Keep the rays fixed','移動量角器 · 射線固定');
+ $('measure').disabled=!ready;
+}
+function setPose(a,b,c){
+ const tilt=pose().tilt;
+ x=Math.max(375,Math.min(585,a));y=Math.max(365,Math.min(493,b));
+ if(Math.hypot(x-480,y-470)<18){x=480;y=470}
+ rot=Math.max(-30,Math.min(30,Math.round(c)));
+ if(Math.abs(rot-tilt)<=2)rot=tilt;
+ message='';position()
+}
+function resetTool(){x=393;y=365;rot=0;message=response='';drag=null;render()}
+function movable(){
+ const {degrees,tilt,reverse}=pose();
+ const first=reverse?180:0,second=reverse?180-degrees:degrees;
+ let [a,b]=pt(first,87),[c,d]=pt(second,87);
+ $('fixed').setAttribute('transform','translate(480 470) rotate('+tilt+') translate(-400 -390)');
+ $('fixed').innerHTML='<path d="M400 390L'+a+' '+b+'A87 87 0 0 '+(reverse?1:0)+' '+c+' '+d+'Z" fill="#ffda8a"/>'+line(first,0,441,'#00765c',8)+line(second,0,441,'#d5460a',5)+'<circle cx="400" cy="390" r="8" fill="#132c41"/>';
+ const was=left;left=reverse;marks();left=was;
+ $('ticks').innerHTML=$('marks').innerHTML;
+ $('prompt').textContent=t('Measure the angle between the two rays.','量度兩條射線之間的角。');
+ $('hint').textContent=t('Drag the clear semicircle to move it. Drag ↻ to turn it. The tool snaps into place near the centre and baseline. Keyboard: arrows move, [ and ] rotate.','拖動透明半圓移動量角器，拖動 ↻ 旋轉。接近中心和底線時會自動對齊。方向鍵移動，[ 和 ] 旋轉。');
+ board.setAttribute('aria-label',t('Movable protractor. Use arrows to move and square brackets to rotate.','可移動量角器。方向鍵移動，方括號旋轉。'));
+ $('controls').innerHTML='<label>'+t('Angle ','角度 ')+'<input id="reading" type="number" min="0" max="180" inputmode="numeric"> °</label><button id="measure" class="go">'+t('Check','核對')+'</button><button id="resetTool">'+t('Reset','重設')+'</button><button id="another">'+t('Next','下一題')+'</button>';
+ $('reading').value=response;$('reading').oninput=e=>{response=e.target.value;message='';position()};
+ $('reading').onkeydown=e=>{if(e.key==='Enter')$('measure').click()};
+ $('measure').onclick=()=>{let n=Number(response);message=!response||!Number.isInteger(n)||n<0||n>180?'invalid':n===degrees?'ok':n===180-degrees?'scale':'retry';position()};
+ $('resetTool').onclick=resetTool;$('another').onclick=()=>{task++;resetTool()};position()
+}
+function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse())}
+tool.onpointerdown=e=>{
+ if(drag)return;
+ let p=point(e);board.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,spin:!!e.target.closest('#turn'),p,x,y,rot};board.style.cursor=drag.spin?'grabbing':'move'
+};
+board.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const p=point(e),d=drag;
+ if(d.spin){
+ let diff=Math.atan2(p.y-d.y,p.x-d.x)-Math.atan2(d.p.y-d.y,d.p.x-d.x);
+ setPose(d.x,d.y,d.rot+Math.atan2(Math.sin(diff),Math.cos(diff))*180/Math.PI)
+ }else setPose(d.x+p.x-d.p.x,d.y+p.y-d.p.y,d.rot)
+};
+board.onlostpointercapture=()=>{drag=null;board.style.cursor='default'};
+board.onkeydown=e=>{
+ const delta={ArrowLeft:[-20,0,0],ArrowRight:[20,0,0],ArrowUp:[0,-20,0],ArrowDown:[0,20,0],'[':[0,0,-4],']':[0,0,4]}[e.key];
+ if(delta){e.preventDefault();setPose(x+delta[0],y+delta[1],rot+delta[2])}
+};
 function start(){
  result=reply='';let value=[65,120,38,145,90,77,104,25][turn%8];
  if(turn>=8)value=5+Math.floor(Math.random()*171);
@@ -48,7 +119,9 @@ function render(){
  $('language').textContent=t('繁體中文','English');$('back').href='Quiz.html?lang='+l+'#year/S1';$('back').textContent=t('← S1 lessons','← 中一課節');
  $('trial').href='S1-First-Session.html?lang='+l;$('trial').textContent=t('S1 starting assessment →','中一入門評估 →');
  document.title=document.querySelector('h1').textContent=t('Measuring angles','用量角器量度角度');
- document.querySelector('nav').innerHTML=t(['Explore','Read an angle','Draw an angle'],['探索','讀角度','畫角']).map((s,i)=>'<button aria-pressed="'+(mode===i)+'" data-mode="'+i+'">'+s+'</button>').join('');
+ document.querySelector('nav').innerHTML=t(['Explore','Read an angle','Draw an angle','Move & measure'],['探索','讀角度','畫角','移動量角器']).map((s,i)=>'<button aria-pressed="'+(mode===i)+'" data-mode="'+i+'">'+s+'</button>').join('');
+ svg.style.display=mode===3?'none':'block';board.style.display=mode===3?'block':'none';$('side').hidden=mode===3;
+ if(mode===3){movable();return}
  $('side').textContent=left?t('Start from right','改從右邊開始'):t('Start from left','改從左邊開始');
  $('scale').textContent=left?t('Left zero · outer scale','左端 0° · 外圈'):t('Right zero · inner scale','右端 0° · 內圈');
  $('prompt').textContent=mode===1?t('What angle is shaded?','陰影部分是多少度？'):mode===2?t('Draw an angle of ','畫一個角，度數為 ')+target+'°':t('Drag the orange tip or tap the scale.','拖動橙色圓點，或點按刻度。');
