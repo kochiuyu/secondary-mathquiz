@@ -12,7 +12,7 @@ document.documentElement.lang=z?'zh-Hant':'en'
 document.querySelector('header nav').innerHTML=a(q('progress'),'My progress','我的進度')+'<button>'+t('繁體中文','English')+'</button>'
 let rows=[
 ['home','Lessons','課節','Learn a topic with worked examples.','跟着例題學習新概念。','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'],
-['practice','Practice','練習','Try Guided Practice for S1–S4, or choose a topic.','試做中一至中四引導練習，或自選課題。','M4 16L17 3L21 7L8 20L3 21Z M14 6L18 10 M12 21H21'],
+['practice','Practice','練習','Try Guided Practice for S1–S5, or choose a topic.','試做中一至中五引導練習，或自選課題。','M4 16L17 3L21 7L8 20L3 21Z M14 6L18 10 M12 21H21'],
 ['setup/check','Assessment','評估','Check what you can do on your own.','獨立作答，檢視掌握程度。','M8 5H4V22H20V5H16 M8 2H16V7H8Z M8 14L11 17L17 11'],
 ['paper','Worksheets','練習紙','Make a printable set with answers.','製作附答案的可列印練習紙。','M5 2H15L20 7V22H5Z M15 2V7H20 M9 12H16 M9 16H16']]
 document.querySelector('main').innerHTML='<small>'+t('MATHEMATICS　/　S1–S6','數學　/　中一至中六')+'</small><h1>'+t('What would you like to do?','今天想做甚麼？')+'</h1><div class="tiles" id="years">'+rows.map(([k,en,zh,d,c,p])=>'<a href="'+q(k)+'"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+p+'"/></svg><div><b>'+t(en,zh)+'</b><p>'+t(d,c)+'</p></div><span aria-hidden="true">→</span></a>').join('')+'</div>'
