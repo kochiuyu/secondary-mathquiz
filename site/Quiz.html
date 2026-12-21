@@ -25396,7 +25396,12 @@ function ladder(host,key){
  const count=rows.filter((_,i)=>score(i)===5).length,q=rows[level][item];
  host.innerHTML='<div class="ranks">'+rows.map((_,i)=>'<button type="button" aria-pressed="'+(i===level)+'" data-rank="'+i+'">'+(score(i)===5?'✓ ':'')+(i+1)+'<br>'+score(i)+'/5</button>').join('')+'</div><div class="lscore">'+t('Levels passed','已通過級別')+' '+count+'/5 · '+t('Questions','答對題數')+' '+rows.reduce((a,_,i)=>a+score(i),0)+'/25</div><details><summary>'+t('Level ','第 ')+(level+1)+t(' · ',' 級 · ')+names[level]+t(' · Try now',' · 開始作答')+'</summary><p>'+esc(profile.name)+' · '+t('Answer all five correctly to pass. Choose any level above.','答對五題即可通過。可自由選擇上方級別。')+'</p><div>'+items.map(j=>'<button type="button" data-item="'+j+'" aria-pressed="'+(j===item)+'">'+(done(level,j)?'✓ ':'')+t('Question ','第 ')+(j+1)+t('',' 題')+'</button>').join(' ')+'</div><p><strong>'+esc(q[z?1:0])+'</strong></p><form><label>'+t('Number only','只填數字')+' <input type="text" required autocomplete="off" maxlength="24" style="max-width:100%;width:8em"></label> <button type="submit">'+t('Check','核對')+'</button></form><p role="status"></p><a href="#lesson/'+ids[0]+'">'+t('Review this unit','重溫本單元')+'</a></details>';
  const summary=host.closest('.s1grid > details')?.querySelector('summary span');
- if(summary)summary.textContent=' · '+count+'/5';
+ if(summary){
+ const total=rows.reduce((n,_,i)=>n+score(i),0);
+ summary.innerHTML='<span class="unitNumbers">'+t('Questions ','題數 ')+total+'/25 · '+t('Levels ','級別 ')+count+'/5</span><progress max="25" value="'+total+'" aria-label="'+t('Correct answers','答對題數')+'"></progress><span class="steps5">'+rows.map((_,i)=>'<span>'+t('L','第')+(i+1)+t('','級')+'<b>'+(score(i)===5?'✓ ': '')+score(i)+'/5</b></span>').join('')+'</span><span class="open5">'+t('Lessons & practice','課文及練習')+'</span>';
+ const section=host.closest('.s1bridge');
+ if(section.refreshRoute)section.refreshRoute();
+}
  const change=(i,j)=>{level=i;item=j;draw();host.querySelector('details').open=true;host.querySelector('input').focus()};
  host.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>{let i=+b.dataset.rank;change(i,first(i))});
  host.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>change(level,+b.dataset.item));
@@ -25425,7 +25430,7 @@ function s1Path(page,id){
  const topic=k=>lessonTopics.find(x=>x.lessons.some(l=>l.id===k));
  const panel=document.createElement('section');panel.className='s1bridge';
  if(page==='year'&&id==='S1'){
- panel.innerHTML='<small>'+tr('S1 · 61 lessons','中一 · 61 課')+'</small><h2>'+tr('Five levels per unit','每單元五級')+'</h2><p>'+tr('Choose a unit. Open a lesson to learn first, or select any level. Answer all five questions correctly to earn a tick. Your next unfinished level is selected automatically.','選擇單元後可先閱讀課文，或直接選擇級別。答對五題便獲得剔號。系統會自動選擇下一個未完成的級別。')+'</p><p>'+tr('First lesson → ','第一課 → ')+url(ids[0])+'</p><div class="s1grid">'+Object.keys(s1Stretch).map((prefix,i)=>{
+ panel.innerHTML='<small>'+tr('S1 · 61 lessons','中一 · 61 課')+'</small><h2>'+tr('Five levels per unit','每單元五級')+'</h2><p>'+tr('Choose a unit. Open a lesson to learn first, or select any level. Answer all five questions correctly to earn a tick. Your next unfinished level is selected automatically.','選擇單元後可先閱讀課文，或直接選擇級別。答對五題便獲得剔號。系統會自動選擇下一個未完成的級別。')+'</p><div class="begin5"><button type="button" class="go5"></button><span>'+tr('First lesson · ','第一課 · ')+url(ids[0])+'</span></div><div class="s1grid">'+Object.keys(s1Stretch).map((prefix,i)=>{
  const ks=ids.filter(k=>k.startsWith(prefix+'-')),unit=topic(ks[0]);
  return '<details><summary>'+(i+1)+' · '+esc(unit?.[lang]||prefix)+'<span></span></summary><div class="ladder" data-unit="'+prefix+'"></div><ol>'+ks.map(k=>'<li>'+url(k)+'</li>').join('')+'</ol></details>'}).join('')+'</div>';
  }else if(page==='lesson'&&s1BridgeRows[id]){
@@ -25444,6 +25449,22 @@ function s1Path(page,id){
  const intro=head.querySelector('.lede');
  if(page==='lesson'){let box=document.createElement('div');box.className='ladder';box.dataset.unit=id.split('-')[0];panel.querySelector('.s1guide').before(box)}
  panel.querySelectorAll('.ladder').forEach(el=>ladder(el,el.dataset.unit));
+ if(page==='year'){
+ const cards=[...panel.querySelectorAll('.s1grid > details')],go=panel.querySelector('.go5');
+ let target;
+ panel.refreshRoute=()=>{
+ const num=c=>c.querySelector('progress').value;
+ target=cards.find(c=>num(c)>0&&num(c)<25)||cards.find(c=>num(c)<25)||cards[0];
+ const total=cards.reduce((a,c)=>a+num(c),0);
+ go.textContent=(total===375?tr('Review','重溫'):total?tr('Continue','繼續練習'):tr('Start practice','開始練習'))+' · '+tr('Unit ','單元 ')+(cards.indexOf(target)+1)+' →';
+ };
+ panel.refreshRoute();
+ go.onclick=()=>{
+ const card=target;card.open=true;
+ const btn=[...card.querySelectorAll('[data-rank]')].find(b=>!b.textContent.includes('✓'))||card.querySelector('[data-rank]');
+ btn.click();card.scrollIntoView({block:'start'});
+ };
+ }
  head.after(panel);
  if(intro&&page==='lesson'){const lead=document.createElement('section');lead.className='panel';lead.append(intro);panel.after(lead)}
 }
@@ -26562,6 +26583,6 @@ try{
  render();
 }catch(err){root.innerHTML=`<main class="loading"><h1>${t('The workspace could not load','未能載入學習空間')}</h1><p>${t('Open the self-contained Secondary_MathQuiz_Prototype.html directly. For the modular index.html, start the included local server and open its HTTP address.','請直接開啟獨立版 Secondary_MathQuiz_Prototype.html；如使用模組版 index.html，請啟動隨附的本機伺服器並開啟其 HTTP 網址。')}</p><p>${esc(err.message)}</p><button onclick="location.reload()">${t('Retry','重試')}</button></main>`;}
 </script>
-<style>.ladder{background:#eff7f9;color:#12394a;border-radius:12px;padding:10px;margin:12px 0;min-width:0}.ladder .ranks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.ladder button{background:white;color:#124358;border:1px solid #8eb8bd;border-radius:9px;padding:7px;cursor:pointer;min-height:44px;min-width:0;font:600 14px/1.4 system-ui}.ladder .ranks button{padding:5px 0}.ladder button[aria-pressed=true],.ladder button[type=submit]{background:#00685e;color:white}.ladder .lscore,.s1grid summary span{color:#00685e;font-weight:700;font-size:14px}.ladder .lscore{margin-top:7px}.ladder input{font-size:16px;min-height:42px}.ladder form{display:flex;flex-wrap:wrap;align-items:end;gap:5px}.s1bridge .ladder details{display:block;margin:6px 0;padding:0 9px 8px}.s1bridge{grid-column:1/-1;background:#f6fbf9;border:1px solid #bbd9d1;border-left:5px solid #14796f;border-radius:14px;padding:clamp(12px,2vw,23px);margin:16px 0;line-height:1.55;color:#163948;overflow-wrap:anywhere;min-width:0}.s1bridge h2,.s1bridge h3{margin:14px 0 6px}.s1bridge p{margin:8px 0 12px}.s1bridge a{color:#006258;text-decoration:underline;text-underline-offset:3px}.s1bridge small{font-weight:700;color:#416368}.s1bridge details{background:white;border:1px solid #c7ded8;border-radius:10px;padding:0 12px;margin:8px 0}.s1bridge summary{color:#075750;font-weight:700;cursor:pointer;padding:12px 0}.s1work{font:600 1.15rem/1.65 system-ui;padding:12px;border-radius:8px;background:#e0f1eb;margin:8px 0 14px}.s1next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid #c7ded8;padding-top:12px;margin-top:16px;font-size:.94rem}.s1grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:7px;align-items:start}.s1grid details{margin:0}.s1grid li{margin:9px 0}.s1guide{font-weight:600}@media print{.s1next{display:none}}</style></head>
+<style>.ladder{background:#eff7f9;color:#12394a;border-radius:12px;padding:10px;margin:12px 0;min-width:0}.ladder .ranks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.ladder button{background:white;color:#124358;border:1px solid #8eb8bd;border-radius:9px;padding:7px;cursor:pointer;min-height:44px;min-width:0;font:600 14px/1.4 system-ui}.ladder .ranks button{padding:5px 0}.ladder button[aria-pressed=true],.ladder button[type=submit]{background:#00685e;color:white}.ladder .lscore,.s1grid summary span{color:#00685e;font-weight:700;font-size:14px}.ladder .lscore{margin-top:7px}.ladder input{font-size:16px;min-height:42px}.ladder form{display:flex;flex-wrap:wrap;align-items:end;gap:5px}.s1bridge .ladder details{display:block;margin:6px 0;padding:0 9px 8px}.s1bridge{grid-column:1/-1;background:#f6fbf9;border:1px solid #bbd9d1;border-left:5px solid #14796f;border-radius:14px;padding:clamp(12px,2vw,23px);margin:16px 0;line-height:1.55;color:#163948;overflow-wrap:anywhere;min-width:0}.s1bridge h2,.s1bridge h3{margin:14px 0 6px}.s1bridge p{margin:8px 0 12px}.s1bridge a{color:#006258;text-decoration:underline;text-underline-offset:3px}.s1bridge small{font-weight:700;color:#416368}.s1bridge details{background:white;border:1px solid #c7ded8;border-radius:10px;padding:0 12px;margin:8px 0}.s1bridge summary{color:#075750;font-weight:700;cursor:pointer;padding:12px 0}.s1work{font:600 1.15rem/1.65 system-ui;padding:12px;border-radius:8px;background:#e0f1eb;margin:8px 0 14px}.s1next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid #c7ded8;padding-top:12px;margin-top:16px;font-size:.94rem}.s1grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:7px;align-items:start}.s1grid details{margin:0}.s1grid li{margin:9px 0}.s1guide{font-weight:600}@media print{.s1next{display:none}}.begin5{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}.go5{background:#00685e;color:white;font:700 16px system-ui;padding:14px 20px;border-radius:10px;border:0;cursor:pointer}.s1bridge .s1grid{gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}.s1grid>details{min-width:0;scroll-margin-top:80px}.s1grid>details>summary{padding:16px 3px;font-size:17px}.s1grid>details>summary:hover{background:#f3fbfa}.unitNumbers,.open5{display:block;font-size:14px;margin-top:10px}.s1grid summary progress{width:100%;display:block;accent-color:#00766b;height:14px;margin:5px 0 10px}.steps5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.s1grid summary .steps5 span{text-align:center;background:#edf5f4;padding:5px 0;font-size:13px;border-radius:6px}.steps5 b{display:block}.s1grid summary .open5{text-decoration:underline}.open5:after{content:' ＋'}.s1grid>details[open] .open5:after{content:' −'}.s1grid>details[open] .steps5{display:none}</style></head>
 <body><a class="skip" href="#main">Skip to content / 跳至內容</a><div id="app"><main class="loading">Loading Secondary MathQuiz… 載入中…</main></div><noscript>This prototype needs JavaScript. 此原型需要 JavaScript。</noscript></body>
 </html>
