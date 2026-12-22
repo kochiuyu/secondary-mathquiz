@@ -47,4 +47,10 @@ function draw(){
 }
 document.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mode){mode=+b.dataset.mode;$('search').value='';draw()}else if(b.dataset.ref){$('body').innerHTML=question(qs.find(q=>q.ref===b.dataset.ref));$('detail').showModal()}else if(b.id==='lang'){const v=$('level').value;z=!z;draw();$('level').value=v;show()}};
 $('search').oninput=show;$('level').onchange=show;draw();
-</script></html>
+</script></html><style>@media screen{body .mqbar{background:#103d39;color:white;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 4%;overflow:visible}body .mqbar a,body .mqbar summary{color:white!important;min-height:42px;display:inline-flex;align-items:center;cursor:pointer;font:600 15px system-ui;padding:0 10px;background:transparent!important}body .mqbar details{margin:0 0 0 auto;padding:0;border:0;background:none}body .mqbar details[open]{width:100%}body .mqbar a:hover{background:#21655c!important}body .mqbar a[aria-current]{text-decoration:underline}body .mqbar summary{list-style:none}body .mqbar details[open] summary{display:flex}}@media print{.mqbar{display:none!important}}</style><script>
+function tidyNav(){const b=document.querySelector('.mqbar');if(!b||b.querySelector('details'))return;
+ const links=[...b.querySelectorAll('a')];if(links.length<6)return;
+ const d=document.createElement('details'),s=document.createElement('summary');s.textContent=/[\u3400-\u9fff]/.test(links[0].innerText)?'更多 ▾':'More ▾';d.append(s);
+ links.forEach((a,i)=>{if(a.href.includes('#catalogue'))a.href=a.href.replace('#catalogue','#home/S6');if(i!==0&&i!==3)d.append(a)});b.append(d)}
+new MutationObserver(tidyNav).observe(document.body,{subtree:true,childList:true});tidyNav()
+</script>

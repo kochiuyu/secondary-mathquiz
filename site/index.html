@@ -1,26 +1,46 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MathQuiz · S1–S6</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1000px;padding:0 5%;background:#f6f8f5;color:#113c3c;font:16px/1.5 system-ui,"Microsoft JhengHei",sans-serif}header,footer,nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}header,footer{justify-content:space-between;padding:24px 0}header{border-bottom:1px solid #d4dfd9}header b{font-size:22px}header b span{border-radius:10px;background:#11695f;color:white;padding:3px 8px}a,button,summary{color:#08645a;font:600 15px system-ui;cursor:pointer;text-decoration:none}button{border:1px solid #bfd3cb;border-radius:9px;background:white;padding:9px 12px}main{margin:clamp(26px,6vh,68px) 0 28px}main small{font-weight:700;letter-spacing:.15em;color:#09695f}h1{margin:6px 0 25px;font-size:clamp(29px,4vw,42px);line-height:1.2;letter-spacing:-.035em}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tiles a{display:grid;grid-template-columns:50px 1fr 20px;align-items:center;gap:14px;padding:28px 20px;background:white;border-radius:16px;border:1px solid #d6e1da;color:#133e3d}.tiles b{font-size:21px}.tiles p{font-size:15px;color:#47615e;margin:6px 0 0;font-weight:400;line-height:1.45}.tiles svg{background:#e4f3eb;padding:10px;width:50px;border-radius:15px;color:#12665b}.tiles a:nth-child(2) svg{background:#fff0cf;color:#995516}.tiles a:nth-child(3) svg{background:#e6edff;color:#345595}.tiles a:nth-child(4) svg{background:#f1e9fb;color:#705286}.tiles a:hover,.tiles a:focus-visible{border-color:#077363;box-shadow:0 4px 14px #163b3312}a:hover{text-decoration:underline}footer{border-top:1px solid #d4dfd9}details{margin:14px 0}details nav{padding:18px 0}footer a,summary{font-size:14px}summary{padding:10px 0}@media(max-width:740px){.tiles{grid-template-columns:1fr;gap:10px}.tiles a{padding:16px 14px;gap:12px;grid-template-columns:42px 1fr 15px}.tiles b{font-size:18px}.tiles svg{width:42px}.tiles p{font-size:14px;margin-top:3px}header,footer,nav{gap:10px}header,footer{padding:15px 0}header b{font-size:18px}header a,button{font-size:13px}button{padding:8px}h1{margin-bottom:15px}main{margin:20px 0}footer{justify-content:flex-start;gap:20px}}
-</style></head>
+.mqStart{max-width:840px;margin:12px 0 22px}.mqYears{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:12px}.mqYears button{border:1px solid #bed4ce;background:#fff;color:#14554e;font:650 16px system-ui;min-height:46px;border-radius:9px;cursor:pointer;padding:0;min-width:0}.mqYears button[aria-pressed=true]{background:#0d635b;color:white;border-color:#0d635b}.mqFocus{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px;border-radius:16px;background:#e0f1e9;color:#285953;font:400 16px/1.5 system-ui}.mqFocus strong{display:block;font-size:23px;letter-spacing:-.02em;color:#103f3b;margin-bottom:4px}.mqFocus a.mqGo{display:block;flex-shrink:0;padding:14px 21px;text-decoration:none;border-radius:10px;background:#075d55;color:white;font:650 16px system-ui;text-align:center}.mqYears button:hover,.mqFocus a.mqGo:hover{box-shadow:0 0 0 2px #319d89}.mqStart :focus-visible{outline:3px solid #aa530b;outline-offset:2px}@media(max-width:680px){.mqFocus{display:block;padding:17px;font-size:15px}.mqFocus strong{font-size:20px}.mqFocus a.mqGo{margin-top:15px}.mqYears button{font-size:14px}.mqYears{gap:3px}}main{margin:24px 0 12px}h1{font-size:clamp(23px,3vw,30px);margin-bottom:16px}body{max-width:940px}.tiles a{padding:16px}.tiles b{font-size:18px}.tiles p{margin-top:2px}.tiles svg{width:42px}.tiles{gap:10px}.tiles a{grid-template-columns:42px 1fr 15px;gap:10px}nav{gap:10px}header{padding:16px 0}@media(max-width:500px){.tiles a{padding:11px}.tiles p{font-size:13px}.tiles b{font-size:16px}header b{font-size:16px}header nav{gap:7px}header button{padding:9px 6px}header{gap:6px}main{margin-top:16px}.tiles svg{width:35px;padding:7px}.tiles a{grid-template-columns:35px 1fr 12px}} </style></head>
 <body><header><b><span>∠</span> MathQuiz</b><nav></nav></header><main></main><details id="mocks"><summary></summary><nav></nav></details><footer></footer>
 <script>
 if(location.hash.length>1&&!['#years','#mocks'].includes(location.hash))location.replace('Quiz.html'+location.search+location.hash)
 let z=new URLSearchParams(location.search).get('lang')==='zh'
+const quickCache={};function quick(id){
+ const key='mq.quick.1.'+id;
+ let state=quickCache[id]||{};
+ try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+ const year=/^S[1-6]$/.test(state.year)?state.year:'S1';
+ const set=(y,item)=>{quickCache[id]=state;state.year=y;if(item)state[y]=item;try{localStorage.setItem(key,JSON.stringify(state))}catch{}};
+ return {year,set,view(y,cn,prefix){
+ const tr=(a,b)=>cn?b:a,label=k=>tr(k,'中'+'一二三四五六'[+k[1]-1]);
+ const old=state[y],base=y==='S1'?'path/S1':'guided/'+y;
+ const valid=typeof old?.route==='string'&&old.route.startsWith(base+'/')&&/^[a-zA-Z0-9/-]+$/.test(old.route);
+ const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const stage=valid?Number(old.route.split('/')[3])+1:1;
+ const sub=valid?escape(old[cn?'zh':'en']||old.name)+' · '+tr('Stage ','階段 ')+stage+'/7':tr('Start with an example. Get hints as you practise.','從例子入手，練習時可查看提示。');
+ return '<div class="mqStart"><div role="group" aria-label="'+tr('Your year','你的年級')+'" class="mqYears">'+[1,2,3,4,5,6].map(n=>'<button type="button" data-mqy="S'+n+'" aria-pressed="'+(y==='S'+n)+'">'+label('S'+n)+'</button>').join('')+'</div><div class="mqFocus"><div><strong>'+label(y)+tr(' Guided Practice','引導練習')+'</strong><div>'+sub+'</div></div><a class="mqGo" href="'+prefix+'#'+(valid?old.route:base)+'">'+(valid?tr('Continue','繼續'):tr('Start practice','開始練習'))+' →</a></div></div>'
+ }}
+}
 function render(){
+ let id='learner-1';try{id=JSON.parse(localStorage.getItem('secondary-mathquiz:p2:profiles'))?.active||id}catch{}
+ const ui=quick(id),y=ui.year;
+
 const t=(a,b)=>z?b:a,l=z?'zh':'en',u=(p,k='')=>p+'.html?lang='+l+(k?'#'+k:''),q=k=>u('Quiz',k),a=(url,en,zh)=>'<a href="'+url+'">'+t(en,zh)+'</a>'
 document.documentElement.lang=z?'zh-Hant':'en'
 document.querySelector('header nav').innerHTML=a(q('progress'),'My progress','我的進度')+'<button>'+t('繁體中文','English')+'</button>'
 let rows=[
-['home','Lessons','課節','Learn a topic with worked examples.','跟着例題學習新概念。','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'],
-['practice','Practice','練習','Try Guided Practice for S1–S6, or choose a topic.','試做中一至中六引導練習，或自選課題。','M4 16L17 3L21 7L8 20L3 21Z M14 6L18 10 M12 21H21'],
+['home/'+y,'Lessons','課節','Learn a topic with worked examples.','跟着例題學習新概念。','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20'],
+['setup/practice','Custom practice','自選練習','Choose skills and question count.','自選技巧及題數。','M4 16L17 3L21 7L8 20L3 21Z M14 6L18 10 M12 21H21'],
 ['setup/check','Assessment','評估','Check what you can do on your own.','獨立作答，檢視掌握程度。','M8 5H4V22H20V5H16 M8 2H16V7H8Z M8 14L11 17L17 11'],
 ['paper','Worksheets','練習紙','Make a printable set with answers.','製作附答案的可列印練習紙。','M5 2H15L20 7V22H5Z M15 2V7H20 M9 12H16 M9 16H16']]
-document.querySelector('main').innerHTML='<small>'+t('MATHEMATICS　/　S1–S6','數學　/　中一至中六')+'</small><h1>'+t('What would you like to do?','今天想做甚麼？')+'</h1><div class="tiles" id="years">'+rows.map(([k,en,zh,d,c,p])=>'<a href="'+q(k)+'"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+p+'"/></svg><div><b>'+t(en,zh)+'</b><p>'+t(d,c)+'</p></div><span aria-hidden="true">→</span></a>').join('')+'</div>'
+document.querySelector('main').innerHTML='<h1>'+t('Choose your year','選擇年級')+'</h1>'+ui.view(y,z,u('Quiz'))+'<div class="tiles" id="years">'+rows.map(([k,en,zh,d,c,p])=>'<a href="'+q(k)+'"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+p+'"/></svg><div><b>'+t(en,zh)+'</b><p>'+t(d,c)+'</p></div><span aria-hidden="true">→</span></a>').join('')+'</div>'
 document.querySelector('summary').textContent=t('Mock exams and revision','模擬試及溫習')
 document.querySelector('details nav').innerHTML=['01','02','03'].map(m=>a(u('Mock'+m+'/index'),'Mock '+m,'模擬試 '+m)).join('')+a(u('Coverage'),'Exam coverage','考題對照')+a(q('s6-revision'),'S6 mixed revision','中六綜合溫習')+a(u('Dashboard'),'My revision','我的溫習')
 document.querySelector('footer').innerHTML=a(u('Teacher'),'Teacher','教師版')+a(q('catalogue'),'Curriculum','課程目錄')+a(q('about'),'About','關於')
-document.querySelector('button').onclick=()=>{z=!z;try{history.replaceState(null,'','?lang='+(z?'zh':'en')+location.hash)}catch{}render()}
+document.querySelectorAll('[data-mqy]').forEach(b=>b.onclick=()=>{ui.set(b.dataset.mqy);render();document.querySelector('[data-mqy="'+b.dataset.mqy+'"]').focus({preventScroll:true})})
+document.querySelector('header button').onclick=()=>{z=!z;try{history.replaceState(null,'','?lang='+(z?'zh':'en')+location.hash)}catch{}render()}
 }
 function showMocks(){if(location.hash==='#mocks')document.querySelector('details').open=true}
-render();showMocks();window.addEventListener('hashchange',showMocks)
+render();showMocks();window.addEventListener('pageshow',e=>{if(e.persisted)render()});window.addEventListener('hashchange',showMocks)
 </script></body></html>
