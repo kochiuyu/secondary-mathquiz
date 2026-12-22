@@ -18,7 +18,7 @@ const quickCache={};function quick(id){
  const valid=typeof old?.route==='string'&&old.route.startsWith(base+'/')&&/^[a-zA-Z0-9/-]+$/.test(old.route);
  const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const stage=valid?Number(old.route.split('/')[3])+1:1;
- const sub=valid?escape(old[cn?'zh':'en']||old.name)+' · '+tr('Stage ','階段 ')+stage+'/7':tr('Start with an example. Get hints as you practise.','從例子入手，練習時可查看提示。');
+ const sub=valid?escape(old[cn?'zh':'en']||old.name)+' · '+tr('Stage ','階段 ')+stage+'/7':'<a style="display:inline-block;padding:10px 0;text-decoration:underline" href="'+prefix+'#lesson/'+['BC','SE','RI','QE','EL','FA'][Number(y[1])-1]+'-L1">'+tr('New here? Start with lesson 1','第一次學習？由第 1 課開始')+' →</a>';
  return '<div class="mqStart"><div role="group" aria-label="'+tr('Your year','你的年級')+'" class="mqYears">'+[1,2,3,4,5,6].map(n=>'<button type="button" data-mqy="S'+n+'" aria-pressed="'+(y==='S'+n)+'">'+label('S'+n)+'</button>').join('')+'</div><div class="mqFocus"><div><strong>'+label(y)+tr(' Guided Practice','引導練習')+'</strong><div>'+sub+'</div></div><a class="mqGo" href="'+prefix+'#'+(valid?old.route:base)+'">'+(valid?tr('Continue','繼續'):tr('Start practice','開始練習'))+' →</a></div></div>'
  }}
 }
