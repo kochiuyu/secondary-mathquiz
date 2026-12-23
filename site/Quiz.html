@@ -25813,19 +25813,20 @@ const quickCache={};function quick(id){
  try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
  const year=/^S[1-6]$/.test(state.year)?state.year:'S1';
  const set=(y,item)=>{quickCache[id]=state;state.year=y;if(item)state[y]=item;try{localStorage.setItem(key,JSON.stringify(state))}catch{}};
- return {year,set,view(y,cn,prefix){
+ return {year,set,view(y,cn,prefix,unit){
  const tr=(a,b)=>cn?b:a,label=k=>tr(k,'中'+'一二三四五六'[+k[1]-1]);
- const old=state[y],base=y==='S1'?'path/S1':'guided/'+y;
+ const target=lessonActivityRoute(unit),base=y==='S1'?'path/S1':'guided/'+y;
+ const old=target&&!state[y]?.route?.startsWith?.(target+'/')?null:state[y];
  const valid=typeof old?.route==='string'&&old.route.startsWith(base+'/')&&/^[a-zA-Z0-9/-]+$/.test(old.route);
  const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const stage=valid?Number(old.route.split('/')[3])+1:1;
- const sub=valid?escape(old[cn?'zh':'en']||old.name)+' · '+tr('Stage ','階段 ')+stage+'/7':tr('Start with an example. Get hints as you practise.','從例子入手，練習時可查看提示。');
- return '<div class="mqStart"><div role="group" aria-label="'+tr('Your year','你的年級')+'" class="mqYears">'+[1,2,3,4,5,6].map(n=>'<button type="button" data-mqy="S'+n+'" aria-pressed="'+(y==='S'+n)+'">'+label('S'+n)+'</button>').join('')+'</div><div class="mqFocus"><div><strong>'+label(y)+tr(' Guided Practice','引導練習')+'</strong><div>'+sub+'</div></div><a class="mqGo" href="'+prefix+'#'+(valid?old.route:base)+'">'+(valid?tr('Continue','繼續'):tr('Start practice','開始練習'))+' →</a></div></div>'
+ const sub=valid?escape(old[cn?'zh':'en']||old.name)+' · '+tr('Stage ','階段 ')+stage+'/7':target?escape(cn?unit.zh:unit.en):tr('Start with an example. Get hints as you practise.','從例子入手，練習時可查看提示。');
+ return '<div class="mqStart"><div role="group" aria-label="'+tr('Your year','你的年級')+'" class="mqYears">'+[1,2,3,4,5,6].map(n=>'<button type="button" data-mqy="S'+n+'" aria-pressed="'+(y==='S'+n)+'">'+label('S'+n)+'</button>').join('')+'</div><div class="mqFocus"><div><strong>'+label(y)+tr(' Guided Practice','引導練習')+'</strong><div>'+sub+'</div></div><a class="mqGo" href="'+prefix+'#'+(valid?old.route:target||base)+'">'+(valid?tr('Continue','繼續'):tr('Start practice','開始練習'))+' →</a></div></div>'
  }}
 }
 function practiceMenu(){
  const ui=quick(profile.id),run=profile.sessions.filter(s=>!s.completedAt&&s.mode==='practice').at(-1);
- return title('Practice','練習')+ui.view(ui.year,lang==='zh','')+
+ return title('Practice','練習')+ui.view(activityUnit?.year||ui.year,lang==='zh','',activityUnit)+
  '<div class="practiceMenu">'+(run?'<a href="#session/'+esc(run.id)+'">'+t('Resume unfinished questions','繼續未完成的題目')+' →</a>':'')+
  '<a href="#setup/practice">'+t('Custom practice','自選練習')+' →</a><a href="#s6-revision">'+t('S6 mixed revision','中六綜合溫習')+' →</a></div><nav class="quietLinks"><a href="Protractor.html?lang='+lang+'">'+t('Interactive protractor','互動量角器')+'</a></nav>'
 }
@@ -26799,7 +26800,7 @@ const seen=new Set();
  head.after(bar);main.append(nav);
  const move=(n)=>{i=n;
  write(positionKey(id),String(i));write('year.'+unit.year,id);write('unit.'+unit.lessons[0].id,id);
- if(lessonYear!==unit.year){lessonYear=unit.year;quick(profile.id).set(unit.year)}
+ if(quick(profile.id).year!==unit.year){lessonYear=unit.year;quick(profile.id).set(unit.year)}
  paint();bar.focus({preventScroll:true});head.scrollIntoView({block:'start'})};
  bar.tabIndex=-1;
  const paint=()=>{
@@ -26892,7 +26893,7 @@ function calmPage(page){
 function quickBind(page,parts){
  const ui=quick(profile.id);
  const wire=()=>root.querySelectorAll('[data-mqy]').forEach(b=>b.onclick=()=>{
- const y=b.dataset.mqy;ui.set(y);lessonYear=y;lessonQuery='';
+ const y=b.dataset.mqy;activityUnit=null;ui.set(y);lessonYear=y;lessonQuery='';
  b.closest('.mqStart').outerHTML=ui.view(y,lang==='zh','');wire();
  root.querySelector('[data-mqy="'+y+'"]').focus({preventScroll:true})
  });
@@ -27234,7 +27235,7 @@ function topicsInScope(scope) {
 }
 
 function suggestedFamilyForScope(f,scope){
-  return defaultFamily(f)||(['js-30-s3','js-31-s3','cp-15','cp-16','cp-3','cp-5','cp-13-tangents','cp-5-reducible'].includes(scope)&&pickerKeyFor(f)===scope);
+  return defaultFamily(f)||(['js-30-s3','js-31-s3','cp-7','cp-15','cp-16','cp-3','cp-5','cp-13-tangents','cp-5-reducible'].includes(scope)&&pickerKeyFor(f)===scope);
 }
 function pickerSelection(scope) {
   const topics = topicsInScope(scope);
@@ -27242,10 +27243,15 @@ function pickerSelection(scope) {
     !f.development && suggestedFamilyForScope(f,scope) && (!topics || topics.has(pickerKeyFor(f)))).map(f => f.id));
 }
 
+function activityPickerKey(){
+  return profile.id + ':' + location.hash + ':' + (activityUnit?.pickerKey||'');
+}
 function currentPicker() {
-  const key = profile.id + ':' + location.hash;
+  const key = activityPickerKey();
   if (!pickerDraft || pickerDraft.key !== key) {
-    pickerDraft = {key, scope:lessonYear, ids:pickerSelection(lessonYear), count:6, open:false};
+    const topic=activityUnit?.pickerKey;
+    const scope=topic&&pickerSelection(topic).size?topic:activityUnit?.year||lessonYear;
+    pickerDraft = {key, scope, ids:pickerSelection(scope), count:6, open:false};
   }
   return pickerDraft;
 }
@@ -27517,11 +27523,24 @@ function paperView(){
 function aboutView(){return title('About MathQuiz','關於 MathQuiz',t(`${lessonTopics.length} topic paths are available for study and practice.`,`現有 ${lessonTopics.length} 個主題路徑可供學習及練習。`))+`<div class="two-columns"><section class="panel"><h2>${t('Learning resources','學習資源')}</h2><ul><li>${t(`${authoredLessons.length} bilingual lessons and ${authoredFamilies.length} curriculum question families.`,`現有 ${authoredLessons.length} 課雙語教材及 ${authoredFamilies.length} 類課程題型。`)}</li><li>${t('Six retained development examples, labelled separately.','另外保留六種開發示例，並另作標示。')}</li><li>${t('237 mapped objectives across 52 topics; completed curriculum coverage is not claimed.','52 個課題、237 項學習重點記錄；尚未宣稱完成課程覆蓋。')}</li><li>${t('Local profiles, exact checking within declared contracts, and matching A4 student/key exports.','本機學習者記錄、有限格式內的準確核對，以及配對的 A4 學生紙和解答。')}</li></ul><a href="#signed">${t('View directed numbers lessons','查看有向數課節')}</a><h3>${t('Next','下一步')}</h3><p>${t('Independent mathematics and language review and classroom trials are pending. No score predicts a school or DSE grade.','教材尚待獨立數學及語文評閱和課堂試用。分數不能預測校內或文憑試成績。')}</p></section><section class="panel"><h2>${t('Sources and boundaries','資料來源與範圍')}</h2><p>${t('The map follows EDB 2017 learning content, junior 2020 notes and compulsory notes updated December 2021. All practice tasks are original project-authored work. M1/M2 and examination profiles are not included in this pilot.','課程地圖依據教育局 2017 年學習內容、2020 年初中補充說明，以及 2021 年 12 月更新的必修部分說明。有向數題目由本項目原創；本試點不包括 M1/M2 或考試藍圖。')}</p><a href="planning/source-register.md" target="_blank" rel="noopener">${t('Source register','資料來源記錄')}</a><h3>${t('Your data','你的資料')}</h3><p>${t('Work stays in this browser, without sign-in or external progress storage. Export backups before moving devices. P2 uses a separate local namespace; a P1 backup can be reviewed and imported. Profiles are not password-protected accounts.','資料保留在此瀏覽器，不設登入或外部進度儲存。轉用裝置前請匯出備份。P2 使用獨立的本機儲存範圍，可評閱後匯入 P1 備份；學習者記錄並非受密碼保護的帳戶。')}</p></section></div>`;}
 function notFound(){return title('Let’s find your place','找回你的學習位置')+`<div class="empty-state"><p>${t('This page or session is not available in the current profile.','目前的學習者檔案沒有此頁面或練習紀錄。')}</p><a class="primary" href="#home">${t('Back to overview','返回總覽')}</a></div>`;}
 async function refreshPaper(){if(!profile.paper)return;const current=profile.paper,pages=document.querySelector('#paper-pages'),id=document.querySelector('#paper-id');if(pages)pages.innerHTML='';if(id)id.textContent='…';const result=await preparePreview(current);if(!result||profile.paper!==current)return;const target=document.querySelector('#paper-pages'),label=document.querySelector('#paper-id');if(target)target.innerHTML=renderPaper(result.spec,result.fingerprint,paperKey);if(label)label.textContent=result.fingerprint.slice(0,12);}
-let uiLearner;
+let uiLearner,activityUnit;
+function lessonActivityRoute(u){
+ if(!u)return '';
+ if(u.year==='S1'){
+  const key=u.lessons[0].id.split('-')[0];
+  return Object.hasOwn(trails,key)?'path/S1/'+key:'';
+ }
+ return guideTopics().some(g=>g.year===u.year&&g.route===u.route)?'guided/'+u.year+'/'+u.route:'';
+}
 function render(){
- if(uiLearner!==profile.id){uiLearner=profile.id;lessonYear=quick(profile.id).year;lessonQuery='';pickerDraft=null}
+ if(uiLearner!==profile.id){activityUnit=null;uiLearner=profile.id;lessonYear=quick(profile.id).year;lessonQuery='';pickerDraft=null}
  backupReview.cancel();
- const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;if(page==='home'&&/^S[1-6]$/.test(parts[1])){lessonYear=parts[1];lessonQuery='';quick(profile.id).set(lessonYear);history.replaceState(null,'',location.pathname+location.search+'#home')}
+ const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
+ if(page==='lesson'){
+  activityUnit=studyUnits.find(u=>u.lessons.some(l=>l.id===parts[1]));
+  if(activityUnit)lessonYear=activityUnit.year;
+ }else if(!['practice','setup','paper'].includes(page))activityUnit=null;
+ if(page==='home'&&/^S[1-6]$/.test(parts[1])){lessonYear=parts[1];lessonQuery='';quick(profile.id).set(lessonYear);history.replaceState(null,'',location.pathname+location.search+'#home')}
  let content;
  const circleTopic=circleTopics.find(t=>t.route===page);
  const seniorHub=seniorTopics.find(t=>t.route===page);
@@ -27804,7 +27823,9 @@ root.addEventListener('change',e=>{
  try{
   const pickerField=e.target.dataset?.picker;
   if(pickerField==='scope'){
-    const draft=currentPicker();draft.scope=e.target.value;draft.ids=pickerSelection(draft.scope);
+    const draft=currentPicker();draft.scope=e.target.value;
+    activityUnit=studyUnits.find(u=>u.pickerKey===draft.scope);
+    draft.key=activityPickerKey();draft.ids=pickerSelection(draft.scope);
     syncPickerForm(e.target.form,true);
   }
   if(pickerField==='count')currentPicker().count=Number(e.target.value);
