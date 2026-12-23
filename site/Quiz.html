@@ -196,6 +196,13 @@
 .picker-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: end; }
 .picker-fields select { width: 100%; max-width: 100%; }
 .picker-fields .primary { min-height: 46px; }
+.topicValue>span{display:none}
+@media screen and (forced-colors:none){
+ .picker-fields .topicValue{display:grid;grid-template-columns:minmax(0,1fr);margin-top:6px}
+ .picker-fields .topicValue select{grid-area:1/1;height:100%;margin:0;color:transparent}
+ .picker-fields .topicValue option{color:#173349;background:white}
+ .picker-fields .topicValue>span{display:block;grid-area:1/1;align-self:center;position:relative;pointer-events:none;padding:11px 35px 11px 12px;color:#173349;font-size:1rem;font-weight:400;line-height:1.45;overflow-wrap:anywhere}
+}
 .picker-fields label { min-width: 0; }
 .type-picker { margin-top: 18px; border-top: 1px solid var(--line); }
 .type-picker > summary, .paper-adjustments > summary { padding: 12px 0; min-height: 44px; font-weight: 600; color: var(--teal-dark); }
@@ -26996,6 +27003,11 @@ function calmPage(page){
  if([...field.options].some(o=>o.value===val))field.value=val;
  };
  field.closest('label').before(yr);fill();
+ const wrap=document.createElement('span'),caption=document.createElement('span');
+ wrap.className='topicValue';caption.setAttribute('aria-hidden','true');
+ field.before(wrap);wrap.append(field,caption);
+ const showTopic=()=>{caption.textContent=field.selectedOptions[0]?.text||''};
+ field.addEventListener('change',showTopic);showTopic();
  years.onchange=()=>{fill();field.value=years.value;lessonYear=years.value;if(lessonYear!=='all')quick(profile.id).set(lessonYear);field.dispatchEvent(new Event('change',{bubbles:true}))};
  const links=main.querySelector(':scope > .quietLinks');if(links&&page!=='setup' || links&&location.hash==='#setup/check')main.append(links);
  }
