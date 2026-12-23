@@ -25826,7 +25826,7 @@ const quickCache={};function quick(id){
 }
 function practiceMenu(){
  const ui=quick(profile.id),run=profile.sessions.filter(s=>!s.completedAt&&s.mode==='practice').at(-1);
- return title('Practice','練習')+ui.view(activityUnit?.year||ui.year,lang==='zh','',activityUnit)+
+ return title('Practice','練習')+ui.view(activityUnit?.year||(/^S[1-6]$/.test(lessonYear)?lessonYear:ui.year),lang==='zh','',activityUnit)+
  '<div class="practiceMenu">'+(run?'<a href="#session/'+esc(run.id)+'">'+t('Resume unfinished questions','繼續未完成的題目')+' →</a>':'')+
  '<a href="#setup/practice">'+t('Custom practice','自選練習')+' →</a><a href="#s6-revision">'+t('S6 mixed revision','中六綜合溫習')+' →</a></div><nav class="quietLinks"><a href="Protractor.html?lang='+lang+'">'+t('Interactive protractor','互動量角器')+'</a></nav>'
 }
@@ -26893,8 +26893,11 @@ function calmPage(page){
 function quickBind(page,parts){
  const ui=quick(profile.id);
  const wire=()=>root.querySelectorAll('[data-mqy]').forEach(b=>b.onclick=()=>{
- const y=b.dataset.mqy;activityLesson=null;activityUnit=null;ui.set(y);lessonYear=y;lessonQuery='';
- b.closest('.mqStart').outerHTML=ui.view(y,lang==='zh','');wire();
+ const y=b.dataset.mqy;
+ if(activityUnit?.year!==y){activityLesson=null;activityUnit=null}
+ ui.set(y);lessonYear=y;lessonQuery='';
+ if(page==='practice'){saveActivitySource();activityBackLink()}
+ b.closest('.mqStart').outerHTML=ui.view(y,lang==='zh','',activityUnit);wire();
  root.querySelector('[data-mqy="'+y+'"]').focus({preventScroll:true})
  });
  wire();
@@ -27243,8 +27246,35 @@ function pickerSelection(scope) {
     !f.development && suggestedFamilyForScope(f,scope) && (!topics || topics.has(pickerKeyFor(f)))).map(f => f.id));
 }
 
+// Keep the source lesson on this history entry only. A fresh URL has no source.
+function saveActivitySource(){
+ try{
+  const source={page:location.hash,learner:profile.id,lesson:activityLesson||null,
+    topic:activityUnit?.pickerKey||null,year:lessonYear};
+  history.replaceState({...history.state,mqSource:source},'');
+ }catch{}
+}
+function restoreActivitySource(){
+ const source=history.state?.mqSource;
+ if(!source||source.page!==location.hash||source.learner!==profile.id)return;
+ activityUnit=studyUnits.find(u=>u.pickerKey===source.topic);
+ activityLesson=activityUnit?.lessons.some(l=>l.id===source.lesson)?source.lesson:null;
+ if(activityUnit)lessonYear=activityUnit.year;
+ else if(/^(S[1-6]|all)$/.test(source.year))lessonYear=source.year;
+}
+function activityBackLink(){
+ const heading=root.querySelector('main .page-heading');
+ if(!heading)return;
+ heading.querySelector('.activityBack')?.remove();
+ if(!activityLesson)return;
+ const link=document.createElement('a');
+ link.className='back-link activityBack';
+ link.href='#lesson/'+activityLesson;
+ link.textContent=t('← Back to lesson','← 返回課節');
+ heading.prepend(link);
+}
 function activityPickerKey(){
-  return profile.id + ':' + location.hash + ':' + (activityUnit?.pickerKey||'');
+  return profile.id + ':' + location.hash + ':' + (activityUnit?.pickerKey||lessonYear);
 }
 function currentPicker() {
   const key = activityPickerKey();
@@ -27578,7 +27608,10 @@ function render(){
     returnSession=profile.sessions.findLast(s=>!s.completedAt&&origins().get(s.id)===activityLesson);
    }
   }else if(!activityLesson)returnSession=null;
- }else if(!['practice','setup','paper'].includes(page)){
+ }else if(['practice','setup','paper'].includes(page)){
+  restoreActivitySource();
+  saveActivitySource();
+ }else{
   activityUnit=null;activityLesson=null;returnSession=null;
  }
  if(page==='home'&&/^S[1-6]$/.test(parts[1])){lessonYear=parts[1];lessonQuery='';quick(profile.id).set(lessonYear);history.replaceState(null,'',location.pathname+location.search+'#home')}
@@ -27598,6 +27631,7 @@ function render(){
  const fieldworkLesson=fieldworkLessons.find(l=>l.link===page);
  if(fieldworkLesson)content+=`<section class="panel"><h2>${t('S3 investigation','中三探究活動')}</h2><a href="#lesson/${fieldworkLesson.id}">${esc(fieldworkLesson.title[lang])}</a></section>`;
  shell(content,page);guideControls(page,parts);queueMicrotask(()=>{calmPage(page);firstRead(root.querySelector("main"),page);if(page==='lesson')resumeFromLesson(root.querySelector("main"))});if(page!=="path")quickBind(page,parts);
+ if(['practice','setup','paper'].includes(page))activityBackLink();
  if(page==='setup'||page==='paper'){
  const h=root.querySelector('main h1');
  if(h){
@@ -27868,6 +27902,8 @@ root.addEventListener('change',e=>{
     if(activityUnit?.pickerKey!==draft.scope)activityLesson=null;
     activityUnit=studyUnits.find(u=>u.pickerKey===draft.scope);
     draft.key=activityPickerKey();draft.ids=pickerSelection(draft.scope);
+    if(activityUnit)lessonYear=activityUnit.year;
+    saveActivitySource();activityBackLink();
     syncPickerForm(e.target.form,true);
   }
   if(pickerField==='count')currentPicker().count=Number(e.target.value);
