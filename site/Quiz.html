@@ -26406,6 +26406,7 @@ function rootsLesson(steps,concept,models){
    t('±6 lists the solutions of the equation. Which one is nonnegative?','±6 列出了方程的解。哪個解是非負數？')]);
 }
 function lessonChoices(){
+ let serial=0;
  const make=(tag,text,cls)=>{
    const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node
  };
@@ -26414,7 +26415,10 @@ function lessonChoices(){
    const solution=host.querySelector('details'),box=make('div','','frCheck frQuadratic');
    const record=make('div','','frQWork'),prompt=make('strong',''),choices=make('div','','frRootPick'),status=make('p',''),restart=button(t('Restart question','重做本題'));
    prompt.tabIndex=-1;status.setAttribute('role','status');
-   box.append(record,prompt,choices,status,restart);solution.before(box);
+   const success=make('div','');
+   prompt.id='frQuestion'+(++serial);success.id='frExplanation'+serial;
+   choices.setAttribute('role','group');choices.setAttribute('aria-labelledby',prompt.id);
+   box.append(record,success,prompt,choices,status,restart);solution.before(box);
    let index=0;
    function render(){
      choices.replaceChildren();restart.hidden=index===0;
@@ -26422,16 +26426,18 @@ function lessonChoices(){
      const [ask,options,key,hint,why,line]=rounds[index];
      prompt.textContent=(index+1)+' / '+rounds.length+' · '+ask;
      options.forEach((option,j)=>{
-       const b=button(option);choices.append(b);
+       const b=button(option);b.setAttribute('aria-pressed','false');choices.append(b);
        b.onclick=()=>{
-         if(j!==key){status.textContent=hint;status.dataset.right='false';status.scrollIntoView({block:'nearest'});return}
+         if(j!==key){b.setAttribute('aria-pressed','true');status.textContent=option+t(' · Try again. ',' · 再試一次。')+hint;status.dataset.right='false';status.scrollIntoView({block:'nearest'});return}
          if(line)record.append(make('div',line,'s1work'));
-         status.dataset.right='true';status.textContent=t('Correct. ','答對了。')+why;
-         index++;render();prompt.focus();status.scrollIntoView({block:"nearest"})
+         status.textContent='';
+         success.textContent=t('Correct. ','答對了。')+why;
+         prompt.setAttribute('aria-describedby',success.id);
+         index++;render();prompt.focus();success.scrollIntoView({block:'nearest'})
        }
      })
    }
-   restart.onclick=()=>{index=0;record.replaceChildren();status.textContent='';solution.open=false;render();prompt.focus()};
+   restart.onclick=()=>{index=0;record.replaceChildren();status.textContent='';success.textContent='';prompt.removeAttribute('aria-describedby');solution.open=false;render();prompt.focus()};
    render()
  }
  return {make,button,guide}
@@ -26554,7 +26560,7 @@ function printingIntro(steps){
    [t('How much does A charge for 44 copies?','甲店印 44 份收費多少？'),['$264','$354'],1,t('44 × 6 covers printing only. Add the $90 setup fee once.','44 × 6 只是印費。別忘了加上一次性的 $90 開機費。'),t('Now compare with B, which charges $8 per copy.','再與每份收 $8 的 乙店比較。'),'90 + 6 × 44 = 354'],
    [t('Which printer costs less for 44 copies?','印 44 份時，哪家較便宜？'),[t('A','甲'),t('B','乙')],1,t('B charges 8 × 44 = $352. Compare this with $354.','乙店收 8 × 44 = $352。與 $354 比較一下。'),t('B costs $2 less. Each extra copy closes that gap by $2.','乙店便宜 $2。每多印一份，差距便縮小 $2。'),t('44 → A $354 · B $352','44 → 甲 $354 · 乙 $352')],
    [t('How many copies make the totals equal?','印多少份時兩店同價？'),['45','46'],0,t('At 46, A costs $366 and B costs $368. Go back one copy.','印 46 份時，甲店收 $366，乙店收 $368。試少印一份。'),t('At 46, A is already $2 cheaper.','印 46 份時，甲店已便宜 $2。'),'45 → 90 + 6 × 45 = 8 × 45 = 360'],
-   [t('A raises its setup fee by $5 to $95. Which condition makes A strictly cheaper?','甲店的開機費增加 $5 至 $95。哪個條件令 甲店較便宜？'),['2n < 95','2n > 95'],1,t('Start with 95 + 6n < 8n. Subtract 6n on both sides.','由 95 + 6n < 8n 開始，兩邊同減 6n。'),t('Divide by 2 to find the threshold.','兩邊同除以 2，找出分界。'),'95 < 2n'],
+   [t('A raises its setup fee by $5 to $95. Which condition makes A strictly cheaper?','甲店的開機費增加 $5 至 $95。哪個條件令甲店較便宜？'),['2n < 95','2n > 95'],1,t('Start with 95 + 6n < 8n. Subtract 6n on both sides.','由 95 + 6n < 8n 開始，兩邊同減 6n。'),t('Divide by 2 to find the threshold.','兩邊同除以 2，找出分界。'),'95 < 2n'],
    [t('What is the smallest whole number above 47.5?','大於 47.5 的最小整數是多少？'),['48','47'],0,t('At 47 copies you save $94 on printing. That falls $1 short of the fee.','印 47 份只省 $94 印費，還差 $1 才抵銷開機費。'),t('At 47, A costs $1 more. At 48, A costs $1 less.','印 47 份，甲店貴 $1。印 48 份，甲店便宜 $1。')]
  ],t('Choose A from 48 copies onwards.','印 48 份或以上便選 甲店。'));
  steps[3].label=t('Count whole packs','按整包計算');
@@ -26620,7 +26626,7 @@ function fractionalIntro(steps){
  first.querySelector('.el-given').remove();
  guide(first,[
    [t('Which root does the denominator tell you to take?','分母表示要開幾次方？'),[t('Square root','平方根'),t('Fourth root','四次方根')],1,t('Look below the fraction bar. The denominator is 4.','看分數線下方，分母是 4。'),t('Find a positive number whose fourth power is 256.','找一個四次方等於 256 的正數。')],
-   [t('Which positive number has fourth power 256?','哪個數的四次方等於 256？'),['4','16'],0,t('16 × 16 already gives 256. Try four equal factors instead of two.','16 × 16 已等於 256。試用四個相同的因數。'),t('4 to the power 1 is still 4. Now use the minus sign.','4 的一次方仍是 4。現在處理負號。'),'4 × 4 × 4 × 4 = 256'],
+   [t('Which positive number has fourth power 256?','哪個正數的四次方等於 256？'),['4','16'],0,t('16 × 16 already gives 256. Try four equal factors instead of two.','16 × 16 已等於 256。試用四個相同的因數。'),t('4 to the power 1 is still 4. Now use the minus sign.','4 的一次方仍是 4。現在處理負號。'),'4 × 4 × 4 × 4 = 256'],
    [t('What does the negative exponent give?','負指數使答案變成甚麼？'),['−4','1/4'],1,t('The minus sign belongs to the exponent. Which number gives 1 when multiplied by 4?','負號屬於指數。哪個數乘以 4 等於 1？'),t('Check that 4 × (1/4) = 1.','驗算可得 4 × (1/4) = 1。')]
  ],t('The exact value is 1/4.','準確值是 1/4。'));
  heading(3,t('Find the missing exponent','找出未知指數'));
@@ -26632,7 +26638,7 @@ function fractionalIntro(steps){
  ],'r = 3/4');
  const problem=make('div','','s1work');problem.append(power('16','3/4'));review.querySelector('p').replaceWith(problem);
  guide(review,[
-   [t('Take the fourth root of 16. What do you get?','16 的四次正方根是多少？'),['2','4'],0,t('4 × 4 uses two factors. Try 2 × 2 × 2 × 2.','4 × 4 只用了兩個因數。試算 2 × 2 × 2 × 2。'),t('Now use the numerator 3.','現在看分子 3。'),'2⁴ = 16'],
+   [t('Take the fourth root of 16. What do you get?','16 的正四次方根是多少？'),['2','4'],0,t('4 × 4 uses two factors. Try 2 × 2 × 2 × 2.','4 × 4 只用了兩個因數。試算 2 × 2 × 2 × 2。'),t('Now use the numerator 3.','現在看分子 3。'),'2⁴ = 16'],
    [t('Which calculation finishes the problem?','最後應該怎樣計算？'),['2 × 3','2 × 2 × 2'],1,t('The numerator is a power. Use three factors of 2.','分子表示次方。把三個 2 相乘。'),t('Cubing 2 gives 8.','2 的三次方是 8。'),'2³ = 8'],
    [t('Change the exponent to −3/4. What is the new value?','把指數改為 −3/4，新值是多少？'),['1/8','−8'],0,t('Take the reciprocal of 8. The base is positive, so the result stays positive.','取 8 的倒數。底數為正，結果仍是正數。'),t('The two powers multiply to 1.','兩個冪相乘得 1。')]
  ],'8 × (1/8) = 1');
