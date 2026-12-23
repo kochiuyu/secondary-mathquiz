@@ -25721,21 +25721,22 @@ return '<svg aria-hidden="true" viewBox="0 0 330 176" style="display:block;max-w
 const finals={
 'further-applications':[
 ['Printer A charges $60 plus $2 per copy. B charges $5 per copy. When does A first cost less?','甲印刷店收 $60 基本費及每份 $2，乙店每份 $5。最少印多少份時甲店才較便宜？','The fixed fee is offset by saving $3 per copy. Distinguish a tie from a strict saving.','每份節省 $3 可抵銷基本費。留意收費相同與較便宜的分別。','Copies','份數',1,40,20,'A now charges $72 plus $2 per copy. B still charges $5 per copy. Find the smallest whole order for which A is cheaper.','甲店改收 $72 基本費及每份 $2，乙店仍每份 $5。甲店較便宜的最少份數是多少？',25,'72 + 2n < 5n ⇒ n > 24 ⇒ 25'],
-['Support is 70% among juniors and 30% among seniors. Does an equally split sample represent the whole school?','初中生有 70% 支持，高中生有 30% 支持。兩組人數相等的樣本能否代表全校？','Weight each rate by the group’s share of the school. Assume the rates represent their groups.','假設各組支持率具代表性，按各組佔全校的人數比例加權。','Junior share (%)','初中生比例（%）',10,90,25,'A school has 300 juniors and 700 seniors. Using the same rates, estimate the number of supporters.','全校有 300 名初中生及 700 名高中生。按上述支持率，估計有多少人支持。',420,'300 × 0.7 + 700 × 0.3 = 420'],
+['Support is 70% among juniors and 30% among seniors. Does an equally split sample represent the whole school?','初中生有 70% 支持，高中生有 30% 支持。兩組人數相等的樣本能否代表全校？','Weight each rate by the group’s share of the school. Assume the rates represent their groups.','假設各組支持率具代表性，按各組佔全校的人數比例加權。','Junior share (%)','初中生比例（%）',10,90,25,'A school has 300 juniors and 700 seniors. A survey finds that 70% of juniors and 30% of seniors support a proposal. Estimate how many students support it.','全校有 300 名初中生和 700 名高中生。調查顯示，70% 的初中生和 30% 的高中生支持一項建議。估計全校有多少名學生支持這項建議。',420,'300 × 0.7 + 700 × 0.3 = 420'],
 ['Tea starts at 84°C in a room at 20°C. The excess above room temperature halves every five minutes. Will the tea fall below 20°C?','茶的初溫為 84°C，室溫為 20°C。每五分鐘茶溫與室溫之差減半。茶溫會否低於 20°C？','Halve only the excess. Add the room temperature back after each calculation.','只有溫差減半。每次計算後須加回室溫。','Five-minute intervals','五分鐘時段數',0,6,2,'A drink starts at 92°C in a room at 20°C. The excess halves every five minutes. Find its temperature in °C after 15 minutes.','飲品初溫為 92°C，室溫為 20°C。溫差每五分鐘減半。15 分鐘後飲品是多少攝氏度？',29,'20 + (92 − 20) ÷ 8 = 29']
 ],
 'senior-inquiry':[
 ['Two squares have sides 10 + d and 10 − d. Does keeping their mean side fixed keep their total area fixed?','兩個正方形的邊長為 10 + d 及 10 − d。平均邊長不變，總面積是否也不變？','Expand both squares. The linear terms cancel, but both squared changes remain.','展開兩個平方。一次項互相抵消，但兩個平方項仍然保留。','Change d','改變量 d',0,9,3,'Two squares start with side 12. Increase one side length by 5 and decrease the other by 5. By how many square units does the total area increase?','兩個正方形原來邊長均為 12。一個邊長增加 5，另一個減少 5。總面積增加多少平方單位？',50,'17² + 7² − 2 × 12² = 50'],
-['A rectangle has perimeter 30 m and whole-metre sides. Can two widths both maximise the area?','長方形周界為 30 米，邊長均為整數米。能否有兩個闊度同時令面積最大？','The ideal width is 7.5 m. Compare the nearest permitted widths. Swapping the sides gives the same shape.','理想闊度是 7.5 米。比較最接近的可行闊度。長闊互換仍是同一形狀。','Width (m)','闊度（米）',1,14,7,'For a perimeter of 38 m and positive whole-metre sides, find the maximum area in square metres.','周界為 38 米，邊長均為正整數米。求最大面積（平方米）。',90,'x(19 − x) = 90.25 − (x − 9.5)² ≤ 90.  x = 9, 10 ⇒ 9 × 10 = 90'],
-['Spin two independent fair spinners numbered 1 to 6. Is a sum of 7 as likely as a sum of 12?','兩個公平轉盤各標有 1 至 6，獨立轉動。總和為 7 和總和為 12 的機會相同嗎？','Each ordered pair is equally likely. Count the highlighted pairs along each diagonal.','每個有序數對出現的機會相同。數出每條斜線上標示的數對。','Target sum','目標總和',2,12,7,'With the same spinners, how many ordered pairs give a sum of at least 10?','使用相同的轉盤，總和至少為 10 的有序數對共有多少個？',6,'10 → 3, 11 → 2, 12 → 1 ⇒ 3 + 2 + 1 = 6']
+['A rectangle has perimeter 30 m and whole-metre sides. Can two widths both maximise the area?','長方形周界為 30 米，邊長均為整數米。能否有兩個闊度同時令面積最大？','The ideal width is 7.5 m. Compare the nearest permitted widths. Swapping the sides gives the same shape.','理想闊度是 7.5 米。比較最接近的可行闊度。長闊互換仍是同一形狀。','Width (m)','闊度（米）',1,14,7,'A rectangle has a perimeter of 38 m. Its sides are positive whole numbers of metres. Find its maximum area in square metres.','一個長方形的周界為 38 米，長和闊均為正整數米。求最大面積（平方米）。',90,'38 ÷ 2 = 19.  x(19 − x) = 90.25 − (x − 9.5)² ≤ 90.  x = 9, 10 ⇒ 9 × 10 = 90 m²'],
+['Spin two independent fair spinners numbered 1 to 6. Is a sum of 7 as likely as a sum of 12?','兩個公平轉盤各標有 1 至 6，獨立轉動。總和為 7 和總和為 12 的機會相同嗎？','Each ordered pair is equally likely. Count the highlighted pairs along each diagonal.','每個有序數對出現的機會相同。數出每條斜線上標示的數對。','Target sum','目標總和',2,12,7,'Spin two fair spinners independently, each numbered 1 to 6. How many ordered pairs of scores have a sum of at least 10?','兩個公平轉盤各標有 1 至 6，獨立地各轉一次。兩個得分的總和至少為 10 的有序數對共有多少個？',6,'10 → 3, 11 → 2, 12 → 1 ⇒ 3 + 2 + 1 = 6']
 ]};
 const finalLevels={
 'further-applications':['SL01 VG01 SR01 SQ01 EL01','SL03 VG10 SR05 SQ07 EL09','SL13 SR07 SR08 EL14 FA01','FA02 FA03 FA05 SR09 SQ15','FA04 FA06 LP18 VG13 EL13'],
 'senior-inquiry':['FG04 FG07 CN01 CN02 SP01','FG09 FG10 QE03 CN03 SP03','SI01 FG11 FG13 CN10 SP05','SI02 SI03 SI05 FG14 SP10','SI04 SI06 LP17 CN12 SP14']};
 for(const [k,rows] of Object.entries(finals))gData[k]=rows[0];
+const masteryDrafts=new Map();
 function finalPanel(u,i,z){
  const rows=finals[u.route];
- if(i===6)return '<h2>'+gNames()[6]+'</h2><p>'+t('Solve all three. Write your reasoning on paper. Only the numerical answers are checked here.','完成三題，並在紙上寫出理據。這裏只核對數值答案。')+'</p>'+rows.map((r,n)=>'<label class="finalQ">'+(n+1)+'. '+r[9+z]+'<input inputmode="decimal" autocomplete="off" id="fa'+n+'"></label><p id="fr'+n+'"></p>').join('')+'<button id="finalCheck" class="primary">'+t('Check answers','核對答案')+'</button><p id="finalStatus" role="status">'+(gFlags(u)[6]?t('Previously passed','已通過'):'')+'</p>';
+ if(i===6)return '<h2>'+gNames()[6]+'</h2><p>'+t('Solve all three. Write your reasoning on paper. Only the numerical answers are checked here.','完成三題，並在紙上寫出理據。這裏只核對數值答案。')+'</p>'+rows.map((r,n)=>'<label class="finalQ">'+(n+1)+'. '+r[9+z]+'<input inputmode="decimal" autocomplete="off" maxlength="24" aria-describedby="fr'+n+'" id="fa'+n+'"></label><p id="fr'+n+'"></p>').join('')+'<button id="finalCheck" class="primary">'+t('Check answers','核對答案')+'</button><p id="finalStatus" role="status">'+(gFlags(u)[6]?t('Previously passed','已通過'):'')+'</p>';
  return rows.map((r,n)=>'<section class="finalCard"><h3>'+esc(u.lessons[n].title[lang])+'</h3><p>'+r[z]+'</p>'+(i===0?'<details><summary>'+t('A clue','提示')+'</summary><p>'+r[2+z]+'</p></details>':'<label>'+r[4+z]+' <output></output><input type="range" min="'+r[6]+'" max="'+r[7]+'" value="'+r[8]+'"></label><div class="finalPic"></div><div class="s1work"></div><p>'+r[2+z]+'</p>')+'</section>').join('')
 }
 function finalModels(k){
@@ -25829,14 +25830,28 @@ function guideControls(page,parts){
  if(el('gNext'))el('gNext').onclick=()=>{if(i<4)mark();go(url+(i+1))};
  if(u.year==='S6'&&i===2){finalModels(k);return}
  if(u.year==='S6'&&i===6){
+ const draftKey=JSON.stringify([profile.id,k]);
+ const fields=finals[k].map((_,n)=>el('fa'+n));
+ const drafts=masteryDrafts.get(draftKey)||[];
+ fields.forEach((field,n)=>{
+  field.value=drafts[n]||'';
+  field.oninput=()=>{
+   drafts[n]=/^[0-9. +-]{1,24}$/.test(field.value.normalize('NFKC'))?field.value:'';
+   masteryDrafts.set(draftKey,drafts);
+   field.removeAttribute('aria-invalid');
+   el('fr'+n).textContent='';
+   el('finalStatus').textContent='';
+  };
+ });
  el('finalCheck').onclick=()=>{
  const rows=finals[k],answers=rows.map((r,n)=>el('fa'+n).value.trim().normalize('NFKC'));
  const passed=rows.map((r,n)=>/^\d+(?:\.0+)?$/.test(answers[n])&&Number(answers[n])===r[11]);
  const score=passed.filter(Boolean).length;
- if(score===3){mark();render()}
+ if(score===3){masteryDrafts.delete(draftKey);mark();render()}
  rows.forEach((r,n)=>{
  el('fa'+n).value=answers[n];el('fa'+n).setAttribute('aria-invalid',String(!passed[n]));
- el('fr'+n).textContent=passed[n]?'✓ '+r[12]:t('Try again. ','再試一次。')+r[lang==='zh'?3:2]
+ const hint=k==='senior-inquiry'&&n===1?t('Length plus width is 19 m. Which two whole numbers add to 19 and are closest to each other?','長與闊之和是 19 米。哪兩個正整數的和是 19，而且最接近？'):k==='senior-inquiry'&&n===2?t('Count pairs for totals of 10, 11 and 12 separately. Remember that (4, 6) and (6, 4) are different.','分別數出總和為 10、11 和 12 的數對。留意 (4, 6) 和 (6, 4) 是不同的數對。'):k==='further-applications'&&n===1?t('Find 70% of the 300 juniors and 30% of the 700 seniors, then add the two counts.','分別求出 300 名初中生的 70% 和 700 名高中生的 30%，再把兩個人數相加。'):r[lang==='zh'?3:2];
+ el('fr'+n).textContent=passed[n]?'✓ '+r[12]:t('Try again. ','再試一次。')+hint
  });
  const missing=gFlags(u).indexOf(false);
  el('finalStatus').innerHTML=score+'/3 · '+(score<3?'<a href="#'+url+'2">'+t('Revisit the models','重溫模型')+'</a>':missing>=0?'<a href="#'+url+missing+'">'+t('Return to ','返回')+gNames()[missing]+'</a>':t('Unit complete','完成單元')+' · <a href="'+(k==='further-applications'?'#guided/S6/senior-inquiry':'#s6-revision')+'">'+t('Continue','繼續')+' →</a>')
