@@ -2984,6 +2984,12 @@ function basicFeedback(q,input){
  if(!q.id?.startsWith('BC')||q.options)return null;let supplied;try{supplied=scalar(input);}catch{return null;}
  const m=q.model;
  if(q.id==='BC02'&&m.mode==='value'&&supplied.eq(new Q(m.base*m.exponent))&&!supplied.eq(scalar(q.answer)))return bcText('You multiplied the base by the exponent. The exponent counts repeated factors of the base.','你把底數乘以指數了；指數表示底數重複相乘的因子個數。');
+ if(q.id==='BC02'&&m.mode==='exponent'&&!supplied.eq(scalar(q.answer))){
+  if(supplied.d!==1n||supplied.n<1n)return bcText('The exponent here counts factors. Use a positive whole number.','這裡的指數表示因子的個數，請用正整數。');
+  if(supplied.n>6n)return bcText(`That many factors would go past ${m.value}. Start with one ${m.base} and stop as soon as the product reaches ${m.value}.`,`這麼多個因子相乘會超過 ${m.value}。從一個 ${m.base} 開始，乘積達到 ${m.value} 就停下來。`);
+  const count=Number(supplied.n),product=m.base**count,math=Array(count).fill(m.base).join(' × ')+(count===1?'':' = '+product);
+  return product<m.value?bcText(`${math} is below ${m.value}. Multiply by ${m.base} again and count every factor.`,`${math}，小於 ${m.value}。再乘以 ${m.base}，數一數共有多少個因子。`):bcText(`${math} is above ${m.value}. Try fewer factors of ${m.base}.`,`${math}，大於 ${m.value}。試試減少因子 ${m.base} 的個數。`);
+ }
  if(['BC04','BC05','BC10','BC11'].includes(q.id)){
   const gcdTask=q.id==='BC04'||q.id==='BC10';
   const opposite=m.numbers.reduce(gcdTask?((a,b)=>a/basicGcd(a,b)*b):basicGcd);
@@ -27237,6 +27243,29 @@ function radixPreview(raw,base){
  const digits=String(raw).trim();
  return (base===2?/^[01]{1,64}$/:base===16?/^[0-9A-Fa-f]{1,64}$/:/^[0-9]{1,64}$/).test(digits)?radixMath(digits+'_'+base,lang):esc(raw);
 }
+function practiceActions(s){
+ const form=root.querySelector('#answer-form');
+ if(!form||!s||s.mode==='check')return;
+ const q=s.items[s.index],r=s.responses[s.index],last=checkedAttempt(q,r.attempts.at(-1),lang);
+ const check=form.querySelector('[data-action="check"]'),next=form.querySelector('[data-action="next"]');
+ const field=form.querySelector('input[type="radio"][name="answer"]:checked')||form.querySelector('input[name="answer"]:not([type="hidden"])');
+ if(!field||field.type==='hidden'||!field.getClientRects().length||!check||!next||!last||q.contract.type==='manual')return;
+ const feedback=form.querySelector('.feedback'),changed=last.input!==r.input;
+ const status=(currentFeedback||last).status;
+ const retry=!changed&&['incorrect','wrong-form'].includes(status);
+ const passed=!changed&&status==='correct';
+ if(feedback)feedback.style.display=changed&&!currentFeedback?'none':'';
+ next.style.display=changed?'none':'';
+ next.className=passed?'primary':'secondary';
+ check.className=passed?'secondary':'primary';
+ check.type=retry?'button':'submit';
+ check.textContent=retry?t('Try again','再試一次'):changed?t('Check revised answer','檢查修改後的答案'):t('Check answer','檢查答案');
+ check.onclick=retry?()=>{
+   field.focus({preventScroll:true});
+   if(field.type==='text')field.select();
+   field.scrollIntoView({block:'center'})
+ }:null
+}
 function sessionView(s){
  if(!s)return notFound();if(s.completedAt)return resultView(s);
  const q=s.items[s.index],r=s.responses[s.index],last=checkedAttempt(q,r.attempts.at(-1),lang);
@@ -27356,6 +27385,7 @@ function render(){
  back.href='#path/S1/'+parts[1].split('-')[0]+'/1';back.className='back-link';back.textContent=t('← Return to unit','← 返回單元');
  main.querySelectorAll(':scope > .back-link,:scope > .lesson-roadmap').forEach(el=>el.remove());main.prepend(back);main.append(back.cloneNode(true))
  }else s1Path(page,parts[1]);
+ if(page==='session')practiceActions(active());
  if(page==='lesson'&&parts[2]!=='g7'&&!s1BridgeRows[parts[1]]){const unit=studyUnits.find(u=>u.lessons.some(l=>l.id===parts[1]));if(unit){const back=document.createElement('a');back.href='#home';back.textContent=t('← Lessons','← 課節');root.querySelector('main').prepend(back)}}
 }
  if(page==='catalogue'||page==='year')filterCatalogue();if(page==='paper'&&profile.paper)refreshPaper().catch(err=>error(err.message));
@@ -27427,7 +27457,7 @@ root.addEventListener('input',e=>{
    if(draftBox)draftBox.innerHTML=dispersionDraftPlot(s.items[s.index].model.values,e.target.value,lang);
  }
  const coeff=document.querySelector('#sci-coefficient'),expo=document.querySelector('#sci-exponent');
- if(coeff&&expo){const pair=splitSciDraft(e.target.value)||['','']; if(coeff.value.trim()!==pair[0])coeff.value=pair[0]; if(expo.value.trim()!==pair[1])expo.value=pair[1];}setAnswerDraft(s,s.index,e.target.value);const radixPreviewEl=document.querySelector('#radix-preview');if(radixPreviewEl)radixPreviewEl.innerHTML=radixPreview(e.target.value,s.items[s.index].contract.outputBase);const ixPreview=document.querySelector('#index-preview');if(ixPreview)ixPreview.innerHTML=indexMath(e.target.value);const preview=document.querySelector('#surd-preview');if(preview)preview.innerHTML=surdPreview(e.target.value,lang);const ineqPreview=document.querySelector('#inequality-preview');if(ineqPreview)ineqPreview.innerHTML=inequalityPreview(e.target.value,lang);save();const status=document.querySelector('#reason-review-status');if(status&&s.items[s.index].manualReason)status.textContent=reasonReviewText(s.responses[s.index]);}
+ if(coeff&&expo){const pair=splitSciDraft(e.target.value)||['','']; if(coeff.value.trim()!==pair[0])coeff.value=pair[0]; if(expo.value.trim()!==pair[1])expo.value=pair[1];}setAnswerDraft(s,s.index,e.target.value);if(s.mode!=='check'&&s.responses[s.index].attempts.length){currentFeedback=null;practiceActions(s)}const radixPreviewEl=document.querySelector('#radix-preview');if(radixPreviewEl)radixPreviewEl.innerHTML=radixPreview(e.target.value,s.items[s.index].contract.outputBase);const ixPreview=document.querySelector('#index-preview');if(ixPreview)ixPreview.innerHTML=indexMath(e.target.value);const preview=document.querySelector('#surd-preview');if(preview)preview.innerHTML=surdPreview(e.target.value,lang);const ineqPreview=document.querySelector('#inequality-preview');if(ineqPreview)ineqPreview.innerHTML=inequalityPreview(e.target.value,lang);save();const status=document.querySelector('#reason-review-status');if(status&&s.items[s.index].manualReason)status.textContent=reasonReviewText(s.responses[s.index]);}
  if(s&&e.target.name==='reason'){setReason(s,s.index,e.target.value);save();const review=document.querySelector('[data-action="self-review"]'),status=document.querySelector('#reason-review-status');if(review)review.disabled=!s.responses[s.index].reason.trim();if(status)status.textContent=s.responses[s.index].attempts.length?reasonReviewText(s.responses[s.index]):'';}
  if(e.target.id==='map-query'){mapQuery=e.target.value.slice(0,100);updateMapSearch();}
  if(e.target.id==='study-query'){lessonQuery=e.target.value.slice(0,100);updateLessonResults();}
@@ -27983,6 +28013,10 @@ root.addEventListener('click',async e=>{
    if(action==='self-review')selfReviewReason(s,s.index);
    if(action==='next'){if(!r.attempts.length)return;if(r.input!==r.attempts.at(-1).input)throw new Error(t('Check your revised answer before continuing.','繼續前，請先檢查已修改的答案。'));if(s.index===s.items.length-1){s.completedAt=new Date().toISOString();if(s.guideKey){profile.guideDone??={};const e=evidenceSummary(s);profile.guideDone[s.guideKey]={correct:e.correct,auto:e.automaticTotal,manual:e.manualPending}}}else s.index++;currentFeedback=null;}
    save();render();if(action==='next')document.querySelector('#main')?.focus();
+   if(action==='hint'){
+    const tip=root.querySelector('.hint-content');
+    if(tip){tip.tabIndex=-1;tip.focus({preventScroll:true});tip.scrollIntoView({block:'nearest'})}
+   }
   }
   if(action==='key'){const input=document.querySelector('#answer-input');if(input){const a=input.selectionStart??input.value.length,b=input.selectionEnd??a;const inserted=control.dataset.key==='sqrt('?'sqrt()':control.dataset.key;input.value=input.value.slice(0,a)+inserted+input.value.slice(b);input.focus();const caret=a+(control.dataset.key==='sqrt('?5:inserted.length);input.setSelectionRange(caret,caret);input.dispatchEvent(new Event('input',{bubbles:true}));}}
   if(action==='retry-session'){const s=profile.sessions.find(s=>s.id===control.dataset.session);start([...new Set(s.items.map(q=>q.id))],'check',s.items.length);}
