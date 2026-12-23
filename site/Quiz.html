@@ -26878,6 +26878,7 @@ const seen=new Set();
  if(quick(profile.id).year!==unit.year){lessonYear=unit.year;quick(profile.id).set(unit.year)}
  paint();bar.focus({preventScroll:true});head.scrollIntoView({block:'start'})};
  bar.tabIndex=-1;
+ bar.setAttribute('role','group');
  const paint=()=>{
  main.classList.toggle('frReading',!full);
  main.querySelectorAll('.frOff').forEach(n=>n.classList.remove('frOff'));
@@ -26894,7 +26895,17 @@ const seen=new Set();
  }
  bar.innerHTML='<button type="button" class="frMode">'+(full?t('Step by step','逐步學習'):t('Full lesson','完整課文'))+'</button>';
  bar.firstChild.onclick=()=>{full=!full;move(i)};
- nav.hidden=full;
+ const stepName=t('Step ','步驟 ')+(i+1)+' / '+steps.length+' · '+current.label;
+ bar.setAttribute('aria-label',full?t('Full lesson','完整課文'):stepName);
+ nav.hidden=false;
+ if(full){
+   const resume=document.createElement('button');
+   resume.type='button';resume.className='frPrev frResume';
+   resume.textContent=t('Return to step ','返回第 ')+(i+1)+t('',' 步');
+   resume.setAttribute('aria-label',resume.textContent+' · '+current.label);
+   resume.onclick=()=>{full=false;move(i)};
+   nav.replaceChildren(resume);
+ }
  if(full){if(!['RI-L1','QE-L1','EL-L1','FA-L1'].includes(id))main.querySelector('.frMini,.frIntro')?.classList.add('frOff');return;}
  const label=t('Step ','步驟 ')+(i+1)+' / '+steps.length;
  bar.insertAdjacentHTML('afterbegin','<span aria-live="polite">'+label+'</span><progress max="'+steps.length+'" value="'+(i+1)+'" aria-label="'+label+'"></progress>');
@@ -26918,7 +26929,12 @@ const seen=new Set();
    reset.textContent=t('Back to step 1','返回第 1 步');reset.onclick=()=>move(0);nav.append(reset)
  }
  nav.firstChild.onclick=()=>{if(i)move(i-1);else go('home/'+unit.year)};
- if(steps[i+1])nav.querySelector('.frNext').onclick=()=>move(i+1);
+ if(i)nav.firstChild.setAttribute('aria-label',nav.firstChild.textContent+' · '+steps[i-1].label);
+ if(steps[i+1]){
+   const next=nav.querySelector('.frNext');
+   next.setAttribute('aria-label',next.textContent+' · '+steps[i+1].label);
+   next.onclick=()=>move(i+1);
+ }
  if(!i)nav.firstChild.textContent=t('← Lessons','← 課節');if(steps[i+1])nav.insertAdjacentHTML('beforeend','<small>'+t('Up next · ','下一步 · ')+esc(steps[i+1].label)+'</small>');
  };
  paint()
@@ -28494,6 +28510,6 @@ try{
 .frRootPick,.frCubes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}.frRootPick button.frPrev{margin:0;min-width:46px;padding:10px;font-size:17px}.frRootPick button[aria-pressed=true]{background:#105951;color:white}.frFloorSum{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin:16px 0}.frFloor{display:grid;gap:2px;grid-template-columns:repeat(3,1fr);width:max-content}.frFloor span{display:block;width:22px;height:22px;border-radius:3px;background:#258980}.frFloor span.frExtra{background:#ffdfb8;box-shadow:inset 0 0 0 1px #ab540c}.frRootRead{flex:1 1 180px;max-width:300px}.frRootRead strong{font-size:21px;color:#105951}.frCubes .frFloor span{width:18px;height:18px}.frRootTest [data-right=false]{color:#883d16}.frRootTest p:empty{display:none}
 @media(max-width:540px){.frRootsHead .lede{display:none}.frRootsHead .eyebrow{font-size:13px;letter-spacing:.03em}.frRootsHead h1{font-size:21px}.frFloorSum{gap:10px}.frFloorSum .frFloor span{width:15px;height:15px}.frRootRead{flex:1 1 97px;font-size:15px;line-height:1.45}.frRootRead strong{font-size:16px}.frIntro:has(.frFloorSum) h2{font-size:19px}}
 .frQResult{padding:14px;background:#edf7f5;border-radius:12px}.frQResult p{margin:6px 0 0}.frQLine{font-size:20px;font-weight:600}.frZero{display:inline-block;background:#105951;color:white;border-radius:6px;padding:1px 7px}.frQWork .s1work{margin:6px 0}.frQWork p{margin:4px 0 16px}.frQuadratic strong{margin-top:12px;scroll-margin-top:105px}.frQuadratic strong:focus-visible{outline:2px solid #105951}.frQuadratic [data-right=false]{color:#863b19}.frQuadratic p:empty,.frQuadratic [hidden]{display:none!important}.frQWork+button+details{margin-top:18px}
-.frCheck{margin:18px 0}.frCheck strong{display:block;margin-bottom:10px}.frCheck button{min-width:64px;margin-right:10px}.frCheck [role=status]{color:#105951}.frBar button,.frPrev{font:600 15px system-ui;cursor:pointer;background:white;color:#16554a;border:1px solid #bdd6cc;border-radius:10px;padding:11px 14px;min-height:44px}.frNav small{width:100%;text-align:right;font-weight:400}.frNav{border-top:1px solid #c7ddd5;padding-top:14px}.frReading .page-heading{scroll-margin-top:84px}.frReading .lesson-model{margin:0}.frBar:focus{outline:none!important}@media(max-width:620px){.frStart{display:grid;padding:16px}.frBar,.frNav{gap:6px;font-size:14px}.frBar button,.frPrev{padding:10px}.frReading .page-heading h1{font-size:23px!important}}@media print{#app .frOff{display:revert!important}.frBar,.frNav,.frStart{display:none!important}}.frMini button{padding:12px 24px;margin:16px 4px 0 0;border-radius:10px;color:#095e55;font-size:18px;background:#ebf7f2;border:1px solid #93bfb3;cursor:pointer}.frMini button:hover{background:#d0efe1}.frReading .frBar{margin-bottom:16px}.frReading .frDuplicate,.frNav[hidden]{display:none!important}#app .frNav a.frContinue{white-space:normal;max-width:100%}.frNav small{overflow-wrap:anywhere}#app .frNav .frReset{order:2;width:100%;border:none;text-decoration:underline}.frNav small{order:1}.frReading .s1bridge h2{margin-top:8px}</style></head>
+.frCheck{margin:18px 0}.frCheck strong{display:block;margin-bottom:10px}.frCheck button{min-width:64px;margin-right:10px}.frCheck [role=status]{color:#105951}.frBar button,.frPrev{font:600 15px system-ui;cursor:pointer;background:white;color:#16554a;border:1px solid #bdd6cc;border-radius:10px;padding:11px 14px;min-height:44px}.frNav small{width:100%;text-align:right;font-weight:400}.frNav{border-top:1px solid #c7ddd5;padding-top:14px}.frReading .page-heading{scroll-margin-top:84px}.frReading .lesson-model{margin:0}.frBar:focus-visible{outline:3px solid #087469!important;outline-offset:3px;border-radius:6px}@media(max-width:620px){.frStart{display:grid;padding:16px}.frBar,.frNav{gap:6px;font-size:14px}.frBar button,.frPrev{padding:10px}.frReading .page-heading h1{font-size:23px!important}}@media print{#app .frOff{display:revert!important}.frBar,.frNav,.frStart{display:none!important}}.frMini button{padding:12px 24px;margin:16px 4px 0 0;border-radius:10px;color:#095e55;font-size:18px;background:#ebf7f2;border:1px solid #93bfb3;cursor:pointer}.frMini button:hover{background:#d0efe1}.frReading .frBar{margin-bottom:16px}.frReading .frDuplicate,.frNav[hidden]{display:none!important}#app .frNav a.frContinue{white-space:normal;max-width:100%}.frNav small{overflow-wrap:anywhere}#app .frNav .frReset{order:2;width:100%;border:none;text-decoration:underline}.frNav small{order:1}.frReading .s1bridge h2{margin-top:8px}</style></head>
 <body><a class="skip" href="#main">Skip to content / 跳至內容</a><div id="app"><main class="loading">Loading Secondary MathQuiz… 載入中…</main></div><noscript>This prototype needs JavaScript. 此原型需要 JavaScript。</noscript></body>
 </html>
