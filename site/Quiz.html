@@ -25728,7 +25728,11 @@ function firstRead(main,page){
  const start=(u,where)=>{
  if(!u?.lessons.length||!where)return;
  const l=u.lessons[0],box=document.createElement('div');
- box.className='frStart';box.innerHTML='<div><small>'+t('New to this topic?','初次學習這個課題？')+'</small><strong>'+esc(l.title[lang])+'</strong></div><a href="#lesson/'+l.id+'">'+t('Start lesson 1 →','開始第 1 課 →')+'</a>';where.after(box)
+ let savedStep=0;
+ try{const n=Number(sessionStorage.getItem('mq.reader.'+profile.id+'.'+l.id));if(Number.isSafeInteger(n)&&n>0)savedStep=n}catch{}
+ const prompt=savedStep?t('Continue where you left off','繼續上次的課節'):t('New to this topic?','初次學習這個課題？');
+ const action=savedStep?t('Resume at step '+(savedStep+1)+' →','繼續第 '+(savedStep+1)+' 步 →'):t('Start lesson 1 →','開始第 1 課 →');
+ box.className='frStart';box.innerHTML='<div><small>'+prompt+'</small><strong>'+esc(l.title[lang])+'</strong></div><a href="#lesson/'+l.id+'">'+action+'</a>';where.after(box)
  };
  if(page==='home'){
  const refresh=()=>{main.querySelector('.frStart')?.remove();if(!lessonQuery&&lessonYear!=='all')start(studyUnits.find(u=>u.year===lessonYear),main.querySelector('.page-heading'))};
