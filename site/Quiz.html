@@ -196,12 +196,17 @@
 .picker-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: end; }
 .picker-fields select { width: 100%; max-width: 100%; }
 .picker-fields .primary { min-height: 46px; }
+.mqStart:has([data-mqy="S6"][aria-pressed="false"]) ~ .practiceMenu a[href="#s6-revision"]{display:none}
+.topicValue{display:contents}
 .topicValue>span{display:none}
 @media screen and (forced-colors:none){
- .picker-fields .topicValue{display:grid;grid-template-columns:minmax(0,1fr);margin-top:6px}
- .picker-fields .topicValue select{grid-area:1/1;height:100%;margin:0;color:transparent}
- .picker-fields .topicValue option{color:#173349;background:white}
- .picker-fields .topicValue>span{display:block;grid-area:1/1;align-self:center;position:relative;pointer-events:none;padding:11px 35px 11px 12px;color:#173349;font-size:1rem;font-weight:400;line-height:1.45;overflow-wrap:anywhere}
+ .picker-fields .topicValue{margin-top:6px}
+ :is(.picker-fields,.lessonTools) .topicValue{display:grid;grid-template-columns:minmax(0,1fr);max-width:100%;min-width:0}
+ #app .lessonTools>select{appearance:auto}
+ #app .lessonTools .topicValue::after{content:"";grid-area:1/1;align-self:center;justify-self:end;margin-right:15px;pointer-events:none;width:7px;height:7px;border:solid #154644;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+ #app :is(.picker-fields,.lessonTools) .topicValue select{grid-area:1/1;width:100%;height:100%;margin:0;color:transparent}
+ :is(.picker-fields,.lessonTools) .topicValue option{color:#173349;background:white}
+ :is(.picker-fields,.lessonTools) .topicValue>span{display:block;grid-area:1/1;align-self:center;position:relative;pointer-events:none;padding:11px 35px 11px 12px;color:#173349;font-size:1rem;font-weight:400;line-height:1.45;overflow-wrap:anywhere}
 }
 .picker-fields label { min-width: 0; }
 .type-picker { margin-top: 18px; border-top: 1px solid var(--line); }
@@ -27003,11 +27008,7 @@ function calmPage(page){
  if([...field.options].some(o=>o.value===val))field.value=val;
  };
  field.closest('label').before(yr);fill();
- const wrap=document.createElement('span'),caption=document.createElement('span');
- wrap.className='topicValue';caption.setAttribute('aria-hidden','true');
- field.before(wrap);wrap.append(field,caption);
- const showTopic=()=>{caption.textContent=field.selectedOptions[0]?.text||''};
- field.addEventListener('change',showTopic);showTopic();
+ wrapTopic(field);
  years.onchange=()=>{fill();field.value=years.value;lessonYear=years.value;if(lessonYear!=='all')quick(profile.id).set(lessonYear);field.dispatchEvent(new Event('change',{bubbles:true}))};
  const links=main.querySelector(':scope > .quietLinks');if(links&&page!=='setup' || links&&location.hash==='#setup/check')main.append(links);
  }
@@ -27048,6 +27049,15 @@ function resumeGuide(main,parts){
  (main.querySelector('.frBar')||main.querySelector('h1'))?.after(a);
  return true;
 }
+function wrapTopic(field){
+ if(field.closest('.topicValue'))return;
+ const wrap=document.createElement('span'),caption=document.createElement('span');
+ wrap.className='topicValue';caption.setAttribute('aria-hidden','true');
+ field.before(wrap);wrap.append(field,caption);
+ const showTopic=()=>{caption.textContent=field.selectedOptions[0]?.text||''};
+ field.addEventListener('change',showTopic);showTopic();
+ if(field.matches('.pickUnit,#gTopic'))new MutationObserver(showTopic).observe(field,{childList:true,subtree:true,characterData:true});
+}
 function quickBind(page,parts){
  const ui=quick(profile.id);
  const wire=()=>root.querySelectorAll('[data-mqy]').forEach(b=>b.onclick=()=>{
@@ -27062,6 +27072,7 @@ function quickBind(page,parts){
  if(page==='guided'||(page==='path'&&parts[1]==='S1')){
  const y=parts[1],unit=root.querySelector('#gTopic,.pickUnit'),step=root.querySelector('#gStage,.switchStep');
  if(!unit||!step||!/^S[1-6]$/.test(y))return;
+ wrapTopic(unit);
  const k=unit.value,level=step.value!=='5'?'':page==='guided'?'/'+gInfo(parts).j:
   /^[0-4]$/.test(parts[4])&&/^[0-4]$/.test(parts[5])?'/'+parts[4]+'/'+parts[5]:'';
  if(activityLesson&&lessonActivityRoute(activityUnit)===[page,y,k].join('/')){
@@ -27802,6 +27813,7 @@ function lessonActivityRoute(u){
 function render(){
  if(uiLearner!==profile.id){returnSession=null;activityLesson=null;activityUnit=null;uiLearner=profile.id;lessonYear=quick(profile.id).year;lessonQuery='';pickerDraft=null}
  backupReview.cancel();
+ if(/^#guided\/S1(?:\/|$)/.test(location.hash))history.replaceState(history.state,'',location.hash.replace('#guided/','#path/'));
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
  if(page==='lesson'||page==='session'||page==='learn'){
   if(page!=='lesson')returnSession=active();
