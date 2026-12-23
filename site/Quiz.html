@@ -27373,12 +27373,29 @@ function activityBackLink(){
 function activityPickerKey(){
   return profile.id + ':' + location.hash + ':' + (activityUnit?.pickerKey||lessonYear);
 }
+// Keep different count menus independent, including when changing school years.
+const pickerCounts=new Map();
+function pickerCountKey(){return 'mq.count.'+JSON.stringify([profile.id,location.hash.split('?')[0]])}
+function savedPickerCount(){
+ const key=pickerCountKey();
+ let count=pickerCounts.get(key);
+ if(count===undefined)try{count=Number(sessionStorage.getItem(key))}catch{}
+ return (location.hash==='#paper'?[3,6,9,12]:[4,6,8,12]).includes(count)?count:6
+}
 function currentPicker() {
   const key = activityPickerKey();
   if (!pickerDraft || pickerDraft.key !== key) {
     const topic=activityUnit?.pickerKey;
     const scope=topic&&pickerSelection(topic).size?topic:activityUnit?.year||lessonYear;
-    pickerDraft = {key, scope, ids:pickerSelection(scope), count:6, open:false};
+    pickerDraft = {key, scope, ids:pickerSelection(scope), count:savedPickerCount(), open:false};
+    // Restore custom types only on the original history entry.
+    const saved=history.state?.mqTypes;
+    if(saved?.key===key&&saved.scope===scope&&Array.isArray(saved.ids)){
+      const available=topicsInScope(scope);
+      const wanted=new Set(saved.ids);
+      const ids=new Set(families.filter(f=>!f.development&&wanted.has(f.id)&&(!available||available.has(pickerKeyFor(f)))).map(f=>f.id));
+      if(ids.size===wanted.size){pickerDraft.ids=ids;pickerDraft.open=true}
+    }
   }
   return pickerDraft;
 }
@@ -27421,6 +27438,11 @@ function questionPicker(mode) {
 
 function syncPickerForm(form, rewriteOptions) {
   const draft = currentPicker();
+  try{
+    const mqTypes=form.querySelector('[data-picker-details]')?.open?
+      {key:draft.key,scope:draft.scope,ids:[...draft.ids]}:null;
+    history.replaceState({...history.state,mqTypes},'');
+  }catch{}
   if (rewriteOptions) {
     const topics = topicsInScope(draft.scope);
     for (const label of form.querySelectorAll('[data-family-topic]')) {
@@ -28012,7 +28034,12 @@ root.addEventListener('change',e=>{
     saveActivitySource();activityBackLink();
     syncPickerForm(e.target.form,true);
   }
-  if(pickerField==='count')currentPicker().count=Number(e.target.value);
+  if(pickerField==='count'){
+    const count=Number(e.target.value),key=pickerCountKey();
+    currentPicker().count=count;
+    pickerCounts.set(key,count);
+    try{sessionStorage.setItem(key,String(count))}catch{}
+  }
   if(e.target.id==='study-year'){lessonYear=e.target.value;if(lessonYear!=='all')quick(profile.id).set(lessonYear);updateLessonResults();}
   if(e.target.name==='family'&&e.target.form?.querySelector('[data-picker-total]')){
     const draft=currentPicker();if(e.target.checked)draft.ids.add(e.target.value);else draft.ids.delete(e.target.value);
@@ -28235,7 +28262,7 @@ root.addEventListener('click',async e=>{
     const draft=currentPicker();draft.ids=action==='picker-none'?new Set():pickerSelection(draft.scope);
     syncPickerForm(control.form,true);
   }
-  if(action==='language'){const details=root.querySelector?.('[data-picker-details]');if(details)currentPicker().open=details.open;lang=lang==='en'?'zh':'en';const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();root.querySelector?.('[data-action="language"]')?.focus();}
+  if(action==='language'){const details=root.querySelector?.('[data-picker-details]');if(details)currentPicker().open=details.open;lang=lang==='en'?'zh':'en';const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(history.state,'',url);render();root.querySelector?.('[data-action="language"]')?.focus();}
   if(action==='menu')setMenu(!menuOpen);
   if(action==='clear-filters'){filters={q:'',year:'all',classification:'all'};saveFilters();go('catalogue');render();}
   if(action==='start-topic'){
@@ -28415,7 +28442,7 @@ root.addEventListener('click',async e=>{
   }
  }catch(err){error(t('Unable to complete that action: ','未能完成：')+err.message);}
 });
-window.addEventListener('hashchange',()=>{currentFeedback=null;render();document.querySelector('#main')?.focus();window.scrollTo(0,0);});
+window.addEventListener('hashchange',()=>{currentFeedback=null;pickerDraft=null;render();document.querySelector('#main')?.focus();window.scrollTo(0,0);});
 window.addEventListener('storage',e=>{if(e.key===PREFIX+profile.id){storageIssue='conflict';updateStorageNotice();}});
 // The skip link is an in-page focus action, not an application route.
 window.addEventListener('click',e=>{
