@@ -26108,7 +26108,10 @@ function shortDivisionLesson(models,steps,concept,attempt){
    const box=make('div','','frCheck frLadder'),history=make('div',''),prompt=make('strong',''),choices=make('div',''),status=make('p','');
    const restart=make('button',t('Restart question','重做本題'),'frPrev');
    restart.type='button';prompt.tabIndex=-1;status.setAttribute('role','status');
-   box.append(history,prompt,choices,status,restart);solution.before(box);
+   const success=make('div','');
+   prompt.id='frRound'+index;success.id='frReason'+index;
+   choices.setAttribute('role','group');choices.setAttribute('aria-labelledby',prompt.id);
+   box.append(history,success,prompt,choices,status,restart);solution.before(box);
    if(shared)attempt.splice(attempt.length-1,0,box);
    let body,round;
    if(record){
@@ -26124,7 +26127,7 @@ function shortDivisionLesson(models,steps,concept,attempt){
      for(const value of values)tr.insertCell().textContent=value
    }
    function reset(){
-     round=0;solution.open=false;history.replaceChildren();status.textContent='';
+     round=0;solution.open=false;history.replaceChildren();success.textContent='';prompt.removeAttribute('aria-describedby');status.textContent='';
      if(body){body.replaceChildren();row(numbers.split(','))}
      show()
    }
@@ -26136,14 +26139,19 @@ function shortDivisionLesson(models,steps,concept,attempt){
      options.forEach((option,j)=>{
        const b=make('button',option,'frPrev');b.type='button';
        b.onclick=()=>{
-         if(j!==key){status.textContent=hint;return}
+         if(j!==key){
+           b.setAttribute('aria-pressed','true');
+           status.textContent=option+t(' · Try again. ',' · 再試一次。')+hint;return
+         }
          if(body&&divisor){
            body.rows[body.rows.length-1].cells[0].textContent=divisor;row(next)
          }else if(!body&&!shared)history.append(make('div',option,'s1work'));
-         status.textContent=t('Correct. ','答對了。')+reason;
+         status.textContent='';
+         success.textContent=(index===0?'':option+' · ')+t('Correct. ','答對了。')+reason;
+         prompt.setAttribute('aria-describedby',success.id);
          round++;show();prompt.focus()
        };
-       choices.append(b)
+       b.setAttribute('aria-pressed','false');choices.append(b)
      })
    }
    restart.onclick=()=>{reset();prompt.focus()};reset()
@@ -26306,7 +26314,7 @@ function rootsLesson(steps,concept,models){
    const group=make('div','','frRootPick');group.setAttribute('role','group');group.setAttribute('aria-label',label);
    host.append(group);
    options.forEach((value,i)=>{
-     const button=make('button',value,'frPrev');button.type='button';
+     const button=make('button',value,'frPrev');button.type='button';button.setAttribute('aria-pressed','false');
      button.onclick=()=>{
        for(const b of group.children)b.setAttribute('aria-pressed',String(b===button));
        select(i)
@@ -26376,20 +26384,20 @@ function rootsLesson(steps,concept,models){
  concept[3].querySelector('p').replaceWith(make('div','3⁴ = 3 × 3 × 3 × 3 = 81','s1work'),make('p',t('Both 3 and −3 give 81 when raised to the fourth power. The fourth-root sign selects the nonnegative one. So ∜81 = 3 exactly.','3 和 −3 的四次方都等於 81。四次方根符號取非負的值，所以 ∜81 的準確值是 3。')));
  const [fourth,minus]=cards;
  steps[5].label=fourth.querySelector('h3').textContent=t('Find the fourth root','求四次方根');
- test(fourth,t('Which value is nonnegative and gives 16 to the fourth power?','哪個非負數的四次方等於 16？'),['4','2','−2'],1,[
+ test(fourth,t('Which nonnegative number raised to the fourth power equals 16?','哪個非負數的四次方等於 16？'),['4','2','−2'],1,[
    t('4 × 4 already gives 16 after only two factors. Try a smaller base.','4 × 4 只用了兩個因數就得到 16。試試較小的底數。'),
    t('2 × 2 × 2 × 2 = 16, so ∜16 = 2.','2 × 2 × 2 × 2 = 16，所以 ∜16 = 2。'),
    t('The power checks out. The fourth-root sign calls for the nonnegative value.','四次方正確，但四次方根符號要取非負的值。')]);
  steps[6].label=minus.querySelector('h3').textContent=t('Apply the outside minus','處理根號外的負號');
  minus.querySelector('ul')?.remove();
- test(minus,t('What is the value of this expression?','這個算式的值是多少？'),['5','−5','6','−6'],1,[
+ test(minus,t('What is the value of −√25?','−√25 的值是多少？'),['5','−5','6','−6'],1,[
    t('You found √25. Now apply the sign outside the root.','你已算出 √25。現在處理根號外的負號。'),
    t('√25 = 5. Its opposite is −5.','√25 = 5。它的相反數是 −5。'),
    t('6² is 36. Start with the side of a square of area 25.','6² 等於 36。先求面積為 25 的正方形的邊長。'),
    t('The sign is right, but 6 × 6 is 36. Which number squared gives 25?','負號正確，但 6 × 6 等於 36。哪個數的平方等於 25？')]);
  steps[7].label=t('Solve a square equation','解平方方程');
  goals.append(make('h2',steps[7].label),make('div','x² = 36','s1work'));
- test(goals,t('Which list contains every real solution?','哪一項列出所有實數解？'),['6','−6, 6'],1,[
+ test(goals,t('Which list contains every real solution of x² = 36?','哪一項列出 x² = 36 的所有實數解？'),['6','−6, 6'],1,[
    t('6 works. Check what happens when you multiply −6 by −6.','6 是解。試算 −6 乘以 −6。'),
    t('Both numbers square to 36. Next, compare this equation with √36.','兩個數的平方都是 36。下一步比較這條方程與 √36。')]);
  review.querySelector('p').textContent=t('The equation x² = 36 has two solutions. How many values does the symbol √36 give?','方程 x² = 36 有兩個解。符號 √36 表示多少個值？');
@@ -28531,9 +28539,9 @@ try{
 @media(max-width:540px){.frRootsHead .lede{display:none}.frRootsHead .eyebrow{font-size:13px;letter-spacing:.03em}.frRootsHead h1{font-size:21px}.frFloorSum{gap:10px}.frFloorSum .frFloor span{width:15px;height:15px}.frRootRead{flex:1 1 97px;font-size:15px;line-height:1.45}.frRootRead strong{font-size:16px}.frIntro:has(.frFloorSum) h2{font-size:19px}}
 .frQResult{padding:14px;background:#edf7f5;border-radius:12px}.frQResult p{margin:6px 0 0}.frQLine{font-size:20px;font-weight:600}.frZero{display:inline-block;background:#105951;color:white;border-radius:6px;padding:1px 7px}.frQWork .s1work{margin:6px 0}.frQWork p{margin:4px 0 16px}.frQuadratic strong{margin-top:12px;scroll-margin-top:105px}.frQuadratic strong:focus-visible{outline:2px solid #105951}.frQuadratic [data-right=false]{color:#863b19}.frQuadratic p:empty,.frQuadratic [hidden]{display:none!important}.frQWork+button+details{margin-top:18px}
 .frCheck{margin:18px 0}
-#app :is(.frCheck,.frMini)>button[aria-pressed]{margin:4px 8px 4px 0;min-height:44px;max-width:100%;white-space:normal}
-#app :is(.frCheck,.frMini)>button[aria-pressed=true]{background:#16465e;color:white;border-color:#16465e;box-shadow:inset 0 0 0 2px white}
-#app :is(.frCheck,.frMini)>button[aria-pressed]:focus-visible{outline:3px solid #10665e;outline-offset:2px}
+#app :is(.frCheck,.frMini)>button[aria-pressed],#app .frLadder>div>button[aria-pressed],#app .frRootPick>button[aria-pressed]{margin:4px 8px 4px 0;min-height:44px;max-width:100%;white-space:normal}
+#app :is(.frCheck,.frMini)>button[aria-pressed=true],#app .frLadder>div>button[aria-pressed=true],#app .frRootPick>button[aria-pressed=true]{background:#16465e;color:white;border-color:#16465e;box-shadow:inset 0 0 0 2px white}
+#app :is(.frCheck,.frMini)>button[aria-pressed]:focus-visible,#app .frLadder>div>button[aria-pressed]:focus-visible,#app .frRootPick>button[aria-pressed]:focus-visible{outline:3px solid #10665e;outline-offset:2px}
 #app :is(.frCheck,.frMini) [data-right=false]{color:#814005}.frCheck strong{display:block;margin-bottom:10px}.frCheck button{min-width:64px;margin-right:10px}.frCheck [role=status]{color:#105951}.frBar button,.frPrev{font:600 15px system-ui;cursor:pointer;background:white;color:#16554a;border:1px solid #bdd6cc;border-radius:10px;padding:11px 14px;min-height:44px}.frNav small{width:100%;text-align:right;font-weight:400}.frNav{border-top:1px solid #c7ddd5;padding-top:14px}.frReading .page-heading{scroll-margin-top:84px}.frReading .lesson-model{margin:0}main:has(>.frBar)>a[href="#home"]{display:block;width:fit-content;margin-bottom:10px;padding-block:6px}
 main:has(>.frBar)>a[href="#home"]+a.back-link{display:inline-block;padding-block:6px}
 .frBar:focus-visible{outline:3px solid #087469!important;outline-offset:3px;border-radius:6px}@media(max-width:620px){.frStart{display:grid;padding:16px}.frBar,.frNav{gap:6px;font-size:14px}.frBar button,.frPrev{padding:10px}.frReading .page-heading h1{font-size:23px!important}}@media print{#app .frOff{display:revert!important}.frBar,.frNav,.frStart{display:none!important}}.frMini button{padding:12px 24px;margin:16px 4px 0 0;border-radius:10px;color:#095e55;font-size:18px;background:#ebf7f2;border:1px solid #93bfb3;cursor:pointer}.frMini button:hover{background:#d0efe1}.frReading .frBar{margin-bottom:16px}.frReading .frDuplicate,.frNav[hidden]{display:none!important}#app .frNav a.frContinue{white-space:normal;max-width:100%}.frNav small{overflow-wrap:anywhere}#app .frNav .frReset{order:2;width:100%;border:none;text-decoration:underline}.frNav small{order:1}.frReading .s1bridge h2{margin-top:8px}</style></head>
