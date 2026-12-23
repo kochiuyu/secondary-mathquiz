@@ -26315,6 +26315,71 @@ function quadraticIntro(steps){
    [t('Which value does division by x exclude?','兩邊同除以 x 可能漏掉哪個值？'),['0','5'],0,t('Division by 5 is allowed. Which number can never be a divisor?','可以除以 5。哪個數不可以做除數？'),t('Division by zero is undefined. Test x = 0 before dividing by x.','零不能作除數。除以 x 之前，要先檢查 x = 0。')]
  ],t('At x = 0, both sides equal zero.','當 x = 0 時，兩邊都等於零。'))
 }
+function printingIntro(steps){
+ const [intro,example,first,second,review,explorer]=steps.map(s=>s.nodes[0]);
+ if(!intro.matches('.frIntro')||!example.querySelector('.step-list')||
+    !first.querySelector('.fa-evidence')||!second.querySelector('[data-fa-source="packs"]')||
+    ![first,second,review].every(n=>n.querySelector('details'))||!explorer.matches('[data-fa-lesson="FA-L1"]'))return;
+ const {make,button,guide}=lessonChoices();
+ const pick=make('div','','frRootPick'),cost=make('div','','s1work'),saving=make('p','');
+ intro.querySelector('p').textContent=t('A charges $10 once, then $2 per copy. B charges $3 per copy. Choose how many copies to print.','A 店收一次性開機費 $10，另加每份 $2。B 店每份收 $3。選擇印刷份數。');
+ pick.setAttribute('role','group');pick.setAttribute('aria-label',t('Copies','印刷份數'));
+ const result=make('div','');result.setAttribute('role','status');result.append(cost,saving);
+ intro.lastElementChild.remove();intro.querySelector('.s1work').replaceWith(pick,result);
+ for(const n of [5,10,20]){
+   const b=button(t(n+' copies',n+' 份'));pick.append(b);
+   b.onclick=()=>{
+     for(const other of pick.children)other.setAttribute('aria-pressed',String(other===b));
+     const a=10+2*n,c=3*n;
+     cost.replaceChildren(make('div','A = 10 + 2 × '+n+' = $'+a),make('div','B = 3 × '+n+' = $'+c));
+     saving.textContent=a===c?t('Both cost $30. A saves $1 per copy, exactly covering the $10 fee.','兩店同收 $30。A 店每份便宜 $1，剛好抵銷 $10 開機費。'):
+       a>c?t('Choose B to save $5. At A the $5 discount on printing covers only half the setup fee.','選 B 店可省 $5。在 A 店印 5 份只省 $5 印費，仍不足以抵銷 $10 開機費。'):
+       t('A saves $10. The $20 saved on printing covers the $10 fee with $10 left over.','選 A 店可省 $10。印費省了 $20，扣除 $10 開機費後仍省 $10。')
+   }
+ }
+ pick.firstChild.click();
+ const title=t('When does A become cheaper?','印多少份才選 A 店？');
+ steps[1].label=title;example.querySelector('h2').textContent=title;
+ const rule=make('details',''),work=make('div','','frQWork'),more=button('');
+ rule.append(make('summary',t('How to compare other quotes','如何比較其他報價')),example.querySelector('.step-list'));
+ const lines=[
+   ['A = 10 + 2n   ·   B = 3n',t('Let n be the number of copies. A charges its $10 fee just once. Set the two totals equal to find the tie.','設印刷份數為 n。A 店只收一次 $10 開機費。把兩個總額設為相等，找出同價的份數。')],
+   ['10 + 2n = 3n',t('Subtract 2n from both sides. That leaves 10 = n. Both shops charge $30 for 10 copies.','兩邊同減 2n，得到 10 = n。印 10 份時，兩店同收 $30。')],
+   ['A = 30 + 2 = $32   ·   B = 30 + 3 = $33',t('One more copy costs $2 at A and $3 at B. So 11 is the first whole number of copies for which A is cheaper.','多印一份，A 店多收 $2，B 店多收 $3。因此最少要印 11 份，A 店才較便宜。')]
+ ];
+ work.setAttribute('aria-live','polite');
+ function reveal(){
+   if(work.children.length===lines.length)work.replaceChildren();
+   const [math,why]=lines[work.children.length],row=make('div','');
+   row.append(make('div',math,'s1work'),make('p',why));work.append(row);
+   more.textContent=[null,t('Find the tie','找出同價的份數'),t('Try one more copy','多印一份'),t('Replay example','重看例題')][work.children.length]
+ }
+ more.onclick=reveal;reveal();example.append(work,more,rule);
+ steps[2].label=t('Try new printing prices','試用新報價');
+ function shorten(host,title){
+   const h=host.querySelector('h3'),details=host.querySelector('details');
+   details.querySelector('summary').after(make('p',h.textContent));
+   h.textContent=title
+ }
+ shorten(first,t('New quotes for a school booklet. Print one copy per visitor.','學校收到新的印刷報價，每位訪客需要一本小冊子。'));
+ shorten(second,t('Choose one shop for all the concert programmes. Each guest needs one.','音樂會每位來賓需要一本場刊，全部向同一家店購買。'));
+ guide(first,[
+   [t('How much does A charge for 44 copies?','甲店印 44 份收費多少？'),['$264','$354'],1,t('44 × 6 covers printing only. Add the $90 setup fee once.','44 × 6 只是印費。別忘了加上一次性的 $90 開機費。'),t('Now compare with B, which charges $8 per copy.','再與每份收 $8 的 乙店比較。'),'90 + 6 × 44 = 354'],
+   [t('Which printer costs less for 44 copies?','印 44 份時，哪家較便宜？'),[t('A','甲'),t('B','乙')],1,t('B charges 8 × 44 = $352. Compare this with $354.','乙店收 8 × 44 = $352。與 $354 比較一下。'),t('B costs $2 less. Each extra copy closes that gap by $2.','乙店便宜 $2。每多印一份，差距便縮小 $2。'),t('44 → A $354 · B $352','44 → 甲 $354 · 乙 $352')],
+   [t('How many copies make the totals equal?','印多少份時兩店同價？'),['45','46'],0,t('At 46, A costs $366 and B costs $368. Go back one copy.','印 46 份時，甲店收 $366，乙店收 $368。試少印一份。'),t('At 46, A is already $2 cheaper.','印 46 份時，甲店已便宜 $2。'),'45 → 90 + 6 × 45 = 8 × 45 = 360'],
+   [t('A raises its setup fee by $5 to $95. Which condition makes A strictly cheaper?','甲店的開機費增加 $5 至 $95。哪個條件令 甲店較便宜？'),['2n < 95','2n > 95'],1,t('Start with 95 + 6n < 8n. Subtract 6n on both sides.','由 95 + 6n < 8n 開始，兩邊同減 6n。'),t('Divide by 2 to find the threshold.','兩邊同除以 2，找出分界。'),'95 < 2n'],
+   [t('What is the smallest whole number above 47.5?','大於 47.5 的最小整數是多少？'),['48','47'],0,t('At 47 copies you save $94 on printing. That falls $1 short of the fee.','印 47 份只省 $94 印費，還差 $1 才抵銷開機費。'),t('At 47, A costs $1 more. At 48, A costs $1 less.','印 47 份，甲店貴 $1。印 48 份，甲店便宜 $1。')]
+ ],t('Choose A from 48 copies onwards.','印 48 份或以上便選 甲店。'));
+ steps[3].label=t('Count whole packs','按整包計算');
+ guide(second,[
+   [t('For 50 guests, which costs less?','有 50 位來賓，哪個選擇較便宜？'),[t('5 packs','5 包'),t('50 singles','逐份買 50 份')],0,t('Five packs cover all 50 guests. Compare 5 × 27 with 50 × 3.','5 包剛好足夠。比較 5 × 27 和 50 × 3。'),t('Now one extra guest needs a copy.','現在多一位來賓需要一份。'),'5 × 27 = 135 < 150'],
+   [t('How many whole packs cover 51 guests?','51 位來賓最少要買多少整包？'),['5','6'],1,t('Five packs leave one guest without a programme. You cannot buy part of a pack.','5 包會令一人拿不到場刊，不能只買一包的一部分。'),t('Six packs cost $162. Singles cost only $153 for 51 guests.','6 包共 $162。逐份買 51 份只需 $153。'),'6 × 27 = 162'],
+   [t('From 51 to 60 guests, when do packs first cost less than singles?','在 51 至 60 人之間，最少多少人時整包才較便宜？'),['55','54'],0,t('54 × 3 = 162 is a tie. Try one more guest.','54 × 3 = 162，兩者同價。再多一人呢？'),t('The pack price stays at $162 while singles rise to $165.','整包仍是 $162，逐份購買則升至 $165。')]
+ ],'54 × 3 = 162   ·   55 × 3 = 165');
+ guide(review,[
+   [t('Is the price per copy enough to decide?','只看每份單價就能決定嗎？'),[t('Yes','能'),t('No','不能')],1,t('Think of the 51st guest. A whole extra pack can cost more than buying singles.','想想第 51 位來賓。要多買一整包，總額可能高於買逐份購買。'),t('Compare the total for the same number of guests, including any spare copies you must buy.','以相同人數比較總額，記得計入必須多買的份數。')]
+ ],t('Check the quantity, setup fee and pack size.','核對所需份數、開機費和每包份數。'));
+}
 function fractionalIntro(steps){
  const [intro,example,first,second,review,explorer]=steps.map(s=>s.nodes[0]);
  if(!intro.matches('.frIntro')||!example.querySelector('.step-list')||
@@ -26609,6 +26674,7 @@ if(id==='BC-L4'&&concept.length===3)shortDivisionLesson(models,steps,concept,att
 if(id==='BC-L3'&&concept.length===3&&first.length===3&&attempt.length===3)groupingLesson(first,attempt,models,steps,concept);
 if(id==='SE-L1')firstLineLesson(head,steps,concept,models);
 const op=openers[id];if(op){const j=lang==='zh'?1:0,n=document.createElement('section');n.className='panel frIntro';n.innerHTML='<h2>'+op[j]+'</h2><p>'+op[2+j]+'</p><div class="s1work">'+op[4]+'</div><p>'+op[5+j]+'</p>';head.after(n);steps.unshift({label:intro,nodes:[n]})}
+if(id==='FA-L1'&&steps.length===7)printingIntro(steps);
 if(id==='EL-L1'&&steps.length===7)fractionalIntro(steps);
 if(id==='QE-L1'&&steps.length===6)quadraticIntro(steps);
 if(id==='RI-L1'&&steps.length===10&&concept.length===4)rootsLesson(steps,concept,models);
@@ -26647,7 +26713,7 @@ const seen=new Set();
  bar.innerHTML='<button type="button" class="frMode">'+(full?t('Step by step','逐步學習'):t('Full lesson','完整課文'))+'</button>';
  bar.firstChild.onclick=()=>{full=!full;move(i)};
  nav.hidden=full;
- if(full){if(!['RI-L1','QE-L1','EL-L1'].includes(id))main.querySelector('.frMini,.frIntro')?.classList.add('frOff');return;}
+ if(full){if(!['RI-L1','QE-L1','EL-L1','FA-L1'].includes(id))main.querySelector('.frMini,.frIntro')?.classList.add('frOff');return;}
  const label=t('Step ','步驟 ')+(i+1)+' / '+steps.length;
  bar.insertAdjacentHTML('afterbegin','<span aria-live="polite">'+label+'</span><progress max="'+steps.length+'" value="'+(i+1)+'" aria-label="'+label+'"></progress>');
  nav.innerHTML='<button type="button" class="frPrev">'+(i?t('← Back','← 上一步'):t('← Lessons','← 課節'))+'</button>';
