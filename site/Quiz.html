@@ -26218,15 +26218,43 @@ function rootsLesson(steps,concept,models){
    t('√36 names one nonnegative number, 6.','√36 只表示一個非負數，就是 6。'),
    t('±6 lists the solutions of the equation. Which one is nonnegative?','±6 列出了方程的解。哪個解是非負數？')]);
 }
+function lessonChoices(){
+ const make=(tag,text,cls)=>{
+   const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node
+ };
+ const button=text=>{const b=make('button',text,'frPrev');b.type='button';return b};
+ function guide(host,rounds,conclusion){
+   const solution=host.querySelector('details'),box=make('div','','frCheck frQuadratic');
+   const record=make('div','','frQWork'),prompt=make('strong',''),choices=make('div','','frRootPick'),status=make('p',''),restart=button(t('Restart question','重做本題'));
+   prompt.tabIndex=-1;status.setAttribute('role','status');
+   box.append(record,prompt,choices,status,restart);solution.before(box);
+   let index=0;
+   function render(){
+     choices.replaceChildren();restart.hidden=index===0;
+     if(index===rounds.length){prompt.textContent=conclusion;return}
+     const [ask,options,key,hint,why,line]=rounds[index];
+     prompt.textContent=(index+1)+' / '+rounds.length+' · '+ask;
+     options.forEach((option,j)=>{
+       const b=button(option);choices.append(b);
+       b.onclick=()=>{
+         if(j!==key){status.textContent=hint;status.dataset.right='false';status.scrollIntoView({block:'nearest'});return}
+         if(line)record.append(make('div',line,'s1work'));
+         status.dataset.right='true';status.textContent=t('Correct. ','答對了。')+why;
+         index++;render();prompt.focus();status.scrollIntoView({block:"nearest"})
+       }
+     })
+   }
+   restart.onclick=()=>{index=0;record.replaceChildren();status.textContent='';solution.open=false;render();prompt.focus()};
+   render()
+ }
+ return {make,button,guide}
+}
 function quadraticIntro(steps){
  const [intro,example,first,second,review]=steps.map(s=>s.nodes[0]);
  if(!intro.matches('.frIntro')||!example.querySelector('.step-list')||
     first.querySelector('.qe-card')?.textContent!=='x² = 5x'||
     second.querySelector('.qe-card')?.textContent!=='4x² + 3x − 10 = 0')return;
- const make=(tag,text,cls)=>{
-   const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node
- };
- const button=text=>{const b=make('button',text,'frPrev');b.type='button';return b};
+ const {make,button,guide}=lessonChoices();
  const heading=(i,title)=>{
    steps[i].label=title;steps[i].nodes[0].querySelector('h2,h3').textContent=title
  };
@@ -26270,30 +26298,6 @@ function quadraticIntro(steps){
  const note=make('details','');note.append(make('summary',t('Review the method','重溫方法')),example.querySelector('.step-list'));
  example.append(work,advance,note);
  second.querySelector('details').append(make('p',t('Check each root in the original equation.','把兩根分別代回原方程核對。')),make('div','x = 5/4 → 25/4 + 15/4 − 10 = 0','s1work'),make('div','x = −2 → 16 − 6 − 10 = 0','s1work'));
- function guide(host,rounds,conclusion){
-   const solution=host.querySelector('details'),box=make('div','','frCheck frQuadratic');
-   const record=make('div','','frQWork'),prompt=make('strong',''),choices=make('div','','frRootPick'),status=make('p',''),restart=button(t('Restart question','重做本題'));
-   prompt.tabIndex=-1;status.setAttribute('role','status');
-   box.append(record,prompt,choices,status,restart);solution.before(box);
-   let index=0;
-   function render(){
-     choices.replaceChildren();restart.hidden=index===0;
-     if(index===rounds.length){prompt.textContent=conclusion;return}
-     const [ask,options,key,hint,why,line]=rounds[index];
-     prompt.textContent=(index+1)+' / '+rounds.length+' · '+ask;
-     options.forEach((option,j)=>{
-       const b=button(option);choices.append(b);
-       b.onclick=()=>{
-         if(j!==key){status.textContent=hint;status.dataset.right='false';status.scrollIntoView({block:'nearest'});return}
-         if(line)record.append(make('div',line,'s1work'));
-         status.dataset.right='true';status.textContent=t('Correct. ','答對了。')+why;
-         index++;render();prompt.focus();status.scrollIntoView({block:"nearest"})
-       }
-     })
-   }
-   restart.onclick=()=>{index=0;record.replaceChildren();status.textContent='';solution.open=false;render();prompt.focus()};
-   render()
- }
  heading(2,t('Keep both roots','保留兩個根'));
  guide(first,[
    [t('Subtract 5x from both sides. Which equation results?','兩邊同減 5x，得到哪條方程？'),['x² + 5x = 0','x² − 5x = 0'],1,t('To cancel +5x on the right, subtract it on both sides.','要消去右邊的 +5x，左右兩邊都要減去 5x。'),t('The right side is now zero.','右邊現在等於零。'),'x² − 5x = 0'],
@@ -26310,6 +26314,77 @@ function quadraticIntro(steps){
  guide(review,[
    [t('Which value does division by x exclude?','兩邊同除以 x 可能漏掉哪個值？'),['0','5'],0,t('Division by 5 is allowed. Which number can never be a divisor?','可以除以 5。哪個數不可以做除數？'),t('Division by zero is undefined. Test x = 0 before dividing by x.','零不能作除數。除以 x 之前，要先檢查 x = 0。')]
  ],t('At x = 0, both sides equal zero.','當 x = 0 時，兩邊都等於零。'))
+}
+function fractionalIntro(steps){
+ const [intro,example,first,second,review,explorer]=steps.map(s=>s.nodes[0]);
+ if(!intro.matches('.frIntro')||!example.querySelector('.step-list')||
+    first.querySelector('.el-formula')?.textContent!=='256−1/4'||
+    second.querySelector('.el-formula')?.textContent!=='256r = 64'||
+    !explorer.querySelector('#el-power'))return;
+ const {make,button,guide}=lessonChoices();
+ function heading(i,title){
+   steps[i].label=title;steps[i].nodes[0].querySelector('h2,h3').textContent=title
+ }
+ function power(base,index){
+   const n=make('span',base);n.append(make('sup',index));return n
+ }
+ heading(0,t('A power of ½','指數 ½ 表示甚麼？'));
+ const picker=make('div','','frRootPick'),grid=make('div','','frFloor'),result=make('div','','frRootRead'),pair=make('div','','frFloorSum');
+ picker.setAttribute('role','group');picker.setAttribute('aria-label',t('Choose an area','選擇面積'));
+ grid.setAttribute('aria-hidden','true');result.setAttribute('role','status');pair.append(grid,result);
+ intro.querySelector('p').textContent=t('Choose a square’s area to find its side length.','選擇正方形的面積。把面積取 ½ 次方，就得到邊長。');
+ intro.querySelector('.s1work').replaceWith(picker,pair);
+
+ for(const side of [3,4,5]){
+   const area=side*side,b=button(area);picker.append(b);
+   b.onclick=()=>{
+     for(const option of picker.children)option.setAttribute('aria-pressed',String(option===b));
+     grid.style.gridTemplateColumns='repeat('+side+',1fr)';grid.replaceChildren();
+     for(let i=0;i<area;i++)grid.append(make('span',''));
+     const line=make('strong','');line.append(power(area,'1/2'),' = √'+area+' = '+side);
+     result.replaceChildren(line,make('div',side+' × '+side+' = '+area));
+     intro.lastElementChild.textContent=t('Compare with halving. '+area+' ÷ 2 = '+area/2+', but the square root is '+side+'.','比較一下，'+area+' ÷ 2 = '+area/2+'，而算術平方根是 '+side+'。')
+   }
+ }
+ picker.firstChild.click();
+ heading(1,t('Read a negative fractional power','讀懂負分數指數'));
+ const rule=make('details',''),formula=make('div','','s1work'),work=make('div','','frQWork'),more=button('');
+ rule.append(make('summary',t('General rule','一般法則')),example.querySelector('.step-list'));
+ formula.append(power('8','−2/3'));
+ const lines=[
+   ['∛8 = 2',t('Start with the denominator 3. Take the cube root because 2 × 2 × 2 = 8.','先看分母 3，取立方根。因為 2 × 2 × 2 = 8，所以立方根是 2。')],
+   ['2² = 4',t('Use the 2 in the numerator to square the root.','看分子中的 2，把剛才的立方根平方。')],
+   ['1 ÷ 4 = 1/4',t('The minus sign means take the reciprocal. The answer is still positive.','負號表示取倒數。答案仍然是正數。')]
+ ];
+ work.setAttribute('aria-live','polite');
+ function reveal(){
+   if(work.children.length===lines.length)work.replaceChildren();
+   const [math,why]=lines[work.children.length],row=make('div','');
+   row.append(make('div',math,'s1work'),make('p',why));work.append(row);
+   more.textContent=[null,t('Use the numerator','處理分子'),t('Apply the minus sign','處理負號'),t('Replay example','重看例題')][work.children.length]
+ }
+ more.onclick=reveal;reveal();example.append(formula,work,more,rule);
+ heading(2,t('Take a fourth root, then the reciprocal','先開四次方，再取倒數'));
+ first.querySelector('.el-given').remove();
+ guide(first,[
+   [t('Which root does the denominator tell you to take?','分母表示要開幾次方？'),[t('Square root','平方根'),t('Fourth root','四次方根')],1,t('Look below the fraction bar. The denominator is 4.','看分數線下方，分母是 4。'),t('Find a positive number whose fourth power is 256.','找一個四次方等於 256 的正數。')],
+   [t('Which positive number has fourth power 256?','哪個數的四次方等於 256？'),['4','16'],0,t('16 × 16 already gives 256. Try four equal factors instead of two.','16 × 16 已等於 256。試用四個相同的因數。'),t('4 to the power 1 is still 4. Now use the minus sign.','4 的一次方仍是 4。現在處理負號。'),'4 × 4 × 4 × 4 = 256'],
+   [t('What does the negative exponent give?','負指數使答案變成甚麼？'),['−4','1/4'],1,t('The minus sign belongs to the exponent. Which number gives 1 when multiplied by 4?','負號屬於指數。哪個數乘以 4 等於 1？'),t('Check that 4 × (1/4) = 1.','驗算可得 4 × (1/4) = 1。')]
+ ],t('The exact value is 1/4.','準確值是 1/4。'));
+ heading(3,t('Find the missing exponent','找出未知指數'));
+ second.querySelector('.el-given').textContent=t('Write both sides using base 4.','把兩邊寫成以 4 為底的冪。');
+ guide(second,[
+   [t('Which power of 4 equals 64?','4 的哪個冪等於 64？'),['4²','4³'],1,t('4² is 16. Multiply by 4 once more.','4² 是 16。再乘一次 4。'),t('Start at 256. We want to reach 4, then cube it.','從 256 開始，先得到 4，再取三次方。'),'256 = 4⁴,  64 = 4³'],
+   [t('Which root of 256 gives 4? Its index becomes the denominator.','256 開幾次方得到 4？這個數就是分母。'),[t('Fourth root','四次方根'),t('Cube root','立方根')],0,t('4³ gives 64. Count how many factors of 4 make 256.','4³ 等於 64。要多少個 4 相乘才得到 256？'),t('The denominator is 4. Now choose the numerator to get 64.','分母是 4。現在選擇分子，使結果等於 64。'),'∜256 = 4'],
+   [t('Which exponent takes the fourth root, then cubes it?','哪個指數表示先開四次方，再取三次方？'),['4/3','3/4'],1,t('The denominator gives the root. Put 4 below the fraction bar and 3 above it.','分母決定開幾次方。把 4 放在分數線下方，3 放在上方。'),t('The fourth root of 256 is 4. Cubing 4 gives 64.','256 的四次正方根是 4，4 的三次方就是 64。')]
+ ],'r = 3/4');
+ const problem=make('div','','s1work');problem.append(power('16','3/4'));review.querySelector('p').replaceWith(problem);
+ guide(review,[
+   [t('Take the fourth root of 16. What do you get?','16 的四次正方根是多少？'),['2','4'],0,t('4 × 4 uses two factors. Try 2 × 2 × 2 × 2.','4 × 4 只用了兩個因數。試算 2 × 2 × 2 × 2。'),t('Now use the numerator 3.','現在看分子 3。'),'2⁴ = 16'],
+   [t('Which calculation finishes the problem?','最後應該怎樣計算？'),['2 × 3','2 × 2 × 2'],1,t('The numerator is a power. Use three factors of 2.','分子表示次方。把三個 2 相乘。'),t('Cubing 2 gives 8.','2 的三次方是 8。'),'2³ = 8'],
+   [t('Change the exponent to −3/4. What is the new value?','把指數改為 −3/4，新值是多少？'),['1/8','−8'],0,t('Take the reciprocal of 8. The base is positive, so the result stays positive.','取 8 的倒數。底數為正，結果仍是正數。'),t('The two powers multiply to 1.','兩個冪相乘得 1。')]
+ ],'8 × (1/8) = 1');
+ explorer.querySelector('h2').after(make('p',t('Predict what changes when you switch from 2/3 to −2/3. Then check below.','先估計把指數從 2/3 改為 −2/3 後，結果會怎樣改變，再用下方選單核對。')))
 }
 function firstRead(main,page){
  const id=location.hash.split('/')[1],unit=studyUnits.find(u=>u.lessons.some(l=>l.id===id)),unitPage=studyUnits.find(u=>u.route===page);
@@ -26534,6 +26609,7 @@ if(id==='BC-L4'&&concept.length===3)shortDivisionLesson(models,steps,concept,att
 if(id==='BC-L3'&&concept.length===3&&first.length===3&&attempt.length===3)groupingLesson(first,attempt,models,steps,concept);
 if(id==='SE-L1')firstLineLesson(head,steps,concept,models);
 const op=openers[id];if(op){const j=lang==='zh'?1:0,n=document.createElement('section');n.className='panel frIntro';n.innerHTML='<h2>'+op[j]+'</h2><p>'+op[2+j]+'</p><div class="s1work">'+op[4]+'</div><p>'+op[5+j]+'</p>';head.after(n);steps.unshift({label:intro,nodes:[n]})}
+if(id==='EL-L1'&&steps.length===7)fractionalIntro(steps);
 if(id==='QE-L1'&&steps.length===6)quadraticIntro(steps);
 if(id==='RI-L1'&&steps.length===10&&concept.length===4)rootsLesson(steps,concept,models);
 const seen=new Set();
@@ -26571,7 +26647,7 @@ const seen=new Set();
  bar.innerHTML='<button type="button" class="frMode">'+(full?t('Step by step','逐步學習'):t('Full lesson','完整課文'))+'</button>';
  bar.firstChild.onclick=()=>{full=!full;move(i)};
  nav.hidden=full;
- if(full){if(id!=='RI-L1'&&id!=='QE-L1')main.querySelector('.frMini,.frIntro')?.classList.add('frOff');return;}
+ if(full){if(!['RI-L1','QE-L1','EL-L1'].includes(id))main.querySelector('.frMini,.frIntro')?.classList.add('frOff');return;}
  const label=t('Step ','步驟 ')+(i+1)+' / '+steps.length;
  bar.insertAdjacentHTML('afterbegin','<span aria-live="polite">'+label+'</span><progress max="'+steps.length+'" value="'+(i+1)+'" aria-label="'+label+'"></progress>');
  nav.innerHTML='<button type="button" class="frPrev">'+(i?t('← Back','← 上一步'):t('← Lessons','← 課節'))+'</button>';
