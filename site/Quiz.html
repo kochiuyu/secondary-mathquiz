@@ -25973,10 +25973,7 @@ function firstLineLesson(head,steps,concept,models){
    feedback.setAttribute('role','status');
    options.forEach((text,j)=>{
      const b=document.createElement('button');b.type='button';b.className='frPrev';b.textContent=text;
-     b.onclick=()=>{
-       feedback.textContent=j===answer?t('Correct. ','答對了。')+reason:hint;
-       if(j===answer)solution.open=true;
-     };
+     lessonChoice(b,feedback,j===answer,reason,hint,solution);
      box.append(b)
    });
    box.append(feedback);solution.before(box);
@@ -26061,7 +26058,7 @@ function factorLesson(first,attempt,concept,models,steps){
    box.append(make('strong','',prompt));
    choices.forEach((choice,i)=>{
      const b=make('button','frPrev',choice);b.type='button';
-     b.onclick=()=>{status.textContent=i===correct?t('Correct. ','答對了。')+why:hints[i];if(i===correct)solution.open=true};
+     lessonChoice(b,status,i===correct,why,hints[i],solution);
      box.append(b)
    });
    box.append(status);solution.before(box);
@@ -26633,6 +26630,22 @@ function fractionalIntro(steps){
  ],'8 × (1/8) = 1');
  explorer.querySelector('h2').after(make('p',t('Predict what changes when you switch from 2/3 to −2/3. Then check below.','先估計把指數從 2/3 改為 −2/3 後，結果會怎樣改變，再用下方選單核對。')))
 }
+// Keep the selected answer and its feedback together during a lesson.
+function lessonChoice(button,status,right,reason,hint,solution){
+ button.setAttribute('aria-pressed','false');
+ button.onclick=()=>{
+   const box=button.parentElement;
+   for(const choice of box.querySelectorAll('button[aria-pressed]')){
+     choice.setAttribute('aria-pressed',String(choice===button));
+   }
+   status.textContent=button.textContent+' · '+(right?t('Correct. ','答對了。')+reason:t('Try again. ','再試一次。')+hint);
+   status.dataset.right=String(right);
+   if(solution){
+     if(right&&!solution.open){solution.open=true;solution.dataset.autoShown='true'}
+     else if(!right&&solution.dataset.autoShown){solution.open=false;delete solution.dataset.autoShown}
+   }
+ };
+}
 function firstRead(main,page){
  const id=location.hash.split('/')[1],unit=studyUnits.find(u=>u.lessons.some(l=>l.id===id)),unitPage=studyUnits.find(u=>u.route===page);
  const prefix='mq.reader.'+profile.id+'.';
@@ -26710,7 +26723,7 @@ function firstRead(main,page){
      label.textContent=question;box.append(label);status.setAttribute('role','status');
      choices.forEach((value,j)=>{
        const button=document.createElement('button');button.type='button';button.className='frPrev';button.textContent=value;
-       button.onclick=()=>{status.textContent=j===correct?t('Correct. ','答對了。')+why:hint};
+       lessonChoice(button,status,j===correct,why,hint);
        box.append(button)
      });
      box.append(status);task.before(box)
@@ -26756,7 +26769,8 @@ function firstRead(main,page){
  if(id==='BC-L1'&&work){
  const q=document.createElement('section');q.className='panel frMini';
  q.innerHTML='<h2>'+t('Which expression means 3²?','哪個算式表示 3²？')+'</h2><p>'+t('Imagine three rows of three tiles.','想像有三行磚，每行三塊。')+'</p><div style="font-size:24px;color:#087060;letter-spacing:5px;line-height:1.2" aria-hidden="true">■■■<br>■■■<br>■■■</div><button type="button">3 × 2</button> <button type="button">3 × 3</button><p role="status"></p>';
- q.querySelectorAll('button').forEach((b,n)=>b.onclick=()=>{q.lastChild.textContent=n?t('Yes. Two factors of 3 give 3 × 3 = 9 tiles.','答對了。兩個 3 相乘，3 × 3 = 9 塊。'):t('That counts two rows of three. The small 2 tells you to write 3 twice as a factor. Try again.','這只算了兩行。右上角的 2 表示要用兩個 3 相乘。再試一次。')});
+ q.setAttribute('role','group');q.setAttribute('aria-label',q.querySelector('h2').textContent);
+ q.querySelectorAll('button').forEach((b,n)=>lessonChoice(b,q.lastChild,n===1,t('Two factors of 3 give 3 × 3 = 9 tiles.','兩個 3 相乘，3 × 3 = 9 塊。'),t('That counts two rows of three. The exponent 2 tells you to use 3 twice as a factor.','這只算了兩行。指數 2 表示要用兩個 3 相乘。')));
  main.append(q);steps.splice(2,0,{label:tryIt,nodes:[q]})
  }
  if(id==='BC-L1'&&steps.length===basicOrder.length&&concept.length===3&&prep.length===2){
@@ -26788,7 +26802,7 @@ function firstRead(main,page){
      label.textContent=prompt;box.append(label);status.setAttribute('role','status');
      choices.forEach((choice,j)=>{
        const button=document.createElement('button');button.type='button';button.className='frPrev';button.textContent=choice;
-       button.onclick=()=>{status.textContent=j===correct?t('Correct. ','答對了。')+why:hint};
+       lessonChoice(button,status,j===correct,why,hint);
        box.append(button)
      });
      box.append(status);panel.append(box)
@@ -28516,7 +28530,11 @@ try{
 .frRootPick,.frCubes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}.frRootPick button.frPrev{margin:0;min-width:46px;padding:10px;font-size:17px}.frRootPick button[aria-pressed=true]{background:#105951;color:white}.frFloorSum{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin:16px 0}.frFloor{display:grid;gap:2px;grid-template-columns:repeat(3,1fr);width:max-content}.frFloor span{display:block;width:22px;height:22px;border-radius:3px;background:#258980}.frFloor span.frExtra{background:#ffdfb8;box-shadow:inset 0 0 0 1px #ab540c}.frRootRead{flex:1 1 180px;max-width:300px}.frRootRead strong{font-size:21px;color:#105951}.frCubes .frFloor span{width:18px;height:18px}.frRootTest [data-right=false]{color:#883d16}.frRootTest p:empty{display:none}
 @media(max-width:540px){.frRootsHead .lede{display:none}.frRootsHead .eyebrow{font-size:13px;letter-spacing:.03em}.frRootsHead h1{font-size:21px}.frFloorSum{gap:10px}.frFloorSum .frFloor span{width:15px;height:15px}.frRootRead{flex:1 1 97px;font-size:15px;line-height:1.45}.frRootRead strong{font-size:16px}.frIntro:has(.frFloorSum) h2{font-size:19px}}
 .frQResult{padding:14px;background:#edf7f5;border-radius:12px}.frQResult p{margin:6px 0 0}.frQLine{font-size:20px;font-weight:600}.frZero{display:inline-block;background:#105951;color:white;border-radius:6px;padding:1px 7px}.frQWork .s1work{margin:6px 0}.frQWork p{margin:4px 0 16px}.frQuadratic strong{margin-top:12px;scroll-margin-top:105px}.frQuadratic strong:focus-visible{outline:2px solid #105951}.frQuadratic [data-right=false]{color:#863b19}.frQuadratic p:empty,.frQuadratic [hidden]{display:none!important}.frQWork+button+details{margin-top:18px}
-.frCheck{margin:18px 0}.frCheck strong{display:block;margin-bottom:10px}.frCheck button{min-width:64px;margin-right:10px}.frCheck [role=status]{color:#105951}.frBar button,.frPrev{font:600 15px system-ui;cursor:pointer;background:white;color:#16554a;border:1px solid #bdd6cc;border-radius:10px;padding:11px 14px;min-height:44px}.frNav small{width:100%;text-align:right;font-weight:400}.frNav{border-top:1px solid #c7ddd5;padding-top:14px}.frReading .page-heading{scroll-margin-top:84px}.frReading .lesson-model{margin:0}main:has(>.frBar)>a[href="#home"]{display:block;width:fit-content;margin-bottom:10px;padding-block:6px}
+.frCheck{margin:18px 0}
+#app :is(.frCheck,.frMini)>button[aria-pressed]{margin:4px 8px 4px 0;min-height:44px;max-width:100%;white-space:normal}
+#app :is(.frCheck,.frMini)>button[aria-pressed=true]{background:#16465e;color:white;border-color:#16465e;box-shadow:inset 0 0 0 2px white}
+#app :is(.frCheck,.frMini)>button[aria-pressed]:focus-visible{outline:3px solid #10665e;outline-offset:2px}
+#app :is(.frCheck,.frMini) [data-right=false]{color:#814005}.frCheck strong{display:block;margin-bottom:10px}.frCheck button{min-width:64px;margin-right:10px}.frCheck [role=status]{color:#105951}.frBar button,.frPrev{font:600 15px system-ui;cursor:pointer;background:white;color:#16554a;border:1px solid #bdd6cc;border-radius:10px;padding:11px 14px;min-height:44px}.frNav small{width:100%;text-align:right;font-weight:400}.frNav{border-top:1px solid #c7ddd5;padding-top:14px}.frReading .page-heading{scroll-margin-top:84px}.frReading .lesson-model{margin:0}main:has(>.frBar)>a[href="#home"]{display:block;width:fit-content;margin-bottom:10px;padding-block:6px}
 main:has(>.frBar)>a[href="#home"]+a.back-link{display:inline-block;padding-block:6px}
 .frBar:focus-visible{outline:3px solid #087469!important;outline-offset:3px;border-radius:6px}@media(max-width:620px){.frStart{display:grid;padding:16px}.frBar,.frNav{gap:6px;font-size:14px}.frBar button,.frPrev{padding:10px}.frReading .page-heading h1{font-size:23px!important}}@media print{#app .frOff{display:revert!important}.frBar,.frNav,.frStart{display:none!important}}.frMini button{padding:12px 24px;margin:16px 4px 0 0;border-radius:10px;color:#095e55;font-size:18px;background:#ebf7f2;border:1px solid #93bfb3;cursor:pointer}.frMini button:hover{background:#d0efe1}.frReading .frBar{margin-bottom:16px}.frReading .frDuplicate,.frNav[hidden]{display:none!important}#app .frNav a.frContinue{white-space:normal;max-width:100%}.frNav small{overflow-wrap:anywhere}#app .frNav .frReset{order:2;width:100%;border:none;text-decoration:underline}.frNav small{order:1}.frReading .s1bridge h2{margin-top:8px}</style></head>
 <body><a class="skip" href="#main">Skip to content / 跳至內容</a><div id="app"><main class="loading">Loading Secondary MathQuiz… 載入中…</main></div><noscript>This prototype needs JavaScript. 此原型需要 JavaScript。</noscript></body>
