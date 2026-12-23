@@ -25567,7 +25567,14 @@ function ladder(host,key,position=[]){
  host.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>{let i=+b.dataset.rank;change(i,first(i))});
  host.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>change(level,+b.dataset.item));
  const form=host.querySelector('form'),status=host.querySelector('[role=status]');
- const clearDraft=bindLadderDraft(form.querySelector('input'),key,level,item,q);
+ const field=form.querySelector('input');
+ const prompt=form.previousElementSibling;
+ prompt.id='s1-prompt-'+key;
+ field.setAttribute('aria-describedby',prompt.id);
+ host.querySelectorAll('[data-rank]').forEach((button,i)=>{
+  button.setAttribute('aria-label',t('Level '+(i+1)+', '+names[i]+', '+score(i)+' of 5 correct','第 '+(i+1)+' 級，'+names[i]+'，5 題中答對 '+score(i)+' 題'));
+ });
+ const clearDraft=bindLadderDraft(field,key,level,item,q);
  form.onsubmit=e=>{
  e.preventDefault();e.stopPropagation();
  const raw=form.querySelector('input').value.normalize('NFKC').trim().replace('−','-');
@@ -25582,8 +25589,12 @@ function ladder(host,key,position=[]){
  const msg=host.querySelector('[role=status]');
  msg.textContent=t('Correct! ','答對了！')+q[2]+t(' · Answer ',' · 答案 ')+q[3]+(score(level)===5?t(' · Level passed!',' · 已通過！'):'')+(storageIssue?t(' Save unavailable.',' 未能儲存。'):'');
  let next=Array.from({length:25},(_,n)=>(level*5+item+n+1)%25).find(n=>!done(Math.floor(n/5),n%5));
- if(next===undefined){msg.append(t(' All five levels passed!',' 五級全部通過！'));return}
- const b=document.createElement('button');b.type='button';b.textContent=t('Next question →','下一題 →');b.onclick=()=>change(Math.floor(next/5),next%5);msg.append(' ',b);b.focus({preventScroll:true})
+ if(next===undefined){msg.append(t(' All five levels passed!',' 五級全部通過！'));msg.tabIndex=-1;msg.focus();return}
+ const b=document.createElement('button');b.type='button';b.textContent=t('Next question →','下一題 →');b.onclick=()=>change(Math.floor(next/5),next%5);const feedback=document.createElement('span');
+ feedback.id='s1-feedback-'+key;
+ feedback.textContent=msg.textContent;
+ b.setAttribute('aria-describedby',feedback.id);
+ msg.replaceChildren(feedback,' ',b);b.focus()
  }
  }
  draw()
@@ -26994,11 +27005,11 @@ function quickBind(page,parts){
  if(activityLesson&&lessonActivityRoute(activityUnit)===[page,y,k].join('/')){
   const crumb=root.querySelector('.crumbS1 a,.directPath.g2 > a[href="#practice"]');
   if(crumb){
-   const link=document.createElement('a');
+   const link=crumb.parentElement.querySelector('.guideLesson')||document.createElement('a');
    link.className='guideLesson';
    link.href='#lesson/'+activityLesson+'/guide-return/'+step.value+level;
    link.textContent=t('Back to lesson','返回課節');
-   crumb.after(' / ',link);
+   if(!link.parentElement)crumb.after(' / ',link);
    guideLessonLink();
   }
  }
