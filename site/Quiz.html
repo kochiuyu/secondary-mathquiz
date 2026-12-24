@@ -26890,6 +26890,7 @@ function lessonChoice(button,status,right,reason,hint,solution){
    }
  };
 }
+const fullLessonViews=new Set();
 function firstRead(main,page){
  const id=location.hash.split('/')[1],unit=studyUnits.find(u=>u.lessons.some(l=>l.id===id)),unitPage=studyUnits.find(u=>u.route===page);
  const prefix='mq.reader.'+profile.id+'.';
@@ -27197,7 +27198,7 @@ const seen=new Set();
  const destination=nextLesson?'#lesson/'+nextLesson.id:'#'+(onward||unit).route;
  for(const a of links)if(a.hash===destination)a.classList.add('frDuplicate');
  const bookmark=position(id);
- let i=Number.isInteger(bookmark)&&steps[bookmark]?bookmark:0,full=false;
+ let i=Number.isInteger(bookmark)&&steps[bookmark]?bookmark:0,full=fullLessonViews.has(prefix+id);
  const original=[...main.children],back=original.find(n=>n.matches('a[href*="/g7"],nav.quietLinks'))||original.find(n=>n.matches('.back-link'))||original.find(n=>n.tagName==='A');
  head.after(bar);main.append(nav);
  const move=(n)=>{i=n;
@@ -27221,7 +27222,7 @@ const seen=new Set();
  if(i===steps.length-1)for(const n of original)if(n.matches('.notice,.map-lesson-footer,.mqFold'))n.classList.remove('frOff');
  }
  bar.innerHTML='<button type="button" class="frMode">'+(full?t('Step by step','逐步學習'):t('Full lesson','完整課文'))+'</button>';
- bar.firstChild.onclick=()=>{full=!full;move(i)};
+ bar.firstChild.onclick=()=>{full=!full;if(full)fullLessonViews.add(prefix+id);else fullLessonViews.delete(prefix+id);move(i)};
  const stepName=t('Step ','步驟 ')+(i+1)+' / '+steps.length+' · '+current.label;
  bar.setAttribute('aria-label',full?t('Full lesson','完整課文'):stepName);
  nav.hidden=false;
@@ -27230,7 +27231,7 @@ const seen=new Set();
    resume.type='button';resume.className='frPrev frResume';
    resume.textContent=t('Return to step ','返回第 ')+(i+1)+t('',' 步');
    resume.setAttribute('aria-label',resume.textContent+' · '+current.label);
-   resume.onclick=()=>{full=false;move(i)};
+   resume.onclick=()=>{fullLessonViews.delete(prefix+id);full=false;move(i)};
    nav.replaceChildren(resume);
  }
  if(full){
