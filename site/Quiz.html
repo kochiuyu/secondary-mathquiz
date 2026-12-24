@@ -25940,7 +25940,46 @@ function guideControls(page,parts){
    }
    if(numeric)lastGuess=n;
  }
- if(u.year==='S2'&&['grouped','probability','indices','pythagoras','solids'].includes(u.route)){
+ if(u.year==='S2'){
+   const prompts={
+     simultaneous:[3,
+       t('Three child tickets fit the total. How many of the ten tickets are left for adults?','三張小童票符合總票價。十張票中還有多少張成人票？'),
+       t('Imagine buying ten child tickets. How much extra does each upgrade to an adult ticket cost?','假設先買十張小童票。每張換成成人票要補多少元？'),
+       t('Start at 10 × $6. Divide the gap between that cost and $81 by the extra $3 per adult ticket.','先算 10 × 6 元。把這個票價總和與 81 元的差額除以每張成人票多付的 3 元。')],
+     polynomials:[7,
+       t('Check the sign in x − 2. Multiplying x by −2 gives a negative term.','留意 x − 2 的負號。x 乘以 −2 得到負的係數。'),
+       t('Which two products contain exactly one factor of x? Keep their signs.','哪兩個乘積剛好含有一個因數 x？留意正負號。'),
+       t('Combine 5x and −2x. Enter only the number multiplying x.','合併 5x 和 −2x，只填寫 x 的係數。')],
+     identities:[900,
+       t('900 is the square of the midpoint. Both factors are 2 away from 30. What square must you subtract?','900 是中間數 30 的平方。兩個因數與 30 都相差 2，還要減去哪個數的平方？'),
+       t('Write the factors as 30 − 2 and 30 + 2. Which terms cancel when you expand?','把兩個因數寫成 30 − 2 和 30 + 2。展開後哪些項會互相抵消？'),
+       t('Use (a − b)(a + b) = a² − b² with a = 30 and b = 2. Square both numbers before subtracting.','用 (a − b)(a + b) = a² − b²，代入 a = 30、b = 2。先平方，再相減。')],
+     sectors:[48,
+       t('135° is less than half a turn. The area must be less than half of 64π. How many degrees are in a full turn?','135° 不到半圈，面積應小於 64π 的一半。一整圈有多少度？'),
+       t('What fraction of a full circle does 135° cover? Multiply that fraction by the area of the circle.','135° 佔整個圓的幾分之幾？用這個分數乘以圓面積。'),
+       t('The full area is π × 8². Calculate (135 ÷ 360) × 8² and enter just the coefficient of π.','整個圓的面積是 π × 8²。計算 (135 ÷ 360) × 8²，只填寫 π 的係數。')],
+     congruent:[112,
+       t('112° is what remains after removing one base angle. The other base angle is also 68°.','減去一個底角後還有 112°。另一個底角也是 68°。'),
+       t('The three angles add to 180°. How much do the two equal base angles use together?','三個內角的和是 180°。兩個相等的底角合共多少度？'),
+       t('Write 68° + 68° + vertex angle = 180°. Subtract both base angles.','寫出 68° + 68° + 頂角 = 180°，再減去兩個底角。')],
+     similar:[7,
+       t('7 is the scale factor from pole to tree. Apply that factor to the 3 m shadow too.','7 是樹高與竹竿高度的比值。竹竿的影長是 3 米，也要按相同比例放大。'),
+       t('The shadow grows in the same ratio as the height. How many times as tall is the tree?','影長和高度按相同比例增加。樹高是竹竿高度的多少倍？'),
+       t('Divide 14 by 2 to find the scale factor. Multiply the original 3 m shadow by it.','用 14 除以 2 求放大倍數，再乘以原來的影長 3 米。')],
+     quad:[120,
+       t('120° fits the larger angle B. The question asks for the smaller angle A. How are they related?','120° 是較大的角 B。題目要求較小的角 A。兩角有甚麼倍數關係？'),
+       t('Adjacent angles in a parallelogram add to 180°. Count one part for A and two for B.','平行四邊形的鄰角和是 180°。角 A 佔一份，角 B 佔兩份。'),
+       t('A + 2A = 180°. Divide the total by the number of equal parts to find one part.','A + 2A = 180°。把總度數除以總份數，求出一份的度數。')],
+     investigations:[13,
+       t('Dividing 52 by four includes one corner per side. The inner length excludes corners.','把 52 除以 4 後，每邊仍包括一塊角磚。內側長度不包括角磚。'),
+       t('Set aside the four corner tiles. Which four equal strips remain?','先拿走四塊角磚。餘下哪四條等長的磚帶？'),
+       t('If the inner side is n tiles long, the border has 4n + 4 tiles. Undo the addition before dividing.','若內側每邊長 n 塊磚，邊框共有 4n + 4 塊磚。先減去角磚，再做除法。')]
+   }[u.route];
+   if(prompts){
+     const n=Number(val);
+     hint=(!numeric?t('Enter your answer as a number. ','請用數字作答。'):'')+prompts[numeric&&n===lastGuess?3:numeric&&n===prompts[0]?1:2]+' ';
+     if(numeric)lastGuess=n;
+   }
    el('gAnswer').focus();
    el('gAnswer').select();
  }
