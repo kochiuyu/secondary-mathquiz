@@ -25566,6 +25566,36 @@ function computationRetry(q,level,item,value,t){
  if(value>0&&value%a===0&&value%b===0)return t('That is a common multiple. Look for a smaller positive one.','這是公倍數。試找更小的正公倍數。');
  return t(`List ${b}, ${2*b}, ${3*b}, … Which is the first multiple of ${a} in the list?`,`列出 ${b}、${2*b}、${3*b}⋯⋯當中第一個 ${a} 的倍數是哪個數？`)
 }
+function s1AlgebraRetry(key,level,item,n,t){
+ const first=item<2, k=item+1;
+ if(key==='EX'){
+  switch(level){
+   case 0:return first?t('Replace x with the given number, then add 4.','把指定的數代入 x，再加 4。'):n===2+k?t('You added 2. The 2 beside x means two copies of x.','你加了 2。寫在 x 前面的 2 表示兩個 x 相加。'):t('Read 2x as 2 × x. Substitute the value of x.','2x 表示 2 × x。把 x 的值代入。');
+   case 1:return first?t('Add the two coefficients of x. The constant −3 has no x.','把兩個 x 項的係數相加。常數 −3 不含 x。'):n===3*(k-7)?t('Only a is multiplied by 3. Subtract b afterwards.','只有 a 要乘以 3，然後才減去 b。'):t('Replace a and b with their values. Multiply before subtracting.','代入 a 和 b 的值，先乘後減。');
+   case 2:return first?n===3*([4,7][item]-2)?t('That is the bracket multiplied by 3. Remember the final + x.','這是括號內的值乘以 3 的結果。別忘了最後還要加 x。'):t('Use the same x twice. Work inside the brackets first.','兩個 x 都代入同一個數。先算括號內的部分。'):n===k*k-2*k?t('Check the sign of −2x. A negative times a negative is positive.','留意 −2x 的正負號。負數乘負數得正數。'):t('Write the negative value in brackets. Square the entire value, then subtract twice the value.','把負數放在括號內。先把整個負數平方，再減去原數的兩倍。');
+   case 3:return first?n===7+4*[12,20][item]?t('That is one term too far. The first term takes zero jumps.','你多跳了一次。第 1 項不用跳。'):t('From term 1 to term n there are n − 1 jumps of 4. Start at 7.','從第 1 項到第 n 項要跳 n − 1 次。從 7 開始，每次加 4。'):n===4*k?t('You counted shared sides twice. Count each join once.','你把共用邊重複計算了。每條共用邊只計一次。'):t('Start with four sticks. Each new square shares one side, so add three sticks.','第一個正方形用四根棒。每多一個正方形就共用一邊，只需加三根棒。');
+   case 4:return first?t('Substitute each of the three positions into 3n + 1. Add the three results, including the middle one.','把三個項數逐一代入 3n + 1，再把三個結果相加，別漏掉中間一項。'):t('Evaluate k² + 2k twice. Subtract the earlier term from the later term.','把兩個項數分別代入 k² + 2k，再用後一項減去前一項。');
+  }
+ }
+ const pair=[
+  first?[n+[5,8][item],12]:[n-7,k],
+  first?[3*n-2,[13,22][item]]:[n/4+1,k],
+  first?[4*(n-3),[8,20][item]]:[2*(n+5),4*k+10],
+  first?[5*n+2,2*n+[20,29][item]]:[3*(n+2),n+6+2*k]
+ ][level];
+ if(!pair){
+  if(first)return n===[12,15][item]?t('That is the age in four years. Count back to today.','這是四年後的年齡。請倒數四年，求現在的年齡。'):t('Both people age four years. Add 8 to the total, split it into 1 + 3 equal parts, then count back four years for the child.','兩人各長大四歲，總歲數增加 8。把新總數平分成 1 + 3 份，再從孩子四年後的年齡減去四歲。');
+  return n===k?t('You found the width. Double it and add 2 cm to get the length.','你求出的是闊。把它乘以 2 再加 2 厘米，才是長。'):t('Half the perimeter is length plus width. With width w, that is (2w + 2) + w. Find w, then the length.','周界的一半是長加闊。設闊為 w，則半周界為 (2w + 2) + w。先求闊，再求長。');
+ }
+ const [a,b]=pair;
+ const check=Number.isInteger(n)&&Math.abs(n)<=9999?t('Your x gives ','代入你的 x，得 ')+a+' ≠ '+b+'. ':'';
+ return check+[
+ first?t('Subtract the added number from both sides.','兩邊同減原先加上的數。'):t('Add 7 to both sides to undo −7.','兩邊同加 7，抵消 −7。'),
+ first?t('Add 2 to both sides, then divide both by 3.','兩邊同加 2，再同除以 3。'):t('Subtract 1 from both sides, then multiply both by 4.','兩邊同減 1，再同乘以 4。'),
+ first?t('Divide both sides by 4 to leave x − 3. Then add 3 to both sides.','兩邊同除以 4，左方餘下 x − 3。再兩邊同加 3。'):t('Divide both sides by 2 first. What cancels the +5?','兩邊先同除以 2。怎樣抵消 +5？'),
+ first?t('Subtract 2x from both sides, then subtract 2 from both sides.','兩邊同減 2x，再同減 2。'):t('Expand to 3x + 6. Subtract x from both sides, then subtract 6 from both sides.','展開得 3x + 6。兩邊同減 x，再同減 6。')
+ ][level]
+}
 function s1ProportionRetry(key,level,item,n,t){
  const first=item<2;
  if(key==='PC'){
@@ -25660,10 +25690,10 @@ function ladder(host,key,position=[]){
  e.preventDefault();e.stopPropagation();
  const raw=form.querySelector('input').value.normalize('NFKC').trim().replace('−','-');
  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)){status.textContent=t('Enter a number without units.','請輸入數字，不用單位。');return}
- const proportion=key==='PC'||key==='RP', exact=proportion||key==='AP'||key==='ME';
+ const proportion=key==='PC'||key==='RP', algebra=key==='EX'||key==='EQ', exact=algebra||proportion||key==='AP'||key==='ME';
  const canonical=x=>String(x).replace(/^\+/,'').replace(/^0+(?=\d)/,'').replace(/^\./,'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
  if(+raw!==q[3]||(exact&&canonical(raw)!==canonical(q[3]))){
-  status.textContent=exact?(+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):proportion?s1ProportionRetry(key,level,item,+raw,t):s1EstimateRetry(key,level,item,+raw,t)):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
+  status.textContent=exact?(+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):s1EstimateRetry(key,level,item,+raw,t)):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
   const field=form.querySelector('input');field.focus();field.select();return
  }
  clearDraft();
