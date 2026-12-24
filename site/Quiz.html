@@ -25657,6 +25657,7 @@ function s1EstimateRetry(key,level,item,n,t){
  if(level===3)return first?t('Add half a millimetre to the whole stack reading before dividing by the sheet count.','先把半毫米加到整疊的讀數上，再除以張數。'):t('Add half a centimetre to the side length first. Square that upper bound to get an area.','先把半厘米加到邊長上，再把邊長上限平方求面積。');
  return first?t('Increase both sides by 0.5 cm and multiply. Then decrease both original sides by 0.5 cm and multiply. Subtract the two areas.','長和闊各加 0.5 厘米後相乘。再把原來的長和闊各減 0.5 厘米後相乘。兩個面積相減。'):t('To make the difference small, take the lower bound of the longer length minus the upper bound of the shorter one.','要令差最小，用較長一段的下限減去較短一段的上限。');
 }
+const s1Decimal=v=>String(v).replace(/^\+/,'').replace(/^(-?)0+(?=\d)/,'$1').replace(/^(-?)\./,(_,sign)=>sign+'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'').replace(/^-0$/,'0');
 function ladder(host,key,position=[]){
  const z=lang==='zh', t=(a,b)=>z?b:a, rows=s1Bank[key], names=z?['入門','基礎','應用','多步解難','挑戰']:['First steps','Core skills','Apply','Multi-step','Challenge'];
  const ids=Object.keys(s1BridgeRows).filter(k=>k.startsWith(key+'-'));
@@ -25702,12 +25703,11 @@ function ladder(host,key,position=[]){
  form.onsubmit=e=>{
  e.preventDefault();e.stopPropagation();
  const raw=form.querySelector('input').value.normalize('NFKC').trim().replace('−','-');
- if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)){status.textContent=t('Enter a number without units.','請輸入數字，不用單位。');return}
- const proportion=key==='PC'||key==='RP', algebra=key==='EX'||key==='EQ', exact=algebra||proportion||key==='AP'||key==='ME';
- const canonical=x=>String(x).replace(/^\+/,'').replace(/^0+(?=\d)/,'').replace(/^\./,'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
- if(+raw!==q[3]||(exact&&canonical(raw)!==canonical(q[3]))){
-  status.textContent=exact?(+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):s1EstimateRetry(key,level,item,+raw,t)):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
-  const field=form.querySelector('input');field.focus();field.select();return
+ if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)){status.textContent=t('Enter a number without units.','請輸入數字，不用單位。');field.focus();field.select();return}
+ const proportion=key==='PC'||key==='RP', algebra=key==='EX'||key==='EQ', estimate=key==='AP'||key==='ME';
+ if(s1Decimal(raw)!==s1Decimal(q[3])){
+  status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
+  field.focus();field.select();return
  }
  clearDraft();
  if(!done(level,item)){profile.s1Checks??={};profile.s1Checks[key]=[...state(),slot(level,item)];save()}
@@ -27699,9 +27699,8 @@ function journey(parts){
  if(passed(K))msg.textContent=T('Previously passed. Try again for review.','已通過，可再試一次。');
  box.querySelector('form').onsubmit=e=>{e.preventDefault();e.stopPropagation();const x=box.querySelector('input').value.trim().normalize('NFKC').replace('−','-');
  const number=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(x);
- const clean=v=>v.replace(/^\+/,'').replace(/^(-?)0+(?=\d)/,'$1').replace(/^(-?)\./,(_,sign)=>sign+'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
  const field=box.querySelector('input');
- if(!number||clean(x)!==clean(String(d[8]))){
+ if(!number||s1Decimal(x)!==s1Decimal(d[8])){
  const hint=!number?T('Enter a number without units.','請只輸入數字，不用單位。'):+x===+d[8]?T('Check the extra decimal digits. A non-zero digit changes the value.','檢查多出的小數位。非零數字會改變數值。'):s1ExitHint(K,+x,T);
  msg.innerHTML=E(hint)+' '+a(url+'2',T('Revisit the model','重溫模型'))+' · '+a(url+'4',T('Guided practice','引導練習'));
  field.setAttribute('aria-invalid','true');field.focus();field.select();return
