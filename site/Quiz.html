@@ -25566,6 +25566,25 @@ function computationRetry(q,level,item,value,t){
  if(value>0&&value%a===0&&value%b===0)return t('That is a common multiple. Look for a smaller positive one.','這是公倍數。試找更小的正公倍數。');
  return t(`List ${b}, ${2*b}, ${3*b}, … Which is the first multiple of ${a} in the list?`,`列出 ${b}、${2*b}、${3*b}⋯⋯當中第一個 ${a} 的倍數是哪個數？`)
 }
+function s1EstimateRetry(key,level,item,n,t){
+ const first=item<2;
+ if(key==='AP'){
+  if(level===0)return first?t('Find the tens on either side. Is the units digit at least 5?','找出前後兩個整十數。個位數字是否至少是 5？'):t('Look at the tens digit to decide whether to round up. Both final digits must be zeros.','看十位數字決定是否進位。最後兩位都要寫 0。');
+  if(level===1)return first?t('Start counting at the first non-zero digit. Keep two significant digits and use the third to decide whether to round up.','由第一個非零數字數起。保留兩位有效數字，用第三位決定是否進位。'):t('Keep the tenths digit. The next digit is 7, so increase the tenths digit by one.','保留十分位。下一位是 7，所以十分位要加一。');
+  if(level===2){
+   if(!Number.isSafeInteger(n)||n<0)return t('Use a whole number. Can you use part of a bus or buy part of a ticket?','答案須是非負整數。可以只用部分巴士或買半張票嗎？');
+   if(first)return n*24<[97,143][item]?t('Multiply your bus count by 24. Some people still need seats, even if only one is left.','把巴士數目乘以 24。仍有人沒有座位，即使只剩一人也要有座位。'):t('Try one fewer bus. Would there still be enough seats for everyone?','試少用一輛巴士。座位仍夠所有人坐嗎？');
+   return n*8>[31,39,47][item-2]?t('Your tickets cost more than the budget. Divide by 8 and keep only the whole tickets.','票價總額超出預算。把預算除以 8，只取整數部分。'):t('Subtract the cost of your tickets. Is there enough left for another $8 ticket?','扣除你買票的費用。餘款還夠買一張 8 元的票嗎？');
+  }
+  if(level===3)return first?(n===[20,21][item]?t('That is one typical row. How many such rows fill the hall?','這是一排的平均人數。禮堂共有多少排？'):t('Add the three counts, divide by 3 for one typical row, then multiply by 40.','三排人數相加再除以 3，求每排平均人數，然後乘以 40。')):t('Round both factors first. 19 becomes 20. Multiply the two rounded numbers.','先把兩個因數取至十位。19 變成 20。再把兩個近似值相乘。');
+  return first?t('Five above the rounded value goes to the next ten. Step back one whole number, then use that maximum three times.','比近似值大 5 便會進到下一個整十數。退回一個整數，再把這個最大值取三次相加。'):t('The halfway point below rounds up to the given ten. Use that smallest integer for both factors.','下方的中點會向上捨入至題目的整十數。兩個因數都取這個最小整數。');
+ }
+ if(level===0)return first?t('Each centimetre contains 10 millimetres. Count groups of 10.','每厘米有 10 毫米。算算共有多少個 10。'):t('Each metre contains 100 centimetres. The smaller unit needs a larger count.','每米有 100 厘米。單位越小，所需的數目越大。');
+ if(level===1)return first?t('Find the distance from a mark to the midpoint before the next mark. That is half the rounding unit.','從刻度量到下一格的中點。這段距離是捨入單位的一半。'):t('The lower bound is below the reading. Subtract half of 1 cm.','下限比讀數小。從讀數減去 1 厘米的一半。');
+ if(level===2)return first?(n===0.5?t('That is the error in centimetres. What percentage of the reading does it represent?','這是以厘米表示的誤差。它佔讀數的百分之幾？'):t('Divide half a centimetre by the reading in centimetres, then multiply by 100.','用半厘米除以厘米讀數，再乘以 100。')):t('The marks are 0.1 kg apart. Add half that gap to the reading for the upper bound.','相鄰刻度相差 0.1 公斤。把這段距離的一半加到讀數上求上限。');
+ if(level===3)return first?t('Add half a millimetre to the whole stack reading before dividing by the sheet count.','先把半毫米加到整疊的讀數上，再除以張數。'):t('Add half a centimetre to the side length first. Square that upper bound to get an area.','先把半厘米加到邊長上，再把邊長上限平方求面積。');
+ return first?t('Increase both sides by 0.5 cm and multiply. Then decrease both original sides by 0.5 cm and multiply. Subtract the two areas.','長和闊各加 0.5 厘米後相乘。再把原來的長和闊各減 0.5 厘米後相乘。兩個面積相減。'):t('To make the difference small, take the lower bound of the longer length minus the upper bound of the shorter one.','要令差最小，用較長一段的下限減去較短一段的上限。');
+}
 function ladder(host,key,position=[]){
  const z=lang==='zh', t=(a,b)=>z?b:a, rows=s1Bank[key], names=z?['入門','基礎','應用','多步解難','挑戰']:['First steps','Core skills','Apply','Multi-step','Challenge'];
  const ids=Object.keys(s1BridgeRows).filter(k=>k.startsWith(key+'-'));
@@ -25612,8 +25631,10 @@ function ladder(host,key,position=[]){
  e.preventDefault();e.stopPropagation();
  const raw=form.querySelector('input').value.normalize('NFKC').trim().replace('−','-');
  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)){status.textContent=t('Enter a number without units.','請輸入數字，不用單位。');return}
- if(+raw!==q[3]){
-  status.textContent=key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
+ const estimate=key==='AP'||key==='ME';
+ const canonical=x=>String(x).replace(/^\+/,'').replace(/^0+(?=\d)/,'').replace(/^\./,'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
+ if(+raw!==q[3]||(estimate&&canonical(raw)!==canonical(q[3]))){
+  status.textContent=estimate?(+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):s1EstimateRetry(key,level,item,+raw,t)):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
   const field=form.querySelector('input');field.focus();field.select();return
  }
  clearDraft();
