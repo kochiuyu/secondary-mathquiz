@@ -26277,7 +26277,7 @@ function ladder(host,key,position=[]){
   else if(r)rememberRecovery(null);
  }catch{}
 
- function draw(){
+ function draw(onEntry=false){
  const count=rows.filter((_,i)=>score(i)===5).length,q=rows[level][item];
  host.innerHTML='<div class="ranks">'+rows.map((_,i)=>'<button type="button" aria-pressed="'+(i===level)+'" data-rank="'+i+'">'+(score(i)===5?'✓ ':'')+(i+1)+'<br>'+names[i]+'<br>'+score(i)+'/5</button>').join('')+'</div><div class="lscore">'+t('Levels passed','已通過級別')+' '+count+'/5 · '+t('Questions','答對題數')+' '+rows.reduce((a,_,i)=>a+score(i),0)+'/25</div><details><summary>'+t('Level ','第 ')+(level+1)+t(' · ',' 級 · ')+names[level]+t(' · Try now',' · 開始作答')+'</summary><p>'+esc(profile.name)+' · '+t('Answer all five correctly to pass. Choose any level above.','答對五題即可通過。可自由選擇上方級別。')+'</p><strong>'+t('Question '+(item+1)+' of 5','第 '+(item+1)+' 題（共 5 題）')+'</strong><div class="questionNumbers">'+items.map(j=>'<button type="button" data-item="'+j+'" aria-pressed="'+(j===item)+'" aria-label="'+t('Question '+(j+1),'第 '+(j+1)+' 題')+(done(level,j)?t(', correct','，答對'):'')+'">'+(done(level,j)?'✓':'')+(j+1)+'</button>').join(' ')+'</div><p><strong>'+esc(q[z?1:0])+'</strong></p><form><label>'+t('Number only','只填數字')+' <input type="text" required autocomplete="off" maxlength="24" style="max-width:100%;width:8em"></label> <button type="submit">'+t('Check','核對')+'</button></form><p role="status"></p><a href="#lesson/'+ids[0]+'">'+t('Review this unit','重溫本單元')+'</a></details>';
  if(host.closest('.directPath')){
@@ -26297,8 +26297,7 @@ function ladder(host,key,position=[]){
   level=i;item=j;
   if(host.closest('.directPath')&&location.hash.startsWith('#path/S1/')){
    const route='path/S1/'+key+'/5/'+level+'/'+item;
-   history.replaceState(history.state,'','#'+route);
-   saveActivitySource();
+   saveActivitySource('#'+route);
    quickBind('path',route.split('/'));
   }
   draw();host.querySelector('details').open=true;host.querySelector('input').focus()
@@ -26315,6 +26314,24 @@ function ladder(host,key,position=[]){
  });
  let retryCount=0;
  const clearDraft=bindLadderDraft(field,key,level,item,q);
+ // A saved link may still point at the question just solved. Keep it available for review.
+ if(onEntry&&!recovery&&!field.value&&count<5&&(done(level,item)||!position.length)){
+  const unfinished=items.filter(i=>score(i)<5);
+  const target=done(level,item)&&score(level)<5?level:
+   unfinished.sort((a,b)=>score(b)-score(a)||a-b)[0];
+  const j=first(target);
+  if(target!==level||j!==item){
+   const resume=document.createElement('button');
+   resume.type='button';
+   resume.dataset.s1Resume=target+'/'+j;
+   resume.textContent=t('Continue at level '+(target+1)+', question '+(j+1)+' →','繼續第 '+(target+1)+' 級第 '+(j+1)+' 題 →');
+   resume.onclick=()=>change(target,j);
+   const intro=host.querySelector('details p');
+   const reason=done(level,item)?t('Already correct. Review or continue.','這題已答對，可重溫或繼續。'):
+    t('You have '+(5-score(target))+' left at level '+(target+1)+'.','第 '+(target+1)+' 級還有 '+(5-score(target))+' 題。');
+   intro.replaceChildren(profile.name+' · '+reason+' ',resume);
+  }
+ }
  const detour=document.createElement('button');
  detour.type='button';
  detour.hidden=true;
@@ -26396,7 +26413,7 @@ function ladder(host,key,position=[]){
  }else b.focus()
  }
  }
- draw()
+ draw(true)
 }
 
 const trails={"BC":["A square mural has four tiles on each edge. Add one row and one column. Is the increase eight or nine tiles?","正方形壁畫每邊有四塊磚。加一行一列，是多八塊還是九塊？","Count the new corner once. A square with side n has n rows of n tiles.","新角只算一次。每邊 n 塊的正方形有 n 行，每行 n 塊。","Tiles per side","每邊磚數","How many extra tiles when a 7 by 7 square grows to 8 by 8?","正方形由每邊 7 塊增至 8 塊，要多幾塊？","15","8² − 7² = 64 − 49"],"SN":["A lift starts two floors below the lobby and goes up five floors. Where does it stop?","升降機由大堂下兩層上升五層，停在哪層？","Label the lobby 0. Count gaps as you move right, including the step to zero.","大堂標為 0。向右數每一步，記得數到零的一步。","Floors up","上升層數","You rise 8 floors to reach floor 3. Starting floor?","升 8 層到達第 3 層。起點是第幾層？","-5","3 − 8"],"AP":["A bus seats 10. Do 21 passengers fit in two buses if 21 rounds to 20?","每車坐 10 人。21 取整至十位為 20，兩車可載 21 人嗎？","Round up for capacity. Any passenger left over needs another bus.","座位要足夠，餘下一人也要多一輛車。","Passengers","乘客人數","Minimum number of 12-seat vans for 49 people?","49 人至少要幾輛 12 座車？","5","4 × 12 = 48 < 49 ≤ 60"],"PC":["A $200 bag is discounted by 30%. Which part of the original price do you pay?","200 元的袋減價 30%，要付原價的哪部分？","The discount and the amount paid together make 100% of the original price.","減去的金額與付款合共是原價的 100%。","Discount %","減價百分比","After 20% off you pay $144. Original price in dollars?","減價 20% 後付 144 元。原價多少元？","180","144 ÷ 0.8"],"RP":["Mix two parts juice with three parts water. If the jug doubles in size, how can the flavour stay the same?","果汁和水按 2 比 3 混合。份量加倍，怎樣保持味道？","Scale both amounts by the same factor. Each batch contains five equal parts.","兩者同倍增加。每份配方共五等份。","Batches","配方份數","Juice and water are mixed in the ratio 2 : 3. How many mL of juice are in 45 mL of mixture?","果汁與水按 2 : 3 混合。45 毫升混合飲品中有多少毫升果汁？","18","45 ÷ 5 × 2"],"EX":["A taxi charges $8 to start and $3 per kilometre. Does twice the distance mean twice the fare?","的士起錶 8 元，每公里 3 元。距離加倍，車費也加倍嗎？","The fixed charge occurs once. Only the distance charge doubles.","固定費用只收一次，只有按距離計的部分加倍。","Kilometres","公里數","A taxi charges $8 plus $3 per kilometre. How many dollars more does 11 km cost than 4 km?","的士起錶 8 元，每公里另收 3 元。11 公里比 4 公里多付多少元？","21","3 × (11 − 4)"],"EQ":["Three identical bags and two loose marbles total 17. How many marbles are hidden in each bag?","三袋相同的波子和兩粒散裝波子共 17 粒。每袋多少粒？","Take away the two loose marbles before sharing equally between three bags.","先拿走兩粒散裝波子，再把餘下的平分成三袋。","Marbles per bag","每袋粒數","Four equal bags and 3 loose marbles total 31. How many per bag?","四袋相同的波子另加 3 粒共 31 粒。每袋多少粒？","7","(31 − 3) ÷ 4"],"ME":["A ruler reads 6 cm to the nearest centimetre. Could the real length be 5.6 cm?","尺的讀數取至最接近的厘米是 6。實長可能是 5.6 厘米嗎？","Halfway points separate readings. Round exact halves upwards here.","相鄰讀數以中點為界。這裏剛好一半向上取。","Length in mm","長度（毫米）","Upper bound in cm of a reading of 12 cm rounded to nearest cm?","讀數為 12 厘米，準確至厘米。上界是多少厘米？","12.5","12 + 0.5"],"GE":["As a door opens from a straight wall, what happens to the angle left on the other side?","門從直牆向外打開，另一側的角怎樣變化？","The two openings share a straight angle. Increase one by 10° and the other decreases by 10°.","兩角合成平角。一角增加 10°，另一角便減少 10°。","Door angle","開門角度","The larger of two adjacent angles on a line is twice the smaller. Smaller angle in degrees?","直線上兩鄰角，大角是小角的兩倍。小角是多少度？","60","180 ÷ (1 + 2)"],"PG":["A robot follows a square path. How far does it turn altogether? What if the path is a hexagon?","機械人沿正方形走一圈，總共轉多少度？正六邊形呢？","One trip round a convex polygon makes one full turn. A regular polygon shares it equally.","沿凸多邊形一周共轉一整圈。正多邊形把轉角平分。","Sides","邊數","A regular polygon has interior angles of 144°. How many sides?","正多邊形每內角 144°。有多少邊？","10","360 ÷ (180 − 144)"],"RC":["A treasure lies two steps right and three up. Would swapping the instructions’ numbers put you there?","寶藏在右兩步、上三步。交換兩個數字仍能到達嗎？","Read horizontal position first. Moving left changes only the first coordinate.","先讀水平位置。向左移只改變第一個坐標。","Horizontal position","水平位置","Reflect (−3, 2) across x = 1. New x?","把 (−3, 2) 沿 x = 1 反射。新 x 坐標？","5","1 + (1 − (−3))"],"OD":["A race time is exactly 10 seconds. Does it belong with times below 10 seconds?","比賽用時剛好 10 秒。應列入少於 10 秒的一組嗎？","Give the boundary to one group only. Here the second group includes 10.","分界值只屬一組。這裏第二組包括 10。","Time in seconds","時間（秒）","How many of 4, 5, 6, 8, 10 satisfy 5 ≤ x < 10?","4、5、6、8、10 中多少項符合 5 ≤ x < 10？","3","5, 6, 8"],"PD":["Two shops sold 50 and 60 books. Could a bar chart make the second bar look twice as tall?","兩店售出 50 和 60 本書。棒形圖能令第二棒看起來高一倍嗎？","Changing the baseline changes visible heights while sales stay fixed. Try a baseline of 40.","起點改變會影響可見棒高，銷量卻不變。試把起點改為 40。","Axis baseline","縱軸起點","Actual percentage increase from 50 to 60? Enter the number.","由 50 增至 60 的實際增幅是百分之幾？","20","(60 − 50) ÷ 50 × 100"],"CT":["Four friends spend $3, $4, $5 and $8. What if the last friend buys lunch for a crowd?","四人分別花 3、4、5 和 8 元。若最後一人替一大群人買午餐呢？","The mean uses every dollar. The median uses the two middle prices here.","平均數計入每一元。這裏的中位數只用中間兩個價錢。","Last bill in dollars","最後一筆金額（元）","Four bills are $3, $4, $5 and $48. How many dollars greater is the mean than the median?","四筆帳單分別為 3、4、5 和 48 元。平均數比中位數大多少元？","10.5","60 ÷ 4 − (4 + 5) ÷ 2"],"IQ":["You have 24 m of fencing. Will every rectangle you build enclose the same area?","你有 24 米圍欄。圍出的長方形面積都一樣嗎？","Length and width add to 12. Compare products while keeping the sum fixed.","長闊之和是 12。固定總和，比較乘積。","Width in metres","闊度（米）","Maximum area in square metres with 28 m of fencing around a rectangle?","28 米圍欄圍成長方形，最大面積是多少平方米？","49","28 ÷ 4 = 7 → 7²"]};
@@ -28740,11 +28757,13 @@ function pickerSelection(scope) {
 }
 
 // Keep the source lesson on this history entry only. A fresh URL has no source.
-function saveActivitySource(){
+function saveActivitySource(destination){
  try{
-  const source={page:location.hash,learner:profile.id,lesson:activityLesson||null,
+  const source={page:destination||location.hash,learner:profile.id,lesson:activityLesson||null,
     topic:activityUnit?.pickerKey||null,year:lessonYear};
-  history.replaceState({...history.state,mqSource:source},'');
+  const state={...history.state,mqSource:source};
+  if(destination)history.replaceState(state,'',destination);
+  else history.replaceState(state,'');
  }catch{}
 }
 function restoreActivitySource(){
