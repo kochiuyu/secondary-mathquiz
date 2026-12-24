@@ -25958,7 +25958,50 @@ function s1WorkedRetry(key,level,item,t){
  const example=s1RetryExamples[key][2*level+(item<2?0:1)];
  return t('Example: ','例子：')+(Array.isArray(example)?t(...example):example)+t(' Now retry the original question.',' 現在再試原題。');
 }
+// Common wrong results follow the same two-then-three skill order as each practice level.
+const s1DataMistakes={
+ OD:[
+  [[2,4],"That is the value to look for. Make one mark each time you see it, then count the marks.","這是要找的數值。每見到它就畫一筆，再數筆數。"],
+  [[4,3,2],"That count includes the cutoff. “Exceed” means start with the next higher score.","這個數目包括了界線上的分數。「大於」要由下一個較高的分數開始數。"],
+  [[3,3],"Three counts the groups. Each frequency tells you how many observations that group contributes.","三是組數。每組的頻數表示這一組有多少項數據。"],
+  [[14,14,14],"Fourteen is what remains after subtracting six. The second known group also needs a share of those fourteen.","十四是減去六後的餘數。第二個已知組別也佔了這十四項的一部分。"],
+  [[4,5],"Check the top endpoint. The strict < sign excludes the value on its right, even if it appears in the list.","檢查上限。即使右方的數值在表中出現，嚴格小於號 < 也不包括它。"],
+  [[10,9,8],"That count includes 12. Stop at 11 and include the starting number.","這個數目把 12 也算進去了。數到 11 就停，起點也要計算。"],
+  [[10,14],"That is the number walking. Take both walkers and bus passengers out of the full group to find the cyclists.","這是步行人數。把步行和乘巴士的人數都從總人數中減去，才得到騎單車的人數。"],
+  [[35,30,25],"This counts everyone aged 12 or older. Remove those who have already turned 18 as well.","這包括所有年滿 12 歲的人。還要扣除已滿 18 歲的人。"],
+  [[14,16],"Splitting the group in half assumes an even spread. For the maximum, how many could fall in the lower half?","把該組平分是假設分布均勻。要求最大值，這組最多可有多少個分數落在較低的一半？"],
+  [[6,8,10],"That is x. One group has twice that frequency. Compare all three before choosing the largest.","這是 x。有一組的頻數是它的兩倍。比較三組後才選出最大值。"]
+ ],
+ PD:[
+  [[23,83],"The digits are reversed. In the key, the stem goes on the left in the tens place.","兩個數位倒轉了。按圖例，幹在左邊，表示十位。"],
+  [[3,4,5],"That is the number of steps. Each step is worth five votes. Count in fives.","這是格數。每格代表五票，試試每五票一數。"],
+  [[4,7],"That counts grid steps. Each step adds 15 mm to the rainfall.","這是格數。每格代表增加 15 毫米雨量。"],
+  [[33,34,35],"That is the largest value. The range measures the gap from the smallest value to it.","這是最大值。全距是最大值與最小值的差。"],
+  [[5,5],"Five is a frequency. To turn it into a percentage, compare it with the total across all bars.","五是頻數。要化為百分率，先與所有柱的總頻數比較。"],
+  [[30,30,30],"That angle represents a single vote. How many of those angles belong to this sector?","這個角度只代表一票。這個扇形包含多少個這樣的角？"],
+  [[20,35],"That is the percentage of the circle. Find that percentage of the 80 pupils.","這是佔全圓的百分率。再求 80 人的這個百分比是多少人。"],
+  [[48,64,80],"That is the whole circle. Remove the people inside the given sector to count only those outside.","這是全圓的人數。扣除已知扇形內的人數，才得到扇形外的人數。"],
+  [[0,0],"From zero, twice 60 would be 120. Move the baseline up until the shorter visible height equals the gap between the values.","若由零開始，60 的兩倍是 120。把起點向上移，直至短棒的高度等於兩數之差。"],
+  [[10,10,10],"Ten is the change in units. What fraction of the original value does that change represent? Convert it to a percentage.","十是增加的數量。這個增幅佔原值幾分之幾？再化為百分率。"]
+ ],
+ CT:[
+  [[18,21],"That is the sum. Share it equally among the three values to find the mean.","這是總和。把它平均分成三份，便可求出平均數。"],
+  [[2,2,2],"Two tells you how often the most frequent value appears. Which value appears that many times?","兩次是出現次數。哪一個數值出現了這麼多次？"],
+  [[5,5],"Five is the lower middle value after sorting. With four values, find the midpoint between the two middle ones.","排序後，5 是中間兩數中較小的一個。共有四項，要找中間兩數的中點。"],
+  [[5,5,5],"Five is the median of this list. The mean uses every value, including the largest one.","五是這組數據的中位數。平均數要用到每個數值，包括最大的一項。"],
+  [[5,3],"That would give the other tied value the lead. Which value does the question want to appear most often?","這會令另一個並列的數值領先。題目要求哪個數值出現最多次？"],
+  [[28,32,36],"That is the target total for all four numbers. The three known numbers already contribute part of it.","這是四個數的目標總和。三個已知數已佔了其中一部分。"],
+  [[8.8,8],"That uses five as the divisor after removing one score. Count how many scores are left.","這是移去一項後仍除以五的結果。再數數餘下多少項。"],
+  [[32,31,30],"That adds the entire score change to the mean. Spread the change across all ten scores first.","這把分數的全部變化加在平均數上。先把變化量平均分給十項。"],
+  [[560,560],"That is the total for the first group alone. Add the second group’s total before sharing across everyone.","這只是第一組的總分。加上第二組的總分，再按總人數平分。"],
+  [[42,36,30],"That is the total left for three scores. The question asks for their mean.","這是餘下三項的總和。題目要求的是它們的平均數。"]
+ ]
+};
 function s1DataRetry(key,level,item,n,t){
+ if(key==='CT'&&level===0&&item===1&&n===6)return t('Six is the middle value. For the mean, share the total equally. The 11 pulls the mean above the middle value.','六是中位數。求平均數要把總和平均分配。11 令平均數高於中位數。');
+ const [mistakes,en,zh]=s1DataMistakes[key][2*level+(item<2?0:1)];
+ if(n===mistakes[item<2?item:item-2])return t(en,zh);
+
  const first=item<2;
  if(key==='OD'){
   switch(level){
