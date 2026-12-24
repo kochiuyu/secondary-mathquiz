@@ -27446,6 +27446,26 @@ function quickBind(page,parts){
  lessonYear=y;lessonQuery=''
  }
 }
+function s1ExitHint(k,n,t){
+ switch(k){
+ case 'AP':return n===4?t('Four vans seat 48. Where will the last passenger sit?','四輛車只能坐 48 人。最後一人坐哪裏？'):t('Count whole vans. Check that everyone fits and that one fewer van would leave someone behind.','車輛數目必須是整數。確認人人有座位，而且少一輛車便不夠坐。');
+ case 'ME':return n===11.5?t('That is the lower bound. Look the same distance above 12.','這是下界。從 12 向上移相同的距離。'):t('Find the halfway point between 12 cm and the next centimetre mark.','找出 12 厘米與下一個厘米刻度之間的中點。');
+ case 'BC':return n===64?t('That counts the whole new square. Which tiles were already there?','這是新正方形的總塊數。哪些磚原本已有？'):t('Count the new row and column. Their corner tile belongs to both, so count it once.','數出新增的一行和一列。交角的一塊只計一次。');
+ case 'SN':return n===11?t('You went up again. To undo the rise, move down from floor 3.','你又向上走了。要還原升樓的過程，從 3 樓向下走。'):t('Move back eight steps from 3 on a number line. Count zero as a stop.','從數線上的 3 向左移八步，經過 0 時也要算一步。');
+ case 'PC':return n===172.8?t('Adding 20% of the sale price uses a smaller base. The discount was based on the original price.','把折後價加兩成，用的基數較小。折扣是按原價計算的。'):t('The amount paid represents 80% of the original. Find 1% first, then 100%.','實付金額是原價的 80%。先求 1%，再求 100%。');
+ case 'RP':return n===27?t('That is the water portion. Juice takes the first number in the ratio.','這是水的分量。果汁佔比的前項。'):t('Share the total among 2 + 3 equal parts. How many of those parts are juice?','把總量平分成 2 + 3 份。果汁佔其中多少份？');
+ case 'EX':return n===7?t('That is the extra distance. What does each extra kilometre cost?','這是多走的公里數。每多走一公里要付多少元？'):t('Both fares include the same starting charge. Only the extra kilometres change the cost.','兩程的起錶費相同。差額只來自多走的公里數。');
+ case 'EQ':return n===28?t('That counts all four bags together. How many are in one?','這是四袋的總數。每袋有多少粒？'):t('Set aside the loose marbles before sharing the rest equally among the bags.','先拿走散裝的波子，再把餘下的平均分到各袋。');
+ case 'GE':return n===120?t('That is the larger angle. It is twice the angle you need.','這是大角。它是所求小角的兩倍。'):t('A straight angle is 180°. Give one equal part to the smaller angle and two to the larger.','平角是 180°。小角佔一份，大角佔兩份。');
+ case 'PG':return n===36?t('That is one exterior angle in degrees. How many such turns make a full turn?','這是一個外角的度數。轉多少次才轉完一圈？'):t('Subtract the interior angle from 180° to get one turn. All the turns add to 360°.','從 180° 減去內角得出每次轉動的角度。轉一圈共 360°。');
+ case 'RC':return n===3?t('Changing the sign reflects across x = 0. Here the mirror is at x = 1.','只改正負號是沿 x = 0 反射。這裏的反射軸是 x = 1。'):t('Count from −3 to 1, then move the same distance to the right of 1.','從 −3 數到 1，再從 1 向右移相同距離。');
+ case 'OD':return t('Check the endpoints separately. The equality sign includes 5. The strict inequality excludes 10.','分別檢查兩端。有等號，所以包括 5。另一端沒有等號，所以不包括 10。');
+ case 'PD':return n===10?t('That is the amount added. What percentage of the starting value does it represent?','這是增加量。它佔原數的百分之幾？'):t('Divide the increase by the starting value, then multiply by 100.','用增加量除以原數，再乘以 100。');
+ case 'CT':return n===15?t('That is the mean. Subtract the average of the two middle bills.','這是平均數。再減去中間兩筆金額的平均值。'):t('Use all four bills for the mean and the middle pair for the median. Find their difference.','用全部四筆求平均數，用中間兩筆求中位數。再求兩者之差。');
+ case 'IQ':return n===7?t('That is a side length in metres. The question asks for square metres.','這是邊長，單位是米。題目要求以平方米表示的面積。'):t('With a fixed perimeter, a square gives the largest area. Share the fencing equally among four sides.','周界固定時，正方形的面積最大。把圍欄平均分成四邊。');
+ default:return t('Try again.','再試一次。');
+ }
+}
 function journey(parts){
  const z=lang==='zh',T=(a,b)=>z?b:a, E=esc,Y=parts[1],requested=parts[2],keys=Object.keys(trails),names=T(['Discover','Learn','Explore','Examples','Guided practice','Independent practice','Mastery check'],['發現','學習','探索','例題','引導練習','自主練習','掌握檢視']);
  const a=(p,l,c='')=>'<a class="'+c+'" href="#'+p+'">'+E(l)+'</a>',base='path/S1/',groups=k=>Object.keys(s1BridgeRows).filter(id=>id.startsWith(k+'-')),topic=k=>lessonTopics.find(x=>x.lessons.some(l=>l.id===groups(k)[0]))[lang],lesson=id=>authoredLessons.find(l=>l.id===id).title[lang];
@@ -27478,7 +27498,7 @@ function journey(parts){
  if(i===3)html+=ids.map((id,j)=>'<h3>'+(j+1)+' · '+E(lesson(id))+'</h3>'+s1Explain(id,z)).join('')+reveal(T('Stretch problem','進階題'),E(s1Stretch[K][z?1:0])+reveal(T('Hint','提示'),E(s1Stretch[K][z?3:2]))+reveal(T('Reasoning','解法'),E(s1Stretch[K][z?5:4])+' '+E(s1Stretch[K][6])));
  if(i===4)html+='<p>'+T('Try each question on paper before opening the hints.','先在紙上試做，再查看提示。')+'</p>'+ids.map(id=>{const r=s1BridgeRows[id];return '<h3>'+E(lesson(id))+'</h3><p>'+E(r[z?1:0])+'</p><p><b>'+E(r[z?4:3])+'</b></p>'+reveal(T('Hint · review the starting example','提示 · 重溫入門例子'),E(r[2]))+reveal(T('Compare your steps','核對步驟'),E(r[5]))}).join('');
  if(i===5)html+='<p>'+T('Finish one five-question level to complete this stage. All five levels remain available.','完成一級五題即可完成此階段。你仍可練習全部五級。')+'</p><div class="ladder"></div>';
- if(i===6)html+='<p>'+T('Try without hints. Explain why your answer works on paper. Only the number is marked.','不看提示作答，在紙上解釋原因。系統只批改數值。')+'</p><h3>'+d[z?7:6]+'</h3><form><label>'+T('Number only','只填數字')+' <input required maxlength="26"></label> <button class="jbtn">'+T('Check','核對')+'</button></form><p role="status"></p>';
+ if(i===6)html+='<p>'+T('Try on your own first. Explain your reasoning on paper. Only the number is marked.','先獨立試做，在紙上解釋原因。系統只批改數值。')+'</p><h3>'+d[z?7:6]+'</h3><form><label>'+T('Number only','只填數字')+' <input required maxlength="26"></label> <button class="jbtn">'+T('Check','核對')+'</button></form><p role="status"></p>';
  box.innerHTML=html+'</article><div class="jfoot">'+(i?a(url+(i-1),T('← Back','← 上一步')):'')+(i<6?'<button type="button" class="jbtn nextJ">'+T('Complete & continue →','完成並繼續 →')+'</button>':a(idx===14?'practice':base+keys[idx+1]+'/'+stage(keys[idx+1]),idx===14?T('Practice','練習'):T('Next unit →','下一單元 →'),'jbtn') )+'</div><p class="jnote" role="status"></p>'+list();
  box.querySelector('.pickUnit').onchange=e=>go(base+e.target.value+'/'+stage(e.target.value));
  box.querySelector('.switchStep').onchange=e=>go(url+e.target.value);
@@ -27491,8 +27511,16 @@ function journey(parts){
  const msg=box.querySelector('article [role=status]');
  if(passed(K))msg.textContent=T('Previously passed. Try again for review.','已通過，可再試一次。');
  box.querySelector('form').onsubmit=e=>{e.preventDefault();e.stopPropagation();const x=box.querySelector('input').value.trim().normalize('NFKC').replace('−','-');
- if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(x)||+x!==+d[8]){msg.innerHTML=T('Try again. ','再試一次。')+a(url+'2',T('Revisit the model','重溫模型'))+' · '+a(url+'4',T('Guided practice','引導練習'));return}
- profile.pathExit??={};profile.pathExit[K]=true;save();box.querySelector('.switchStep option:checked').textContent='✓ 7/7 · '+names[6];box.querySelector('.unitIndex').outerHTML=list();const unitOption=box.querySelector('.pickUnit option:checked');unitOption.textContent=unitOption.textContent.replace(/\(\d+\/7\)$/, '('+total(K)+'/7)');const next=labels(K).indexOf(false);msg.innerHTML=T('Correct! ','答對了！')+E(d[9])+' = '+d[8]+' · '+(next<0?T('Unit complete','完成單元'):a(url+next,T('Return to ','返回')+names[next]))}
+ const number=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(x);
+ const clean=v=>v.replace(/^\+/,'').replace(/^(-?)0+(?=\d)/,'$1').replace(/^(-?)\./,(_,sign)=>sign+'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
+ const field=box.querySelector('input');
+ if(!number||clean(x)!==clean(String(d[8]))){
+ const hint=!number?T('Enter a number without units.','請只輸入數字，不用單位。'):+x===+d[8]?T('Check the extra decimal digits. A non-zero digit changes the value.','檢查多出的小數位。非零數字會改變數值。'):s1ExitHint(K,+x,T);
+ msg.innerHTML=E(hint)+' '+a(url+'2',T('Revisit the model','重溫模型'))+' · '+a(url+'4',T('Guided practice','引導練習'));
+ field.setAttribute('aria-invalid','true');field.focus();field.select();return
+ }
+ field.removeAttribute('aria-invalid');
+ profile.pathExit??={};profile.pathExit[K]=true;save();box.querySelector('.switchStep option:checked').textContent='✓ 7/7 · '+names[6];box.querySelector('.unitIndex').outerHTML=list();const unitOption=box.querySelector('.pickUnit option:checked');unitOption.textContent=unitOption.textContent.replace(/\(\d+\/7\)$/, '('+total(K)+'/7)');const next=labels(K).indexOf(false);msg.innerHTML=T('Correct! ','答對了！')+E(d[9])+' · '+T('Answer ','答案 ')+d[8]+' · '+(next<0?T('Unit complete','完成單元'):a(url+next,T('Return to ','返回')+names[next]))}
  }
 }
 function showModel(box,k,T){
