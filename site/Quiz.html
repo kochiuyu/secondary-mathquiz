@@ -26959,7 +26959,28 @@ function firstRead(main,page){
    }
  }
  const work=bridge?.querySelector(':scope>.workedExample');
- const quickCheck=work&&({
+ const checkHost=work||(id.startsWith('GM-L')&&models[0]?.querySelector('article.lesson-model'));
+ const quickCheck=checkHost&&({
+   'GM-L1':[
+     t('Three waits are each at least 4 but under 8 minutes. Use the class midpoint to estimate their total in minutes.','三次輪候時間均最少 4 分鐘但不足 8 分鐘。用組中點估計總輪候時間（分鐘）。'),
+     ['6','18','24'],1,
+     t('The midpoint is (4 + 8) ÷ 2 = 6. Three waits give about 3 × 6 = 18 minutes. The individual times are unknown.','組中點是 (4 + 8) ÷ 2 = 6。三次共約 3 × 6 = 18 分鐘。每次的實際時間仍未知。'),
+     [t('That estimates one wait. How many waits does the group contain?','這是一次的估計時間。這組共有多少次輪候？'),'',t('You used the upper limit. Which number lies halfway between 4 and 8?','你用了上限。4 和 8 正中間是哪個數？')]],
+   'GM-L2':[
+     t('For 24 waits, a straight segment joins (4 min, 8) and (10 min, 16) on the cumulative frequency graph. Estimate the median wait in minutes.','共有 24 次輪候。累積頻數圖上，直線段連接 (4 分鐘, 8) 和 (10 分鐘, 16)。估計輪候時間的中位數是多少分鐘。'),
+     ['12','7','3'],1,
+     t('Half of 24 is 12. This count is halfway from 8 to 16, so read halfway from 4 to 10 minutes. The estimate is 4 + 3 = 7 minutes.','24 的一半是 12。這個累積頻數在 8 和 16 正中間，所以時間也在 4 和 10 分鐘正中間。估計值是 4 + 3 = 7 分鐘。'),
+     [t('12 is a count. Move across from 12 to the line, then down to read the time.','12 是累積頻數。從 12 水平移至線段，再垂直向下讀出時間。'),'',t('You found half the time interval. The segment starts at 4 minutes. Add the distance to that starting time.','你算出了時間間距的一半。線段從 4 分鐘開始，記得加上起點的時間。')]],
+   'GM-L3':[
+     t('A quiz mark of 60 counts once and a project mark of 90 counts twice. What is the weighted mean?','小測 60 分，計一次。專題研習 90 分，計兩次。加權平均數是多少？'),
+     ['75','120','80'],2,
+     t('Write out the three shares. (60 + 90 + 90) ÷ 3 = 80. The mean is closer to 90 because it counts twice.','列出三份分數。(60 + 90 + 90) ÷ 3 = 80。90 分計了兩次，所以平均數較接近 90。'),
+     [t('That gives both marks equal weight. Write 90 twice and count the entries.','你給兩個分數相同的權數。把 90 寫兩次，再數一數共有多少個數。'),t('The mean cannot exceed 90. Divide the total by the sum of the weights, 1 + 2.','平均數不能高於 90。把總分除以權數之和 1 + 2。'),'']],
+   'GM-L4':[
+     t('Two pupils average 60 marks and six others average 80. What is the mean for all eight?','兩名學生平均得 60 分，另外六名平均得 80 分。八人的平均分是多少？'),
+     ['75','70','600'],0,
+     t('Recover each total first. 2 × 60 = 120 and 6 × 80 = 480. Share 600 marks among eight pupils to get 75.','先求各組總分。2 × 60 = 120，6 × 80 = 480。把 600 分平均分給八人，每人得 75 分。'),
+     ['',t('That would work for equal group sizes. Which group contributes more pupils? Multiply each mean by its group size.','兩組人數相同時才可這樣算。哪一組人數較多？把各組平均分乘以該組人數。'),t('You found the total. How many pupils share those marks?','你求出了總分。這些分數要平均分給多少人？')]],
    'SN-L1':[
      t('How many degrees warmer is −2°C than −8°C?','−2°C 比 −8°C 暖多少度？'),
      ['6°C','7°C','10°C'],0,
@@ -27003,7 +27024,7 @@ function firstRead(main,page){
      check.append(button);
    });
    check.append(status);
-   work.append(check);
+   checkHost.append(check);
  }
  let first=[],attempt=[];
  if(work){
