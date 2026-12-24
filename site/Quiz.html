@@ -25557,7 +25557,51 @@ function bindLadderDraft(field,unit,level,item,question){
  });
  return clear;
 }
+const s1NumberMistakes={
+ BC:[
+  [[8,14],"That doubles the base. A square uses the base twice as a factor. Write the same number on both sides of ×.","這是底數的兩倍。平方要把底數當作因數用兩次。在乘號兩邊寫上相同的底數。"],
+  [[9,12,15],"That is three times the base. For a cube, write the base three times with multiplication signs between the copies.","這是底數的三倍。求立方時，把底數寫三次，中間用乘號連接。"],
+  [[162,156],"That result comes from subtracting first. Only the number directly before × is multiplied by 6. Subtract that product from 30.","先減後乘會得到這個結果。只有乘號前的數要乘以 6。再從 30 減去這個積。"],
+  [[21,28,35],"That is the product after working out the brackets. Check the final operation after the multiplication.","這是算出括號後所得的乘積。看看乘法後還有哪一步。"],
+  [[72,108],"That is a common multiple, larger than both numbers. A common factor must divide even the smaller number exactly.","這是比兩數都大的公倍數。公因數必須連較小的數也能整除。"],
+  [[3,4,5],"That is a common factor. You need a positive number that both given numbers divide exactly. Start with multiples of the larger one.","這是公因數。要找的是能被兩數整除的正數。先列出較大數的倍數。"],
+  [[6,4],"That number divides both intervals. Neither bell has rung again that soon. Look for the first time on both lists of ringing times.","這個數能整除兩個時間間隔。這時兩個鐘都還未再響。列出兩個鐘的響鐘時間，找第一次重合的時刻。"],
+  [[84,112,140],"That is a common multiple, longer than either rope. A piece must fit a whole number of times into each rope.","這是公倍數，比兩條繩都長。每條繩都要剛好能剪成整數段。"],
+  [[144,324],"That is the finished square. The question asks what you multiplied the starting number by. Divide the square by the starting number.","這是相乘後的完全平方數。題目問的是乘數。用這個平方數除以原數。"],
+  [[90,120,150],"That value is divisible by both numbers, but it sits exactly on the boundary. Move forward by one least common multiple.","這個數能被兩數整除，但剛好等於界線值。再加一次最小公倍數。"]
+ ],
+ AP:[
+  [[40,90],"That is the farther ten. Count the steps from the original number to each neighbouring ten and choose the shorter distance.","這是較遠的整十數。由原數分別數到相鄰的兩個整十數，選距離較短的。"],
+  [[360,460,560],"That rounds to tens. For hundreds, look one place farther left. The tens digit decides whether the hundreds digit changes.","這是取至十位的結果。取至百位要向左多看一位，由十位數字決定百位是否進一。"],
+  [[0.05,0.08],"That keeps two decimal places but only one significant digit. The zeros before the first non-zero digit just locate the decimal point. Count two digits starting with the first non-zero one.","這保留了兩位小數，卻只有一位有效數字。首個非零數字前的零只表示位值。從首個非零數字起數兩位。"],
+  [[3.3,4.3,5.3],"That cuts off the extra digits. Look at the hundredths digit before removing it. Is it at least 5?","這只是截去多餘數字。先看百分位的數字才捨去。它是否至少是 5？"],
+  [[4,5],"Those buses would leave passengers behind. Calculate 24 times your bus count, then subtract that capacity from the passenger count.","這些巴士會有乘客坐不上。用 24 乘以巴士數目，再從乘客人數減去座位總數。"],
+  [[4,5,6],"That purchase would cost exactly one dollar too much. A ticket must be paid for in full. Round the ticket count down.","這樣買剛好多花一元。每張票都要付足全費，票數要向下取整。"],
+  [[60,63],"That is the total for three sampled rows. Find the count per row before scaling up to forty rows.","這是抽樣三排的總數。先求每排的平均數，再推算四十排。"],
+  [[1159,1539,1919],"That is the exact product. This estimate uses the nearest ten for each factor before multiplying.","這是準確的乘積。這次估算要先把兩個因數各自取至十位，再相乘。"],
+  [[165,225],"Dividing that total by three puts each number halfway to the next ten. Ties round up, so try one less for each number.","把這個總和除以三，每個數剛好在兩個整十數的中點。中點要進一，試把每個數減一。"],
+  [[900,1600,2500],"That squares the rounded value. Smaller integers can round up to it too. Find the halfway point below it before multiplying.","這是近似值的平方。較小的整數也可以進位至這個數。先找它與前一個整十數的中點，再相乘。"]
+ ],
+ ME:[
+  [[0.3,0.7],"That divides by ten. A millimetre is shorter than a centimetre, so you need more of them to span the same length.","這是除以十的結果。毫米比厘米短，量同一長度時需要更多個毫米。"],
+  [[30,40,50],"That uses ten small units per metre. Those units are decimetres. Each one still contains ten centimetres.","這相當於每米有十個小單位，即十個分米。每分米還有十厘米。"],
+  [[1,10],"That is the entire gap between marks. At the midpoint the nearest mark changes. How far is the midpoint from either mark?","這是相鄰刻度的整段距離。到中點時，最接近的刻度會改變。中點離兩端各有多遠？"],
+  [[3.5,4.5,5.5],"That is the upper bound. For the lower bound move the same distance below the reading.","這是上限。求下限時，由讀數向下移相同距離。"],
+  [[0.025,0.02],"That is the error as a fraction of the reading in decimal form. Convert it to a percentage by multiplying by 100.","這是誤差佔讀數的比例，以小數表示。乘以 100 才得到百分率的數值。"],
+  [[3.3,4.3,5.3],"That is the next mark on the scale. The upper bound lies halfway between the reading and that next mark.","這是下一個刻度。上限在讀數與下一個刻度的正中間。"],
+  [[0.5,0.2],"That divides the displayed thickness by the sheet count. First allow for rounding of the entire stack, then divide.","這是把顯示的厚度除以張數。先考慮整疊厚度的捨入誤差，再除以張數。"],
+  [[9,16,25],"That squares the recorded length. A slightly longer side can give the same reading. Find the upper bound of the side before squaring.","這是讀數的平方。稍長的邊也可得出同一讀數。先求邊長上限，再平方。"],
+  [[20,28],"That is the area using the two readings. The question asks how far apart the two possible area bounds are. Calculate each bound separately.","這是用兩個讀數算出的面積。題目問面積的上下限相差多少。先分別算出兩個界限。"],
+  [[9,12,15],"That is the difference between the readings. To shrink the gap, shorten the longer length and lengthen the shorter one by half a centimetre each.","這是兩個讀數之差。要縮小差距，把較長的一段縮短半厘米，較短的一段加長半厘米。"]
+ ]
+};
+function s1NumberHint(key,level,item,n,t){
+ const [values,en,zh]=s1NumberMistakes[key][2*level+(item<2?0:1)];
+ return n===values[item<2?item:item-2]?t(en,zh):'';
+}
 function computationRetry(q,level,item,value,t){
+ const hint=s1NumberHint('BC',level,item,value,t);
+ if(hint)return hint;
  const [a,b]=q[0].match(/\d+/g).map(Number);
  if(level===0){
   const n=q[2].split('×').length;
@@ -26150,6 +26194,8 @@ function s1ProportionRetry(key,level,item,n,t){
  return n===[13.5,18,22.5][item-2]?t('Averaging the speeds gives both equal time. The slower trip lasts twice as long for the same distance. Count its speed twice and divide the sum by three.','直接取平均是假設兩段所用時間相同。路程相同時，慢的一段需時是快的一段的兩倍。把慢速算兩次，加上快速，再除以三。'):t('The faster leg takes one hour. The slower leg covers the same distance in two hours. Divide the total distance by the total time.','快的一段需時一小時。慢的一段走相同路程要兩小時。以總路程除以總時間。');
 }
 function s1EstimateRetry(key,level,item,n,t){
+ const hint=s1NumberHint(key,level,item,n,t);
+ if(hint)return hint;
  const first=item<2;
  if(key==='AP'){
   if(level===0)return first?t('Find the tens on either side. Is the units digit at least 5?','找出前後兩個整十數。個位數字是否至少是 5？'):t('Look at the tens digit to decide whether to round up. Both final digits must be zeros.','看十位數字決定是否進位。最後兩位都要寫 0。');
