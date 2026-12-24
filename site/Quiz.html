@@ -25889,6 +25889,7 @@ function guideControls(page,parts){
  start(ids,i===4?'learn':'check',5,null,null,'seven/'+key)
  };
  if(i===6){
+ let lastGuess=null;
  el('gAnswer').onkeydown=e=>{if(e.key==='Enter')el('gCheck').click()};
  el('gCheck').onclick=()=>{
  const val=el('gAnswer').value.normalize('NFKC').trim();
@@ -25900,6 +25901,24 @@ function guideControls(page,parts){
    else if(+val===75)hint=t('75 is halfway between the two means. The class scoring 90 has twice as many pupils, so count 90 twice and 60 once. Add those three scores and divide by three. ','75 是兩個平均分的中點。平均分為 90 分的班別人數是另一班的兩倍。把 90 分算兩次，60 分算一次，三個分數相加後再除以 3。');
    else if(+val===4800)hint=t('You found the total score. Divide it by the number of pupils in both classes together. ','你已算出總分。再把總分除以兩班的總人數。');
    else hint=t('Multiply each class mean by its class size. Add the two totals, then divide by the total number of pupils. ','把各班的平均分乘以該班人數。將兩班的總分相加，再除以兩班的總人數。');
+ }else if(u.year==='S2'&&u.route==='probability'){
+   const n=+val;
+   if(/^(?:75\s*%|3\s*\/\s*4)$/.test(val)||(numeric&&n===0.75))
+     hint=t('That is the probability. How many red counters does it represent if the four blue counters make up the remaining quarter? ','這是抽中紅色的概率。四枚藍色棋子佔餘下的四分之一，那麼有多少枚紅色棋子？');
+   else if(!numeric||!Number.isSafeInteger(n))
+     hint=t('Enter a whole number of red counters. ','請用整數填寫紅色棋子的數目。');
+   else if(n===lastGuess)
+     hint=t('Think of four equal groups. One group is blue and contains four counters. How many counters are in the three red groups together? ','把棋子平均分成四組。藍色佔一組，有四枚。三組紅色棋子合共有多少枚？');
+   else if(n===3)
+     hint=t('With 3 red and 4 blue, the chance of red is 3/7. In 3/4, the 4 represents all equal parts. How many parts are blue? ','若有 3 枚紅色和 4 枚藍色棋子，抽中紅色的概率是 3/7。3/4 的分母 4 代表全部四等份。藍色佔多少份？');
+   else if(n===16)
+     hint=t('That counts all the counters. Take away the four blue ones to count only the red ones. ','這是棋子的總數。減去四枚藍色棋子，剩下多少枚紅色棋子？');
+   else if(n<=4)
+     hint=t('With at most as many red as blue, the chance of red is at most half. How many times as likely is red (75%) as blue (25%)? ','紅色棋子的數目不多於藍色，抽中紅色的概率便不超過一半。抽中紅色（75%）的概率是抽中藍色（25%）的多少倍？');
+   else hint=t('Red makes up three quarters of the bag. The four blue counters fill the other quarter. How many quarters should you count for red? ','紅色棋子佔總數的四分之三，四枚藍色棋子佔餘下的四分之一。紅色棋子相當於多少組四枚？');
+   if(numeric&&Number.isSafeInteger(n))lastGuess=n;
+ }
+ if(u.year==='S2'&&['grouped','probability'].includes(u.route)){
    el('gAnswer').focus();
    el('gAnswer').select();
  }
