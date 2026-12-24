@@ -26959,6 +26959,27 @@ function firstRead(main,page){
    }
  }
  const work=bridge?.querySelector(':scope>.workedExample');
+ if(id==='AP-L1'&&work){
+   const check=document.createElement('div'),status=document.createElement('p');
+   check.className='frCheck';
+   check.setAttribute('role','group');
+   const question=t('Round 0.0398 to two significant figures.','把 0.0398 取至兩位有效數字。');
+   check.setAttribute('aria-label',question);
+   const prompt=document.createElement('p');
+   prompt.textContent=question;
+   check.append(prompt);
+   status.setAttribute('role','status');
+   const why=t('The 8 rounds 39 up to 40 thousandths. In 0.040, the 4 and the final zero show two significant figures.','下一位是 8，所以千分之三十九進位至千分之四十。0.040 的 4 和末尾的 0 是兩位有效數字。');
+   const hints=[t('You kept 3 and 9. Look at the next digit, 8. What happens when you add one to 9?','你保留了 3 和 9。下一位是 8，9 加 1 後要怎樣進位？'),'',t('The value is right. Count from 4. How can you show a second significant digit without changing the value?','數值正確。由 4 開始數，怎樣在不改變數值的情況下表示第二位有效數字？')];
+   ['0.039','0.040','0.04'].forEach((value,index)=>{
+     const button=document.createElement('button');
+     button.type='button';button.className='frPrev';button.textContent=value;
+     lessonChoice(button,status,index===1,why,hints[index]);
+     check.append(button);
+   });
+   check.append(status);
+   work.append(check);
+ }
  let first=[],attempt=[];
  if(work){
  const all=[...bridge.children],j=all.indexOf(work),k=all.findIndex((n,i)=>i>j&&n.tagName==='DETAILS');
