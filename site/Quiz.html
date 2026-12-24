@@ -26998,6 +26998,41 @@ function firstRead(main,page){
  const work=bridge?.querySelector(':scope>.workedExample');
  const checkHost=work||((id.startsWith('GM-L')||['RI-L2','FA-L2','FA-L3','PC-L3'].includes(id))&&models[0]?.querySelector('article.lesson-model'));
  const quickCheck=checkHost&&({
+   'PC-L1':[
+     t('A jacket drops from $120 to $90. What is the percentage decrease?','外套由 120 元減至 90 元。減幅是多少？'),
+     ['30%','25%','75%'],1,t('The $30 saved is one of four equal parts of the original $120. One quarter is 25%.','省下的 30 元佔原價 120 元的四分之一，即 25%。'),
+     [t('You saved $30. Divide the saving by the original price before converting to a percentage.','省下的是 30 元。先把省下的金額除以原價，再化為百分數。'),'',t('That is the percentage you still pay. Which part was taken off?','這是仍要付的百分比。減去的是哪一部分？')],
+     [4,3,t('Paid $90','實付 90 元'),t('Saved $30','減省 30 元')]],
+   'PC-L2':[
+     t('After 20% off, a backpack costs $96. What was its original price?','背囊八折後售 96 元。原價是多少？'),
+     ['$76.80','$115.20','$120'],2,t('Four parts cost $96, so each is $24. All five cost 5 × $24 = $120.','四份共 96 元，每份 24 元。五份共 5 × 24 = 120 元。'),
+     [t('That applies another discount. The original price must be higher.','這樣又打了一次折。原價應較高。'),t('The discount is 20% of the original price. Divide $96 by the number of paid parts to recover one part.','折扣是原價的 20%。用 96 元除以實付的份數，求出一份的金額。'),''],
+     [5,4,t('Paid $96','實付 96 元'),t('20% off','減去 20%')]],
+   'PC-L4':[
+     t('Bike hire costs $15 for the first 30 minutes, then $6 per 15 minutes or part thereof. What do 62 minutes cost?','租單車首 30 分鐘收 15 元，之後每 15 分鐘收 6 元，不足 15 分鐘也作 15 分鐘計。租 62 分鐘要多少元？'),
+     ['$33','$27','$45'],0,t('After 30 minutes, 32 remain. Split them into 15 + 15 + 2. Three extra charges give $15 + 3 × $6 = $33.','首 30 分鐘後還有 32 分鐘，分成 15 + 15 + 2。要多付三節，合共 15 + 3 × 6 = 33 元。'),
+     ['',t('Two extra blocks cover only 60 minutes in total. What happens to the last two minutes?','加兩節只夠合共 60 分鐘。最後兩分鐘怎樣收費？'),t('The first half hour is already covered by $15. Count extra blocks only after that.','首半小時已包括在 15 元內。只計之後的額外時段。')],
+     [5,2,t('First 30 min','首 30 分鐘'),t('Extra 15-min blocks billed','額外收費時段，每節 15 分鐘')]],
+   'RP-L1':[
+     t('Ming and Yan share 40 stickers in the ratio 3 to 5. How many does Ming get?','小明與小欣按 3 比 5 分配 40 張貼紙。小明分得多少張？'),
+     ['24','15','25'],1,t('Eight parts share 40 stickers. Each part has 5, so Ming gets 3 × 5 = 15.','40 張分成八份，每份 5 張。小明分得 3 × 5 = 15 張。'),
+     [t('Five counts only Yan’s parts. How many parts make up all 40 stickers?','五份只是小欣的份數。全部 40 張合共有多少份？'),'',t('That is Yan’s share. Count the three parts for Ming.','這是小欣的份量。小明佔三份。')],
+     [8,3,t('Ming','小明'),t('Yan','小欣')]],
+   'RP-L2':[
+     t('A runner covers 3 km in 20 minutes at a steady pace. How far in one hour?','跑手以固定速率在 20 分鐘內跑了 3 公里。一小時可跑多遠？'),
+     ['1 km','0.15 km','9 km'],2,t('60 ÷ 20 = 3 time blocks. Each adds 3 km, so the distance is 3 × 3 = 9 km.','60 ÷ 20 = 3 段時間。每段跑 3 公里，合共 3 × 3 = 9 公里。'),
+     [t('One hour is longer than 20 minutes. At the same pace the distance must increase.','一小時比 20 分鐘長。速率相同，路程應增加。'),t('That is the distance in one minute. How many minutes are in an hour?','這是一分鐘的路程。一小時有多少分鐘？'),''],
+     [3,1,t('First 20 min','首 20 分鐘'),t('Remaining 40 min','餘下 40 分鐘')]],
+   'RP-L3':[
+     t('Three identical printers finish a batch in 12 minutes. Six share the same batch equally at the same steady rate per printer. How many minutes now?','三部相同的打印機用 12 分鐘印完一批文件。改由六部平均分工，每部速度不變。印完同一批文件要多少分鐘？'),
+     ['6','24','12'],0,t('Each printer now does half as much work. Half of 12 minutes is 6 minutes.','每部打印機只需完成原來一半的工作。12 分鐘的一半是 6 分鐘。'),
+     ['',t('Twice as many printers work at once. Should the same batch take longer?','同時運作的打印機數目加倍。印同一批文件會更久嗎？'),t('The total work stays fixed, but each printer now has fewer pages to print.','總工作量不變，但每部要印的頁數減少了。')],
+     [6,3,t('First 3 printers','首三部'),t('3 more printers','新增三部')]],
+   'RP-L4':[
+     t('On a map at a scale of 1 to 25,000, a trail measures 4 cm. How long is the actual trail?','在比例尺為 1 比 25,000 的地圖上，山徑長 4 厘米。實際長度是多少？'),
+     ['100 m','1 km','100 km'],1,t('4 × 25,000 cm = 100,000 cm. Divide by 100 to get 1,000 m, which is 1 km.','4 × 25,000 厘米 = 100,000 厘米。除以 100 得 1,000 米，即 1 公里。'),
+     [t('One map centimetre already represents 250 m. The trail is four times as long.','圖上 1 厘米已代表 250 米。山徑長度是它的四倍。'),'',t('The scale gives centimetres. Convert to metres before dividing by 1,000 for kilometres.','比例尺算出的是厘米。先換成米，再除以 1,000 化為公里。')],
+     [4,1,t('1 cm on map','圖上 1 厘米'),t('3 more cm','另加 3 厘米')]],
    'AP-L2':[
      t('A box holds 6 eggs. What is the fewest boxes needed for 25 eggs?','每盒最多放 6 隻雞蛋。裝好 25 隻雞蛋最少要多少盒？'),
      ['4','5','6'],1,t('25 = 4 × 6 + 1. The last egg needs one more box, so use 5.','25 = 4 × 6 + 1。剩下的一隻也要放進另一盒，所以共需 5 盒。'),
@@ -27101,6 +27136,19 @@ function firstRead(main,page){
    const prompt=document.createElement('p');
    prompt.textContent=question;
    check.append(prompt);
+   if(quickCheck[5]){
+     const [parts,split,left,right]=quickCheck[5];
+     const bar=document.createElement('div'),key=document.createElement('p');
+     bar.setAttribute('aria-hidden','true');
+     bar.style.cssText='display:flex;gap:3px;margin-top:10px';
+     for(let n=0;n<parts;n++){
+       const unit=document.createElement('span');
+       unit.style.cssText='flex:1;height:16px;border:2px solid currentColor;border-radius:3px;'+(n<split?'background:currentColor':'border-style:dashed');
+       bar.append(unit);
+     }
+     key.textContent=t('Filled','實心')+' ('+split+') '+left+' · '+t('Dashed','虛線')+' ('+(parts-split)+') '+right;
+     check.append(bar,key);
+   }
    status.setAttribute('role','status');
    choices.forEach((value,index)=>{
      const button=document.createElement('button');
