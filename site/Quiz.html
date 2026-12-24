@@ -26260,6 +26260,9 @@ function ladder(host,key,position=[]){
  let item=/^[0-4]$/.test(position[1])?+position[1]:first(level);
  // A voluntary detour belongs to one learner and one unit in this tab.
  const recoveryKey='mq.s1.recovery.'+JSON.stringify([profile.id,key]);
+ // Only count newly solved questions in this visit. Never promote automatically.
+ let streak=0;
+ const missed=new Set();
  let recovery=null;
  function rememberRecovery(value){
   recovery=value;
@@ -26289,6 +26292,7 @@ function ladder(host,key,position=[]){
  if(section.refreshRoute)section.refreshRoute();
 }
  const change=(i,j,path=null)=>{
+  if(i!==level)streak=0;
   if(path||recovery)rememberRecovery(path);
   level=i;item=j;
   if(host.closest('.directPath')&&location.hash.startsWith('#path/S1/')){
@@ -26323,6 +26327,7 @@ function ladder(host,key,position=[]){
   detour.textContent=t('Return to level '+(recovery.level+1)+', question '+(recovery.item+1),'返回第 '+(recovery.level+1)+' 級第 '+(recovery.item+1)+' 題');
   detour.onclick=()=>{
    const original=recovery;
+   missed.add(slot(original.level,original.item));
    change(original.level,original.item);
    const input=host.querySelector('input');
    const example=host.querySelector('[role=status]');
@@ -26344,22 +26349,46 @@ function ladder(host,key,position=[]){
  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)){status.textContent=t('Enter a number without units.','請輸入數字，不用單位。');field.focus();field.select();return}
  const proportion=key==='PC'||key==='RP', algebra=key==='EX'||key==='EQ', estimate=key==='AP'||key==='ME';
  if(s1Decimal(raw)!==s1Decimal(q[3])){
+  streak=0;
+  missed.add(slot(level,item));
   status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):s1SpatialHints[key]?s1SpatialRetry(key,level,item,++retryCount,t,+raw):key==='SN'?s1SignedRetry(level,item,+raw,++retryCount,t):s1RetryExamples[key]&&++retryCount>=2?s1WorkedRetry(key,level,item,t):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):['OD','PD','CT'].includes(key)?s1DataRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
   if(!recovery&&level>0&&retryCount>=2)detour.hidden=false;
   field.focus();field.select();return
  }
  clearDraft();
- if(!done(level,item)){profile.s1Checks??={};profile.s1Checks[key]=[...state(),slot(level,item)];save()}
+ const fresh=!done(level,item);
+ if(fresh){
+  streak=recovery||missed.has(slot(level,item))?0:streak+1;
+  profile.s1Checks??={};profile.s1Checks[key]=[...state(),slot(level,item)];save();
+ }
  draw();host.querySelector('details').open=true;
  const msg=host.querySelector('[role=status]');
  msg.textContent=t('Correct! ','答對了！')+q[2]+t(' · Answer ',' · 答案 ')+q[3]+(score(level)===5?t(' · Level passed!',' · 已通過！'):'')+(storageIssue?t(' Save unavailable.',' 未能儲存。'):'');
- let next=Array.from({length:25},(_,n)=>(level*5+item+n+1)%25).find(n=>!done(Math.floor(n/5),n%5));
+ // Finish gaps at this level even when the learner chose questions out of order.
+ const remaining=items.map(j=>(item+j+1)%5).find(j=>!done(level,j));
+ const next=remaining!==undefined?level*5+remaining:
+  Array.from({length:25},(_,n)=>(level*5+item+n+1)%25).find(n=>!done(Math.floor(n/5),n%5));
  if(next===undefined){msg.append(t(' All five levels passed!',' 五級全部通過！'));msg.tabIndex=-1;msg.focus();return}
  const b=document.createElement('button');b.type='button';b.textContent=t('Next question →','下一題 →');b.onclick=()=>change(Math.floor(next/5),next%5);const feedback=document.createElement('span');
  feedback.id='s1-feedback-'+key;
  feedback.textContent=msg.textContent;
  b.setAttribute('aria-describedby',feedback.id);
  msg.replaceChildren(feedback,' ',b);
+ if(!recovery&&remaining===undefined){
+  const target=Math.floor(next/5)+1;
+  b.textContent=t('Continue at level '+target+' →','繼續第 '+target+' 級 →');
+ }
+ if(fresh&&!recovery&&streak===3&&remaining!==undefined&&level<4&&score(level+1)<5){
+  feedback.append(t(' Three right in a row. Ready for a challenge?',' 連續答對三題。想挑戰高一級嗎？'));
+  const harder=document.createElement('button');
+  harder.type='button';
+  harder.dataset.s1Challenge=String(level+1);
+  harder.textContent=t('Try level '+(level+2),'試做第 '+(level+2)+' 級');
+  harder.setAttribute('aria-describedby',feedback.id);
+  harder.onclick=()=>change(level+1,first(level+1));
+  b.textContent=t('Stay at level '+(level+1)+' →','繼續第 '+(level+1)+' 級 →');
+  msg.append(' ',harder);
+ }
  if(recovery){
   const back=host.querySelector('[data-s1-recovery="return"]');
   back.setAttribute('aria-describedby',feedback.id);
