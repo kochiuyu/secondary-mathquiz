@@ -26258,6 +26258,22 @@ function ladder(host,key,position=[]){
  let level=rows.findIndex((_,i)=>score(i)<5);if(level<0)level=0;
  if(/^[0-4]$/.test(position[0]))level=+position[0];
  let item=/^[0-4]$/.test(position[1])?+position[1]:first(level);
+ // A voluntary detour belongs to one learner and one unit in this tab.
+ const recoveryKey='mq.s1.recovery.'+JSON.stringify([profile.id,key]);
+ let recovery=null;
+ function rememberRecovery(value){
+  recovery=value;
+  try{
+   if(value)sessionStorage.setItem(recoveryKey,JSON.stringify(value));
+   else sessionStorage.removeItem(recoveryKey);
+  }catch{}
+ }
+ try{
+  const r=JSON.parse(sessionStorage.getItem(recoveryKey));
+  if(r&&r.level===level+1&&r.target===item&&items.includes(r.item)&&rows[r.level]?.[r.item]?.[0]===r.prompt)recovery=r;
+  else if(r)rememberRecovery(null);
+ }catch{}
+
  function draw(){
  const count=rows.filter((_,i)=>score(i)===5).length,q=rows[level][item];
  host.innerHTML='<div class="ranks">'+rows.map((_,i)=>'<button type="button" aria-pressed="'+(i===level)+'" data-rank="'+i+'">'+(score(i)===5?'✓ ':'')+(i+1)+'<br>'+names[i]+'<br>'+score(i)+'/5</button>').join('')+'</div><div class="lscore">'+t('Levels passed','已通過級別')+' '+count+'/5 · '+t('Questions','答對題數')+' '+rows.reduce((a,_,i)=>a+score(i),0)+'/25</div><details><summary>'+t('Level ','第 ')+(level+1)+t(' · ',' 級 · ')+names[level]+t(' · Try now',' · 開始作答')+'</summary><p>'+esc(profile.name)+' · '+t('Answer all five correctly to pass. Choose any level above.','答對五題即可通過。可自由選擇上方級別。')+'</p><strong>'+t('Question '+(item+1)+' of 5','第 '+(item+1)+' 題（共 5 題）')+'</strong><div class="questionNumbers">'+items.map(j=>'<button type="button" data-item="'+j+'" aria-pressed="'+(j===item)+'" aria-label="'+t('Question '+(j+1),'第 '+(j+1)+' 題')+(done(level,j)?t(', correct','，答對'):'')+'">'+(done(level,j)?'✓':'')+(j+1)+'</button>').join(' ')+'</div><p><strong>'+esc(q[z?1:0])+'</strong></p><form><label>'+t('Number only','只填數字')+' <input type="text" required autocomplete="off" maxlength="24" style="max-width:100%;width:8em"></label> <button type="submit">'+t('Check','核對')+'</button></form><p role="status"></p><a href="#lesson/'+ids[0]+'">'+t('Review this unit','重溫本單元')+'</a></details>';
@@ -26272,7 +26288,8 @@ function ladder(host,key,position=[]){
  const section=host.closest('.s1bridge');
  if(section.refreshRoute)section.refreshRoute();
 }
- const change=(i,j)=>{
+ const change=(i,j,path=null)=>{
+  if(path||recovery)rememberRecovery(path);
   level=i;item=j;
   if(host.closest('.directPath')&&location.hash.startsWith('#path/S1/')){
    const route='path/S1/'+key+'/5/'+level+'/'+item;
@@ -26294,6 +26311,33 @@ function ladder(host,key,position=[]){
  });
  let retryCount=0;
  const clearDraft=bindLadderDraft(field,key,level,item,q);
+ const detour=document.createElement('button');
+ detour.type='button';
+ detour.hidden=true;
+ detour.dataset.s1Recovery='offer';
+ detour.style.margin='0 .6em .5em 0';
+ status.after(detour);
+ if(recovery){
+  detour.hidden=false;
+  detour.dataset.s1Recovery='return';
+  detour.textContent=t('Return to level '+(recovery.level+1)+', question '+(recovery.item+1),'返回第 '+(recovery.level+1)+' 級第 '+(recovery.item+1)+' 題');
+  detour.onclick=()=>{
+   const original=recovery;
+   change(original.level,original.item);
+   const input=host.querySelector('input');
+   const example=host.querySelector('[role=status]');
+   example.textContent=s1SpatialHints[key]?s1SpatialRetry(key,level,item,2,t):key==='SN'?s1SignedRetry(level,item,0,2,t):s1WorkedRetry(key,level,item,t);
+   input.select();
+  };
+ }else if(level>0){
+  detour.textContent=t('Try one question at level '+level,'試做一道第 '+level+' 級的題目');
+  detour.onclick=()=>{
+   const target=first(level-1);
+   const path={level,item,target,prompt:q[0]};
+   change(level-1,target,path);
+  };
+ }
+
  form.onsubmit=e=>{
  e.preventDefault();e.stopPropagation();
  const raw=form.querySelector('input').value.normalize('NFKC').trim().replace('−','-');
@@ -26301,6 +26345,7 @@ function ladder(host,key,position=[]){
  const proportion=key==='PC'||key==='RP', algebra=key==='EX'||key==='EQ', estimate=key==='AP'||key==='ME';
  if(s1Decimal(raw)!==s1Decimal(q[3])){
   status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):s1SpatialHints[key]?s1SpatialRetry(key,level,item,++retryCount,t,+raw):key==='SN'?s1SignedRetry(level,item,+raw,++retryCount,t):s1RetryExamples[key]&&++retryCount>=2?s1WorkedRetry(key,level,item,t):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):['OD','PD','CT'].includes(key)?s1DataRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
+  if(!recovery&&level>0&&retryCount>=2)detour.hidden=false;
   field.focus();field.select();return
  }
  clearDraft();
@@ -26314,7 +26359,12 @@ function ladder(host,key,position=[]){
  feedback.id='s1-feedback-'+key;
  feedback.textContent=msg.textContent;
  b.setAttribute('aria-describedby',feedback.id);
- msg.replaceChildren(feedback,' ',b);b.focus()
+ msg.replaceChildren(feedback,' ',b);
+ if(recovery){
+  const back=host.querySelector('[data-s1-recovery="return"]');
+  back.setAttribute('aria-describedby',feedback.id);
+  back.focus();
+ }else b.focus()
  }
  }
  draw()
