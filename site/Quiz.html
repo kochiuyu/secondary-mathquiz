@@ -25940,8 +25940,49 @@ function guideControls(page,parts){
    }
    if(numeric)lastGuess=n;
  }
- if(u.year==='S2'||u.year==='S3'){
-   const prompts=u.year==='S3'?{
+ if(['S2','S3','S4'].includes(u.year)){
+   const prompts=u.year==='S4'?{
+     quadratics:[6,
+       t('6 m is the longer side. The two adjacent sides add to half the perimeter. How much is left for the shorter side?','6 米是長邊。兩條鄰邊的長度之和是周界的一半。扣除長邊後，短邊有多長？'),
+       t('Find two positive lengths with sum 10 and product 24. Choose the smaller one.','找出兩個和為 10、積為 24 的正數，選較小的一個。'),
+       t('Try factor pairs of 24. If the sides are x and 10 − x, which pair satisfies x(10 − x) = 24?','列出 24 的正因數對。若兩邊長為 x 和 10 − x，哪一對符合 x(10 − x) = 24？')],
+     'functions-graphs':[4,
+       t('4 is the x-coordinate of the vertex. Substitute it into the expression to find the minimum value.','4 是頂點的 x 坐標。把它代入原式，求出最小值。'),
+       t('Complete the square. Which number belongs in (x − □)² to produce the term −8x?','用配方法。要得到 −8x 這一項，(x − □)² 的方格內應填甚麼數？'),
+       t('Write (x − 4)² + 21 − 16. A square can reach zero but cannot be negative. What remains when it is zero?','寫成 (x − 4)² + 21 − 16。平方項最小是零。當它等於零時，還剩多少？')],
+     'more-polynomials':[21,
+       t('21 is the value of 3k. What operation undoes multiplication by 3?','21 是 3k 的值。怎樣消去乘數 3，求出 k？'),
+       t('If x − 3 is a factor, substituting x = 3 makes the polynomial zero. Remember to replace x in −kx too.','若 x − 3 是因式，代入 x = 3 後多項式的值為零。別忘了把 −kx 中的 x 也換成 3。'),
+       t('Start with 27 − 3k − 6 = 0. Combine the constants, then isolate k by dividing.','從 27 − 3k − 6 = 0 開始。先合併常數項，再用除法求 k。')],
+     variations:[1,
+       t('One pump would take longer than four. To empty the tank in less time you need more pumps.','一部水泵比四部需要更長時間。要縮短時間，便要增加水泵數目。'),
+       t('For the same tank, the number of pumps times the hours stays constant. What is that product initially?','抽空同一缸水時，水泵數目與所需時數的乘積不變。原來的乘積是多少？'),
+       t('Set 1.5 × number of pumps = 4 × 6. Divide both sides by the new time.','列出 1.5 × 水泵數目 = 4 × 6。兩邊同除以新的時數。')],
+     'straight-lines':[4.5,
+       t('After 4.5 hours Plan B covers only the $18 starting fee. Plan A also adds $2 each hour.','4.5 小時後，乙的費用只及甲的 18 元基本費。甲每小時還會多收 2 元。'),
+       t('Plan A starts $18 higher. How much of that gap does Plan B close each hour?','甲起初貴 18 元。每過一小時，兩個計劃的差額會縮小多少元？'),
+       t('Set 18 + 2x = 4x. Subtract 2x from both sides before dividing to find the hours.','列出 18 + 2x = 4x。兩邊先減去 2x，再用除法求時數。')],
+     circles:[67,
+       t('Equal angles would apply if P and Q were on the same arc. Here they are on opposite arcs of AB.','若 P 和 Q 在同一段弧上，兩角才可用同弓形內的圓周角相等來判斷。這裏兩點在弦 AB 的不同弧上。'),
+       t('Join A, P, B and Q in order. Which pair of opposite angles in this cyclic quadrilateral do you know about?','依次連接 A、P、B、Q。題目涉及這個圓內接四邊形的哪一對對角？'),
+       t('Opposite angles in a cyclic quadrilateral sum to 180°. Solve 67° + ∠AQB = 180°.','圓內接四邊形的對角互補。由 67° + ∠AQB = 180° 求出 ∠AQB。')],
+     dispersion:[36,
+       t('36 is the sample variance. For population variance, include the middle value with zero deviation and divide by all three values.','36 是樣本方差。求總體方差時，須計入離差為零的中間數值，並以全部三個數值的個數作除數。'),
+       t('Find the mean, subtract it from each value and square each difference. Average those squares.','先求平均值，再把每個數值減去平均值，將所得的差平方。最後求這些平方數的平均值。'),
+       t('The deviations are −6, 0 and 6. Add their squares and divide by 3. Stop before taking a square root.','離差為 −6、0 和 6。將各離差的平方相加後除以 3。求方差不用開平方。')],
+     'statistical-reports':[110,
+       t('110 is the target for the whole school. Some of those supporters have already replied.','110 是全校所需的支持人數，其中已有部分人回覆表示支持。'),
+       t('Apply 55% to all 200 pupils. How many supporters have already been counted?','先求全校 200 人的 55%。當中已知有多少人支持？'),
+       t('Let n count additional supporters. Solve 60 + n = 0.55 × 200.','設還需要 n 人支持。解方程 60 + n = 0.55 × 200。')],
+     'circle-applications':[8,
+       t('8 cm is half the chord. The radius runs from the centre to a chord endpoint and is longer.','8 厘米是弦長的一半。半徑由圓心連至弦的端點，比半弦長。'),
+       t('Draw the radius through the chord midpoint. The distance from the centre to the chord is the radius minus the arc height.','畫出經過弦中點的半徑。圓心至弦的距離等於半徑減去弧高。'),
+       t('Use 8² + (r − 4)² = r². Expand the square and cancel r² on both sides.','列出 8² + (r − 4)² = r²。展開平方項，再消去兩邊的 r²。')],
+     'circle-inquiry':[8,
+       t('8 cm runs along half the chord. The required distance runs perpendicular to it.','8 厘米是沿弦量得的半弦長。所求距離要沿垂直於弦的方向量度。'),
+       t('The perpendicular from the centre bisects the chord. Draw a right triangle with the radius as hypotenuse.','從圓心向弦作垂線，垂足平分弦。畫出以半徑為斜邊的直角三角形。'),
+       t('If d is the distance, d² + 8² = 10². Subtract 8² and take the positive square root.','設距離為 d，則 d² + 8² = 10²。兩邊減去 8²，再取正平方根。')]
+   }[u.route]:u.year==='S3'?{
      rational:[36,
        t('36 is the square factor inside the root. What number squared gives 36?','36 是根號內的完全平方因數。哪個正數的平方是 36？'),
        t('Split 72 into a perfect square times 2. Which factor comes out of the square root?','把 72 寫成一個完全平方數乘以 2。哪個數能移到根號外？'),
