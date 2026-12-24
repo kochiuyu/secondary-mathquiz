@@ -25801,8 +25801,62 @@ const s1SpatialHints={
   ]
  ]
 };
-function s1SpatialRetry(key,level,item,attempt,t){
- const [a,b,c,d]=s1SpatialHints[key][2*level+(item<2?0:1)];
+// Wrong results are grouped by skill in the same order as the practice items.
+const s1SpatialMistakes={
+ GE:[
+  [[295,248],"That would complete a full turn. The two angles make a straight line, only half a turn.","這樣會湊成一整圈。兩角合成平角，只佔半圈。"],
+  [[150,140,130],"That completes 180°. The equation asks for a right angle. Subtract the known angle from 90°.","這樣會湊成 180°。等式要求的是直角，要從 90° 減去已知角。"],
+  [[133,52],"That is the angle next door on the same straight line. Look directly across the crossing for the opposite angle.","這是同一直線上的鄰角。要找對頂角，請看交點正對面。"],
+  [[240,250,260],"That is the sum of the known angles. How much of the full turn remains?","這是已知角的總和。一整圈還剩多少度？"],
+  [[100,115],"That is the sum of the first two angles. What is left of the triangle’s 180°?","這是首兩角之和。三角形的 180° 還剩多少度？"],
+  [[150,140,130],"That is the amount left for both base angles together. Divide it equally between them.","這是兩個底角的總和。把它平分給兩個底角。"],
+  [[15,30],"Setting the angles equal gives that value. Co-interior angles between parallel lines add to 180°. Add the two expressions.","把兩角設為相等會得出這個值。平行線的同旁內角和是 180°，要把兩式相加。"],
+  [[30,40,50],"That is one part of the exterior angle. The larger remote angle takes two parts.","這是外角的其中一份。較大的不相鄰內角佔兩份。"],
+  [[65,48],"You have the interior base angle. There are two equal base angles to subtract from 180°.","這是底角的度數。要從 180° 減去兩個相等的底角。"],
+  [[27,26,25],"That is x. Substitute it into all three angle expressions and choose the greatest value.","這是 x 的值。把它代入三個角的算式，再選最大值。"]
+ ],
+ PG:[
+  [[4,7],"That many sides join the vertices in an open chain. Remember the side back to the first vertex.","這個邊數只把頂點連成一條開放的折線。還要從末點連回起點。"],
+  [[12,16,20],"That would be the perimeter of a square with this side length. Count all six sides of the hexagon.","這是相同邊長的正方形周界。六邊形要計足六條邊。"],
+  [[4,6],"That counts the diagonals from one vertex. Start with one region. Each diagonal adds one more region. Count the regions.","這是由一個頂點引出的對角線數目。起初有一區，每畫一條就多一區。要數分出的區域。"],
+  [[6,7,8],"That counts the triangles formed. For diagonals, exclude the starting vertex and both neighbours.","這是分出的三角形數目。數對角線時，要排除起點和兩旁的相鄰頂點。"],
+  [[1440,1980],"That gives 180° for every side. Draw diagonals from one vertex and count the triangles instead.","這相當於每條邊計 180°。試從一個頂點畫對角線，改數三角形。"],
+  [[120,135,144],"That is the interior angle. How much more makes a straight angle at that vertex?","這是內角。還差多少度才在這個頂點湊成平角？"],
+  [[30,24],"That is the exterior angle in degrees. How many turns of that size make a full turn?","這是每個外角的度數。要轉多少次這個角度才轉完一圈？"],
+  [[3,4,5],"That counts triangles. A triangle starts with three sides, and each extra triangle adds one side to the polygon.","這是三角形數目。第一個三角形有三邊，每多一個三角形，多邊形就多一邊。"],
+  [[90,60],"That is the remaining interior angle. Find its exterior angle, then count how many such turns make 360°.","這是餘下的內角度數。先求它的外角，再算多少個這樣的角合成 360°。"],
+  [[54,70,88],"That counts each diagonal from both ends. How many times should each pair of endpoints appear?","這樣把每條對角線的兩端都算了一次。每對端點應該只計多少次？"]
+ ],
+ RC:[
+  [[-3,-3],"That is the horizontal coordinate. Read the second number for vertical position, keeping its sign.","這是橫坐標。看第二個數求縱坐標，並保留正負號。"],
+  [[1,1,1],"That is y. The first number tells you how far left or right the point lies.","這是 y。第一個數才表示該點在原點左方或右方多遠。"],
+  [[-7,-12],"The negative sign describes direction. Distance counts the steps between the points regardless of direction.","負號表示方向。距離只計兩點之間的步數，與方向無關。"],
+  [[-10,-11,-12],"That moves seven units down. Moving up increases y, even when the starting value is negative.","這樣是向下移七個單位。向上移時，即使起點是負數，y 也會增加。"],
+  [[3,5],"That is the distance to the mirror line. Start at the line and go the same distance to the other side.","這是到反射軸的距離。從反射軸出發，向另一邊移動相同距離。"],
+  [[4,6,8],"That is the sum of the x-coordinates. The midpoint is halfway between them, so use their average.","這是兩個橫坐標的和。中點在正中間，要取兩者的平均數。"],
+  [[2,5],"That is y after moving up. A quarter turn anticlockwise sends a point above the x-axis to the left of the vertical axis. Check the sign of x.","這是上移後的 y。逆時針轉四分之一圈，原本在橫軸上方的點會移到縱軸左方。檢查 x 的正負號。"],
+  [[-1,-2,-3],"That is y immediately after reflection. The downward move still needs to be applied.","這是剛反射後的 y。還要完成向下平移的一步。"],
+  [[5,8],"That is the height. Measure it downwards from the base at y = 1 to get the signed coordinate.","這是高。從底邊 y = 1 向下量這段距離，才得到帶正負號的坐標。"],
+  [[3,4,5],"That is x after the rotation. Now measure its distance to x = −1 and go equally far to the left of that line.","這是旋轉後的 x。量出它與 x = −1 的距離，再從該線向左移相同距離。"]
+ ],
+ IQ:[
+  [[6,10],"That would work for a joined row. Separate tables have no hidden sides, so each keeps all four seats.","這是連成一排的座位數。分開的桌子沒有被遮住的邊，每張都保留四個座位。"],
+  [[6,8,10],"That adds two sides. For area, multiply the number of unit squares in one row by the number of rows.","這是兩條邊長之和。求面積時，要把每排的單位正方形數乘以排數。"],
+  [[12,20],"That counts separate tables. Each join hides two edges, one on each table.","這是分開擺放的座位數。每次拼接會遮住兩條邊，每張桌子各一條。"],
+  [[11,12,13],"That covers one length and one width. Walk the other two sides to complete the fence.","這只計了一條長和一條闊。圍欄還要走完另外兩邊。"],
+  [[10,15],"That pairs every seat along the two long sides. Set aside the two end seats before pairing the rest.","這樣會把所有座位都配在兩條長邊上。先扣除兩端各一個座位，再把餘下的配對。"],
+  [[12,11,10],"That is the length in metres. Multiply it by the width to count square metres.","這是長度，單位是米。要乘以闊度才得到以平方米計的面積。"],
+  [[15,21],"That counts tables inside the rectangle. Seats go along the outside edges, including both short ends.","這是長方形內的桌子數目。座位沿外邊排列，兩條短邊也要計算。"],
+  [[12.25,20.25,30.25],"That square has half-metre side lengths. Use the nearest pair of whole metres with the same sum.","這個正方形的邊長含半米。要保持長闊之和不變，選最接近的兩個整數。"],
+  [[50,74],"That is one long row. Compare factor pairs closer together to shorten the outside edge.","這是排成一長列的結果。試比較兩數較接近的因數對，縮短外圍長度。"],
+  [[9,16,25],"That square uses fencing on all four sides. The wall replaces one side. Try two equal widths using half the fence together and put the rest opposite the wall.","這個正方形四邊都用了圍欄。牆已代替一邊。試把一半圍欄平分給兩條闊邊，餘下的放在牆的對面。"]
+ ]
+};
+function s1SpatialRetry(key,level,item,attempt,t,n){
+ const skill=2*level+(item<2?0:1);
+ const [values,en,zh]=s1SpatialMistakes[key][skill];
+ if(attempt===1&&n===values[item<2?item:item-2])return t(en,zh);
+ const [a,b,c,d]=s1SpatialHints[key][skill];
  return attempt===1?t(a,b):t('Example: ','例子：')+t(c,d||c)+t(' Now retry the original question.',' 現在再試原題。');
 }
 function s1SignedRetry(level,item,n,attempt,t){
@@ -26164,7 +26218,7 @@ function ladder(host,key,position=[]){
  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)){status.textContent=t('Enter a number without units.','請輸入數字，不用單位。');field.focus();field.select();return}
  const proportion=key==='PC'||key==='RP', algebra=key==='EX'||key==='EQ', estimate=key==='AP'||key==='ME';
  if(s1Decimal(raw)!==s1Decimal(q[3])){
-  status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):s1SpatialHints[key]?s1SpatialRetry(key,level,item,++retryCount,t):key==='SN'?s1SignedRetry(level,item,+raw,++retryCount,t):s1RetryExamples[key]&&++retryCount>=2?s1WorkedRetry(key,level,item,t):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):['OD','PD','CT'].includes(key)?s1DataRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
+  status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):s1SpatialHints[key]?s1SpatialRetry(key,level,item,++retryCount,t,+raw):key==='SN'?s1SignedRetry(level,item,+raw,++retryCount,t):s1RetryExamples[key]&&++retryCount>=2?s1WorkedRetry(key,level,item,t):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):['OD','PD','CT'].includes(key)?s1DataRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
   field.focus();field.select();return
  }
  clearDraft();
