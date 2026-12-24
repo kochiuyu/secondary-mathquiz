@@ -25918,7 +25918,29 @@ function guideControls(page,parts){
    else hint=t('Red makes up three quarters of the bag. The four blue counters fill the other quarter. How many quarters should you count for red? ','紅色棋子佔總數的四分之三，四枚藍色棋子佔餘下的四分之一。紅色棋子相當於多少組四枚？');
    if(numeric&&Number.isSafeInteger(n))lastGuess=n;
  }
- if(u.year==='S2'&&['grouped','probability'].includes(u.route)){
+ if(u.year==='S2'&&['indices','pythagoras','solids'].includes(u.route)){
+   const x=val.replace(/−/g,'-'), n=Number(x);
+   const repeated=numeric&&n===lastGuess;
+   if(!x)hint=t('Enter a decimal or a whole number to check your answer. ','請輸入小數或整數，再核對答案。');
+   else if(u.route==='indices'){
+     if(/^1\s*\/\s*4$/.test(x))hint=t('That fraction is equivalent. Divide the numerator by the denominator to write it as a decimal. ','這個分數的值正確。用分子除以分母，把答案寫成小數。');
+     else if(repeated)hint=t('Cancel six factors of 2 from the top and bottom. Two factors of 2 remain on the bottom. Divide 1 by their product. ','分子和分母各約去六個因數 2。分母還有兩個因數 2。用 1 除以它們的積。');
+     else if(n===4)hint=t('4 is the value of 2². Here the exponent is 6 − 8, so take the reciprocal of 2². The result should be less than 1. ','4 是 2² 的值。這裏的指數是 6 − 8，所以要取 2² 的倒數。結果應小於 1。');
+     else if(n<0)hint=t('Both powers are positive. A negative exponent tells you to take a reciprocal, so the quotient stays positive. ','兩個冪都是正數。負指數表示要取倒數，所以商仍是正數。');
+     else hint=t('Keep the base 2 and subtract the exponents in order, 6 − 8. What does a negative exponent mean? ','保留底數 2，按次序把指數相減，算出 6 − 8。負指數代表甚麼？');
+   }else if(u.route==='pythagoras'){
+     if(repeated)hint=t('Find the positive number that multiplied by itself gives 13² − 5². Check that it is shorter than the ladder. ','哪個正數乘以自身等於 13² − 5²？檢查所得高度是否比梯長短。');
+     else if(n===144)hint=t('144 is the height squared, in square metres. Which operation turns that into a height in metres? ','144 是高度的平方，單位是平方米。要用哪種運算求出以米為單位的高度？');
+     else if(n===8)hint=t('Subtract the squares of the lengths, then take the square root. The ladder and the ground are two different sides of a triangle. ','先把兩個長度的平方相減，再開平方。梯子和地面是三角形的兩條不同的邊。');
+     else hint=t('The ladder is the hypotenuse. Write h² + 5² = 13². How can you isolate h² first? ','梯子是斜邊。寫出 h² + 5² = 13²。怎樣先求出 h²？');
+   }else{
+     if(repeated)hint=t('Divide 24 by 3 to count the side faces. Now include the top and bottom faces. ','用 24 除以 3 求出側面數目，再加上上、下兩個底面。');
+     else if(n===8)hint=t('8 counts the side faces. Which two faces close the ends of the prism? ','8 是側面的數目。角柱兩端還有哪兩個面？');
+     else hint=t('The edges form three equal sets around the top, around the bottom and joining them. Each joining edge corresponds to one side face. Remember both bases. ','上底的棱、下底的棱和連接兩底的側棱數目相同。側面數目等於側棱數目，別忘了兩個底面。');
+   }
+   if(numeric)lastGuess=n;
+ }
+ if(u.year==='S2'&&['grouped','probability','indices','pythagoras','solids'].includes(u.route)){
    el('gAnswer').focus();
    el('gAnswer').select();
  }
