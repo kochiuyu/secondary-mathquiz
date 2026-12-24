@@ -27057,6 +27057,31 @@ function firstRead(main,page){
  const work=bridge?.querySelector(':scope>.workedExample');
  const checkHost=work||((id.startsWith('GM-L')||['RI-L2','FA-L2','FA-L3','PC-L3'].includes(id))&&models[0]?.querySelector('article.lesson-model'));
  const quickCheck=checkHost&&({
+   'EX-L1':[
+     t('Three bags each hold x red beads and 2 blue beads. Which expression counts all the beads?','每袋有 x 粒紅珠和 2 粒藍珠。哪個代數式表示三袋珠的總數？'),
+     ['3x + 2','3(x + 2)','x + 6'],1,t('Each bag contributes x + 2. Three bags give 3(x + 2) = 3x + 6.','每袋有 x + 2 粒，三袋共有 3(x + 2) = 3x + 6 粒。'),
+     [t('You counted the blue beads in just one bag. How many pairs are there?','你只計了一袋的藍珠。三袋共有多少對藍珠？'),'',t('You counted all the blue beads. How many groups of x red beads are there?','藍珠的數目正確。紅珠有多少組，每組 x 粒？')]],
+   'EX-L2':[
+     t('The first row has 5 seats. Each new row has 4 more seats than the previous one. How many seats are in row 6?','第一排有 5 個座位，每排比前一排多 4 個。第 6 排有多少個座位？'),
+     ['29','20','25'],2,t('From row 1 to row 6 there are five increases. 5 + 5 × 4 = 25 seats.','從第 1 排到第 6 排，座位數增加了五次。5 + 5 × 4 = 25 個座位。'),
+     [t('Six increases take you to row 7. Count the gaps between rows 1 and 6.','增加六次就到了第 7 排。數一數第 1 排和第 6 排之間有多少個間隔。'),t('That is the increase alone. How many seats did you start with?','這只是增加的數目。第一排原有多少個座位？'),'']],
+   'EX-L3':[
+     t('A machine subtracts 4 and then triples the result. The output is 27. What went in?','數字機先減 4，再把結果乘以 3。輸出是 27，輸入是多少？'),
+     ['13','5','9'],0,t('Undo the last operation first. 27 ÷ 3 = 9, then 9 + 4 = 13. Check (13 − 4) × 3 = 27.','先逆轉最後一步。27 ÷ 3 = 9，再算 9 + 4 = 13。驗算 (13 − 4) × 3 = 27。'),
+     ['',t('Dividing by 3 was right. Which operation reverses subtracting 4?','除以 3 是正確的。哪個運算能抵消減 4？'),t('That is the value just before tripling. Undo the subtraction too.','這是乘以 3 前的數值。還要逆轉減法。')]],
+   'EQ-L1':[
+     t('Which value of x makes 2x + 3 = x + 8 true?','x 取哪個值時，2x + 3 = x + 8 成立？'),
+     ['13','4','5'],2,t('At x = 5, both sides equal 13. The solution is the input 5.','當 x = 5，兩邊同為 13。方程的解是代入的數 5。'),
+     [t('13 is the common value when the equation balances. Substituting 13 for x gives 29 on the left and 21 on the right.','13 是兩邊相等時的共同值。把 13 代入 x，左方得 29，右方得 21。'),t('The left side is 11 and the right side is 12. Increasing x by 1 adds 2 on the left and 1 on the right.','左方得 11，右方得 12。x 增加 1 時，左方增加 2，右方增加 1。'),'']],
+   'EQ-L2':[
+     t('Solve 4(x + 3) = 36. What is x?','解方程 4(x + 3) = 36。x 是多少？'),
+     ['9','6','12'],1,t('Divide both sides by 4 to get x + 3 = 9. Subtract 3 from both sides. Check 4(6 + 3) = 36.','兩邊同除以 4，得 x + 3 = 9。兩邊再同減 3。驗算 4(6 + 3) = 36。'),
+     [t('9 is the value of the entire bracket. What must you undo to leave x alone?','9 是整個括號的值。要只剩下 x，還要逆轉哪一步？'),'',t('After division, x + 3 = 9. Should x be greater or less than 9?','除法後得 x + 3 = 9。x 應大於還是小於 9？')]],
+   'EQ-L3':[
+     t('Four identical tickets plus one booking fee of $6 cost $54 in total. How much is each ticket?','四張同價門票連同一次性訂票費 6 元，合共 54 元。每張門票多少元？'),
+     ['$12','$48','$13.50'],0,t('4x + 6 = 54. The tickets cost $48 together, so each costs $12. Check 4 × 12 + 6 = 54.','4x + 6 = 54。四張門票共 48 元，每張 12 元。驗算 4 × 12 + 6 = 54。'),
+     ['',t('That pays for all four tickets. How do you find the price of one?','這是四張門票的總價。怎樣求一張的價錢？'),t('That shares the fee too. Remove the single booking fee before dividing.','你把訂票費也平分了。先扣除一次訂票費，再平分餘款。')]],
+
    'PC-L1':[
      t('A jacket drops from $120 to $90. What is the percentage decrease?','外套由 120 元減至 90 元。減幅是多少？'),
      ['30%','25%','75%'],1,t('The $30 saved is one of four equal parts of the original $120. One quarter is 25%.','省下的 30 元佔原價 120 元的四分之一，即 25%。'),
