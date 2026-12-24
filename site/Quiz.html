@@ -25579,6 +25579,258 @@ function computationRetry(q,level,item,value,t){
  if(value>0&&value%a===0&&value%b===0)return t('That is a common multiple. Look for a smaller positive one.','這是公倍數。試找更小的正公倍數。');
  return t(`List ${b}, ${2*b}, ${3*b}, … Which is the first multiple of ${a} in the list?`,`列出 ${b}、${2*b}、${3*b}⋯⋯當中第一個 ${a} 的倍數是哪個數？`)
 }
+const s1SpatialHints={
+ "GE": [
+  [
+   "A straight line gives 180°. Subtract the known angle.",
+   "平角是 180°。減去已知角。",
+   "180° − 40° = 140°"
+  ],
+  [
+   "Find the missing part of a right angle.",
+   "求直角中餘下的部分。",
+   "90° − 25° = 65°"
+  ],
+  [
+   "Opposite angles are equal. The angle next door would add to 180° with the given one.",
+   "對頂角相等。相鄰的角才跟已知角合共 180°。",
+   "If one angle is 70°, the next is 110° and the opposite is 180° − 110° = 70°.",
+   "若一角為 70°，鄰角為 110°，對頂角為 180° − 110° = 70°。"
+  ],
+  [
+   "A full turn is 360°. Subtract all three known angles.",
+   "一周是 360°。減去三個已知角。",
+   "360° − (90° + 90° + 80°) = 100°"
+  ],
+  [
+   "A triangle has 180° altogether. Subtract both known angles.",
+   "三角形內角和是 180°。減去兩個已知角。",
+   "180° − (60° + 50°) = 70°"
+  ],
+  [
+   "Remove the apex angle from 180°. Share the remainder equally between two base angles.",
+   "從 180° 減去頂角，把餘下的角度平分給兩個底角。",
+   "(180° − 80°) ÷ 2 = 50°"
+  ],
+  [
+   "Co-interior angles on parallel lines add to 180°. Collect the three copies of x.",
+   "平行線的同旁內角和是 180°。合併三個 x。",
+   "2x + (x + 60) = 180 → 3x = 120 → x = 40"
+  ],
+  [
+   "The exterior angle equals the sum of the two remote interior angles. The larger takes two of three parts.",
+   "外角等於兩個不相鄰內角之和。較大的佔三份中的兩份。",
+   "105° ÷ 3 × 2 = 70°"
+  ],
+  [
+   "Find the inside base angle from the straight line. Subtract two equal base angles from 180°.",
+   "先利用平角求底角，再從 180° 減去兩個相等的底角。",
+   "180° − 110° = 70° → 180° − 2 × 70° = 40°"
+  ],
+  [
+   "The angles total 180°. Solve for x, then substitute into the largest expression.",
+   "三角之和是 180°。求出 x 後代入最大的式子。",
+   "x + 2x + (3x + 12) = 180 → x = 28 → 3 × 28 + 12 = 96"
+  ]
+ ],
+ "PG": [
+  [
+   "Walk around the polygon. Each vertex starts one side.",
+   "沿多邊形走一圈，每個頂點都是一條邊的起點。",
+   "A triangle has 3 vertices and 3 sides.",
+   "三角形有 3 個頂點和 3 條邊。"
+  ],
+  [
+   "Count six equal sides. Add the side length six times.",
+   "六邊等長。把邊長加六次。",
+   "6 × 2 cm = 12 cm"
+  ],
+  [
+   "Count regions, not the lines between them. An n-sided convex polygon makes n − 2 triangles.",
+   "數三角形區域。凸 n 邊形可分成 n − 2 個三角形。",
+   "One diagonal splits a square into 4 − 2 = 2 triangles.",
+   "一條對角線把正方形分成 4 − 2 = 2 個三角形。"
+  ],
+  [
+   "From one vertex, exclude itself and its two neighbours.",
+   "從一個頂點出發，排除本身及兩個相鄰頂點。",
+   "A pentagon gives 5 − 3 = 2 diagonals from one vertex.",
+   "五邊形從一個頂點可畫 5 − 3 = 2 條對角線。"
+  ],
+  [
+   "There are two fewer triangles than sides. Each triangle contributes 180°.",
+   "三角形數目比邊數少二，每個三角形貢獻 180°。",
+   "(5 − 2) × 180° = 540°"
+  ],
+  [
+   "The exterior angles make one full turn. Divide by the number of equal turns.",
+   "外角合共一周。把 360° 除以相等的轉角數目。",
+   "360° ÷ 4 = 90°"
+  ],
+  [
+   "Find the exterior angle by subtracting from 180°. How many such turns make 360°?",
+   "從 180° 減去內角求外角。多少個這樣的外角合共 360°？",
+   "180° − 120° = 60° → 360° ÷ 60° = 6"
+  ],
+  [
+   "Divide by 180° to count triangles. Add two to get the number of sides.",
+   "除以 180° 求三角形數目，再加二才是邊數。",
+   "360° ÷ 180° + 2 = 4"
+  ],
+  [
+   "Find each known interior angle. The gap to 360° is the missing interior angle. Convert it to an exterior angle before dividing.",
+   "求出每個已知內角。從 360° 扣除兩角後得到所求內角。先轉成外角才用除法。",
+   "Two regular hexagons leave 360° − 240° = 120°. The turn is 60°, so 360° ÷ 60° = 6 sides.",
+   "兩個正六邊形餘下 360° − 240° = 120°。外角為 60°，故有 360° ÷ 60° = 6 邊。"
+  ],
+  [
+   "Each vertex connects to n − 3 non-neighbours. Each diagonal has two ends, so halve the total.",
+   "每個頂點可連接 n − 3 個不相鄰頂點。每條對角線有兩端，所以總數要除以二。",
+   "5 × (5 − 3) ÷ 2 = 5"
+  ]
+ ],
+ "RC": [
+  [
+   "Read the second coordinate, including its sign.",
+   "讀取第二個坐標，保留正負號。",
+   "(2, −6) → y = −6"
+  ],
+  [
+   "Read the first coordinate. Left of the origin means negative x.",
+   "讀取第一個坐標。原點左方的 x 是負數。",
+   "(−6, 2) → x = −6"
+  ],
+  [
+   "The heights agree. Count horizontally to zero and then to the second point.",
+   "兩點高度相同。水平數到零，再數到第二點。",
+   "−2 → 0 → 5 ⇒ 2 + 5 = 7"
+  ],
+  [
+   "Moving up increases y. Add the movement to the signed starting height.",
+   "上移令 y 增加。把移動距離加到帶符號的起始高度。",
+   "−2 + 5 = 3"
+  ],
+  [
+   "Find the distance to the mirror line. Move that same distance past the line.",
+   "求原來的點到反射線的距離，再從反射線向另一側移動相同距離。",
+   "Reflect −1 across x = 2. The gap is 3, so the image has x = 2 + 3 = 5.",
+   "把 x = −1 的點沿 x = 2 反射。相距 3，所以像的 x = 2 + 3 = 5。"
+  ],
+  [
+   "Average the two signed x-coordinates.",
+   "求兩個 x 坐標的平均數，保留正負號。",
+   "(−4 + 6) ÷ 2 = 1"
+  ],
+  [
+   "Move up first. A quarter turn anticlockwise maps (x, y) to (−y, x).",
+   "先上移。逆時針轉四分之一圈會把 (x, y) 變成 (−y, x)。",
+   "Move up 2, then turn. (1, 1) → (1, 3) → (−3, 1).",
+   "先上移 2 再旋轉。(1, 1) → (1, 3) → (−3, 1)。"
+  ],
+  [
+   "Reflect to the other side of y = 1 at the same distance. Only then subtract 3.",
+   "先沿 y = 1 反射至另一側相同距離的位置，然後才減 3。",
+   "From y = 2, reflecting across y = 1 gives 0. Moving down 3 gives −3.",
+   "由 y = 2 沿 y = 1 反射得 0，再下移 3 得 −3。"
+  ],
+  [
+   "Double the area and divide by the base length. Measure this height down from y = 1.",
+   "面積乘二再除以底長，求出高度。從 y = 1 向下量這段高度。",
+   "With area 12 and base 6 at y = 1, height = 24 ÷ 6 = 4 and y = 1 − 4 = −3.",
+   "面積 12，底長 6，底在 y = 1。高為 24 ÷ 6 = 4，故 y = 1 − 4 = −3。"
+  ],
+  [
+   "Clockwise gives (y, −x). Use the new x to find the distance across the mirror x = −1.",
+   "順時針轉 90° 得 (y, −x)。用新的 x 求與反射線 x = −1 的距離。",
+   "(1, 2) → (2, −1) → (−4, −1)"
+  ]
+ ],
+ "IQ": [
+  [
+   "Each table is separate. All four sides can have seats.",
+   "桌子分開擺放，每張的四邊都可坐人。",
+   "3 × 4 = 12"
+  ],
+  [
+   "Area counts square units. Multiply the side by itself.",
+   "面積以平方單位計算。把邊長自乘。",
+   "2 m × 2 m = 4 m²"
+  ],
+  [
+   "Count a seat above and below each table, plus one at each end.",
+   "每張桌上方和下方各一座，整排左右兩端再各加一座。",
+   "2 × 4 + 2 = 10"
+  ],
+  [
+   "Walk around all four sides. Include each length twice.",
+   "沿四邊走一圈，長和闊各計兩次。",
+   "2 + 6 + 2 + 6 = 16"
+  ],
+  [
+   "Remove the two end seats. Divide the rest equally between the two long sides.",
+   "先減去兩端的兩個座位，再把餘下座位平分給兩條長邊。",
+   "(14 − 2) ÷ 2 = 6"
+  ],
+  [
+   "Half the perimeter is length plus width. Find the length before multiplying.",
+   "周界的一半是長加闊。先求長，再乘以闊。",
+   "24 ÷ 2 − 5 = 7 → 7 × 5 = 35"
+  ],
+  [
+   "Only the outside edges have seats. Count two lengths and two widths.",
+   "只計外圍的邊，長和闊各計兩次。",
+   "2 × (2 + 5) = 14"
+  ],
+  [
+   "List whole-number pairs adding to half the perimeter. Compare their products.",
+   "列出和為周界一半的正整數配對，再比較乘積。",
+   "For perimeter 10, compare 1 × 4 = 4 and 2 × 3 = 6.",
+   "周界是 10 時，比較 1 × 4 = 4 和 2 × 3 = 6。"
+  ],
+  [
+   "List factor pairs of the table count. Compare their perimeters.",
+   "列出桌子總數的因數配對，再比較周界。",
+   "For 8 tables, 1 × 8 needs 18 seats and 2 × 4 needs 12.",
+   "8 張桌子排成 1 × 8 有 18 座，排成 2 × 4 有 12 座。"
+  ],
+  [
+   "Split the fence equally between the long run opposite the wall and the two ends together. Then halve the ends’ share.",
+   "把圍欄平分，一半給牆對面的一邊，另一半給兩條側邊。再把側邊所得平分。",
+   "With 8 m, one side gets 4 m and the two ends get 2 m each. Area = 4 × 2 = 8 m².",
+   "圍欄長 8 米，對面用 4 米，兩側各用 2 米。面積是 4 × 2 = 8 平方米。"
+  ]
+ ]
+};
+function s1SpatialRetry(key,level,item,attempt,t){
+ const [a,b,c,d]=s1SpatialHints[key][2*level+(item<2?0:1)];
+ return attempt===1?t(a,b):t('Example: ','例子：')+t(c,d||c)+t(' Now retry the original question.',' 現在再試原題。');
+}
+function s1SignedRetry(level,item,n,attempt,t){
+ const first=item<2;
+ let hint,example;
+ if(level===0){
+  const start=[-3,-7,-9,-9,-9][item],move=[5,5,3,4,5][item];
+  hint=n===start-move?t('You moved left. Adding a positive number moves you right.','你向左走了。加正數要向右走。'):t('Start at '+start+' and move '+move+' steps right. Count steps, including the step onto zero if you reach it.','從 '+start+' 向右走 '+move+' 步。若走到 0，走到 0 也算一步。');
+  example=t('From −2, three steps right give −2 → −1 → 0 → 1.','從 −2 向右走三步，得到 −2 → −1 → 0 → 1。');
+ }else if(level===1){
+  const left=first?-8:item+1,dist=first?[3,12][item]:7;
+  hint=n===left-dist?t('You subtracted a positive number. Subtracting a negative reverses the direction.','你減去的是正數。減去負數要把方向反轉。'):t('Keep the starting number. Replace subtraction of a negative with addition of its opposite.','保留起點。減去一個負數，等於加上它的相反數。');
+  example=t('For −2 − (−3), move right three steps. −2 → −1 → 0 → 1.','計算 −2 − (−3) 時向右走三步。−2 → −1 → 0 → 1。');
+ }else if(level===2){
+  hint=first?t('The first two negatives multiply to a positive. What happens when you divide by a negative?','首兩個負數相乘得正數。再除以負數，結果是甚麼符號？'):t('Work inside the brackets first. The result is negative. Now check the sign of the product.','先算括號，結果是負數。再檢查兩個負數相乘的符號。');
+  example=first?'(−2) × (−4) ÷ (−2) = 8 ÷ (−2) = −4':'−2 × (1 − 4) = −2 × (−3) = 6';
+ }else if(level===3){
+  hint=first?t('Work backwards from −3°C. Undo the rise first by subtracting 4, then undo the fall by adding.','從 −3°C 倒推。先減 4 抵消上升，再用加法抵消下降。'):t('Each hour takes you lower. Find the total drop for three hours and subtract it from the starting temperature.','每小時都會降溫。先算三小時共下降多少度，再從開始的氣溫減去。');
+  example=first?t('After a fall of 5° and a rise of 2°, the temperature is 1°C. Reverse the steps to get 1 − 2 + 5 = 4°C.','下降 5° 再上升 2° 後是 1°C。倒推得原來氣溫為 1 − 2 + 5 = 4°C。'):t('From −1°C, two drops of 3° give −1 − 2 × 3 = −7°C.','由 −1°C 開始，下降兩次，每次 3°，得 −1 − 2 × 3 = −7°C。');
+ }else if(first){
+  hint=t('Distance allows two directions. Try both sides of −4 and keep only the negative point.','距離可以向兩邊量。試算 −4 左右兩邊的點，只保留負數。');
+  example=t('Moving five steps from −2 gives −7 or 3. Only −7 is negative.','離 −2 五步的數是 −7 或 3。只有 −7 是負數。');
+ }else{
+  hint=n===0?t('The minus signs have different roles. Only the second square includes the minus sign in its base.','兩個負號的作用不同。只有第二個平方的底數包括負號。'):t('Square before applying the leading minus. Then subtract the positive square in brackets.','先平方，再加上前面的負號。然後減去括號內負數的平方。');
+  example='−2² − (−2)² = −(2 × 2) − 4 = −8';
+ }
+ return attempt===1?hint:t('Example: ','例子：')+example+t(' Now retry the original question.',' 現在再試原題。');
+}
 function s1DataRetry(key,level,item,n,t){
  const first=item<2;
  if(key==='OD'){
@@ -25734,6 +25986,7 @@ function ladder(host,key,position=[]){
  host.querySelectorAll('[data-rank]').forEach((button,i)=>{
   button.setAttribute('aria-label',t('Level '+(i+1)+', '+names[i]+', '+score(i)+' of 5 correct','第 '+(i+1)+' 級，'+names[i]+'，5 題中答對 '+score(i)+' 題'));
  });
+ let retryCount=0;
  const clearDraft=bindLadderDraft(field,key,level,item,q);
  form.onsubmit=e=>{
  e.preventDefault();e.stopPropagation();
@@ -25741,7 +25994,7 @@ function ladder(host,key,position=[]){
  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)){status.textContent=t('Enter a number without units.','請輸入數字，不用單位。');field.focus();field.select();return}
  const proportion=key==='PC'||key==='RP', algebra=key==='EX'||key==='EQ', estimate=key==='AP'||key==='ME';
  if(s1Decimal(raw)!==s1Decimal(q[3])){
-  status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):['OD','PD','CT'].includes(key)?s1DataRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
+  status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):s1SpatialHints[key]?s1SpatialRetry(key,level,item,++retryCount,t):key==='SN'?s1SignedRetry(level,item,+raw,++retryCount,t):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):['OD','PD','CT'].includes(key)?s1DataRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
   field.focus();field.select();return
  }
  clearDraft();
