@@ -26959,22 +26959,47 @@ function firstRead(main,page){
    }
  }
  const work=bridge?.querySelector(':scope>.workedExample');
- if(id==='AP-L1'&&work){
+ const quickCheck=work&&({
+   'SN-L1':[
+     t('How many degrees warmer is −2°C than −8°C?','−2°C 比 −8°C 暖多少度？'),
+     ['6°C','7°C','10°C'],0,
+     t('Move right from −8 to −2. Each step adds 1°C, so six steps add 6°C.','從 −8 向右移至 −2，每格升高 1°C，六格共升高 6°C。'),
+     ['',t('You counted both ends. From −8 to −7 is one gap. Count the gaps.','你把兩端也數進去了。從 −8 到 −7 只有一格。試數一數相隔多少格。'),t('Both temperatures are below zero. Stop at −2 before reaching zero.','兩個溫度都低於零度。從 −8 開始，未到 0 就要在 −2 停下。')]],
+   'SN-L2':[
+     t('Your score is −3 after a 5-point penalty. The penalty is cancelled. What is your new score?','扣了 5 分後，你的得分是 −3 分。現在取消扣分，你有多少分？'),
+     ['−8','−2','2'],2,
+     t('Undo the penalty by adding 5. Move 3 steps to zero and 2 more to reach 2.','取消扣分就要加回 5 分。向右移 3 格到 0，再移 2 格到 2。'),
+     [t('Subtracting 5 applies the penalty again. Which move reverses it?','再減 5 就是重複扣分。怎樣才能抵消原來的扣分？'),t('Adding 3 already takes you to zero. Which side of zero will you reach after two more steps to the right?','加 3 已回到 0。再向右移兩格，會在 0 的哪一邊？'),'']],
+   'SN-L3':[
+     t('The temperature drops from 2°C to −4°C. What is the signed change?','氣溫從 2°C 降至 −4°C。用正負數表示溫度的變化。'),
+     ['−4°C','−6°C','+6°C'],1,
+     t('Down 2°C to zero, then down another 4°C. The change is −4 − 2 = −6°C.','先下降 2°C 至零度，再下降 4°C。變化是 −4 − 2 = −6°C。'),
+     [t('That is the final reading. Subtract the starting temperature from it.','這是最後的溫度。試用它減去起初的溫度。'),'',t('The distance is right. Which sign shows a drop?','相差的度數正確。下降要用哪個符號表示？')]],
+   'SN-L4':[
+     t('A lift goes down 7 levels from level 3. The lobby is level 0. Where does it stop?','升降機從 3 樓下降 7 層。大堂是 0 樓。升降機停在哪一層？'),
+     ['4','−4','−5'],1,
+     t('Three levels down takes you to 0. Four more take you to −4. Check by going up 7 levels.','下降 3 層到 0 樓，再下降 4 層到 −4 樓。上升 7 層就能驗算。'),
+     [t('You have passed the lobby on the way down. Are you above or below zero?','下降時已經經過大堂。你在 0 樓之上還是之下？'),'',t('Include level 0. Going from 1 to −1 takes two moves.','別漏掉 0 樓。從 1 樓降至 −1 樓要走兩層。')]],
+   'AP-L1':[
+     t('Round 0.0398 to two significant figures.','把 0.0398 取至兩位有效數字。'),
+     ['0.039','0.040','0.04'],1,
+     t('The 8 rounds 39 up to 40 thousandths. In 0.040, the 4 and the final zero show two significant figures.','下一位是 8，所以千分之三十九進位至千分之四十。0.040 的 4 和末尾的 0 是兩位有效數字。'),
+     [t('You kept 3 and 9. Look at the next digit, 8. What happens when you add one to 9?','你保留了 3 和 9。下一位是 8，9 加 1 後要怎樣進位？'),'',t('The value is right. Count from 4. How can you show a second significant digit without changing the value?','數值正確。由 4 開始數，怎樣在不改變數值的情況下表示第二位有效數字？')]]
+ })[id];
+ if(quickCheck){
+   const [question,choices,answer,why,hints]=quickCheck;
    const check=document.createElement('div'),status=document.createElement('p');
    check.className='frCheck';
    check.setAttribute('role','group');
-   const question=t('Round 0.0398 to two significant figures.','把 0.0398 取至兩位有效數字。');
    check.setAttribute('aria-label',question);
    const prompt=document.createElement('p');
    prompt.textContent=question;
    check.append(prompt);
    status.setAttribute('role','status');
-   const why=t('The 8 rounds 39 up to 40 thousandths. In 0.040, the 4 and the final zero show two significant figures.','下一位是 8，所以千分之三十九進位至千分之四十。0.040 的 4 和末尾的 0 是兩位有效數字。');
-   const hints=[t('You kept 3 and 9. Look at the next digit, 8. What happens when you add one to 9?','你保留了 3 和 9。下一位是 8，9 加 1 後要怎樣進位？'),'',t('The value is right. Count from 4. How can you show a second significant digit without changing the value?','數值正確。由 4 開始數，怎樣在不改變數值的情況下表示第二位有效數字？')];
-   ['0.039','0.040','0.04'].forEach((value,index)=>{
+   choices.forEach((value,index)=>{
      const button=document.createElement('button');
      button.type='button';button.className='frPrev';button.textContent=value;
-     lessonChoice(button,status,index===1,why,hints[index]);
+     lessonChoice(button,status,index===answer,why,hints[index]);
      check.append(button);
    });
    check.append(status);
