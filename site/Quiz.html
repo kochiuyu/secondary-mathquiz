@@ -25579,6 +25579,41 @@ function computationRetry(q,level,item,value,t){
  if(value>0&&value%a===0&&value%b===0)return t('That is a common multiple. Look for a smaller positive one.','這是公倍數。試找更小的正公倍數。');
  return t(`List ${b}, ${2*b}, ${3*b}, … Which is the first multiple of ${a} in the list?`,`列出 ${b}、${2*b}、${3*b}⋯⋯當中第一個 ${a} 的倍數是哪個數？`)
 }
+function s1DataRetry(key,level,item,n,t){
+ const first=item<2;
+ if(key==='OD'){
+  switch(level){
+   case 0:return first?t('Mark each appearance of the requested number. Count the marks.','每見到一次指定數字就畫一筆，再數有多少筆。'):t('“Exceed” means strictly greater. Leave out the cutoff itself.','「大於」不包括界線上的數值。只數比它大的項目。');
+   case 1:return first?t('Each group contributes its frequency. Add all three counts.','把三組的頻數相加，求出總頻數。'):t('Add the two known frequencies. How many more make 20?','先把兩個已知頻數相加。還差多少才到 20？');
+   case 2:return t('Include the lower endpoint (≤). Stop before the upper endpoint (<). Count only values allowed by the question.','包括下限（≤），不包括上限（<）。只數題目指定範圍內符合條件的數值。');
+   case 3:return first?t('Find the number who walk by multiplying 40 by the percentage. Subtract walkers and bus passengers from 40.','先用 40 乘以百分率求步行人數，再從 40 減去步行及乘巴士的人數。'):t('Ages 12 through under 18 form the middle group. Subtract the two outside groups from 50.','滿 12 歲而未滿 18 歲是中間一組。從 50 減去另外兩組的人數。');
+   case 4:return first?t('For the greatest count, imagine every score in the middle group is 14. Remember the scores below 10 too.','要求最多，可假設中間一組的分數全是 14。別漏算低於 10 的分數。'):t('Subtract the fixed frequency. Split the rest into three equal parts for x and 2x together. Compare all three frequencies.','減去已知頻數，餘下的分成三等份，分別取一份和兩份作 x 和 2x。再比較三個頻數。');
+  }
+ }
+ if(key==='PD'){
+  switch(level){
+   case 0:return first?t('Read the key. The stem gives tens and the leaf gives units.','看圖例，幹是十位，葉是個位。'):t('Each step represents five votes. Multiply the number of steps by five.','每格代表五票。把格數乘以五。');
+   case 1:return first?t('The scale starts at zero. Add 15 mm for each step.','刻度由零開始，每格加 15 毫米。'):t('Use the key to read both two-digit numbers. Subtract the smaller from the larger.','按圖例讀出兩個兩位數，再用大數減小數。');
+   case 2:return first?t('Divide the last frequency by the sum of all three, then multiply by 100.','用最後一柱的頻數除以三柱的總頻數，再乘以 100。'):t('Share 360° equally among 12 votes. Multiply the angle per vote by the vote count.','把 360° 平分給 12 票，再把每票的角度乘以票數。');
+   case 3:return first?t('The full 360° represents 80 pupils. Multiply 80 by the sector angle divided by 360°.','整個圓的 360° 代表 80 人。把扇形角除以 360°，再乘以 80。'):t('A 90° sector is one quarter. How many equal quarters are outside it?','90° 佔全圓四分之一。扇形以外還有多少個這樣的四分之一？');
+   case 4:
+    if(first)return t('The extra height equals one short bar. Find the difference between the values, then subtract that height from 60.','長棒多出來的高度等於一條短棒。先求兩數之差，再從 60 減去這個高度。');
+    if(item===4&&n>=16.6&&n<16.7)return t('Keep one decimal place. In 16.666… the hundredths digit is 6, so round the tenths digit up.','取一位小數。16.666… 的百分位是 6，所以十分位要進一。');
+    return n===100?t('Only the visible height doubled. Use the original value printed on the chart as the base.','只有看得見的棒高加倍。計算增幅時，應用圖上標示的原數值作基數。'):t('Subtract the original value from the new value. Divide by the original value and multiply by 100.','用新數值減原數值，再除以原數值，乘以 100。');
+  }
+ }
+ if(key==='CT'){
+  switch(level){
+   case 0:return first?t('Add the three numbers and share the total equally among three.','把三個數相加，再把總和分成三等份。'):t('The mode is the value that occurs most often. Give the value itself, not its frequency.','眾數是出現次數最多的數值。填寫該數值，並非出現次數。');
+   case 1:return first?t('Sort the four values first. Average the two middle values.','先把四個數由小至大排列，再求中間兩個數的平均數。'):t('Include all four numbers in the total and divide by four.','把四個數全部相加，再除以四。');
+   case 2:return first?t('Two values are tied. Which one needs one more appearance to lead on its own?','兩個數的出現次數相同。哪個數要再出現一次才會成為唯一眾數？'):t('There will be four numbers. Multiply the target mean by four and subtract the sum of the three known numbers.','加入後共有四個數。把目標平均數乘以四，再減去三個已知數的總和。');
+   case 3:return first?t('Start with the total of 5 × 12. Subtract the removed score, then divide by four because four scores remain.','原總分是 5 × 12。減去移走的分數，再除以餘下的項數 4。'):t('The count stays at ten. Subtract the old score from the total and add 15 before dividing by ten.','項數仍是十。從原總分減去舊分數，加上 15，再除以十。');
+   case 4:
+    if(!first)return t('Find the total for five and the total for two. Divide their difference by three.','分別求五項和其中兩項的總和，把兩者之差除以三。');
+    return n===(item?77.5:75)?t('A simple average gives both groups equal weight. The group of 12 should count more. Find each group total first.','直接平均會給兩組相同的比重。12 人那組應佔較大比重。先分別求兩組總分。'):t('Multiply each mean by its group size. Add the totals and divide by the combined number of people.','把每組平均數乘以該組人數。把兩組總分相加，再除以總人數。');
+  }
+ }
+}
 function s1AlgebraRetry(key,level,item,n,t){
  const first=item<2, k=item+1;
  if(key==='EX'){
@@ -25706,7 +25741,7 @@ function ladder(host,key,position=[]){
  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)){status.textContent=t('Enter a number without units.','請輸入數字，不用單位。');field.focus();field.select();return}
  const proportion=key==='PC'||key==='RP', algebra=key==='EX'||key==='EQ', estimate=key==='AP'||key==='ME';
  if(s1Decimal(raw)!==s1Decimal(q[3])){
-  status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
+  status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):['OD','PD','CT'].includes(key)?s1DataRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
   field.focus();field.select();return
  }
  clearDraft();
