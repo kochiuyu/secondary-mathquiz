@@ -25892,7 +25892,18 @@ function guideControls(page,parts){
  el('gAnswer').onkeydown=e=>{if(e.key==='Enter')el('gCheck').click()};
  el('gCheck').onclick=()=>{
  const val=el('gAnswer').value.normalize('NFKC').trim();
- if(!/^[+]?(?:\d+\.?\d*|\.\d+)$/.test(val)||+val!==+d[11]){el('gNote').innerHTML=t('Try again. ','再試一次。')+'<a href="#'+url+'2">'+t('Explore the model','重溫模型')+'</a>';return}
+ const numeric=/^[+]?(?:\d+\.?\d*|\.\d+)$/.test(val);
+ if(!numeric||+val!==+d[11]){
+ let hint=t('Try again. ','再試一次。');
+ if(u.year==='S2'&&u.route==='grouped'){
+   if(!numeric)hint=t('Enter a number for the combined mean. ','請輸入兩班合計的平均分（以數字作答）。');
+   else if(+val===75)hint=t('75 is halfway between the two means. The class scoring 90 has twice as many pupils, so count 90 twice and 60 once. Add those three scores and divide by three. ','75 是兩個平均分的中點。平均分為 90 分的班別人數是另一班的兩倍。把 90 分算兩次，60 分算一次，三個分數相加後再除以 3。');
+   else if(+val===4800)hint=t('You found the total score. Divide it by the number of pupils in both classes together. ','你已算出總分。再把總分除以兩班的總人數。');
+   else hint=t('Multiply each class mean by its class size. Add the two totals, then divide by the total number of pupils. ','把各班的平均分乘以該班人數。將兩班的總分相加，再除以兩班的總人數。');
+   el('gAnswer').focus();
+   el('gAnswer').select();
+ }
+ el('gNote').innerHTML=hint+'<a href="#'+url+'2">'+t('Explore the model','重溫模型')+'</a>';return}
  mark();render();
  const missing=gFlags(u).indexOf(false),next=units[units.indexOf(u)+1];
  el('gNote').innerHTML=t('Correct! ','答對了！')+d[12]+' · '+(missing>=0?'<a href="#'+url+missing+'">'+gNames()[missing]+'</a>':t('Unit complete','完成單元')+' <a href="#'+(next?'guided/'+u.year+'/'+next.route:'practice')+'">'+t('Continue','繼續')+' →</a>')
