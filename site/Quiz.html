@@ -25558,6 +25558,36 @@ function bindLadderDraft(field,unit,level,item,question){
  return clear;
 }
 const s1NumberMistakes={
+ EX:{
+  0:[[12,36],"That is four times x. The plus sign asks you to start at x and move four steps forward.","這是 x 的四倍。加號表示從 x 開始，向前數四步。"],
+  2:[[4,7],"That includes the constant −3. Underline just the terms containing x and add their coefficients.","你把常數 −3 也算進去了。只畫出含 x 的項，再把它們的係數相加。"],
+  8:[[56,74],"That adds the two end terms. Write down the position between them and include its value too.","這是首尾兩項的和。寫出中間一項的項數，算出該項的值，再加進去。"],
+  9:[[24,35,48],"That is the later term. How much must you add to the earlier term to reach it?","這是後一項的值。前一項要加多少才等於後一項？"]
+ },
+ EQ:{
+  0:[[17,20],"Adding again makes the value larger. To undo the addition, subtract the same amount from both sides.","再加一次會令數值變大。要抵消加法，兩邊應同減那個數。"],
+  1:[[-4,-3,-2],"Subtracting 7 again moves farther left. Move right by 7 on both sides to undo the subtraction.","再減 7 會向左移得更遠。兩邊都向右移 7 格，抵消減法。"],
+  2:[[15,24],"You found 3x. Split that amount into three equal parts to find one x.","你求出的是 3x。把它平分成三份，求出一個 x。"],
+  3:[[2,3,4],"That is one quarter of x. How many quarters make the whole?","這是 x 的四分之一。多少個四分之一才是整個 x？"],
+  4:[[2,5],"That is the value inside the brackets. You have x − 3. What operation gets x back?","這是括號內的值。你已求出 x − 3，做哪個運算可以還原 x？"],
+  5:[[11,13,15],"That is x + 5. Remove the extra 5 from both sides to leave x alone.","這是 x + 5 的值。兩邊同減 5，讓左邊只剩下 x。"],
+  6:[[18,27],"That is the difference between the constants. The difference between 5x and 2x equals that amount. How many copies of x is that?","這是兩個常數的差。5x 和 2x 的差等於這個數。這個差包含多少個 x？"],
+  7:[[5,6,7],"That result fits 3x + 2 on the left. The 3 multiplies both terms in the brackets. Expand again and check the constant.","若左邊是 3x + 2，這個答案就成立。括號內兩項都要乘以 3。再展開一次，檢查常數項。"]
+ },
+ PC:{
+  0:[[800,2000],"That product counts hundredths. Divide it by 100 to turn the hundredths into whole units.","這個積是百分之一的個數。把它除以 100，換算成原來的單位。"],
+  1:[[0.3,0.4,0.5],"That is the percentage written as a decimal. Multiply it by the whole amount to find the part.","這是百分率的小數形式。把它乘以總數，求出所佔的部分。"],
+  8:[[20,60],"The same rate now applies to a smaller amount. Start with 100 and divide the loss by what remains. Convert to a percentage.","相同的百分率現在以較小的數為基數。從 100 開始，用減少的數量除以餘下的數量，再化為百分率。"],
+  9:[[300,400,500],"That is the price just before the discount. It already includes the rise, so it represents 125% of the original price.","這是折扣前的價格，已包括加幅，等於原價的 125%。"]
+ },
+ RP:{
+  0:[[2,4],"That is the second term of the simplified ratio. Keep the order and enter the term before the colon.","這是最簡比的後項。保持原來的次序，只填比號前的數。"],
+  1:[[11,13,15],"That keeps the difference at 5. Equal ratios keep the same multiplier. How many times does 2 fit into the new first term?","這樣兩項仍相差 5。相等的比要把兩項乘以同一倍數。新的前項是 2 的多少倍？"],
+  4:[[4,5],"That is the distance in 15 minutes. Count the 15-minute blocks in one hour and combine their distances.","這是 15 分鐘的路程。一小時有多少段 15 分鐘？把各段路程加起來。"],
+  6:[[120,120],"That is how many minutes one pump would take alone. Divide the work equally among all the pumps now running.","這是一部水泵單獨工作所需的分鐘數。把工作量平均分給現在運作的所有水泵。"],
+  7:[[30,40,50],"That compares 2 parts of A to 5 of C, but B has different part counts. Double both terms of A to B before comparing.","這樣直接用 A 的兩份跟 C 的五份相比，但 B 的份數不同。先把 A 與 B 的比的兩項都乘以 2，再比較。"],
+  8:[[21,35],"That counts the reds you just added too. Go back to the total before those extra reds went in.","這個總數包括剛加入的紅色物件。題目要的是加入之前的總數。"]
+ },
  BC:[
   [[8,14],"That doubles the base. A square uses the base twice as a factor. Write the same number on both sides of ×.","這是底數的兩倍。平方要把底數當作因數用兩次。在乘號兩邊寫上相同的底數。"],
   [[9,12,15],"That is three times the base. For a cube, write the base three times with multiplication signs between the copies.","這是底數的三倍。求立方時，把底數寫三次，中間用乘號連接。"],
@@ -25596,7 +25626,9 @@ const s1NumberMistakes={
  ]
 };
 function s1NumberHint(key,level,item,n,t){
- const [values,en,zh]=s1NumberMistakes[key][2*level+(item<2?0:1)];
+ const rule=s1NumberMistakes[key][2*level+(item<2?0:1)];
+ if(!rule)return "";
+ const [values,en,zh]=rule;
  return n===values[item<2?item:item-2]?t(en,zh):'';
 }
 function computationRetry(q,level,item,value,t){
@@ -26135,8 +26167,10 @@ function s1DataRetry(key,level,item,n,t){
  }
 }
 function s1AlgebraRetry(key,level,item,n,t){
+ const hint=s1NumberHint(key,level,item,n,t);
  const first=item<2, k=item+1;
  if(key==='EX'){
+  if(hint)return hint;
   switch(level){
    case 0:return first?t('Replace x with the given number, then add 4.','把指定的數代入 x，再加 4。'):n===2+k?t('You added 2. The 2 beside x means two copies of x.','你加了 2。寫在 x 前面的 2 表示兩個 x 相加。'):t('Read 2x as 2 × x. Substitute the value of x.','2x 表示 2 × x。把 x 的值代入。');
    case 1:return first?t('Add the two coefficients of x. The constant −3 has no x.','把兩個 x 項的係數相加。常數 −3 不含 x。'):n===3*(k-7)?t('Only a is multiplied by 3. Subtract b afterwards.','只有 a 要乘以 3，然後才減去 b。'):t('Replace a and b with their values. Multiply before subtracting.','代入 a 和 b 的值，先乘後減。');
@@ -26157,14 +26191,16 @@ function s1AlgebraRetry(key,level,item,n,t){
  }
  const [a,b]=pair;
  const check=Number.isInteger(n)&&Math.abs(n)<=9999?t('Your x gives ','代入你的 x，得 ')+a+' ≠ '+b+'. ':'';
- return check+[
+ return check+(hint||[
  first?t('Subtract the added number from both sides.','兩邊同減原先加上的數。'):t('Add 7 to both sides to undo −7.','兩邊同加 7，抵消 −7。'),
  first?t('Add 2 to both sides, then divide both by 3.','兩邊同加 2，再同除以 3。'):t('Subtract 1 from both sides, then multiply both by 4.','兩邊同減 1，再同乘以 4。'),
  first?t('Divide both sides by 4 to leave x − 3. Then add 3 to both sides.','兩邊同除以 4，左方餘下 x − 3。再兩邊同加 3。'):t('Divide both sides by 2 first. What cancels the +5?','兩邊先同除以 2。怎樣抵消 +5？'),
  first?t('Subtract 2x from both sides, then subtract 2 from both sides.','兩邊同減 2x，再同減 2。'):t('Expand to 3x + 6. Subtract x from both sides, then subtract 6 from both sides.','展開得 3x + 6。兩邊同減 x，再同減 6。')
- ][level]
+ ][level])
 }
 function s1ProportionRetry(key,level,item,n,t){
+ const hint=s1NumberHint(key,level,item,n,t);
+ if(hint)return hint;
  const first=item<2;
  if(key==='PC'){
   if(level===0)return t('Find 1% by dividing the whole by 100. Multiply that amount by the number before the percent sign.','把總數除以 100 求出 1%，再乘以百分號前的數字。');
