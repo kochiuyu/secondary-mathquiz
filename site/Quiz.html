@@ -8383,7 +8383,7 @@ function circleProblem(id, pick) {
     case 'CL01':
       return task({shape:'chord',r,d},number(2*a,'cm'),
         t(`A circle has centre O and radius ${r} cm. OM is perpendicular to chord AB and OM = ${d} cm. Find the length of AB and show your working.`,`圓心為 O，半徑為 ${r} cm。OM 垂直於弦 AB，且 OM = ${d} cm。求 AB 的長度並列出步驟。`),chordHint,
-        t(`AM = MB. In right triangle OMA, AM² = ${r}² − ${d}² = ${a*a}. Hence AM = ${a} cm and AB = ${2*a} cm.`,`垂徑平分弦，故 AM = MB。在直角三角形 OMA 中，AM² = ${r}² − ${d}² = ${a*a}，所以 AM = ${a} cm，AB = ${2*a} cm。`),half);
+        t(`The perpendicular from the centre bisects AB, so AM = MB. In right triangle OMA, the radius OA is the hypotenuse. By Pythagoras, AM² = OA² − OM² = ${r}² − ${d}² = ${a*a}. Take the positive square root for a length. AM = √${a*a} = ${a} cm, so AB = 2 × ${a} = ${2*a} cm.`,`從圓心作弦的垂線可平分弦，所以 AM = MB。在直角三角形 OMA 中，半徑 OA 是斜邊。由畢氏定理，AM² = OA² − OM² = ${r}² − ${d}² = ${a*a}。長度取正平方根，故 AM = √${a*a} = ${a} cm，所以 AB = 2 × ${a} = ${2*a} cm。`),half);
     case 'CL02':
       return task({shape:'parallel',r,d1:d,d2:-d},number(d,'cm'),
         t(`Chords AB and CD are equal in a circle with centre O. The perpendicular distance from O to AB is ${d} cm. Find the distance from O to CD and justify your answer.`,`在以 O 為圓心的圓中，弦 AB 與 CD 等長。圓心 O 到 AB 的垂直距離為 ${d} cm。求 O 到 CD 的距離，並說明理由。`),chordHint,
@@ -18517,7 +18517,9 @@ function circleDiagram(q, lang='en', worked=false) {
     addChord(m.d??m.d1,'ABM');
     if(m.shape==='parallel')addChord(m.d2,'CDN');
     drawing+=label(O,'O',11,4);
-    description=t('Perpendicular distances from O to the marked chords.','由圓心 O 到所示弦的垂直距離。');
+    description=m.shape==='chord'
+      ?t('M lies between A and B on chord AB. The dashed line OM from the centre meets AB at a right angle. Radius OA completes triangle OMA.','M 在弦 AB 上，位於 A 和 B 之間。從圓心引出的虛線 OM 與 AB 垂直。連接半徑 OA，形成三角形 OMA。')
+      :t('Parallel chords AB and CD lie on opposite sides of centre O. OM meets AB at a right angle at M, and ON meets CD at a right angle at N.','平行弦 AB 和 CD 分別在圓心 O 的兩側。OM 垂直於 AB，垂足為 M。ON 垂直於 CD，垂足為 N。');
   }else if(m.shape==='plate'){
     const rise=88*m.h/m.a,y=143,rr=(88**2+rise**2)/(2*rise),a=[ox-88,y],b=[ox+88,y],mid=[ox,y],tip=[ox,y-rise];
     drawing=`<path d="M ${pos(...a)} A ${rr} ${rr} 0 0 1 ${pos(...b)}" stroke="${accent}" fill="none"/>`+line(a,b)+line(mid,tip,true)+path([[ox+6,y],[ox+6,y-6],[ox,y-6]])+label(a,'A',-10,4)+label(b,'B',10,4)+label(mid,'M',0,13);
@@ -18545,7 +18547,9 @@ function circleDiagram(q, lang='en', worked=false) {
     drawing=ring()+path([a,b,c]);
     if(worked)for(const p of [[a,b],[b,c]]){const mid=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2];drawing+=line(mid,O,true);}
     drawing+=rimLabel(a,'A')+rimLabel(b,'B')+rimLabel(c,'C')+(worked?label(O,'O',10,-8):'');
-    description=t('Three non-collinear points on a circular rim with chords AB and BC.','圓周上三個不共線的點，以及弦 AB 和 BC。');
+    description=worked
+      ?t('Dashed segments run from the midpoints of chords AB and BC to centre O. Each is perpendicular to its chord.','兩條虛線分別由弦 AB 和 BC 的中點連至圓心 O，各自垂直於相應的弦。')
+      :t('A, B and C lie on the rim. Chords AB and BC meet at B. The centre is unmarked.','A、B 和 C 在圓周上。弦 AB 和 BC 相交於 B，圖中未標出圓心。');
   }else if(m.shape==='right'){
     const a=at(180),b=at(0),p=at(m.angle+25);
     drawing=ring()+path([a,p,b],true)+rimLabel(a,'A')+rimLabel(b,'B')+rimLabel(p,'P');
