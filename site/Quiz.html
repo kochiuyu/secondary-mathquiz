@@ -26977,6 +26977,34 @@ function firstRead(main,page){
  const work=bridge?.querySelector(':scope>.workedExample');
  const checkHost=work||((id.startsWith('GM-L')||['RI-L2','FA-L2','FA-L3','PC-L3'].includes(id))&&models[0]?.querySelector('article.lesson-model'));
  const quickCheck=checkHost&&({
+   'AP-L2':[
+     t('A box holds 6 eggs. What is the fewest boxes needed for 25 eggs?','每盒最多放 6 隻雞蛋。裝好 25 隻雞蛋最少要多少盒？'),
+     ['4','5','6'],1,t('25 = 4 × 6 + 1. The last egg needs one more box, so use 5.','25 = 4 × 6 + 1。剩下的一隻也要放進另一盒，所以共需 5 盒。'),
+     [t('Four boxes hold 24 eggs. Where will the last egg go?','4 盒只能裝 24 隻。最後一隻放在哪裏？'),'',t('Six is the capacity of one box. Could one fewer box still hold all 25?','6 是每盒的容量。少用一盒仍能裝下全部 25 隻嗎？')]],
+   'AP-L3':[
+     t('Four notebooks cost $9.70 each. Which price per book gives an upper estimate that proves $40 is enough?','每本筆記簿售 9.70 元。用哪個單價作較高估算，可證明 40 元足夠買 4 本？'),
+     ['$9','$11','$10'],2,t('Each costs less than $10, so four cost less than 4 × $10 = $40.','每本少於 10 元，所以 4 本的總價少於 4 × 10 = 40 元。'),
+     [t('A lower price makes the bill smaller. Can that guarantee the real bill fits?','把單價調低會低估總價。這能保證實際總價不超出預算嗎？'),t('An upper estimate of $44 is above budget. Try a tighter upper estimate.','估算上限 44 元超出預算。試選一個更接近原價的上限。'),'']],
+   'AP-L4':[
+     t('A hall has 15 rows. Two typical rows have 12 and 16 people. Estimate attendance using their mean.','禮堂有 15 排座位。兩排具代表性的座位分別坐了 12 和 16 人。用這兩排的平均人數估算總人數。'),
+     ['210','14','420'],0,t('Mean per row = (12 + 16) ÷ 2 = 14. About 15 × 14 = 210 people attended.','平均每排 (12 + 16) ÷ 2 = 14 人。估計共有 15 × 14 = 210 人。'),
+     ['',t('That is one typical row. How many rows are in the hall?','這只是一排的平均人數。禮堂共有多少排？'),t('28 counts two rows. Find the number per row before multiplying.','28 是兩排的總人數。先求每排的平均人數，再相乘。')]],
+   'ME-L1':[
+     t('Which length rounds to 6.4 cm to the nearest 0.1 cm? Round ties up.','哪個長度四捨五入至最接近的 0.1 cm 後是 6.4 cm？'),
+     ['6.34 cm','6.35 cm','6.45 cm'],1,t('Half a step is 0.05 cm. The range is 6.35 ≤ L < 6.45 in cm. The lower endpoint rounds up to 6.4.','半個單位是 0.05 cm。以 cm 計，範圍為 6.35 ≤ L < 6.45。下限進位至 6.4。'),
+     [t('Compare 6.34 with the midpoint between 6.3 and 6.4.','把 6.34 與 6.3 和 6.4 的中點比較。'),'',t('6.45 is halfway between 6.4 and 6.5. Which way does the tie round?','6.45 在 6.4 和 6.5 的正中間。遇到 5 要向哪邊進位？')]],
+   'ME-L2':[
+     t('A reading is 40 cm to the nearest cm. What is the maximum percentage error relative to the reading?','量度結果為 40 cm，準確至最接近的厘米。以讀數為基準，最大百分誤差是多少？'),
+     ['2.5%','0.0125%','1.25%'],2,t('Half the rounding unit is 0.5 cm. The percentage is (0.5 ÷ 40) × 100% = 1.25%.','半個捨入單位是 0.5 cm。百分誤差為 (0.5 ÷ 40) × 100% = 1.25%。'),
+     [t('Using 1 cm counts a whole step. How far is the midpoint?','1 cm 是一整個單位。中點距離讀數多遠？'),t('0.0125 is the decimal ratio. Convert it to a percentage.','0.0125 是小數比值。怎樣把它化為百分數？'),'']],
+   'ME-L3':[
+     t('A rectangle measures 3 cm by 5 cm, both to the nearest cm. What is the least possible area? Round ties up.','長方形兩邊分別四捨五入至最接近的厘米，得 3 cm 和 5 cm。最小可能面積是多少？'),
+     ['11.25 cm²','15 cm²','14.5 cm²'],0,t('Both lower endpoints are possible. Multiply them to get 2.5 × 4.5 = 11.25 cm².','兩邊均可取下限。把兩個下限相乘，得 2.5 × 4.5 = 11.25 cm²。'),
+     ['',t('That uses the displayed lengths. Could both lengths be shorter?','這是用讀數計算的面積。兩邊可否都短一些？'),t('The half-centimetre applies to each length. Adjust both before multiplying.','半厘米的誤差適用於每條邊。先調整兩個長度，再相乘。')]],
+   'ME-L4':[
+     t('A gapless stack of 10 identical tiles measures 80 mm to the nearest mm. What is the maximum error in the estimated thickness of one tile?','10 塊相同的薄片緊密疊放，總厚度量至最接近的毫米為 80 mm。估計每塊厚度的最大誤差是多少？'),
+     ['0.5 mm','0.05 mm','8 mm'],1,t('One reading gives a maximum error of 0.5 mm for the stack. Per tile this is 0.5 ÷ 10 = 0.05 mm.','整疊只量一次，最大誤差為 0.5 mm。每塊的最大誤差是 0.5 ÷ 10 = 0.05 mm。'),
+     [t('That is the error for the whole stack. How many tiles share it?','這是整疊的誤差。要由多少塊薄片分攤？'),'',t('That is the estimated thickness. Divide the maximum rounding error by the number of tiles.','這是估計厚度。請把最大捨入誤差除以薄片數目。')]],
    'RI-L2':[
      t('A root sign alone does not tell you whether a number is rational. Which value is irrational?','不能單憑根號判斷一個數是否有理。哪一個是無理數？'),
      ['√49','√50','√0.49'],1,
