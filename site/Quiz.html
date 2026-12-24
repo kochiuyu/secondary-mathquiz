@@ -22882,9 +22882,12 @@ function sqActivity(id,lang,state){
   const years=Number(state.years),begin=state.timing==='begin',ns=indices(years);
   let balance=0;const balances=ns.map(()=>{balance=begin?(balance+100)*1.1:balance*1.1+100;return balance.toFixed(2);});
   const exponent=years-1+Number(begin);
+  const opening=balances.at(-2)??'0.00';
+  const calculation=(begin?`(${opening} + 100) × 1.10`:`${opening} × 1.10 + 100`)+` = HK$${balances.at(-1)}`;
+  const order=begin?t('Deposit first. The new HK$100 also earns 10% this year.','先存款。今年新存的 HK$100 也可賺取 10% 利息。'):t('Apply 10% interest to the opening balance first. The new HK$100 starts earning interest next year.','先按年初結餘計算 10% 利息。年末新存的 HK$100 從下一年才開始計息。');
   return {title:t('Move the same deposit along the timeline','比較不同存款時刻'),controls:select('timing',t('HK$100 deposit each year','每年存入 HK$100 的時間'),[['end',t('Year end, after interest','年末，計息後')],['begin',t('Year start, before interest','年初，計息前')]])+num('years',t('End of year','觀察的年末'),[1,2,3,4]),
     visual:windowTable(t('Year-end balance at 10% annual interest','年利率為 10% 的年末結餘'),[t('Year','年份'),t('HK$','港元')],[ns,balances]),
-    readout:t(`At the end of year ${years} the balance is HK$${balances.at(-1)}. The first deposit earns interest for ${exponent} complete ${exponent===1?'period':'periods'} and the last for ${Number(begin)}.`,`第 ${years} 年年末的結餘為 HK$${balances.at(-1)}。首筆存款計息 ${exponent} 個完整周期，末筆則計息 ${Number(begin)} 期。`)};
+    readout:order+' '+t(`Year ${years} (HK$) → ${calculation}.`,`第 ${years} 年（港元）→ ${calculation}。`)+(years===1?'':t(` The first deposit earns interest for ${exponent} ${exponent===1?'year':'years'} and the last for ${Number(begin)}.`,`首筆存款計息 ${exponent} 年，末筆則計息 ${Number(begin)} 年。`))};
 }
 function updateSqActivity(panel,lang,state){
   const {visual,readout}=sqActivity(panel.dataset.sqLesson,lang,state);
