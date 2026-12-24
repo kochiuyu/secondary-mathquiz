@@ -27659,7 +27659,11 @@ function journey(parts){
  }
 }
 function showModel(box,k,T){
+const geometry=['GE','PG','RC'].includes(k);
+const label=(x,y,v,color='#184361')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="15" font-weight="600">'+v+'</text>';
+const dashed=(x,y,X,Y)=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="#52667a" stroke-width="2" stroke-dasharray="4 3"/>';
 const r=box.querySelector('input'),[min,max,start,step=1]=({BC:[2,8,4],SN:[0,8,5],AP:[11,39,21],PC:[0,100,30,5],RP:[1,5,2],EX:[0,10,3],EQ:[1,8,3],ME:[50,70,56],GE:[5,175,60,5],PG:[3,12,6],RC:[-5,5,2],OD:[5,14,10],PD:[0,45,0,5],CT:[5,48,8],IQ:[1,11,4]})[k];
+if(geometry)r.setAttribute('aria-label',k==='GE'?T('Door angle in degrees','開門角度（度）'):k==='PG'?T('Number of sides','邊數'):T('Horizontal coordinate x','橫坐標 x'));
 if(k==='EQ'||k==='EX')r.setAttribute('aria-label',k==='EQ'?T('Marbles per bag','每袋粒數'):T('Kilometres','公里數'));
 Object.assign(r,{min,max,step,value:start});
 r.oninput=()=>{
@@ -27667,14 +27671,14 @@ const n=+r.value,c='#08796e',g='#e2a238',p='#d7ebe9',rect=(x,y,w,h,f=c)=>'<rect 
 let a='',b='';
 switch(k){
 case 'BC':a=repeat(n*n,j=>rect(90+j%n*16,8+Math.floor(j/n)*16,14,14,j%n===n-1||j>=n*n-n?g:c));b=n+'² = '+n*n+' · '+T('New tiles ','新增 ')+(2*n-1);break;
-case 'SN':case 'RC':case 'ME':case 'OD':{
+case 'SN':case 'ME':case 'OD':{
 let x=k==='SN'?n-2:k==='ME'?n/10:k==='OD'?n:n,lo=k==='SN'?-2:k==='ME'?5:k==='OD'?5:-5,dx=k==='ME'?120:k==='SN'?30:24,X=30+(x-lo)*dx;
 a=line(30,100,270,100)+repeat(1+240/dx,j=>line(30+j*dx,94,30+j*dx,106)+'<text x="'+(30+j*dx)+'" y="126" font-size="12" text-anchor="middle">'+(lo+j)+'</text>');
-if(k==='RC')a+=line(150,10,150,106)+line(150,28,X,28)+line(X,28,X,100);
+
 if(k==='ME')a+=rect(90,75,120,15,p);
 if(k==='OD')a+=rect(30,75,120,15,g)+rect(150,75,120,15,c);
-a+=dot(X,k==='RC'?28:100);
-b=k==='SN'?'−2 + '+n+' = '+x:k==='RC'?'('+n+', 3)':k==='ME'?x+' cm → '+Math.round(x)+' cm':x<10?'5 ≤ '+x+' < 10':'10 ≤ '+x+' < 15';break}
+a+=dot(X,100);
+b=k==='SN'?'−2 + '+n+' = '+x:k==='ME'?x+' cm → '+Math.round(x)+' cm':x<10?'5 ≤ '+x+' < 10':'10 ≤ '+x+' < 15';break}
 case 'AP':a=repeat(40,j=>rect(45+j%10*22,15+Math.floor(j/10)*30,17,19,j<n?c:p));b=n+' → '+Math.ceil(n/10)+T(' buses',' 輛車');break;
 case 'PC':a=rect(20,50,260,40,g)+rect(20,50,260-2.6*n,40);a+=repeat(9,j=>'<path stroke="white" d="M'+(46+j*26)+' 50v40"/>');b=T('Pay ','付款 ')+(100-n)+'% × $200 = $'+(200-2*n)+T(' · Save ',' · 節省 ')+n+'% × $200 = $'+2*n;break;
 case 'RP':a=repeat(n,j=>repeat(5,h=>rect(30+48*h,9+j*25,46,20,h<2?g:c)));b=T('Juice : water','果汁比水')+' = '+2*n+' : '+3*n+T(' · Juice fraction ',' · 果汁佔 ')+2*n+'/'+5*n+' = 2/5';break;
@@ -27685,12 +27689,35 @@ case 'EQ':{
  const total=3*n+2;
  a=repeat(3,j=>rect(8+j*83,8,77,87,p)+repeat(n,h=>dot(30+j*83+32*(h%2),21+20*Math.floor(h/2))))+dot(276,40)+dot(276,60);
  b='x = '+n+' → 3 × '+n+' + 2 = '+total+'. '+(total===17?T('Balanced! All 17 marbles are accounted for.','兩邊相等！剛好有 17 粒波子。'):total<17?T('Add ','還欠 ')+(17-total)+T(' more to reach 17. Increase x.',' 粒才有 17 粒。試增大 x。'):T('Over by ','多了 ')+(total-17)+T('. Decrease x.',' 粒。試減小 x。'));break}
-case 'GE':a=line(12,122,288,122)+line(150,122,150+112*Math.cos(n*Math.PI/180),122-112*Math.sin(n*Math.PI/180));b=(180-n)+'° + '+n+'° = 180°';break;
-case 'PG':a='<polygon fill="'+p+'" stroke="'+c+'" stroke-width="3" points="'+repeat(n,j=>(150+63*Math.sin(j*2*Math.PI/n))+','+(70-63*Math.cos(j*2*Math.PI/n))+' ')+'"/>';b='360° ÷ '+n+' ≈ '+num(360/n)+'°';break;
+case 'GE':{
+ const rad=n*Math.PI/180, X=r=>150+r*Math.cos(rad),Y=r=>124-r*Math.sin(rad);
+ const sector=(start,end,fill)=>'<path d="M150 124 L'+start+' A65 65 0 0 0 '+end+' Z" fill="'+fill+'"/>';
+ a=sector('215 124',X(65)+' '+Y(65),p)+sector(X(65)+' '+Y(65),'85 124','#ffe3a2')+
+ line(12,124,288,124)+line(150,124,X(91),Y(91))+dot(150,124)+dot(X(91),Y(91))+
+ label(73,19,T('Left ','左角 ')+(180-n)+'°','#864400')+label(227,19,T('Door ','門角 ')+n+'°',c);
+ b=T('From the right wall, the door opens ','門從右邊牆身打開 ')+n+T('°. The angle left is ','°。左邊餘下的角為 ')+'180° − '+n+'° = '+(180-n)+'°';break}
+case 'PG':{
+ const turn=360/n,rad=2*Math.PI/n,exact=36000%n===0?' = ':' ≈ ';
+ const point=r=>(210+r*Math.cos(rad))+' '+(100-r*Math.sin(rad));
+ a='<polygon fill="'+p+'" stroke="'+c+'" stroke-width="3" points="'+repeat(n,j=>(65+56*Math.sin(j*rad))+','+(68-56*Math.cos(j*rad))+' ')+'"/>'+
+ label(65,74,n+T(' sides',' 邊'))+line(138,100,210,100)+dashed(210,100,288,100)+
+ '<path d="M210 100 L242 100 A32 32 0 0 0 '+point(32)+' Z" fill="#ffe3a2" stroke="#985000"/>'+
+ '<path d="M210 100 L'+point(70)+'" stroke="#08796e" stroke-width="3"/>'+dot(210,100)+
+ label(210,19,T('Turn','轉角')+exact+num(turn)+'°','#864400')+label(210,130,T('One corner','一個頂點'));
+ b=T('At each corner turn left from the dashed forward line. ','在每個頂點，從表示直行方向的虛線向左轉。')+'360° ÷ '+n+exact+num(turn)+'°'+T(' per turn. Interior angle','。內角')+exact+num(180-turn)+'°';break}
+case 'RC':{
+ const X=150+24*n;
+ a=line(15,104,284,104)+line(150,24,150,111)+label(291,109,'x')+label(150,18,'y')+
+ repeat(11,j=>line(30+24*j,100,30+24*j,108)+label(30+24*j,128,j-5))+
+ repeat(3,j=>line(146,80-24*j,154,80-24*j)+label(n<0?164:136,85-24*j,j+1))+
+ dashed(X,104,X,32)+dashed(150,32,X,32)+
+ '<rect x="216" y="50" width="12" height="12" fill="white" stroke="#184361" stroke-width="2"/>'+dot(X,32);
+ b=T('Dot: ','圓點：')+'('+n+', 3) · '+(n<0?T('left ','向左 ')+(-n):n>0?T('right ','向右 ')+n:T('stay on the y-axis','留在 y 軸上'))+T(', then up 3. Square: (3, 2).','，再向上 3 格。方格標記：(3, 2)。');break}
 case 'PD':a=line(30,125,270,125)+rect(55,125-(50-n)*2,75,(50-n)*2)+rect(170,125-(60-n)*2,75,(60-n)*2,g);b=T('Visible heights','可見高度')+'  '+(50-n)+' : '+(60-n);break;
 case 'CT':a=[3,4,5,n].map((v,j)=>rect(25+j*66,130-v*2.5,44,v*2.5,j===3?g:c)).join('')+line(15,130-(12+n)*.625,275,130-(12+n)*.625);b=T('Mean ','平均數 ')+(12+n)/4+T(' · Median 4.5',' · 中位數 4.5');break;
 case 'IQ':a=repeat(n*(12-n),j=>rect(150-n*6+j%n*12,5+Math.floor(j/n)*12,11,11));b=n+' × '+(12-n)+' = '+n*(12-n)+' m²'
 }
+if(geometry)r.setAttribute('aria-valuetext',b);
 box.querySelector('output').textContent=n;box.querySelector('.model').innerHTML='<svg aria-hidden="true" viewBox="0 0 300 140">'+a+'</svg><div aria-live="polite">'+esc(b)+'</div>'
 };r.oninput()
 }
