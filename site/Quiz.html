@@ -25831,6 +25831,133 @@ function s1SignedRetry(level,item,n,attempt,t){
  }
  return attempt===1?hint:t('Example: ','例子：')+example+t(' Now retry the original question.',' 現在再試原題。');
 }
+const s1RetryExamples={
+ BC:[
+  "6² = 6 × 6 = 36",
+  "2³ = 2 × 2 × 2 = 8",
+  "20 − 2 × 7 = 20 − 14 = 6",
+  "(9 − 6) × 4 + 1 = 3 × 4 + 1 = 13",
+  ["Common factors of 8 and 12 are 1, 2 and 4. The greatest is 4.","8 和 12 的公因數是 1、2 和 4，最大的是 4。"],
+  ["The first common multiple above zero is 12. 4, 8, 12 … ↔ 6, 12 …","首個正公倍數是 12。 4, 8, 12 … ↔ 6, 12 …"],
+  ["Bells every 4 and 6 minutes next meet at 12 minutes. 4 × 3 = 6 × 2 = 12","每 4 分鐘和每 6 分鐘響一次的鐘，下次在第 12 分鐘一起響。 4 × 3 = 6 × 2 = 12"],
+  ["For 8 m and 12 m, the longest equal piece is 4 m. No larger factor divides both. 8 = 2 × 4, 12 = 3 × 4","8 米和 12 米最長可分成每段 4 米，因為沒有更大的公因數。 8 = 2 × 4, 12 = 3 × 4"],
+  ["12 = 2 × 2 × 3. Pair the lone 3 with another 3. Then 12 × 3 = 6².","12 = 2 × 2 × 3。再乘一個 3，讓質因數都成雙。12 × 3 = 6²。"],
+  ["The positive multiples shared by 3 and 4 are 12, 24, 36, … . The first above 24 is 36.","3 和 4 的正公倍數有 12、24、36 等。第一個大於 24 的是 36。"]
+ ],
+ AP:[
+  ["To tens, 68 is closer to 70 than 60. 70 − 68 = 2, 68 − 60 = 8","取至十位，68 較接近 70。 70 − 68 = 2, 68 − 60 = 8"],
+  ["To hundreds, 241 is below the halfway point 250, so use 200.","取至百位，241 小於中間值 250，所以取 200。"],
+  ["For two significant figures, keep 3 and 5. The next digit 8 rounds the 5 up. 0.0358 ≈ 0.036","取兩位有效數字，保留 3 和 5。下一位是 8，要進一。 0.0358 ≈ 0.036"],
+  ["Keep tenths. The hundredths digit 6 rounds the 2 up. 1.26 ≈ 1.3","保留十分位。百分位是 6，十分位的 2 要進一。 1.26 ≈ 1.3"],
+  ["With 10 seats per bus, 21 people fill two buses and one more seat. That takes three buses. 21 = 2 × 10 + 1","每車 10 座，21 人坐滿兩車還有一人，共需三車。 21 = 2 × 10 + 1"],
+  ["With $17, three $5 tickets cost $15. The remaining $2 cannot buy another.","有 17 元，每張票 5 元，三張共 15 元。餘下 2 元不夠再買一張。"],
+  ["Rows of 4, 5 and 6 average 5. Estimate ten similar rows. (4 + 5 + 6) ÷ 3 × 10 = 50","三排各有 4、5、6 個，平均每排 5 個。估算十排。 (4 + 5 + 6) ÷ 3 × 10 = 50"],
+  ["Round each factor to tens first. 32 × 48 ≈ 30 × 50 = 1500","先把兩個因數分別取至十位。 32 × 48 ≈ 30 × 50 = 1500"],
+  ["To tens, 15 through 24 round to 20. At 25 the result becomes 30. The largest sum of three is 3 × 24 = 72.","取至十位時，15 至 24 都取為 20，25 則取為 30。三數之和最大是 3 × 24 = 72。"],
+  ["To tens, 15 is the smallest integer rounding up to 20. Use that lower endpoint twice. 15 × 15 = 225","取至十位時，15 是可取為 20 的最小整數。兩數都取下限。 15 × 15 = 225"]
+ ],
+ PC:[
+  "20% × 60 = 20 ÷ 100 × 60 = 12",
+  "60% × 30 = 0.6 × 30 = 18",
+  ["A 10% increase keeps the original 100% too. 50 × 1.10 = 55","增加 10% 還要計入原來的 100%。 50 × 1.10 = 55"],
+  ["After 10% off, pay 90%. 50 × 0.90 = 45","減價 10% 後付原價的 90%。 50 × 0.90 = 45"],
+  ["After 10% off, $45 is 90% of the original. 45 ÷ 0.90 = 50","減價 10% 後，45 元是原價的 90%。 45 ÷ 0.90 = 50"],
+  ["From $20 to $25, compare the gain with the starting price. (25 − 20) ÷ 20 × 100% = 25%","由 20 元升至 25 元，用增幅跟原價比較。 (25 − 20) ÷ 20 × 100% = 25%"],
+  ["The second 10% is taken from 110. 100 × 1.1 = 110 → 110 × 0.9 = 99","第二次的 10% 以 110 為基數。 100 × 1.1 = 110 → 110 × 0.9 = 99"],
+  ["Year two earns interest on 110. 100 × 1.1 = 110 → 110 × 1.1 = 121","第二年按 110 計息。 100 × 1.1 = 110 → 110 × 1.1 = 121"],
+  ["After 100 falls to 50, the gain needed is 50 on a base of 50. 50 ÷ 50 × 100% = 100%","由 100 跌至 50 後，要以 50 為基數增加 50。 50 ÷ 50 × 100% = 100%"],
+  ["Undo the last change first. After a 10% rise and a 10% fall, reverse from 99. 99 ÷ 0.9 ÷ 1.1 = 100","先還原最後一步。先升 10% 再跌 10% 得 99，倒推原值。 99 ÷ 0.9 ÷ 1.1 = 100"]
+ ],
+ RP:[
+  ["Divide both terms by 4. 8 : 12 = 2 : 3","兩項同除以 4。 8 : 12 = 2 : 3"],
+  ["Scale both terms by 3. 1 : 4 = 3 : 12","兩項同乘以 3。 1 : 4 = 3 : 12"],
+  ["Share 20 in the ratio 1 : 3. The larger share takes three parts. 20 ÷ 4 × 3 = 15","把 20 按 1 : 3 分配，較大的一份佔三份。 20 ÷ 4 × 3 = 15"],
+  ["Two pens cost $8. Find the price of one, then three. 8 ÷ 2 × 3 = 12","兩枝筆共 8 元。先求一枝，再求三枝。 8 ÷ 2 × 3 = 12"],
+  ["30 minutes is half an hour. 6 km ÷ 0.5 h = 12 km/h","30 分鐘是半小時。 6 km ÷ 0.5 h = 12 km/h"],
+  ["At 1 : 1000, multiply by 1000 before converting. 2 cm × 1000 = 2000 cm = 20 m","比例尺為 1 : 1000，先乘 1000 再換單位。 2 cm × 1000 = 2000 cm = 20 m"],
+  ["Two pumps working for 12 minutes do the same work as four for 6 minutes. 2 × 12 ÷ 4 = 6","兩台水泵運作 12 分鐘，等於四台運作 6 分鐘。 2 × 12 ÷ 4 = 6"],
+  ["Match B in A : B = 1 : 2 and B : C = 4 : 5. Double 1 : 2 to get 2 : 4. Now scale 2 : 4 : 5 by 3 to get 6 : 12 : 15.","已知 A : B = 1 : 2 和 B : C = 4 : 5。把 1 : 2 擴成 2 : 4，統一 B。再把 2 : 4 : 5 各項乘 3，得 6 : 12 : 15。"],
+  ["From 1 : 2 to 3 : 2, adding 8 red fills two parts. One part is 4. Originally there were three parts. 3 × 4 = 12","由 1 : 2 變為 3 : 2，新增的 8 個紅球佔兩份，每份是 4 個。原來有三份。 3 × 4 = 12"],
+  ["Ride 6 km at 6 km/h then 6 km at 3 km/h. The legs take 1 and 2 hours. 12 km ÷ 3 h = 4 km/h","先以每小時 6 公里騎 6 公里，再以每小時 3 公里騎 6 公里。分別需 1 和 2 小時。 12 km ÷ 3 h = 4 km/h"]
+ ],
+ EX:[
+  "x = 6 → x + 4 = 6 + 4 = 10",
+  "x = 11 → 2x = 2 × 11 = 22",
+  ["The coefficient is 7. The constant stays separate. 4x + 3x − 1 = 7x − 1","係數是 7，常數項另計。 4x + 3x − 1 = 7x − 1"],
+  "a = 2, b = 1 → 3a − b = 3 × 2 − 1 = 5",
+  "x = 3 → 3(3 − 2) + 3 = 3 × 1 + 3 = 6",
+  "x = −2 → (−2)² − 2 × (−2) = 4 + 4 = 8",
+  ["The fourth term takes three jumps. 2 → 5 → 8 → 11 = 2 + 3 × 3","第四項只需跳三次。 2 → 5 → 8 → 11 = 2 + 3 × 3"],
+  ["Two joined squares need four sticks for the first and three more for the second. Count the shared stick once. 4 + 3 = 7","兩個正方形相連，第一個用四枝，第二個再加三枝。共用邊只計一次。 4 + 3 = 7"],
+  ["For 3n + 1, add terms 1 through 3. 4 + 7 + 10 = 21","按 3n + 1 求第一至第三項再相加。 4 + 7 + 10 = 21"],
+  ["For k² + 2k, subtract term 1 from term 2. (2² + 4) − (1² + 2) = 8 − 3 = 5","按 k² + 2k 算出第二項再減第一項。 (2² + 4) − (1² + 2) = 8 − 3 = 5"]
+ ],
+ EQ:[
+  "x + 3 = 10 → x = 10 − 3 = 7 → 7 + 3 = 10",
+  "x − 4 = 2 → x = 2 + 4 = 6 → 6 − 4 = 2",
+  "2x − 3 = 7 → 2x = 10 → x = 5",
+  "x ÷ 3 + 2 = 6 → x ÷ 3 = 4 → x = 12",
+  "3(x − 1) = 9 → x − 1 = 3 → x = 4",
+  "2(x + 3) = 14 → x + 3 = 7 → x = 4",
+  "4x + 1 = x + 7 → 3x + 1 = 7 → 3x = 6 → x = 2",
+  "2(x + 1) = x + 5 → 2x + 2 = x + 5 → x = 3",
+  ["Today the ages total 36. In two years they total 40. If the ratio then is 3 : 1, the child will be 10. 40 ÷ 4 − 2 = 8","現時年齡總和是 36，兩年後合共 40。若到時年齡比是 3 : 1，孩子到時是 10 歲。 40 ÷ 4 − 2 = 8"],
+  ["With perimeter 16 and length 2w + 2, the two different sides add to 8. 3w + 2 = 8 → w = 2 → 2 × 2 + 2 = 6","周界是 16，長是 2w + 2，長與闊合共 8。 3w + 2 = 8 → w = 2 → 2 × 2 + 2 = 6"]
+ ],
+ ME:[
+  "1 cm = 10 mm → 2 cm = 2 × 10 mm = 20 mm",
+  "1 m = 100 cm → 2 m = 2 × 100 cm = 200 cm",
+  ["To the nearest 0.1 cm, the error limit is half the rounding unit. 0.1 ÷ 2 = 0.05 cm","取至最接近的 0.1 厘米，誤差限是捨入單位的一半。 0.1 ÷ 2 = 0.05 cm"],
+  ["For 8 cm to the nearest cm, subtract half a centimetre. 8 − 0.5 = 7.5 cm","量得 8 厘米，準確至最接近的厘米。減去半厘米求下限。 8 − 0.5 = 7.5 cm"],
+  ["For 10 cm to the nearest cm, compare half a centimetre with the reading. 0.5 ÷ 10 × 100% = 5%","量得 10 厘米，準確至最接近的厘米。把半厘米與讀數比較。 0.5 ÷ 10 × 100% = 5%"],
+  ["For 1.6 kg to the nearest tenth, add half of 0.1 kg. 1.6 + 0.05 = 1.65 kg","量得 1.6 公斤，準確至最接近的 0.1 公斤。加上 0.1 公斤的一半。 1.6 + 0.05 = 1.65 kg"],
+  ["Ten sheets measure 4 mm to the nearest mm. Divide the upper bound for the stack by ten. (4 + 0.5) ÷ 10 = 0.45 mm","十張紙共厚 4 毫米，準確至最接近的毫米。把總厚度的上限除以十。 (4 + 0.5) ÷ 10 = 0.45 mm"],
+  ["For a side of 2 cm to the nearest cm, square the upper bound. (2 + 0.5)² = 6.25 cm²","邊長 2 厘米，準確至最接近的厘米。把邊長上限平方。 (2 + 0.5)² = 6.25 cm²"],
+  ["For 3 cm by 2 cm to the nearest cm, use both upper bounds, then both lower bounds. 3.5 × 2.5 − 2.5 × 1.5 = 5 cm²","長 3 厘米、闊 2 厘米，均準確至最接近的厘米。先用兩個上限，再用兩個下限。 3.5 × 2.5 − 2.5 × 1.5 = 5 cm²"],
+  ["For 9 cm minus 2 cm, both to the nearest cm, subtract the upper bound from the lower bound of the longer length. 8.5 − 2.5 = 6 cm","9 厘米減 2 厘米，均準確至最接近的厘米。用較長一段的下限減去較短一段的上限。 8.5 − 2.5 = 6 cm"]
+ ],
+ OD:[
+  ["Count the 3s in 3, 1, 3. They appear first and last, so the frequency is 2.","在 3、1、3 中，3 在首尾各出現一次，頻數為 2。"],
+  ["In 1, 2, 3, only 3 exceeds 2. The boundary itself does not count.","在 1、2、3 中，只有 3 大於 2。界線上的 2 不計算。"],
+  "2 + 5 + 4 = 7 + 4 = 11",
+  "2 + 5 + x = 11 → x = 11 − 7 = 4",
+  ["Of 2, 3, 4, 5 only 3 and 4 satisfy 3 ≤ x < 5. Count both to get 2.","在 2、3、4、5 中，只有 3 和 4 符合 3 ≤ x < 5，共 2 個。"],
+  ["2 ≤ x < 6 includes 2, 3, 4, 5. Stop before 6, giving 4 integers.","2 ≤ x < 6 包括 2、3、4、5。到 6 之前停下，共 4 個整數。"],
+  ["Of 20 people, 25% walk and 6 take a bus. Subtract both groups. 20 − 5 − 6 = 9","20 人中 25% 步行，6 人乘巴士。減去這兩組。 20 − 5 − 6 = 9"],
+  ["Of 20 people, 4 are under 12 and 3 are at least 18. Everyone else is in the middle group. 20 − 4 − 3 = 13","20 人中，4 人未滿 12 歲，3 人年滿 18 歲。其餘在中間一組。 20 − 4 − 3 = 13"],
+  ["Two scores are below 10 and five are from 10 to below 20. All five could be 14, so at most seven scores are below 15.","兩個分數低於 10，五個分數由 10 至低於 20。若五個都是 14，低於 15 的最多有七個。"],
+  ["Find x, then compare all three frequencies. x + 2x + 2 = 14 → x = 4 → 4, 8, 2 → 8","求 x 後比較三個頻數。 x + 2x + 2 = 14 → x = 4 → 4, 8, 2 → 8"]
+ ],
+ PD:[
+  ["With tens and units, the stem counts tens. 4│7 → 4 × 10 + 7 = 47","以十位和個位分幹葉，幹表示十位。 4│7 → 4 × 10 + 7 = 47"],
+  ["Two steps of five votes each. 0 → 5 → 10","兩格，每格五票。 0 → 5 → 10"],
+  ["Two steps of 15 mm each. 0 → 15 → 30 mm","兩格，每格 15 毫米。 0 → 15 → 30 mm"],
+  ["Read both values and find the difference. 2│1 → 21, 3│6 → 36 → 36 − 21 = 15","讀出兩個數值再求差。 2│1 → 21, 3│6 → 36 → 36 − 21 = 15"],
+  ["With frequencies 2, 5, 3, the last bar represents 3 out of 10. 3 ÷ 10 × 100% = 30%","頻數為 2、5、3，最後一柱佔總數 10 中的 3。 3 ÷ 10 × 100% = 30%"],
+  ["Two out of eight votes take a quarter turn. 2 ÷ 8 × 360° = 90°","八票中有兩票，佔四分之一圈。 2 ÷ 8 × 360° = 90°"],
+  ["A quarter of a circle represents a quarter of the people. 90° ÷ 360° × 40 = 10","四分之一圓代表總人數的四分之一。 90° ÷ 360° × 40 = 10"],
+  ["If a quarter holds 5 people, the other three quarters hold 15. 5 × 3 = 15","四分之一有 5 人，其餘四分之三共有 15 人。 5 × 3 = 15"],
+  ["For values 30 and 40, a difference of 10 is one short bar when the visible heights are in ratio 1 : 2. The axis starts at 30 − 10 = 20.","數值為 30 和 40，棒高比為 1 : 2，兩數之差 10 就是短棒的高度。縱軸起點是 30 − 10 = 20。"],
+  ["Bars starting at 10 for values 20 and 30 look doubled. Use the actual starting value 20 to find the increase. (30 − 20) ÷ 20 × 100% = 50%","縱軸由 10 起，數值 20 和 30 的棒高看似加倍。要用實際原值 20 計增幅。 (30 − 20) ÷ 20 × 100% = 50%"]
+ ],
+ CT:[
+  "(2 + 4 + 6) ÷ 3 = 12 ÷ 3 = 4",
+  ["In 9, 7, 9, only 9 appears twice. The mode is 9.","在 9、7、9 中，只有 9 出現兩次，所以眾數是 9。"],
+  ["Sort before averaging the middle pair. 8, 2, 4, 6 → 2, 4, 6, 8 → (4 + 6) ÷ 2 = 5","先排序，再求中間兩數的平均數。 8, 2, 4, 6 → 2, 4, 6, 8 → (4 + 6) ÷ 2 = 5"],
+  "(1 + 3 + 5 + 7) ÷ 4 = 16 ÷ 4 = 4",
+  ["In 1, 1, 2, 2 the counts tie. Add one more 2 to make 2 the only mode.","在 1、1、2、2 中，兩個數的頻數相同。多加一個 2，便只有 2 是眾數。"],
+  ["Add a number to 1, 2, 3 for a mean of 4. The new total must be 16. 4 × 4 − (1 + 2 + 3) = 10","在 1、2、3 加入一數令平均數為 4。新總和必須是 16。 4 × 4 − (1 + 2 + 3) = 10"],
+  ["Four scores average 6. Remove 9 and three scores remain. (4 × 6 − 9) ÷ 3 = 5","四項平均為 6，移去 9 後餘下三項。 (4 × 6 − 9) ÷ 3 = 5"],
+  ["Four scores average 6. Replace 2 by 10. The count stays four. (4 × 6 − 2 + 10) ÷ 4 = 8","四項平均為 6。把 2 改成 10，項數仍是四。 (4 × 6 − 2 + 10) ÷ 4 = 8"],
+  ["Two scores average 5 and three average 10. Add their totals, then divide by five. (2 × 5 + 3 × 10) ÷ 5 = 8","兩項平均為 5，三項平均為 10。把兩組總和相加，再除以五。 (2 × 5 + 3 × 10) ÷ 5 = 8"],
+  ["Four scores average 8 and two of them average 6. Find the total of the other two, then divide by two. (4 × 8 − 2 × 6) ÷ 2 = 10","四項平均為 8，其中兩項平均為 6。求餘下兩項的總和，再除以二。 (4 × 8 − 2 × 6) ÷ 2 = 10"]
+ ]
+};
+function s1WorkedRetry(key,level,item,t){
+ // Each level has two questions on the first skill and three on the second.
+ const example=s1RetryExamples[key][2*level+(item<2?0:1)];
+ return t('Example: ','例子：')+(Array.isArray(example)?t(...example):example)+t(' Now retry the original question.',' 現在再試原題。');
+}
 function s1DataRetry(key,level,item,n,t){
  const first=item<2;
  if(key==='OD'){
@@ -25994,7 +26121,7 @@ function ladder(host,key,position=[]){
  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)){status.textContent=t('Enter a number without units.','請輸入數字，不用單位。');field.focus();field.select();return}
  const proportion=key==='PC'||key==='RP', algebra=key==='EX'||key==='EQ', estimate=key==='AP'||key==='ME';
  if(s1Decimal(raw)!==s1Decimal(q[3])){
-  status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):s1SpatialHints[key]?s1SpatialRetry(key,level,item,++retryCount,t):key==='SN'?s1SignedRetry(level,item,+raw,++retryCount,t):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):['OD','PD','CT'].includes(key)?s1DataRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
+  status.textContent=+raw===q[3]?t('Check the extra decimal digits. Only trailing zeros leave the value unchanged.','檢查多出的小數位。只有在小數末尾補零才不會改變數值。'):s1SpatialHints[key]?s1SpatialRetry(key,level,item,++retryCount,t):key==='SN'?s1SignedRetry(level,item,+raw,++retryCount,t):s1RetryExamples[key]&&++retryCount>=2?s1WorkedRetry(key,level,item,t):algebra?s1AlgebraRetry(key,level,item,+raw,t):proportion?s1ProportionRetry(key,level,item,+raw,t):estimate?s1EstimateRetry(key,level,item,+raw,t):['OD','PD','CT'].includes(key)?s1DataRetry(key,level,item,+raw,t):key==='BC'?computationRetry(q,level,item,+raw,t):t('Try again. Review the example or check your steps.','再試一次。可重溫例題或檢查步驟。');
   field.focus();field.select();return
  }
  clearDraft();
