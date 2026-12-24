@@ -18562,7 +18562,13 @@ function circleDiagram(q, lang='en', worked=false) {
     if(both)drawing+=path([a,qpos,b]);
     if(m.shape==='arc-test')drawing+=path([a,e,b]);
     drawing+=rimLabel(a,'A')+rimLabel(b,'B')+rimLabel(p,m.observer||'P')+(both?rimLabel(qpos,'Q'):'')+(m.shape==='arc-test'?rimLabel(e,'E'):'');
-    description=both?t('Observers look at the two endpoints of AB from the labelled arcs.','觀察者從圖中標示的弧望向弦 AB 的兩端。'):t('Radii OA and OB and a point on the circle mark the central and inscribed angles.','半徑 OA、OB 及圓周上的一點標出圓心角和圓周角。');
+    const vertex=m.observer||'P';
+    if(both){
+      description=t('P and Q lie on the major arc AB. Both are joined to A and B.','P 和 Q 位於 AB 的優弧上，兩點各自連接 A 和 B。');
+      if(m.shape==='arc-test')description+=t(' E lies on the minor arc AB, across the chord from P and Q. EA and EB form angle AEB.','E 位於 AB 的劣弧上，與 P、Q 分處弦 AB 兩側。EA 和 EB 形成 ∠AEB。');
+    }else{
+      description=t(`Radii OA and OB form the central angle. ${vertex} lies on the ${m.side==='minor'?'minor':'major'} arc AB. Chords ${vertex}A and ${vertex}B form ∠A${vertex}B.`,`半徑 OA 和 OB 形成圓心角。${vertex} 位於 AB 的${m.side==='minor'?'劣':'優'}弧上。弦 ${vertex}A 和 ${vertex}B 形成 ∠A${vertex}B。`);
+    }
   }
   return `<svg class="circle-drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 203" width="250" height="175" role="img" aria-label="${escape(description)}" style="display:block;max-width:100%;height:auto;margin:0 auto" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><title>${escape(description)}</title>${drawing}</svg>`;
 }
@@ -22171,8 +22177,10 @@ function circleHub(topic,lang,studied){
 }
 function circleActivityResult(observer,lang){
   const z=lang==='zh',minor=observer==='E',value=minor?136:44;
-  const explanation=minor?(z?'E 在劣弧上，所對的是 272° 的優弧。':'E lies on the minor arc and intercepts the 272° major arc.'):(z?`${observer} 在優弧上，所對的是 88° 的劣弧。`:`${observer} lies on the major arc and intercepts the 88° minor arc.`);
-  return circleDiagram({model:{shape:'arc',side:minor?'minor':'major',angle:44,observer}},lang)+`<p>∠A${observer}B = ${value}°. ${explanation}</p>`;
+  const explanation=minor
+    ?(z?'E 在劣弧上。沿不經 E 的優弧從 A 走到 B，所對的圓心角是 360° − 88° = 272°。':'E is on the minor arc. Trace the arc from A to B that avoids E. Its central angle is 360° − 88° = 272°.')
+    :(z?'P 和 Q 都在優弧上。兩個圓周角都對着同一段劣弧 AB，相應的圓心角是 88°。':'P and Q lie on the major arc. Both angles intercept the same minor arc AB, whose central angle is 88°.');
+  return circleDiagram({model:{shape:'arc',side:minor?'minor':'major',angle:44,observer}},lang)+`<p>${explanation}</p><p>${z?'圓周角是相應圓心角的一半。':'Halve the central angle for that arc.'} ∠A${observer}B = ${minor?272:88}° ÷ 2 = ${value}°.</p>`;
 }
 function circleLessonView(lesson,lang,observer='P'){
   const topic=circleTopics.find(u=>u.lessons.includes(lesson)),z=lang==='zh';
