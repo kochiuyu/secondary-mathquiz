@@ -522,7 +522,7 @@ function mark(contract,input){
       return {status:'correct'};
     }
     if(contract.type==='set'){
-      const parts=text.replace(/^\{|\}$/g,'').split(/[,;]/).map(v=>v.trim());
+      const parts=text.replace(/^\{|\}$/g,'').split(/[,;\u3001]/).map(v=>v.trim());
       if(parts.some(v=>!v))throw new InputError('List every solution, separated by commas.');
       if(parts.length>8)throw new InputError('Too many solutions.','unsupported');
       const values=parts.map(v=>scalar(v).toString());const expected=contract.answers.map(v=>scalar(v).toString());
@@ -1909,6 +1909,12 @@ function generateHexFamily(seed,version,h){
 
 // New contracts opt in here; legacy parsers and stored snapshots remain unchanged.
 function markAnswer(contract,input,lang='en'){
+ if(contract?.type==='set'){
+   const list=String(input).normalize('NFKC').trim();
+   if(list.startsWith('{')!==list.endsWith('}')){
+     return {status:'invalid',message:lang==='zh'?'請補上另一邊的大括號，或省略兩邊的大括號。':'Use both opening and closing braces, or leave both out.'};
+   }
+ }
  if(contract?.type==='set'&&contract.form==='sequence-middle'){
    const values=String(input).normalize('NFKC').trim().replace(/^x\s*=\s*/i,'').replace(/、|或|\bor\b/giu,',');
    const both=values.match(/^±\s*(\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)$/u);
