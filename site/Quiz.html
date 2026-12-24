@@ -25894,7 +25894,12 @@ function guideControls(page,parts){
  el('gCheck').onclick=()=>{
  const val=el('gAnswer').value.normalize('NFKC').trim();
  const numeric=/^[+]?(?:\d+\.?\d*|\.\d+)$/.test(val);
- if(!numeric||+val!==+d[11]){
+ // Compare decimal digits exactly so rounding cannot turn a near miss into a pass.
+ const decimalKey=value=>{
+   const [whole,part='']=String(value).replace(/^\+/,'').split('.');
+   return (whole.replace(/^0+/,'')||'0')+'.'+part.replace(/0+$/,'');
+ };
+ if(!numeric||decimalKey(val)!==decimalKey(d[11])){
  let hint=t('Try again. ','再試一次。');
  if(u.year==='S2'&&u.route==='grouped'){
    if(!numeric)hint=t('Enter a number for the combined mean. ','請輸入兩班合計的平均分（以數字作答）。');
