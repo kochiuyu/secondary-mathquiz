@@ -27459,6 +27459,10 @@ const quickCache={};function quick(id){
  }}
 }
 const s1CheckMemory=new Map(),s1DiagnosticDrafts=new Map();
+// Only the currently mounted diagnostic should respond to changes from another tab.
+window.addEventListener('storage',e=>{
+ if(e.key===null||e.key.startsWith('mq.s1.diagnostic.v1.'))document.getElementById('s1Diagnostic')?.checkSavedRound?.(e.key);
+});
 function bindS1Diagnostic(){
  const box=root.querySelector('#s1Diagnostic');
  const skills={
@@ -27470,7 +27474,7 @@ function bindS1Diagnostic(){
  const key='mq.s1.diagnostic.v1.'+JSON.stringify(profile.id);
  // A failed write leaves an older, readable record. Keep the newer answers in this page.
  const cache=s1CheckMemory.get(key),draftKey=key+'.sampleDraft';
- let base=cache?.base,state=cache?.state,stored=!cache?.dirty;
+ let base=cache?.base,state=cache?.state,stored=!cache?.dirty,changed=false;
  if(stored){
   try{base=localStorage.getItem(key);state=JSON.parse(base)}catch{stored=false}
  }
@@ -27488,26 +27492,72 @@ function bindS1Diagnostic(){
  }
  const firstDraft=!state&&readDraft();
  const valid=r=>r&&Number.isInteger(r.seed)&&r.seed>=0&&r.seed<1e9&&(r.answer===null||typeof r.answer==='string'&&r.answer.length<=24&&s1FreshDecimal(r.answer)!==null);
- if(!state||!Number.isInteger(state.round)||state.round<0||state.round>1e6||!Array.isArray(state.answers)||state.answers.length>5||!state.answers.every(valid)||!state.latest||typeof state.latest!=='object'||Array.isArray(state.latest)||!units.every(u=>!Object.hasOwn(state.latest,u)||valid(state.latest[u])))state={round:0,answers:[],latest:{},seed:firstDraft&&firstDraft[0]===0&&firstDraft[1]===0?firstDraft[2]:Math.floor(Math.random()*100000)};
+ const validRound=r=>r&&Number.isInteger(r.round)&&r.round>=0&&r.round<=1e6&&Array.isArray(r.answers)&&r.answers.length<=5&&r.answers.every(valid)&&r.latest&&typeof r.latest==='object'&&!Array.isArray(r.latest)&&units.every(u=>!Object.hasOwn(r.latest,u)||valid(r.latest[u]));
+ if(!validRound(state))state={round:0,answers:[],latest:{},seed:firstDraft&&firstDraft[0]===0&&firstDraft[1]===0?firstDraft[2]:Math.floor(Math.random()*100000)};
  if(!Number.isInteger(state.seed)||state.seed<0||state.seed>=1e9)state.seed=1;
- const save=()=>{
-  stored=false;
+ const sameBase=disk=>disk===base||(base===undefined&&disk===null);
+ function savedRound(disk){
+  if(sameBase(disk))return null;
+  try{
+   const r=JSON.parse(disk);
+   if(validRound(r)&&Number.isInteger(r.seed)&&r.seed>=0&&r.seed<1e9)return r;
+  }catch{}
+  return null;
+ }
+ function refreshNotice(){
+  const target=box.querySelector('[data-round-notice]');
+  if(!target||(changed&&target.querySelector('[data-load-round]')))return;
+  target.replaceChildren();
+  if(!changed&&stored)return;
+  const line=document.createElement('p');
+  line.setAttribute('role','alert');
+  line.textContent=changed?
+   t('Another tab updated this diagnostic. Saving here is paused. Loading the saved round replaces any unsaved answers.','另一個分頁已更新這份診斷，此頁已暫停儲存。載入已儲存的回合會取代尚未儲存的答案。'):
+   t('Storage unavailable. Keep this page open to retain your latest answers.','無法儲存。請保持此頁開啟，以保留最新的答案。');
+  target.append(line);
+  if(!changed)return;
+  const button=document.createElement('button');
+  button.type='button';button.className='secondary';button.dataset.loadRound='';
+  button.textContent=t('Load saved round','載入已儲存的回合');
+  button.onclick=()=>{
+   // The other tab may already have advanced again. Read the latest record on demand.
+   let disk,latest;
+   try{disk=localStorage.getItem(key);latest=savedRound(disk)}catch{}
+   if(!latest){changed=false;stored=false;refreshNotice();return}
+   state=latest;base=disk;changed=false;stored=true;
+   if(!state.retries||typeof state.retries!=='object'||Array.isArray(state.retries))state.retries={};
+   s1CheckMemory.set(key,{state,base,dirty:false});
+   draw(true);
+  };
+  target.append(button);
+ }
+ box.checkSavedRound=changedKey=>{
+  if(changedKey!==null&&changedKey!==key)return;
   try{
    const disk=localStorage.getItem(key);
-   // Avoid replacing another tab's newer round when storage becomes writable.
-   if(disk===base||(base===undefined&&disk===null)){
-    const next=JSON.stringify(state);
-    localStorage.setItem(key,next);
+   changed=!!savedRound(disk);
+   if(!changed&&!sameBase(disk))stored=false;
+   if(sameBase(disk)&&!s1CheckMemory.get(key)?.dirty)stored=true;
+  }catch{changed=false;stored=false}
+  refreshNotice();
+ };
+ const save=()=>{
+  stored=false;changed=false;
+  try{
+   const disk=localStorage.getItem(key),next=JSON.stringify(state);
+   if(disk===next||sameBase(disk)){
+    if(disk!==next)localStorage.setItem(key,next);
     base=next;stored=true;
-   }
+   }else changed=!!savedRound(disk);
   }catch{}
   s1CheckMemory.set(key,{state,base,dirty:!stored});
+  refreshNotice();
  };
  if(cache?.dirty)save();
  const question=(u,r)=>s1Variant(u,1,r.seed,r!==state&&r.eqVersion!==2);
  const correct=(u,r)=>r.answer===s1FreshDecimal(question(u,r).answer);
  const group=()=>units.slice(state.round%3*5,state.round%3*5+5);
- const note=()=>stored?'':'<p role="alert">'+t('Storage unavailable. Keep this page open to retain your latest answers.','無法儲存。請保持此頁開啟，以保留最新的答案。')+'</p>';
+ const note=()=>'<div data-round-notice></div>';
  if(!state.retries||typeof state.retries!=='object'||Array.isArray(state.retries))state.retries={};
  function retryPanel(slot){
   const u=slot.dataset.retrySkill,original=state.latest[u];
@@ -27553,7 +27603,7 @@ function bindS1Diagnostic(){
     remember('');attempt.answer=answer;save();
     form.hidden=true;
     msg.textContent=t('Correct! Your practice is recorded separately.','答對了！練習結果獨立記錄。');
-    if(!stored)msg.textContent+=t(' Saved only for this visit.',' 只保留至離開此頁。');
+    if(!stored)msg.textContent=t('Correct! This retry is only recorded on this page.','答對了！這次重試只記錄在此頁。');
     back.focus();
    };
    field.oninput=()=>{msg.textContent='';remember(field.value)};
@@ -27571,6 +27621,7 @@ function bindS1Diagnostic(){
      const r=state.latest[u],v=question(u,r);
      return '<details '+(j?'':'open')+'><summary>'+name(u)+' · '+(r.answer===null?t('Skipped','已略過'):t('Review','重溫'))+'</summary><p>'+esc(t(...v.prompt))+'</p><p>'+t('Your answer','你的答案')+' '+esc(r.answer??'—')+' · '+t('Correct answer','正確答案')+' '+esc(v.answer)+'</p><p>'+esc(t(...v.working))+'</p><p>'+esc(v.calculation)+'</p><div data-retry-skill="'+u+'"><button type="button" class="secondary"></button><div></div></div><p><a href="#path/S1/'+u+'/5/1/0">'+t('Practise','練習')+' · '+name(u)+' →</a></p></details>';
     }).join('')+'<p><button type="button" class="primary" data-next-set>'+t('Next five questions','下一組五題')+'</button></p>';
+   refreshNotice();
    box.querySelectorAll('[data-retry-skill]').forEach(retryPanel);
    box.querySelector('[data-next-set]').onclick=()=>{state.round++;state.answers=[];state.seed=(state.seed+137)%1000000000;save();draw(true)};
    if(focus)box.querySelector('h2').focus();
@@ -27579,6 +27630,7 @@ function bindS1Diagnostic(){
   const u=list[i],v=question(u,state);
   box.innerHTML=note()+'<p id="samplePosition">'+t('Question','題目')+' '+(i+1)+'/5 · '+name(u)+'</p><h2 id="samplePrompt">'+esc(t(...v.prompt))+'</h2>'+
    '<form><label>'+t('Number only','只填數字')+' <input aria-describedby="samplePosition samplePrompt" autocomplete="off" maxlength="24" required style="width:10em;max-width:100%"></label><p role="status"></p><button type="submit" class="primary">'+(i===4?t('See results','查看結果'):t('Next','下一題'))+'</button> <button type="button" class="secondary">'+t('Skip','略過')+'</button></form>';
+  refreshNotice();
   const field=box.querySelector('input');
   const draft=readDraft(),status=box.querySelector('[role=status]');
   if(draft&&draft[0]===state.round&&draft[1]===i&&draft[2]===state.seed)field.value=draft[3];
@@ -27598,7 +27650,7 @@ function bindS1Diagnostic(){
    if(value===null){status.textContent=t('Enter a number or skip.','請輸入數字或略過。');field.focus();field.select();return}
    submit(value);
   };
-  box.querySelector('[type=button]').onclick=()=>submit(null);
+  box.querySelector('form [type=button]').onclick=()=>submit(null);
   if(focus)field.focus();
  }
  draw();
