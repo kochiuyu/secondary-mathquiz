@@ -26597,6 +26597,11 @@ function s1Variant(unit,level,seed,legacyEquation=false){
   const groups=2+Math.floor(seed/10)%49;
   const price=20*groups;
   return {
+   feedback(value){
+    if(value===String(price*rate))return ['A percentage is a rate per hundred. Divide that product by 100.','百分率表示每一百份中所佔的份數。把這個乘積除以 100。'];
+    if(value===String(price-price*rate/100))return ['That is the amount left over. Subtract it from the whole to find the requested part.','這是餘下的金額。從總額減去它，便得所求的部分。'];
+    return this.hint;
+   },
    prompt:['Find '+rate+'% of $'+price+'.','求 '+price+' 元的 '+rate+'%。'],
    hint:['Find 5% by dividing by 20. How many groups of 5% do you need?','先除以 20 求出 5%。你需要多少個 5%？'],
    answer:String(groups*(rate/5)),
@@ -26607,7 +26612,29 @@ function s1Variant(unit,level,seed,legacyEquation=false){
  if(unit==='PC'){
   const r=5*(1+seed%10), p=20*(2+Math.floor(seed/10)%49), sale=p*(100-r)/100;
   function make(prompt,hint,answer,working,calculation){
-   return {prompt,hint,answer:String(answer),working,calculation:calculation+' = '+answer};
+   return {prompt,hint,answer:String(answer),working,calculation:calculation+' = '+answer,
+    feedback(value){
+     const matches=n=>value===String(n);
+     if(level===1){
+      if(matches(p-sale))return ['That amount is the discount. Subtract it from the original price to find what you pay.','這是折扣金額。從原價減去這個金額，才是應付的價錢。'];
+      if(matches(p-r))return ['The rate is a percentage, not a cash amount. Find the discount in dollars before subtracting.','折扣率以百分數表示。先算出減了多少元，再從原價扣除。'];
+     }
+     if(level===2){
+      if(matches(sale*(100+r)/100))return ['Adding the same percentage back uses a smaller base. Divide the sale price by the fraction of the original price left.','按售價加回相同百分率，所用的基數較小。把售價除以它佔原價的比例。'];
+      if(matches(sale*(100-r)/100)||matches(sale))return ['The original price must be higher than the sale price. Work backwards from the percentage paid.','原價應高於售價。用已付的百分率倒推原價。'];
+     }
+     if(level>=3){
+      const combined=price*(100-r-second)/100;
+      if(matches(level===3?combined:Math.abs(combined-other)))return ['Adding the rates treats both discounts as percentages of the original price. Apply the second rate to the reduced price.','直接把兩個折扣率相加，等於兩次都按原價計算。第二次應按首次減價後的售價計算。'];
+      if(level===3&&matches(first))return ['That is the price after the first reduction. Find the percentage still payable after the second reduction.','這是首次減價後的售價。再求第二次減價後仍需支付的百分率。'];
+      if(level===4){
+       if(matches(last)||matches(other))return ['That is one shop’s price. Find the other price and subtract the smaller from the larger.','這是其中一店的售價。算出另一店的售價，再用大數減小數。'];
+       if(matches(-answer))return ['The absolute difference is non-negative. Reverse the subtraction.','差的絕對值不能是負數。把相減的次序倒轉。'];
+      }
+     }
+     return hint;
+    }
+   };
   }
   if(level===1)return make(
    [`A $${p} bag is ${r}% off. How much do you pay?`,`背包原價 ${p} 元，減價 ${r}%。現售多少元？`],
@@ -26643,18 +26670,33 @@ function offerFresh(fixed,key,level,t){
  const id='mq.s1.fresh.'+JSON.stringify([profile.id,key,level]);
  const launch=document.createElement('button');
  launch.type='button';launch.dataset.fresh='';
- launch.textContent=t('Fresh question','新題練習');
+ const draftKey=id+'.draft1';
+ let draft=null;
+ function label(){
+  launch.textContent=draft?t('Resume fresh question','繼續新題練習'):t('Fresh question','新題練習');
+ }
+ function saveDraft(data){
+  draft=data;
+  label();
+  try{if(data)sessionStorage.setItem(draftKey,JSON.stringify(data));else sessionStorage.removeItem(draftKey)}catch{}
+ }
  fixed.querySelector('.questionNumbers').before(launch);
  let seed=Math.floor(Math.random()*100000);
  try{const n=Number(sessionStorage.getItem(id));if(Number.isSafeInteger(n)&&n>0&&n<1e9)seed=n}catch{}
+ try{
+  const d=JSON.parse(sessionStorage.getItem(draftKey));
+  if(d&&Number.isSafeInteger(d.seed)&&d.seed>=0&&d.seed+137===seed&&typeof d.text==='string'&&d.text.trim()&&d.text.length<=24)draft=d;
+ }catch{}
+ label();
  launch.onclick=()=>{
   const panel=document.createElement('section');
   panel.dataset.variant='';
   panel.style.overflowWrap='anywhere';
   fixed.hidden=true;fixed.after(panel);
   function show(){
-   const v=s1Variant(key,level,seed);
-   seed+=137;
+   const current=draft?draft.seed:seed;
+   const v=s1Variant(key,level,current);
+   seed=current+137;
    try{sessionStorage.setItem(id,String(seed))}catch{}
    panel.innerHTML='<p>'+t('Level ','第 ')+(level+1)+t(' · Extra practice · No score change',' 級 · 額外練習 · 不影響分數')+'</p><p><strong id="fresh-'+key+'">'+esc(t(...v.prompt))+'</strong></p>'+
     '<form><label>'+t('Number only','只填數字')+' <input required maxlength="24" autocomplete="off" aria-describedby="fresh-'+key+'" style="width:8em;max-width:100%"></label> <button>'+t('Check','核對')+'</button></form><p role="status"></p>'+
@@ -26662,14 +26704,17 @@ function offerFresh(fixed,key,level,t){
     '<details><summary>'+t('Worked solution','解題步驟')+'</summary><p>'+esc(t(...v.working))+'</p><p>'+esc(v.calculation)+'</p></details>'+
     '<p><button type="button" data-next>'+t('Next question','下一題')+'</button> <button type="button" data-back>'+t('Back to practice','返回練習')+'</button></p>';
    const input=panel.querySelector('input'),status=panel.querySelector('[role=status]');
+   if(draft)input.value=draft.text;
+   const remember=()=>saveDraft(input.value.trim()?{seed:current,text:input.value}:null);
    panel.querySelector('form').onsubmit=e=>{
     e.preventDefault();
     const n=s1FreshDecimal(input.value),ok=n===s1FreshDecimal(v.answer);
     status.textContent=ok?t('Correct!','答對了！'):n===null?t('Enter a number.','請輸入數字。'):v.feedback?t(...v.feedback(n)):t('Try again. Check the hint below.','再試一次，可參考下方提示。');
-    if(!ok){input.focus();input.select()}
+    if(ok)saveDraft(null);
+    else{remember();input.focus();input.select()}
    };
-   input.oninput=()=>status.textContent='';
-   panel.querySelector('[data-next]').onclick=show;
+   input.oninput=()=>{status.textContent='';remember()};
+   panel.querySelector('[data-next]').onclick=()=>{saveDraft(null);show()};
    panel.querySelector('[data-back]').onclick=()=>{panel.remove();fixed.hidden=false;launch.focus()};
    input.focus();
   }
