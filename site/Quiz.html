@@ -26251,7 +26251,7 @@ function s1EstimateRetry(key,level,item,n,t){
  return first?t('Increase both sides by 0.5 cm and multiply. Then decrease both original sides by 0.5 cm and multiply. Subtract the two areas.','長和闊各加 0.5 厘米後相乘。再把原來的長和闊各減 0.5 厘米後相乘。兩個面積相減。'):t('To make the difference small, take the lower bound of the longer length minus the upper bound of the shorter one.','要令差最小，用較長一段的下限減去較短一段的上限。');
 }
 const s1Decimal=v=>String(v).replace(/^\+/,'').replace(/^(-?)0+(?=\d)/,'$1').replace(/^(-?)\./,(_,sign)=>sign+'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'').replace(/^-0$/,'0');
-function s1Variant(unit,level,seed){
+function s1Variant(unit,level,seed,legacyEquation=false){
  if(!Number.isSafeInteger(seed)||seed<0||!Number.isInteger(level)||level<0||level>4)throw new RangeError('Invalid practice position');
  if(unit==='EX'||unit==='EQ'){
   const a=2+seed%12,b=2+Math.floor(seed/12)%10,c=2+(a+b)%5;
@@ -26295,11 +26295,22 @@ function s1Variant(unit,level,seed){
    ['Use the opposite operation on both sides.','在等式兩邊進行相同的逆運算。'],
    [`Cancel the constant by applying ${undo} ${b} to both sides.`,`兩邊同時${minus?'加上':'減去'} ${b}，消去常數項。`],
    `x = ${a} ${undo} ${b}`,a-d);
-  if(level===1)return make(
-   both(`${a}x ${op} ${b} = ${a*c+d}`),
-   ['Remove the constant before dividing by the coefficient.','先消去常數項，再除以係數。'],
-   both(`${a}x = ${a*c+d} ${undo} ${b} = ${a*c}`),
-   `x = ${a*c} ÷ ${a}`,c);
+  if(level===1){
+   // Saved diagnostic records without an equation version use their original root.
+   const root=legacyEquation?c:(seed%240*7)%23-11;
+   const product=a*root,rhs=product+d;
+   const v=make(both(`${a}x ${op} ${b} = ${rhs}`),
+    [`First ${minus?'add':'subtract'} ${b} on both sides. Then divide both sides by ${a}.`,`先在兩邊同時${minus?'加上':'減去'} ${b}，再同除以 ${a}。`],
+    both(`${a}x = ${rhs} ${undo} ${b} = ${product}`),
+    `x = ${product} ÷ ${a}`,root);
+   v.feedback=value=>{
+    if(value===String(product))return [`That is the value of ${a}x. Divide it by ${a} to find x.`,`這是 ${a}x 的值。再除以 ${a}，才得到 x。`];
+    if(value===String(-root))return ['Check the sign. Dividing by a positive number keeps the sign of the dividend.','留意正負號。除以正數後，商與被除數同號。'];
+    if(value===String((rhs+d)/a))return [`Undo ${op} ${b} with ${undo} ${b} on both sides.`,`兩邊同時${minus?'加上':'減去'} ${b}，消去常數項。`];
+    return v.hint;
+   };
+   return v;
+  }
   if(level===2)return make(
    both(`${a}(x ${op} ${b}) = ${a*c}`),
    ['Divide both sides by the factor outside the brackets.','兩邊同除以括號外的因數。'],
@@ -26654,7 +26665,7 @@ function offerFresh(fixed,key,level,t){
    panel.querySelector('form').onsubmit=e=>{
     e.preventDefault();
     const n=s1FreshDecimal(input.value),ok=n===s1FreshDecimal(v.answer);
-    status.textContent=ok?t('Correct!','答對了！'):n===null?t('Enter a number.','請輸入數字。'):t('Try again. Check the hint below.','再試一次，可參考下方提示。');
+    status.textContent=ok?t('Correct!','答對了！'):n===null?t('Enter a number.','請輸入數字。'):v.feedback?t(...v.feedback(n)):t('Try again. Check the hint below.','再試一次，可參考下方提示。');
     if(!ok){input.focus();input.select()}
    };
    input.oninput=()=>status.textContent='';
@@ -27421,7 +27432,7 @@ function bindS1Diagnostic(){
   s1CheckMemory.set(key,state);
   try{localStorage.setItem(key,JSON.stringify(state));stored=true}catch{stored=false}
  };
- const question=(u,r)=>s1Variant(u,1,r.seed);
+ const question=(u,r)=>s1Variant(u,1,r.seed,r!==state&&r.eqVersion!==2);
  const correct=(u,r)=>r.answer===s1FreshDecimal(question(u,r).answer);
  const group=()=>units.slice(state.round%3*5,state.round%3*5+5);
  const note=()=>stored?'':'<p>'+t('Storage unavailable. Results last only on this page.','無法儲存，結果只保留至離開此頁。')+'</p>';
@@ -27436,8 +27447,8 @@ function bindS1Diagnostic(){
   launch.onclick=()=>{
    if(!attempt||correct(u,attempt)){
     let seed=((attempt||original).seed+37)%1000000000;
-    if(question(u,{seed}).prompt[0]===question(u,original).prompt[0])seed++;
-    attempt=state.retries[u]={seed,source:original.seed,answer:null};
+    if(question(u,{seed,eqVersion:2}).prompt[0]===question(u,original).prompt[0])seed++;
+    attempt=state.retries[u]={seed,source:original.seed,answer:null,eqVersion:2};
     save();
    }
    const v=question(u,attempt);
@@ -27453,7 +27464,7 @@ function bindS1Diagnostic(){
     e.preventDefault();e.stopPropagation();
     const answer=s1FreshDecimal(field.value);
     if(answer===null||answer!==s1FreshDecimal(v.answer)){
-     msg.textContent=answer===null?t('Enter a number.','請輸入數字。'):t('Try again. Use the hint below.','再試一次，可參考下方提示。');
+     msg.textContent=answer===null?t('Enter a number.','請輸入數字。'):v.feedback?t(...v.feedback(answer)):t('Try again. Use the hint below.','再試一次，可參考下方提示。');
      field.focus();field.select();return;
     }
     attempt.answer=answer;save();
@@ -27487,7 +27498,7 @@ function bindS1Diagnostic(){
    '<form><label>'+t('Number only','只填數字')+' <input aria-describedby="samplePrompt" autocomplete="off" maxlength="24" required style="width:10em;max-width:100%"></label><p role="status"></p><button type="submit" class="primary">'+(i===4?t('See results','查看結果'):t('Next','下一題'))+'</button> <button type="button" class="secondary">'+t('Skip','略過')+'</button></form>';
   const field=box.querySelector('input');
   function submit(answer){
-   state.answers.push({seed:state.seed,answer});
+   state.answers.push({seed:state.seed,answer,eqVersion:2});
    if(state.answers.length===5)list.forEach((id,j)=>{state.latest[id]=state.answers[j];delete state.retries[id]});
    save();draw(true);
   }
