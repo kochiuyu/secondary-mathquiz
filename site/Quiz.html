@@ -27426,6 +27426,47 @@ function bindS1Diagnostic(){
  const correct=(u,r)=>r.answer===s1FreshDecimal(question(u,r).answer);
  const group=()=>units.slice(state.round%3*5,state.round%3*5+5);
  const note=()=>stored?'':'<p>'+t('Storage unavailable. Results last only on this page.','無法儲存，結果只保留至離開此頁。')+'</p>';
+ if(!state.retries||typeof state.retries!=='object'||Array.isArray(state.retries))state.retries={};
+ function retryPanel(slot){
+  const u=slot.dataset.retrySkill,original=state.latest[u];
+  const launch=slot.querySelector('button'),panel=slot.querySelector('div');
+  const saved=state.retries[u];
+  let attempt=valid(saved)&&saved.source===original.seed?saved:null;
+  const label=()=>launch.textContent=attempt&&correct(u,attempt)?t('✓ Practised · Try another','✓ 已練習 · 再做一題'):attempt?t('Resume retry','繼續重試'):t('Retry this skill','重試這項技巧');
+  label();
+  launch.onclick=()=>{
+   if(!attempt||correct(u,attempt)){
+    let seed=((attempt||original).seed+37)%1000000000;
+    if(question(u,{seed}).prompt[0]===question(u,original).prompt[0])seed++;
+    attempt=state.retries[u]={seed,source:original.seed,answer:null};
+    save();
+   }
+   const v=question(u,attempt);
+   launch.hidden=true;
+   panel.innerHTML='<p>'+t('Extra practice · Your diagnostic result stays the same.','額外練習 · 診斷結果不變。')+'</p><p id="retry-'+u+'"><strong>'+esc(t(...v.prompt))+'</strong></p>'+
+    '<form><label>'+t('Number only','只填數字')+' <input required autocomplete="off" maxlength="24" style="width:9em;max-width:100%" aria-describedby="retry-'+u+'"></label> <button class="primary" type="submit">'+t('Check','核對')+'</button></form>'+
+    '<p role="status"></p><details><summary>'+t('Hint','提示')+'</summary><p>'+esc(t(...v.hint))+'</p></details>'+
+    '<details><summary>'+t('Worked solution','解題步驟')+'</summary><p>'+esc(t(...v.working))+'</p><p>'+esc(v.calculation)+'</p></details>'+
+    '<p><button class="secondary" type="button">'+t('Back to revision','返回溫習清單')+'</button></p>';
+   const form=panel.querySelector('form'),field=form.querySelector('input'),msg=panel.querySelector('[role=status]'),back=panel.querySelector('button[type=button]');
+   back.onclick=()=>{panel.replaceChildren();label();launch.hidden=false;launch.focus()};
+   form.onsubmit=e=>{
+    e.preventDefault();e.stopPropagation();
+    const answer=s1FreshDecimal(field.value);
+    if(answer===null||answer!==s1FreshDecimal(v.answer)){
+     msg.textContent=answer===null?t('Enter a number.','請輸入數字。'):t('Try again. Use the hint below.','再試一次，可參考下方提示。');
+     field.focus();field.select();return;
+    }
+    attempt.answer=answer;save();
+    form.hidden=true;
+    msg.textContent=t('Correct! Your practice is recorded separately.','答對了！練習結果獨立記錄。');
+    if(!stored)msg.textContent+=t(' Saved only for this visit.',' 只保留至離開此頁。');
+    back.focus();
+   };
+   field.oninput=()=>msg.textContent='';
+   field.focus();
+  };
+ }
  function draw(focus=false){
   const list=group(),i=state.answers.length;
   if(i===5){
@@ -27435,9 +27476,10 @@ function bindS1Diagnostic(){
     '<h3>'+t('Your revision list','你的溫習清單')+'</h3><p>'+ (weak.length?t('Start with the first skill. Review the method, then practise at level 2. Each new round updates only the five skills it checks.','先重溫首項技巧的解法，再做第 2 級練習。每回合只更新該次抽查的五項技巧。'):t('No missed questions in your latest samples. Try the next set.','最近抽查的題目都答對了。試試下一組。'))+'</p>'+
     weak.map((u,j)=>{
      const r=state.latest[u],v=question(u,r);
-     return '<details '+(j?'':'open')+'><summary>'+name(u)+' · '+(r.answer===null?t('Skipped','已略過'):t('Review','重溫'))+'</summary><p>'+esc(t(...v.prompt))+'</p><p>'+t('Your answer','你的答案')+' '+esc(r.answer??'—')+' · '+t('Correct answer','正確答案')+' '+esc(v.answer)+'</p><p>'+esc(t(...v.working))+'</p><p>'+esc(v.calculation)+'</p><p><a href="#path/S1/'+u+'/5/1/0">'+t('Practise','練習')+' · '+name(u)+' →</a></p></details>';
+     return '<details '+(j?'':'open')+'><summary>'+name(u)+' · '+(r.answer===null?t('Skipped','已略過'):t('Review','重溫'))+'</summary><p>'+esc(t(...v.prompt))+'</p><p>'+t('Your answer','你的答案')+' '+esc(r.answer??'—')+' · '+t('Correct answer','正確答案')+' '+esc(v.answer)+'</p><p>'+esc(t(...v.working))+'</p><p>'+esc(v.calculation)+'</p><div data-retry-skill="'+u+'"><button type="button" class="secondary"></button><div></div></div><p><a href="#path/S1/'+u+'/5/1/0">'+t('Practise','練習')+' · '+name(u)+' →</a></p></details>';
     }).join('')+'<p><button type="button" class="primary" data-next-set>'+t('Next five questions','下一組五題')+'</button></p>';
-   box.querySelector('button').onclick=()=>{state.round++;state.answers=[];state.seed=(state.seed+137)%1000000000;save();draw(true)};
+   box.querySelectorAll('[data-retry-skill]').forEach(retryPanel);
+   box.querySelector('[data-next-set]').onclick=()=>{state.round++;state.answers=[];state.seed=(state.seed+137)%1000000000;save();draw(true)};
    if(focus)box.querySelector('h2').focus();
    return;
   }
@@ -27447,7 +27489,7 @@ function bindS1Diagnostic(){
   const field=box.querySelector('input');
   function submit(answer){
    state.answers.push({seed:state.seed,answer});
-   if(state.answers.length===5)list.forEach((id,j)=>state.latest[id]=state.answers[j]);
+   if(state.answers.length===5)list.forEach((id,j)=>{state.latest[id]=state.answers[j];delete state.retries[id]});
    save();draw(true);
   }
   box.querySelector('form').onsubmit=e=>{
