@@ -27458,7 +27458,7 @@ const quickCache={};function quick(id){
  return '<div class="mqStart"><div role="group" aria-label="'+tr('Your year','你的年級')+'" class="mqYears">'+[1,2,3,4,5,6].map(n=>'<button type="button" data-mqy="S'+n+'" aria-pressed="'+(y==='S'+n)+'">'+label('S'+n)+'</button>').join('')+'</div><div class="mqFocus"><div><strong>'+label(y)+tr(' Guided Practice','引導練習')+'</strong><div>'+sub+'</div></div><a class="mqGo" href="'+prefix+'#'+(valid?old.route:target||base)+'">'+(valid?tr('Continue','繼續'):tr('Start practice','開始練習'))+' →</a></div></div>'
  }}
 }
-const s1CheckMemory=new Map();
+const s1CheckMemory=new Map(),s1DiagnosticDrafts=new Map();
 function bindS1Diagnostic(){
  const box=root.querySelector('#s1Diagnostic');
  const skills={
@@ -27468,19 +27468,46 @@ function bindS1Diagnostic(){
  };
  const units=Object.keys(skills),name=u=>t(...skills[u]);
  const key='mq.s1.diagnostic.v1.'+JSON.stringify(profile.id);
- let state=s1CheckMemory.get(key),stored=true;
- try{state=JSON.parse(localStorage.getItem(key))||state}catch{stored=false}
+ // A failed write leaves an older, readable record. Keep the newer answers in this page.
+ const cache=s1CheckMemory.get(key),draftKey=key+'.sampleDraft';
+ let base=cache?.base,state=cache?.state,stored=!cache?.dirty;
+ if(stored){
+  try{base=localStorage.getItem(key);state=JSON.parse(base)}catch{stored=false}
+ }
+ function readDraft(){
+  let d=s1DiagnosticDrafts.get(draftKey);
+  if(d===undefined)try{d=JSON.parse(sessionStorage.getItem(draftKey))}catch{}
+  return Array.isArray(d)&&d.length===4&&Number.isInteger(d[2])&&d[2]>=0&&d[2]<1e9&&typeof d[3]==='string'&&d[3].length<=24?d:null;
+ }
+ function writeDraft(d){
+  try{
+   if(d)sessionStorage.setItem(draftKey,JSON.stringify(d));
+   else sessionStorage.removeItem(draftKey);
+   s1DiagnosticDrafts.delete(draftKey);
+  }catch{s1DiagnosticDrafts.set(draftKey,d)}
+ }
+ const firstDraft=!state&&readDraft();
  const valid=r=>r&&Number.isInteger(r.seed)&&r.seed>=0&&r.seed<1e9&&(r.answer===null||typeof r.answer==='string'&&r.answer.length<=24&&s1FreshDecimal(r.answer)!==null);
- if(!state||!Number.isInteger(state.round)||state.round<0||state.round>1e6||!Array.isArray(state.answers)||state.answers.length>5||!state.answers.every(valid)||!state.latest||typeof state.latest!=='object'||Array.isArray(state.latest)||!units.every(u=>!Object.hasOwn(state.latest,u)||valid(state.latest[u])))state={round:0,answers:[],latest:{},seed:Math.floor(Math.random()*100000)};
+ if(!state||!Number.isInteger(state.round)||state.round<0||state.round>1e6||!Array.isArray(state.answers)||state.answers.length>5||!state.answers.every(valid)||!state.latest||typeof state.latest!=='object'||Array.isArray(state.latest)||!units.every(u=>!Object.hasOwn(state.latest,u)||valid(state.latest[u])))state={round:0,answers:[],latest:{},seed:firstDraft&&firstDraft[0]===0&&firstDraft[1]===0?firstDraft[2]:Math.floor(Math.random()*100000)};
  if(!Number.isInteger(state.seed)||state.seed<0||state.seed>=1e9)state.seed=1;
  const save=()=>{
-  s1CheckMemory.set(key,state);
-  try{localStorage.setItem(key,JSON.stringify(state));stored=true}catch{stored=false}
+  stored=false;
+  try{
+   const disk=localStorage.getItem(key);
+   // Avoid replacing another tab's newer round when storage becomes writable.
+   if(disk===base||(base===undefined&&disk===null)){
+    const next=JSON.stringify(state);
+    localStorage.setItem(key,next);
+    base=next;stored=true;
+   }
+  }catch{}
+  s1CheckMemory.set(key,{state,base,dirty:!stored});
  };
+ if(cache?.dirty)save();
  const question=(u,r)=>s1Variant(u,1,r.seed,r!==state&&r.eqVersion!==2);
  const correct=(u,r)=>r.answer===s1FreshDecimal(question(u,r).answer);
  const group=()=>units.slice(state.round%3*5,state.round%3*5+5);
- const note=()=>stored?'':'<p>'+t('Storage unavailable. Results last only on this page.','無法儲存，結果只保留至離開此頁。')+'</p>';
+ const note=()=>stored?'':'<p role="alert">'+t('Storage unavailable. Keep this page open to retain your latest answers.','無法儲存。請保持此頁開啟，以保留最新的答案。')+'</p>';
  if(!state.retries||typeof state.retries!=='object'||Array.isArray(state.retries))state.retries={};
  function retryPanel(slot){
   const u=slot.dataset.retrySkill,original=state.latest[u];
@@ -27550,10 +27577,17 @@ function bindS1Diagnostic(){
    return;
   }
   const u=list[i],v=question(u,state);
-  box.innerHTML=note()+'<p>'+t('Question','題目')+' '+(i+1)+'/5 · '+name(u)+'</p><h2 id="samplePrompt">'+esc(t(...v.prompt))+'</h2>'+
-   '<form><label>'+t('Number only','只填數字')+' <input aria-describedby="samplePrompt" autocomplete="off" maxlength="24" required style="width:10em;max-width:100%"></label><p role="status"></p><button type="submit" class="primary">'+(i===4?t('See results','查看結果'):t('Next','下一題'))+'</button> <button type="button" class="secondary">'+t('Skip','略過')+'</button></form>';
+  box.innerHTML=note()+'<p id="samplePosition">'+t('Question','題目')+' '+(i+1)+'/5 · '+name(u)+'</p><h2 id="samplePrompt">'+esc(t(...v.prompt))+'</h2>'+
+   '<form><label>'+t('Number only','只填數字')+' <input aria-describedby="samplePosition samplePrompt" autocomplete="off" maxlength="24" required style="width:10em;max-width:100%"></label><p role="status"></p><button type="submit" class="primary">'+(i===4?t('See results','查看結果'):t('Next','下一題'))+'</button> <button type="button" class="secondary">'+t('Skip','略過')+'</button></form>';
   const field=box.querySelector('input');
+  const draft=readDraft(),status=box.querySelector('[role=status]');
+  if(draft&&draft[0]===state.round&&draft[1]===i&&draft[2]===state.seed)field.value=draft[3];
+  field.oninput=()=>{
+   status.textContent='';
+   writeDraft(field.value.trim()?[state.round,i,state.seed,field.value]:null);
+  };
   function submit(answer){
+   writeDraft(null);
    state.answers.push({seed:state.seed,answer,eqVersion:2});
    if(state.answers.length===5)list.forEach((id,j)=>{state.latest[id]=state.answers[j];delete state.retries[id]});
    save();draw(true);
@@ -27561,7 +27595,7 @@ function bindS1Diagnostic(){
   box.querySelector('form').onsubmit=e=>{
    e.preventDefault();e.stopPropagation();
    const value=s1FreshDecimal(field.value);
-   if(value===null){box.querySelector('[role=status]').textContent=t('Enter a number or skip.','請輸入數字或略過。');field.focus();return}
+   if(value===null){status.textContent=t('Enter a number or skip.','請輸入數字或略過。');field.focus();field.select();return}
    submit(value);
   };
   box.querySelector('[type=button]').onclick=()=>submit(null);
