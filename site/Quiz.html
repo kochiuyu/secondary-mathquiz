@@ -26708,6 +26708,13 @@ function offerFresh(fixed,key,level,t){
  label();
  launch.onclick=()=>openFresh();
  launch.translateFresh=view=>{if(view?.key===id)openFresh(view)};
+ // A refresh may resume an unfinished question, but only at the saved cursor.
+ const place=s1Reload?.fresh;
+ if(place?.key===id&&Number.isSafeInteger(place.seed)&&place.seed>=0&&place.seed<1e9&&
+    n===place.seed+137&&Array.isArray(place.open)&&place.open.length===2){
+  const panel=openFresh({seed:place.seed,open:place.open.map(Boolean),checked:!!draft&&place.checked===true});
+  focusS1Reload(panel.querySelector('input'));
+ }
  function openFresh(view){
   const panel=document.createElement('section');
   panel.dataset.variant='';
@@ -26726,6 +26733,11 @@ function offerFresh(fixed,key,level,t){
    const input=panel.querySelector('input'),status=panel.querySelector('[role=status]');
    const details=panel.querySelectorAll('details');
    panel.captureS1=()=>({key:id,seed:current,value:input.value,checked:!!status.textContent,open:[...details].map(el=>el.open)});
+   panel.s1Place=()=>{
+    if(status.textContent&&!draft)return null;
+    const {key,seed,checked,open}=panel.captureS1();
+    return {key,seed,checked,open};
+   };
    input.value=previous?.value??draft?.text??'';
    const remember=()=>saveDraft(input.value.trim()?{seed:current,text:input.value}:null);
    function feedback(){
@@ -26747,6 +26759,7 @@ function offerFresh(fixed,key,level,t){
    }else input.focus();
   }
   show(view);
+  return panel;
  }
 }
 // Preserve the original ten score positions followed by the fifteen extra exercises.
@@ -27494,6 +27507,37 @@ window.addEventListener('storage',e=>{
 });
 // Remember only the current learner's short trip to a scored question.
 let s1RevisionOrigin=null;
+// Remember the open question when the browser refreshes this tab. Only store
+// navigation and display settings here. Drafts remain in their own learner slots.
+let s1Reload=null;
+const s1ReloadKey='mq.s1.reload.v1';
+window.addEventListener('pagehide',()=>{
+ const quiz=root.querySelector('#s1Diagnostic'),fresh=root.querySelector('.ladder [data-variant]');
+ if(!quiz&&!fresh&&!s1RevisionOrigin)return;
+ writeS1Tab(s1ReloadKey,{
+  learner:profile.id,path:location.hash,origin:s1RevisionOrigin,
+  diagnostic:quiz?.s1Place?.(),fresh:fresh?.s1Place?.()
+ });
+});
+function restoreS1Place(){
+ const place=readS1Tab(s1ReloadKey);
+ if(!place)return;
+ writeS1Tab(s1ReloadKey,null);
+ if(performance.getEntriesByType?.('navigation')?.[0]?.type!=='reload'||
+    place.learner!==profile.id||place.path!==location.hash)return;
+ s1Reload=place;
+ const from=place.origin;
+ if(from&&typeof from.u==='string'&&location.hash.split('/').slice(0,4).join('/')==='#path/S1/'+from.u+'/5'){
+  s1RevisionOrigin=from;
+ }
+}
+function focusS1Reload(field){
+ requestAnimationFrame(()=>{
+  if(field?.isConnected&&field.getClientRects().length&&[document.body,document.getElementById('main')].includes(document.activeElement)){
+   field.focus({preventScroll:true});field.scrollIntoView({block:'center'});
+  }
+ });
+}
 function bindS1Diagnostic(view){
  const box=root.querySelector('#s1Diagnostic');
  const skills={
@@ -27532,6 +27576,11 @@ function bindS1Diagnostic(view){
  }
  function writeDraft(d){writeS1Tab(draftKey,d)}
  const firstDraft=!state&&readDraft();
+ let resume=s1Reload?.diagnostic;
+ // Keep even a first, unanswered question stable without recording a score.
+ if(!state&&!firstDraft&&resume?.start===true&&Number.isInteger(resume.seed)&&resume.seed>=0&&resume.seed<1e9){
+  state={round:0,answers:[],latest:{},seed:resume.seed};
+ }
  const valid=r=>r&&Number.isInteger(r.seed)&&r.seed>=0&&r.seed<1e9&&(r.answer===null||typeof r.answer==='string'&&r.answer.length<=24&&s1FreshDecimal(r.answer)!==null);
  const validRound=r=>r&&Number.isInteger(r.round)&&r.round>=0&&r.round<=1e6&&Array.isArray(r.answers)&&r.answers.length<=5&&r.answers.every(valid)&&r.latest&&typeof r.latest==='object'&&!Array.isArray(r.latest)&&units.every(u=>!Object.hasOwn(r.latest,u)||valid(r.latest[u]));
  if(!validRound(state))state={round:0,answers:[],latest:{},seed:firstDraft&&firstDraft[0]===0&&firstDraft[1]===0?firstDraft[2]:Math.floor(Math.random()*100000)};
@@ -27608,6 +27657,18 @@ function bindS1Diagnostic(view){
  const group=()=>units.slice(state.round%3*5,state.round%3*5+5);
  const note=()=>'<div data-round-notice></div>';
  if(!state.retries||typeof state.retries!=='object'||Array.isArray(state.retries))state.retries={};
+ box.s1Place=()=>{
+  if(changed||!stored)return null;
+  const cards=[];
+  for(const slot of box.querySelectorAll('[data-retry-skill]')){
+   const u=slot.dataset.retrySkill,r=state.retries[u],c=slot.captureRetry();
+   if(c.open&&c.active&&r?.answer===null){
+    cards.push({u,seed:r.seed,source:r.source,details:c.details,checked:c.checked,focused:slot.contains(document.activeElement)});
+   }
+  }
+  return {round:state.round,seed:state.seed,start:!base&&!state.answers.length,cards};
+ };
+ let resumedField=null;
  function retryPanel(slot){
   const u=slot.dataset.retrySkill,original=state.latest[u];
   const launch=slot.querySelector('button'),panel=slot.querySelector('div');
@@ -27630,6 +27691,15 @@ function bindS1Diagnostic(view){
    slot.parentElement.open=prior.open;
    if(prior.active&&attempt)startRetry(prior);
   }
+  if(!prior&&resume?.round===state.round&&resume.seed===state.seed&&attempt?.answer===null&&Array.isArray(resume.cards)){
+   const card=resume.cards.find(c=>c?.u===u&&c.seed===attempt.seed&&c.source===original.seed);
+   if(card&&Array.isArray(card.details)&&card.details.length===2){
+    if(!resumedField)box.querySelector('details').open=false;
+    slot.parentElement.open=true;
+    startRetry({reload:true,details:card.details.map(Boolean),checked:card.checked===true});
+    if(!resumedField||card.focused)resumedField=panel.querySelector('input');
+   }
+  }
   function startRetry(previous){
    if(!previous&&(!attempt||correct(u,attempt))){
     let seed=((attempt||original).seed+37)%1000000000;
@@ -27650,7 +27720,7 @@ function bindS1Diagnostic(view){
     writeS1Tab(draftKey,text.trim()?[original.seed,attempt.seed,text]:null);
    }
    const d=readS1Tab(draftKey);
-   if(previous)field.value=previous.value;
+   if(previous&&!previous.reload)field.value=previous.value;
    else if(Array.isArray(d)&&d[0]===original.seed&&d[1]===attempt.seed&&typeof d[2]==='string'&&d[2].length<=24)field.value=d[2];
    back.onclick=()=>{panel.replaceChildren();label();launch.hidden=false;launch.focus()};
    function guidance(answer){
@@ -27673,7 +27743,7 @@ function bindS1Diagnostic(view){
    if(previous){
     panel.querySelectorAll('details').forEach((el,i)=>el.open=previous.details[i]);
     if(correct(u,attempt))showCorrect();
-    else if(previous.checked)guidance(s1FreshDecimal(field.value));
+    else if(previous.checked&&(!previous.reload||field.value))guidance(s1FreshDecimal(field.value));
    }else field.focus();
   }
  }
@@ -27734,7 +27804,8 @@ function bindS1Diagnostic(view){
   if(focus)field.focus();
  }
  draw();
- view=null;
+ if(resumedField)focusS1Reload(resumedField);
+ view=null;resume=null;resumedField=null;
 }
 function practiceMenu(){
  const ui=quick(profile.id),run=profile.sessions.filter(s=>!s.completedAt&&s.mode==='practice').at(-1);
@@ -30751,7 +30822,9 @@ try{
    return {...topic,key,year,pickerKey:topic.pickerKey||key,unit:unit.records[0].unit,title:['cp-5','cp-13'].includes(key)?topic.title:topic.route==='frequency'?{en:'Frequency charts',zh:'頻數圖'}:topic.route==='changes'?changesTitles['non-foundation']:topic.route==='expectation'?expectationTitles['non-foundation']:topic.route==='formulae'?formulaeTitles.foundation:topic.route==='grouped'?groupedTitles.foundation:{en:unit.title.en,zh:unit.title['zh-Hant']}};
  }).sort((a,b)=>a.unit-b.unit);
  skillModel=buildSkillMap(catalogue,studyUnits,families);
+ restoreS1Place();
  render();
+ s1Reload=null;
 }catch(err){root.innerHTML=`<main class="loading"><h1>${t('The workspace could not load','未能載入學習空間')}</h1><p>${t('Open the self-contained Secondary_MathQuiz_Prototype.html directly. For the modular index.html, start the included local server and open its HTTP address.','請直接開啟獨立版 Secondary_MathQuiz_Prototype.html；如使用模組版 index.html，請啟動隨附的本機伺服器並開啟其 HTTP 網址。')}</p><p>${esc(err.message)}</p><button onclick="location.reload()">${t('Retry','重試')}</button></main>`;}
 </script>
 <style>
