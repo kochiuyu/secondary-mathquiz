@@ -26665,6 +26665,26 @@ function s1FreshDecimal(value){
  a=a.replace(/^0+/,'')||'0';b=b.replace(/0+$/,'');
  return (s.startsWith('-')&&(a!=='0'||b)?'-':'')+a+(b?'.'+b:'');
 }
+// Keep tab-only work separate from progress. A failed write can leave an older
+// value readable, so keep the current value (including a deletion) until it sticks.
+const s1TabCache=new Map();
+function writeS1Tab(key,value){
+ let pending=false;
+ try{
+  if(value===null)sessionStorage.removeItem(key);
+  else sessionStorage.setItem(key,JSON.stringify(value));
+ }catch{pending=true}
+ s1TabCache.set(key,{value,pending});
+}
+function readS1Tab(key){
+ const last=s1TabCache.get(key);
+ if(last?.pending){writeS1Tab(key,last.value);return last.value}
+ try{
+  const value=JSON.parse(sessionStorage.getItem(key));
+  s1TabCache.set(key,{value,pending:false});
+  return value;
+ }catch{return last?.value??null}
+}
 function offerFresh(fixed,key,level,t){
  if(!s1Variant(key,level,0))return;
  const id='mq.s1.fresh.'+JSON.stringify([profile.id,key,level]);
@@ -26678,48 +26698,56 @@ function offerFresh(fixed,key,level,t){
  function saveDraft(data){
   draft=data;
   label();
-  try{if(data)sessionStorage.setItem(draftKey,JSON.stringify(data));else sessionStorage.removeItem(draftKey)}catch{}
+  writeS1Tab(draftKey,data);
  }
  fixed.querySelector('.questionNumbers').before(launch);
- let seed=Math.floor(Math.random()*100000);
- try{const n=Number(sessionStorage.getItem(id));if(Number.isSafeInteger(n)&&n>0&&n<1e9)seed=n}catch{}
- try{
-  const d=JSON.parse(sessionStorage.getItem(draftKey));
-  if(d&&Number.isSafeInteger(d.seed)&&d.seed>=0&&d.seed+137===seed&&typeof d.text==='string'&&d.text.trim()&&d.text.length<=24)draft=d;
- }catch{}
+ const n=readS1Tab(id);
+ let seed=Number.isSafeInteger(n)&&n>0&&n<1e9?n:Math.floor(Math.random()*100000);
+ const d=readS1Tab(draftKey);
+ if(d&&Number.isSafeInteger(d.seed)&&d.seed>=0&&d.seed+137===seed&&typeof d.text==='string'&&d.text.trim()&&d.text.length<=24)draft=d;
  label();
- launch.onclick=()=>{
+ launch.onclick=()=>openFresh();
+ launch.translateFresh=view=>{if(view?.key===id)openFresh(view)};
+ function openFresh(view){
   const panel=document.createElement('section');
   panel.dataset.variant='';
   panel.style.overflowWrap='anywhere';
   fixed.hidden=true;fixed.after(panel);
-  function show(){
-   const current=draft?draft.seed:seed;
+  function show(previous){
+   const current=previous?.seed??draft?.seed??seed;
    const v=s1Variant(key,level,current);
    seed=current+137;
-   try{sessionStorage.setItem(id,String(seed))}catch{}
+   if(!previous)writeS1Tab(id,seed);
    panel.innerHTML='<p>'+t('Level ','第 ')+(level+1)+t(' · Extra practice · No score change',' 級 · 額外練習 · 不影響分數')+'</p><p><strong id="fresh-'+key+'">'+esc(t(...v.prompt))+'</strong></p>'+
     '<form><label>'+t('Number only','只填數字')+' <input required maxlength="24" autocomplete="off" aria-describedby="fresh-'+key+'" style="width:8em;max-width:100%"></label> <button>'+t('Check','核對')+'</button></form><p role="status"></p>'+
     '<details><summary>'+t('Hint','提示')+'</summary><p>'+esc(t(...v.hint))+'</p></details>'+
     '<details><summary>'+t('Worked solution','解題步驟')+'</summary><p>'+esc(t(...v.working))+'</p><p>'+esc(v.calculation)+'</p></details>'+
     '<p><button type="button" data-next>'+t('Next question','下一題')+'</button> <button type="button" data-back>'+t('Back to practice','返回練習')+'</button></p>';
    const input=panel.querySelector('input'),status=panel.querySelector('[role=status]');
-   if(draft)input.value=draft.text;
+   const details=panel.querySelectorAll('details');
+   panel.captureS1=()=>({key:id,seed:current,value:input.value,checked:!!status.textContent,open:[...details].map(el=>el.open)});
+   input.value=previous?.value??draft?.text??'';
    const remember=()=>saveDraft(input.value.trim()?{seed:current,text:input.value}:null);
-   panel.querySelector('form').onsubmit=e=>{
-    e.preventDefault();
+   function feedback(){
     const n=s1FreshDecimal(input.value),ok=n===s1FreshDecimal(v.answer);
     status.textContent=ok?t('Correct!','答對了！'):n===null?t('Enter a number.','請輸入數字。'):v.feedback?t(...v.feedback(n)):t('Try again. Check the hint below.','再試一次，可參考下方提示。');
-    if(ok)saveDraft(null);
+    return ok;
+   }
+   panel.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    if(feedback())saveDraft(null);
     else{remember();input.focus();input.select()}
    };
    input.oninput=()=>{status.textContent='';remember()};
    panel.querySelector('[data-next]').onclick=()=>{saveDraft(null);show()};
    panel.querySelector('[data-back]').onclick=()=>{panel.remove();fixed.hidden=false;launch.focus()};
-   input.focus();
+   if(previous){
+    details.forEach((el,i)=>el.open=previous.open[i]);
+    if(previous.checked)feedback();
+   }else input.focus();
   }
-  show();
- };
+  show(view);
+ }
 }
 // Preserve the original ten score positions followed by the fifteen extra exercises.
 const s1ScoredSlot=(i,j)=>j<2?2*i+j:10+3*i+j-2;
@@ -26738,18 +26766,15 @@ function ladder(host,key,position=[]){
  let recovery=null;
  function rememberRecovery(value){
   recovery=value;
-  try{
-   if(value)sessionStorage.setItem(recoveryKey,JSON.stringify(value));
-   else sessionStorage.removeItem(recoveryKey);
-  }catch{}
+  writeS1Tab(recoveryKey,value);
  }
- try{
-  const r=JSON.parse(sessionStorage.getItem(recoveryKey));
+ {
+  const r=readS1Tab(recoveryKey);
   // Opening a different exercise must not erase an unfinished return path.
   if(r&&[1,2,3,4].includes(r.level)&&items.includes(r.target)&&items.includes(r.item)&&rows[r.level][r.item][0]===r.prompt){
    if(r.level===level+1&&r.target===item)recovery=r;
   }else if(r)rememberRecovery(null);
- }catch{}
+ }
 
  function draw(onEntry=false){
  const count=rows.filter((_,i)=>score(i)===5).length,q=rows[level][item];
@@ -27462,14 +27487,14 @@ const quickCache={};function quick(id){
  return '<div class="mqStart"><div role="group" aria-label="'+tr('Your year','你的年級')+'" class="mqYears">'+[1,2,3,4,5,6].map(n=>'<button type="button" data-mqy="S'+n+'" aria-pressed="'+(y==='S'+n)+'">'+label('S'+n)+'</button>').join('')+'</div><div class="mqFocus"><div><strong>'+label(y)+tr(' Guided Practice','引導練習')+'</strong><div>'+sub+'</div></div><a class="mqGo" href="'+prefix+'#'+(valid?old.route:target||base)+'">'+(valid?tr('Continue','繼續'):tr('Start practice','開始練習'))+' →</a></div></div>'
  }}
 }
-const s1CheckMemory=new Map(),s1DiagnosticDrafts=new Map();
+const s1CheckMemory=new Map();
 // Only the currently mounted diagnostic should respond to changes from another tab.
 window.addEventListener('storage',e=>{
  if(e.key===null||e.key.startsWith('mq.s1.diagnostic.v1.'))document.getElementById('s1Diagnostic')?.checkSavedRound?.(e.key);
 });
 // Remember only the current learner's short trip to a scored question.
 let s1RevisionOrigin=null;
-function bindS1Diagnostic(){
+function bindS1Diagnostic(view){
  const box=root.querySelector('#s1Diagnostic');
  const skills={
   BC:['Order of operations','混合運算次序'],EX:['Collecting like terms','合併同類項'],GE:['Triangle angles','三角形內角'],OD:['Total frequency','總頻數'],PC:['Discounts','折扣'],
@@ -27478,6 +27503,7 @@ function bindS1Diagnostic(){
  };
  const units=Object.keys(skills),name=u=>t(...skills[u]);
  const key='mq.s1.diagnostic.v1.'+JSON.stringify(profile.id);
+ if(view?.key!==key)view=null;
  const origin=s1RevisionOrigin;
  s1RevisionOrigin=null;
  // The exercise bank and the diagnostic do not always teach a skill at the same level.
@@ -27495,21 +27521,16 @@ function bindS1Diagnostic(){
  // A failed write leaves an older, readable record. Keep the newer answers in this page.
  const cache=s1CheckMemory.get(key),draftKey=key+'.sampleDraft';
  let base=cache?.base,state=cache?.state,stored=!cache?.dirty,changed=false;
- if(stored){
+ if(view){
+  ({base,state,stored,changed}=view);
+ }else if(stored){
   try{base=localStorage.getItem(key);state=JSON.parse(base)}catch{stored=false}
  }
  function readDraft(){
-  let d=s1DiagnosticDrafts.get(draftKey);
-  if(d===undefined)try{d=JSON.parse(sessionStorage.getItem(draftKey))}catch{}
+  const d=readS1Tab(draftKey);
   return Array.isArray(d)&&d.length===4&&Number.isInteger(d[2])&&d[2]>=0&&d[2]<1e9&&typeof d[3]==='string'&&d[3].length<=24?d:null;
  }
- function writeDraft(d){
-  try{
-   if(d)sessionStorage.setItem(draftKey,JSON.stringify(d));
-   else sessionStorage.removeItem(draftKey);
-   s1DiagnosticDrafts.delete(draftKey);
-  }catch{s1DiagnosticDrafts.set(draftKey,d)}
- }
+ function writeDraft(d){writeS1Tab(draftKey,d)}
  const firstDraft=!state&&readDraft();
  const valid=r=>r&&Number.isInteger(r.seed)&&r.seed>=0&&r.seed<1e9&&(r.answer===null||typeof r.answer==='string'&&r.answer.length<=24&&s1FreshDecimal(r.answer)!==null);
  const validRound=r=>r&&Number.isInteger(r.round)&&r.round>=0&&r.round<=1e6&&Array.isArray(r.answers)&&r.answers.length<=5&&r.answers.every(valid)&&r.latest&&typeof r.latest==='object'&&!Array.isArray(r.latest)&&units.every(u=>!Object.hasOwn(r.latest,u)||valid(r.latest[u]));
@@ -27573,7 +27594,15 @@ function bindS1Diagnostic(){
   s1CheckMemory.set(key,{state,base,dirty:!stored});
   refreshNotice();
  };
- if(cache?.dirty)save();
+ if(cache?.dirty&&!view)save();
+ // A language switch only redraws the current round. Never submit an answer,
+ // start a new retry or accept another tab's changes as a side effect.
+ box.captureS1=()=>({
+  key,base,state,stored,changed,
+  text:box.querySelector('form input')?.value,
+  invalid:!!box.querySelector('form [role=status]')?.textContent,
+  cards:new Map([...box.querySelectorAll('[data-retry-skill]')].map(slot=>[slot.dataset.retrySkill,slot.captureRetry()]))
+ });
  const question=(u,r)=>s1Variant(u,1,r.seed,r!==state&&r.eqVersion!==2);
  const correct=(u,r)=>r.answer===s1FreshDecimal(question(u,r).answer);
  const group=()=>units.slice(state.round%3*5,state.round%3*5+5);
@@ -27590,8 +27619,19 @@ function bindS1Diagnostic(){
   let attempt=valid(saved)&&saved.source===original.seed?saved:null;
   const label=()=>launch.textContent=attempt&&correct(u,attempt)?t('✓ Practised · Try another','✓ 已練習 · 再做一題'):attempt?t('Resume retry','繼續重試'):t('Retry this skill','重試這項技巧');
   label();
-  launch.onclick=()=>{
-   if(!attempt||correct(u,attempt)){
+  slot.captureRetry=()=>({
+   open:slot.parentElement.open,active:launch.hidden,value:panel.querySelector('input')?.value,
+   checked:!!panel.querySelector('[role=status]')?.textContent,
+   details:[...panel.querySelectorAll('details')].map(el=>el.open)
+  });
+  launch.onclick=()=>startRetry();
+  const prior=view?.cards.get(u);
+  if(prior){
+   slot.parentElement.open=prior.open;
+   if(prior.active&&attempt)startRetry(prior);
+  }
+  function startRetry(previous){
+   if(!previous&&(!attempt||correct(u,attempt))){
     let seed=((attempt||original).seed+37)%1000000000;
     if(question(u,{seed,eqVersion:2}).prompt[0]===question(u,original).prompt[0])seed++;
     attempt=state.retries[u]={seed,source:original.seed,answer:null,eqVersion:2};
@@ -27607,32 +27647,35 @@ function bindS1Diagnostic(){
    const form=panel.querySelector('form'),field=form.querySelector('input'),msg=panel.querySelector('[role=status]'),back=panel.querySelector('button[type=button]');
    const draftKey=key+'.retryDraft.'+u;
    function remember(text){
-    try{
-     if(text.trim())sessionStorage.setItem(draftKey,JSON.stringify([original.seed,attempt.seed,text]));
-     else sessionStorage.removeItem(draftKey);
-    }catch{}
+    writeS1Tab(draftKey,text.trim()?[original.seed,attempt.seed,text]:null);
    }
-   try{
-    const d=JSON.parse(sessionStorage.getItem(draftKey));
-    if(Array.isArray(d)&&d[0]===original.seed&&d[1]===attempt.seed&&typeof d[2]==='string'&&d[2].length<=24)field.value=d[2];
-   }catch{}
+   const d=readS1Tab(draftKey);
+   if(previous)field.value=previous.value;
+   else if(Array.isArray(d)&&d[0]===original.seed&&d[1]===attempt.seed&&typeof d[2]==='string'&&d[2].length<=24)field.value=d[2];
    back.onclick=()=>{panel.replaceChildren();label();launch.hidden=false;launch.focus()};
+   function guidance(answer){
+    msg.textContent=answer===null?t('Enter a number.','請輸入數字。'):v.feedback?t(...v.feedback(answer)):t('Try again. Use the hint below.','再試一次，可參考下方提示。');
+   }
+   function showCorrect(){
+    form.hidden=true;
+    msg.textContent=stored?t('Correct! Your practice is recorded separately.','答對了！練習結果獨立記錄。'):t('Correct! This retry is only recorded on this page.','答對了！這次重試只記錄在此頁。');
+   }
    form.onsubmit=e=>{
     e.preventDefault();e.stopPropagation();
     const answer=s1FreshDecimal(field.value);
     if(answer===null||answer!==s1FreshDecimal(v.answer)){
-     msg.textContent=answer===null?t('Enter a number.','請輸入數字。'):v.feedback?t(...v.feedback(answer)):t('Try again. Use the hint below.','再試一次，可參考下方提示。');
-     field.focus();field.select();return;
+     guidance(answer);field.focus();field.select();return;
     }
     remember('');attempt.answer=answer;save();
-    form.hidden=true;
-    msg.textContent=t('Correct! Your practice is recorded separately.','答對了！練習結果獨立記錄。');
-    if(!stored)msg.textContent=t('Correct! This retry is only recorded on this page.','答對了！這次重試只記錄在此頁。');
-    back.focus();
+    showCorrect();back.focus();
    };
    field.oninput=()=>{msg.textContent='';remember(field.value)};
-   field.focus();
-  };
+   if(previous){
+    panel.querySelectorAll('details').forEach((el,i)=>el.open=previous.details[i]);
+    if(correct(u,attempt))showCorrect();
+    else if(previous.checked)guidance(s1FreshDecimal(field.value));
+   }else field.focus();
+  }
  }
  function draw(focus=false){
   const list=group(),i=state.answers.length;
@@ -27667,7 +27710,10 @@ function bindS1Diagnostic(){
   refreshNotice();
   const field=box.querySelector('input');
   const draft=readDraft(),status=box.querySelector('[role=status]');
-  if(draft&&draft[0]===state.round&&draft[1]===i&&draft[2]===state.seed)field.value=draft[3];
+  if(view){
+   field.value=view.text??'';
+   if(view.invalid)status.textContent=t('Enter a number or skip.','請輸入數字或略過。');
+  }else if(draft&&draft[0]===state.round&&draft[1]===i&&draft[2]===state.seed)field.value=draft[3];
   field.oninput=()=>{
    status.textContent='';
    writeDraft(field.value.trim()?[state.round,i,state.seed,field.value]:null);
@@ -27688,6 +27734,7 @@ function bindS1Diagnostic(){
   if(focus)field.focus();
  }
  draw();
+ view=null;
 }
 function practiceMenu(){
  const ui=quick(profile.id),run=profile.sessions.filter(s=>!s.completedAt&&s.mode==='practice').at(-1);
@@ -29931,7 +29978,7 @@ function lessonActivityRoute(u){
  }
  return guideTopics().some(g=>g.year===u.year&&g.route===u.route)?'guided/'+u.year+'/'+u.route:'';
 }
-function render(){
+function render(s1View){
  if(uiLearner!==profile.id){returnSession=null;activityLesson=null;activityUnit=null;uiLearner=profile.id;lessonYear=quick(profile.id).year;lessonQuery='';pickerDraft=null}
  backupReview.cancel();
  if(/^#guided\/S1(?:\/|$)/.test(location.hash))history.replaceState(history.state,'',location.hash.replace('#guided/','#path/'));
@@ -29979,7 +30026,7 @@ function render(){
  if(investigationLesson)content+=`<section class="panel"><h2>${t('S2 investigation','中二探究活動')}</h2><a href="#lesson/${investigationLesson.id}">${esc(investigationLesson.title[lang])}</a></section>`;
  const fieldworkLesson=fieldworkLessons.find(l=>l.link===page);
  if(fieldworkLesson)content+=`<section class="panel"><h2>${t('S3 investigation','中三探究活動')}</h2><a href="#lesson/${fieldworkLesson.id}">${esc(fieldworkLesson.title[lang])}</a></section>`;
- shell(content,page);if(page==='s1-check')bindS1Diagnostic();guideControls(page,parts);queueMicrotask(()=>{calmPage(page);firstRead(root.querySelector("main"),page);if(page==='lesson'&&!resumeGuide(root.querySelector("main"),parts))resumeFromLesson(root.querySelector("main"))});if(page!=="path")quickBind(page,parts);
+ shell(content,page);if(page==='s1-check')bindS1Diagnostic(s1View);guideControls(page,parts);queueMicrotask(()=>{calmPage(page);firstRead(root.querySelector("main"),page);if(page==='lesson'&&!resumeGuide(root.querySelector("main"),parts))resumeFromLesson(root.querySelector("main"))});if(page!=="path")quickBind(page,parts);
  if(['practice','setup','paper'].includes(page))activityBackLink();
  if(page==='setup'||page==='paper'){
  const h=root.querySelector('main h1');
@@ -30483,7 +30530,16 @@ root.addEventListener('click',async e=>{
     const draft=currentPicker();draft.ids=action==='picker-none'?new Set():pickerSelection(draft.scope);
     syncPickerForm(control.form,true);
   }
-  if(action==='language'){const details=root.querySelector?.('[data-picker-details]');if(details)currentPicker().open=details.open;lang=lang==='en'?'zh':'en';const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(history.state,'',url);render();root.querySelector?.('[data-action="language"]')?.focus();}
+  if(action==='language'){
+   const details=root.querySelector?.('[data-picker-details]');
+   if(details)currentPicker().open=details.open;
+   const view=root.querySelector('.ladder [data-variant],#s1Diagnostic')?.captureS1?.();
+   lang=lang==='en'?'zh':'en';
+   const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(history.state,'',url);
+   render(view);
+   if(view)root.querySelector('.ladder [data-fresh]')?.translateFresh?.(view);
+   root.querySelector('[data-action="language"]')?.focus();
+  }
   if(action==='menu')setMenu(!menuOpen);
   if(action==='clear-filters'){filters={q:'',year:'all',classification:'all'};saveFilters();go('catalogue');render();}
   if(action==='start-topic'){
