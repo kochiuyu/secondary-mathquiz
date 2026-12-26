@@ -26253,6 +26253,53 @@ function s1EstimateRetry(key,level,item,n,t){
 const s1Decimal=v=>String(v).replace(/^\+/,'').replace(/^(-?)0+(?=\d)/,'$1').replace(/^(-?)\./,(_,sign)=>sign+'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'').replace(/^-0$/,'0');
 function s1Variant(unit,level,seed){
  if(!Number.isSafeInteger(seed)||seed<0||!Number.isInteger(level)||level<0||level>4)throw new RangeError('Invalid practice position');
+ if(unit==='BC'||unit==='SN'){
+  const a=2+seed%12,b=2+Math.floor(seed/12)%10,c=2+(a+b)%7;
+  function question(prompt,hint,working,expression,result){
+   return {prompt,hint,working,answer:String(result),calculation:expression+' = '+result};
+  }
+  const both=s=>[s,s];
+  if(unit==='BC'){
+   const x=a*b,y=x+a;
+   if(level===0)return question(both(`${a}² + ${b}`),
+    ['Square the first number before adding.','先把第一個數平方，再作加法。'],
+    both(`${a}² = ${a} × ${a} = ${a*a}`),a*a+' + '+b,a*a+b);
+   if(level===1)return question(both(`${x+c} − ${a} × ${b} + ${a}`),
+    ['Multiply first. Then work from left to right.','先乘，再從左至右計算加減。'],
+    both(`${a} × ${b} = ${x}`),`${x+c} − ${x} + ${a}`,c+a);
+   const factors=`${x} = ${a} × ${b}, ${y} = ${a} × ${b+1}. `;
+   if(level===2)return question(
+    [`Find the greatest common factor of ${x} and ${y}.`,`求 ${x} 和 ${y} 的最大公因數。`],
+    ['A common factor also divides the difference. Does the difference divide both numbers?','公因數也能整除兩數之差。兩數之差能否整除這兩個數？'],
+    [factors+'Both are multiples of their difference, so it is their greatest common factor.',factors+'兩數都是其差的倍數，故兩數之差就是最大公因數。'],y+' − '+x,a);
+   if(level===3)return question(
+    [`Two lights flash every ${x} and ${y} seconds respectively. They flash together now. How many seconds until they next flash together?`,`兩盞燈分別每隔 ${x} 秒和 ${y} 秒閃一次。現在同時閃亮，多少秒後首次再同時閃亮？`],
+    ['Find the least common multiple of the two intervals.','求兩個時間間隔的最小公倍數。'],
+    [factors+'The consecutive factors are coprime. Count the common factor only once.',factors+'餘下兩個連續整數互質，公因數只需計一次。'],`${a} × ${b} × ${b+1}`,x*(b+1));
+   const k=[2,3,5,6,7,10,11,13,14,15][b-2],n=a*a*k;
+   return question(
+    [`What is the smallest positive integer you can multiply ${n} by to make a perfect square?`,`把 ${n} 乘以哪個最小正整數，所得的積才是完全平方數？`],
+    ['Pair equal prime factors. Which primes have an odd exponent?','把相同的質因數配對。哪些質因數的指數是奇數？'],
+    [`${n} = ${a}² × ${k}. Each prime in ${k} occurs once in that factor. Multiply by ${k} to complete the pairs.`,`${n} = ${a}² × ${k}。在 ${k} 中，每個質因數只出現一次，故須再乘以 ${k} 才能全部配對。`],`${n} × ${k} = ${a*k}² → ${a*k}² ÷ ${n}`,k);
+  }
+  if(level===0)return question(both(`−${a} + ${b}`),
+   ['Start at the negative number and move right.','從負數開始向右移。'],
+   [`Move ${b} steps right from −${a}.`,`從 −${a} 向右移 ${b} 步。`],b+' − '+a,b-a);
+  if(level===1)return question(both(`−${a} − (−${b})`),
+   ['Subtracting a negative number means adding its opposite.','減去負數等於加上它的相反數。'],
+   both(`− (−${b}) = +${b}`),`−${a} + ${b}`,b-a);
+  if(level===2)return question(both(`(−${a*b}) × (−${c}) ÷ (−${b})`),
+   ['Track the signs one operation at a time.','逐步判斷每次運算結果的正負。'],
+   both(`(−${a*b}) × (−${c}) = ${a*b*c}`),`${a*b*c} ÷ (−${b})`,-a*c);
+  if(level===3)return question(
+   [`The temperature fell by ${a}°C, then rose by ${b}°C to −${c}°C. What was the starting temperature in °C?`,`氣溫先下降 ${a}°C，再上升 ${b}°C 至 −${c}°C。原來氣溫是多少攝氏度？`],
+   ['Undo the rise first, then undo the fall.','先倒推上升前的氣溫，再倒推下降前的氣溫。'],
+   [`Before the rise: −${c} − ${b} = −${c+b} °C.`,`上升前的氣溫為 −${c} − ${b} = −${c+b} °C。`],`−${c+b} + ${a}`,a-b-c);
+  return question(
+   [`Which negative integer is ${a+b} units from −${a} on the number line?`,`在數線上，哪個負整數與 −${a} 相距 ${a+b} 個單位？`],
+   ['Consider both directions and check the sign of each endpoint.','考慮左右兩個方向，檢查兩個終點的正負。'],
+   [`Moving right gives −${a} + ${a+b} = ${b}, which is positive. Move left instead.`,`向右移得 −${a} + ${a+b} = ${b}，是正數。因此要向左移。`],`−${a} − ${a+b}`,-2*a-b);
+ }
  if(unit==='PC'&&level===0){
   const rate=[5,10,15,20,25,30,35,40,45,50][seed%10];
   const groups=2+Math.floor(seed/10)%49;
