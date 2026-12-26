@@ -26253,6 +26253,73 @@ function s1EstimateRetry(key,level,item,n,t){
 const s1Decimal=v=>String(v).replace(/^\+/,'').replace(/^(-?)0+(?=\d)/,'$1').replace(/^(-?)\./,(_,sign)=>sign+'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'').replace(/^-0$/,'0');
 function s1Variant(unit,level,seed){
  if(!Number.isSafeInteger(seed)||seed<0||!Number.isInteger(level)||level<0||level>4)throw new RangeError('Invalid practice position');
+ if(unit==='EX'||unit==='EQ'){
+  const a=2+seed%12,b=2+Math.floor(seed/12)%10,c=2+(a+b)%5;
+  const minus=seed%240>=120,op=minus?'−':'+',undo=minus?'+':'−',d=minus?-b:b;
+  const make=(prompt,hint,working,expr,result)=>({prompt,hint,working,calculation:expr+' = '+result,answer:String(result)});
+  const both=s=>[s,s];
+  if(unit==='EX'){
+   if(level===0)return make(
+    both(`x ${op} ${b}, x = ${a}`),
+    ['Replace x with the given value.','把已知的數值代入 x。'],
+    [`Write ${a} in place of x and keep the operation.`,`把 x 換成 ${a}，保留原來的運算符號。`],
+    `${a} ${op} ${b}`,a+d);
+   if(level===1){
+    const s=`${a}x ${op} ${b}x + ${c}`;
+    return make(
+     [`What is the coefficient of x in ${s} after simplification?`,`化簡 ${s} 後，x 的係數是多少？`],
+     ['Combine only the terms containing x. Keep their signs.','只合併含 x 的同類項，注意正負號。'],
+     [`Factor out x to get (${a} ${op} ${b})x + ${c}. The constant does not affect the coefficient.`,`提出公因式 x，得 (${a} ${op} ${b})x + ${c}。常數項不影響係數。`],
+     `${a} ${op} ${b}`,a+d);
+   }
+   if(level===2)return make(
+    both(`${a}(x ${op} ${b}) − x, x = ${c}`),
+    ['Substitute in both places. Evaluate the brackets before multiplying.','兩處的 x 都要代入。先算括號內的值，再相乘。'],
+    both(`${a}(${c} ${op} ${b}) − ${c} = ${a} × (${c+d}) − ${c}`),
+    `${a*(c+d)} − ${c}`,a*(c+d)-c);
+   const n=c+5;
+   if(level===3)return make(
+    [`The first term is ${a}. ${minus?'Subtract':'Add'} ${b} at each step. Find term ${n}.`,`首項是 ${a}，其後每步${minus?'減去':'加上'} ${b}。求第 ${n} 項。`],
+    ['Count the gaps from the first term to the target term.','數一數由首項到指定項之間有多少個間隔。'],
+    [`There are ${n} − 1 = ${n-1} steps. The total change is ${n-1} × (${d}) = ${(n-1)*d}.`,`共有 ${n} − 1 = ${n-1} 步，總變化為 ${n-1} × (${d}) = ${(n-1)*d}。`],
+    `${a} ${op} ${(n-1)*b}`,a+(n-1)*d);
+   const mid=a*n+d;
+   return make(
+    [`Term n is ${a}n ${op} ${b}. Find the sum of terms ${n-1} to ${n+1} inclusive.`,`第 n 項為 ${a}n ${op} ${b}。求第 ${n-1} 項至第 ${n+1} 項（包括首尾兩項）的總和。`],
+    ['Use each index once. The first and last terms are equally far from the middle value.','逐一代入各項的項數。首尾兩項與中間一項的差距相同。'],
+    [`The middle term is ${a} × ${n} ${op} ${b} = ${mid}. Subtract and add ${a} to find its neighbours.`,`中間一項為 ${a} × ${n} ${op} ${b} = ${mid}。分別減去和加上 ${a}，便得相鄰兩項。`],
+    `(${mid-a}) + (${mid}) + (${mid+a})`,3*mid);
+  }
+  if(level===0)return make(
+   both(`x ${op} ${b} = ${a}`),
+   ['Use the opposite operation on both sides.','在等式兩邊進行相同的逆運算。'],
+   [`Cancel the constant by applying ${undo} ${b} to both sides.`,`兩邊同時${minus?'加上':'減去'} ${b}，消去常數項。`],
+   `x = ${a} ${undo} ${b}`,a-d);
+  if(level===1)return make(
+   both(`${a}x ${op} ${b} = ${a*c+d}`),
+   ['Remove the constant before dividing by the coefficient.','先消去常數項，再除以係數。'],
+   both(`${a}x = ${a*c+d} ${undo} ${b} = ${a*c}`),
+   `x = ${a*c} ÷ ${a}`,c);
+  if(level===2)return make(
+   both(`${a}(x ${op} ${b}) = ${a*c}`),
+   ['Divide both sides by the factor outside the brackets.','兩邊同除以括號外的因數。'],
+   both(`x ${op} ${b} = ${a*c} ÷ ${a} = ${c}`),
+   `x = ${c} ${undo} ${b}`,c-d);
+  if(level===3){
+   const root=b+a%5,rhs=a*root+d;
+   return make(
+    both(`${a+c}x ${op} ${b} = ${c}x + ${rhs}`),
+    ['Subtract the x-term on the right from both sides first.','先在兩邊同時減去右方含 x 的項。'],
+    both(`${a}x ${op} ${b} = ${rhs} → ${a}x = ${rhs} ${undo} ${b} = ${a*root}`),
+    `x = ${a*root} ÷ ${a}`,root);
+  }
+  const total=a+b,price=minus?8:6,cost=2*a+price*b;
+  return make(
+   [`A club buys ${total} pens and notebooks in total. Pens cost $2 each and notebooks cost $${price} each. The bill is $${cost}. How many notebooks did it buy?`,`學會共買了 ${total} 件文具，包括每枝 2 元的筆和每本 ${price} 元的筆記簿，合共花了 ${cost} 元。買了多少本筆記簿？`],
+   ['Let x count notebooks. Express the number of pens using x.','設筆記簿有 x 本。用 x 表示筆的數量。'],
+   [`With ${total} − x pens, 2(${total} − x) + ${price}x = ${cost}. Collect terms to get ${price-2}x = ${cost} − ${2*total}.`,`筆有 ${total} − x 枝，故 2(${total} − x) + ${price}x = ${cost}。合併同類項得 ${price-2}x = ${cost} − ${2*total}。`],
+   `x = ${cost-2*total} ÷ ${price-2}`,b);
+ }
  if(seed%240<120&&['AP','ME','RP'].includes(unit)){
   const i=seed%120,a=2+i%12,b=2+Math.floor(i/12),x=121+i,y=23+(i*7)%65;
   const make=(en,zh,h,c,w,d,expr,n)=>({prompt:[en,zh],hint:[h,c],working:[w,d],calculation:expr+' = '+n,answer:String(n)});
