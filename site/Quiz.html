@@ -26251,6 +26251,92 @@ function s1EstimateRetry(key,level,item,n,t){
  return first?t('Increase both sides by 0.5 cm and multiply. Then decrease both original sides by 0.5 cm and multiply. Subtract the two areas.','長和闊各加 0.5 厘米後相乘。再把原來的長和闊各減 0.5 厘米後相乘。兩個面積相減。'):t('To make the difference small, take the lower bound of the longer length minus the upper bound of the shorter one.','要令差最小，用較長一段的下限減去較短一段的上限。');
 }
 const s1Decimal=v=>String(v).replace(/^\+/,'').replace(/^(-?)0+(?=\d)/,'$1').replace(/^(-?)\./,(_,sign)=>sign+'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'').replace(/^-0$/,'0');
+function s1Variant(unit,level,seed){
+ if(!Number.isSafeInteger(seed)||seed<0||!Number.isInteger(level)||level<0||level>4)throw new RangeError('Invalid practice position');
+ if(unit==='PC'&&level===0){
+  const rate=[5,10,15,20,25,30,35,40,45,50][seed%10];
+  const groups=2+Math.floor(seed/10)%49;
+  const price=20*groups;
+  return {
+   prompt:['Find '+rate+'% of $'+price+'.','求 '+price+' 元的 '+rate+'%。'],
+   hint:['Find 5% by dividing by 20. How many groups of 5% do you need?','先除以 20 求出 5%。你需要多少個 5%？'],
+   answer:String(groups*(rate/5)),
+   working:['5% of $'+price+' is $'+groups+'.',' '+price+' 元的 5% 是 '+groups+' 元。'],
+   calculation:groups+' × '+(rate/5)+' = '+(groups*(rate/5))
+  };
+ }
+ if(unit==='PC'){
+  const r=5*(1+seed%10), p=20*(2+Math.floor(seed/10)%49), sale=p*(100-r)/100;
+  function make(prompt,hint,answer,working,calculation){
+   return {prompt,hint,answer:String(answer),working,calculation:calculation+' = '+answer};
+  }
+  if(level===1)return make(
+   [`A $${p} bag is ${r}% off. How much do you pay?`,`背包原價 ${p} 元，減價 ${r}%。現售多少元？`],
+   ['What percentage of the price remains?','現價是原價的百分之幾？'],sale,
+   [`Pay 100% − ${r}% = ${100-r}%.`,`須付原價的 100% − ${r}% = ${100-r}%。`],p+' × '+(100-r)+' ÷ 100');
+  if(level===2)return make(
+   [`After a ${r}% discount, a shirt costs $${sale}. Find its original price.`,`襯衫減價 ${r}% 後售 ${sale} 元。求原價。`],
+   ['The original price represents 100%. Find the value of 1% first.','原價是 100%。先求 1% 的金額。'],p,
+   [`$${sale} represents ${100-r}% of the original price.`,`${sale} 元是原價的 ${100-r}%。`],sale+' ÷ '+(100-r)+' × 100');
+  const second=10*(1+Math.floor(seed/10)%4),price=p*10,first=sale*10,last=first*(100-second)/100;
+  const steps=[`After the first discount, $${price} × ${100-r}% = $${first}. Apply the second discount to this amount.`,`首次減價後，${price} × ${100-r}% = ${first}（元）。第二次減價以此為基數。`];
+  if(level===3)return make(
+   [`A $${price} bicycle is reduced by ${r}%, then by another ${second}%. Find the final price.`,`單車原價 ${price} 元，先減價 ${r}%，再減價 ${second}%。求最後售價。`],
+   ['The second discount applies to the reduced price.','第二次減價是按首次減價後的售價計算。'],last,steps,first+' × '+(100-second)+' ÷ 100');
+  const flat=r+second-5*(1+Math.floor(seed/40)%3),other=price*(100-flat)/100;
+  return make(
+   [`Both shops list a laptop at $${price}. A takes ${r}% off, then ${second}% off the reduced price. B takes ${flat}% off once. How much do you save by choosing the cheaper offer?`,`兩店的手提電腦標價均為 ${price} 元。甲店先減 ${r}%，再按減價後的售價減 ${second}%。乙店一次減 ${flat}%。選擇較便宜的優惠可節省多少元？`],
+   ['Calculate each final price separately. Subtract the smaller from the larger.','分別求出兩店的最後售價，再以大數減小數。'],Math.abs(last-other),
+   [steps[0]+` A costs $${first} × ${100-second}% = $${last}. B costs $${price} × ${100-flat}% = $${other}.`,steps[1]+` 甲店售價為 ${first} × ${100-second}% = ${last}（元），乙店為 ${price} × ${100-flat}% = ${other}（元）。`],Math.max(last,other)+' − '+Math.min(last,other));
+ }
+ return null;
+}
+
+function s1FreshDecimal(value){
+ let s=value.normalize('NFKC').trim().replace('−','-');
+ if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return null;
+ let [a,b='']=s.replace(/^[+-]/,'').split('.');
+ a=a.replace(/^0+/,'')||'0';b=b.replace(/0+$/,'');
+ return (s.startsWith('-')&&(a!=='0'||b)?'-':'')+a+(b?'.'+b:'');
+}
+function offerFresh(fixed,key,level,t){
+ if(!s1Variant(key,level,0))return;
+ const id='mq.s1.fresh.'+JSON.stringify([profile.id,key,level]);
+ const launch=document.createElement('button');
+ launch.type='button';launch.dataset.fresh='';
+ launch.textContent=t('Fresh question','新題練習');
+ fixed.querySelector('.questionNumbers').before(launch);
+ let seed=Math.floor(Math.random()*100000);
+ try{const n=Number(sessionStorage.getItem(id));if(Number.isSafeInteger(n)&&n>0&&n<1e9)seed=n}catch{}
+ launch.onclick=()=>{
+  const panel=document.createElement('section');
+  panel.dataset.variant='';
+  panel.style.overflowWrap='anywhere';
+  fixed.hidden=true;fixed.after(panel);
+  function show(){
+   const v=s1Variant(key,level,seed);
+   seed+=137;
+   try{sessionStorage.setItem(id,String(seed))}catch{}
+   panel.innerHTML='<p>'+t('Level ','第 ')+(level+1)+t(' · Extra practice · No score change',' 級 · 額外練習 · 不影響分數')+'</p><p><strong id="fresh-'+key+'">'+esc(t(...v.prompt))+'</strong></p>'+
+    '<form><label>'+t('Number only','只填數字')+' <input required maxlength="24" autocomplete="off" aria-describedby="fresh-'+key+'" style="width:8em;max-width:100%"></label> <button>'+t('Check','核對')+'</button></form><p role="status"></p>'+
+    '<details><summary>'+t('Hint','提示')+'</summary><p>'+esc(t(...v.hint))+'</p></details>'+
+    '<details><summary>'+t('Worked solution','解題步驟')+'</summary><p>'+esc(t(...v.working))+'</p><p>'+esc(v.calculation)+'</p></details>'+
+    '<p><button type="button" data-next>'+t('Next question','下一題')+'</button> <button type="button" data-back>'+t('Back to practice','返回練習')+'</button></p>';
+   const input=panel.querySelector('input'),status=panel.querySelector('[role=status]');
+   panel.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    const n=s1FreshDecimal(input.value),ok=n===s1FreshDecimal(v.answer);
+    status.textContent=ok?t('Correct!','答對了！'):n===null?t('Enter a number.','請輸入數字。'):t('Try again. Check the hint below.','再試一次，可參考下方提示。');
+    if(!ok){input.focus();input.select()}
+   };
+   input.oninput=()=>status.textContent='';
+   panel.querySelector('[data-next]').onclick=show;
+   panel.querySelector('[data-back]').onclick=()=>{panel.remove();fixed.hidden=false;launch.focus()};
+   input.focus();
+  }
+  show();
+ };
+}
 function ladder(host,key,position=[]){
  const z=lang==='zh', t=(a,b)=>z?b:a, rows=s1Bank[key], names=z?['入門','基礎','應用','多步解難','挑戰']:['First steps','Core skills','Apply','Multi-step','Challenge'];
  const ids=Object.keys(s1BridgeRows).filter(k=>k.startsWith(key+'-'));
@@ -26385,6 +26471,7 @@ function ladder(host,key,position=[]){
  });
  let retryCount=0;
  const clearDraft=bindLadderDraft(field,key,level,item,q);
+ offerFresh(host.querySelector('details'),key,level,t);
  // A saved link may still point at the question just solved. Keep it available for review.
  if(onEntry&&!recovery&&!field.value&&count<5&&(done(level,item)||!position.length)){
   const unfinished=items.filter(i=>score(i)<5);
