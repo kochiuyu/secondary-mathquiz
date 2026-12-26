@@ -26685,7 +26685,7 @@ function readS1Tab(key){
   return value;
  }catch{return last?.value??null}
 }
-function offerFresh(fixed,key,level,t){
+function offerFresh(fixed,key,level,t,returning){
  if(!s1Variant(key,level,0))return;
  const id='mq.s1.fresh.'+JSON.stringify([profile.id,key,level]);
  const launch=document.createElement('button');
@@ -26708,8 +26708,8 @@ function offerFresh(fixed,key,level,t){
  label();
  launch.onclick=()=>openFresh();
  launch.translateFresh=view=>{if(view?.key===id)openFresh(view)};
- // A refresh may resume an unfinished question, but only at the saved cursor.
- const place=s1Reload?.fresh;
+ // Resume only if this learner has not moved on to a different question.
+ const place=s1Reload?.fresh??returning;
  if(place?.key===id&&Number.isSafeInteger(place.seed)&&place.seed>=0&&place.seed<1e9&&
     n===place.seed+137&&Array.isArray(place.open)&&place.open.length===2){
   const panel=openFresh({seed:place.seed,open:place.open.map(Boolean),checked:!!draft&&place.checked===true});
@@ -26771,6 +26771,14 @@ function ladder(host,key,position=[]){
  let level=rows.findIndex((_,i)=>score(i)<5);if(level<0)level=0;
  if(/^[0-4]$/.test(position[0]))level=+position[0];
  let item=/^[0-4]$/.test(position[1])?+position[1]:first(level);
+ // A notebook trip belongs to the history entry it left. Never copy an answer into history.
+ const matches=entry=>entry?.learner===profile.id&&entry.path===location.hash;
+ const bookState=changes=>{
+  try{history.replaceState({...history.state,...changes},'')}catch{}
+ };
+ let bookmark=matches(history.state?.mqS1Book)?history.state.mqS1Book:null;
+ if(bookmark?.origin?.u===key)s1RevisionOrigin=bookmark.origin;
+ const route=(u,i,j)=>'#path/S1/'+u+'/5/'+i+'/'+j;
  // A voluntary detour belongs to one learner and one unit in this tab.
  const recoveryKey='mq.s1.recovery.'+JSON.stringify([profile.id,key]);
  // Only count newly solved questions in this visit. Never promote automatically.
@@ -26805,6 +26813,7 @@ function ladder(host,key,position=[]){
 }
  const change=(i,j,path=null)=>{
   if(i!==level)streak=0;
+  if(history.state?.mqS1Book||history.state?.mqFromBook)bookState({mqS1Book:null,mqFromBook:null});
   if(path||recovery)rememberRecovery(path);
   level=i;item=j;
   if(host.closest('.directPath')&&location.hash.startsWith('#path/S1/')){
@@ -26844,7 +26853,11 @@ function ladder(host,key,position=[]){
    list.push({id,unit,i,j,due:r.due,step:r.step});
   }
   const box=host.querySelector('[data-s1-book]')||document.createElement('details');
-  if(!list.length){box.remove();return}
+  if(!list.length){
+   box.remove();
+   if(matches(history.state?.mqS1Book))bookState({mqS1Book:null});
+   return;
+  }
   list.sort((a,b)=>a.due-b.due||a.step-b.step);
   const due=list.filter(x=>x.due<=today).length;
   box.dataset.s1Book='';
@@ -26854,7 +26867,11 @@ function ladder(host,key,position=[]){
   const note=document.createElement('p');
   note.textContent=t('Start with the first question. After correcting it, try again after 1, then 3, then 7 days. A mistake restarts the cycle.','先做第一題。改正後，依次相隔 1、3、7 天再試。答錯會重新開始。');
   box.append(note);
-  let page=0;
+  const saved=matches(history.state?.mqS1Book)?history.state.mqS1Book:null;
+  const found=list.findIndex(entry=>entry.id===saved?.review);
+  const offset=Number.isSafeInteger(saved?.page)?saved.page:0;
+  let page=5*Math.floor(Math.max(0,Math.min(list.length-1,found<0?offset:found))/5);
+  const place=()=>({learner:profile.id,path:location.hash,page});
   function show(){
    note.nextElementSibling?.remove();
    const group=document.createElement('div');
@@ -26866,8 +26883,20 @@ function ladder(host,key,position=[]){
     const when=days>0?t('In '+days+' day'+(days===1?'':'s'),days+' 天後'):step?t('Review now','現在重溫'):t('Retry','再試');
     b.textContent=when+' · '+unit+t(' Level '+(+i+1)+' Q'+(+j+1),' 第 '+(+i+1)+' 級第 '+(+j+1)+' 題')+' · '+s1Bank[unit][i][j][z?1:0];
     b.onclick=()=>{
-     if(unit===key)change(+i,+j);
-     else location.hash='path/S1/'+id.replace('/','/5/');
+     const dest=route(unit,i,j);
+     if(unit===key&&+i===level&&+j===item){
+      host.querySelector('[data-variant] [data-back]')?.click();
+      host.querySelector('details').open=true;
+      host.querySelector('form input').focus();
+      return;
+     }
+     // Include the exact question even if the original URL had only a unit.
+     const source=route(key,level,item);
+     if(location.hash!==source)saveActivitySource(source);
+     const fresh=host.querySelector('[data-variant]')?.s1Place?.();
+     bookState({mqS1Book:{...place(),review:id,fresh,origin:s1RevisionOrigin}});
+     location.hash=dest;
+     if(location.hash===dest)bookState({mqFromBook:{learner:profile.id,path:dest}});
     };
     row.append(b);group.append(row);
    }
@@ -26879,8 +26908,15 @@ function ladder(host,key,position=[]){
     group.append(b);
    }
    box.append(group);
+   bookState({mqS1Book:place()});
   }
-  box.ontoggle=()=>{if(box.open)show()};
+  box.ontoggle=()=>{
+   if(!box.isConnected)return;
+   if(!box.open)bookState({mqS1Book:null});
+   else if(!note.nextElementSibling)show();
+   else bookState({mqS1Book:place()});
+  };
+  if(saved)box.open=true;
   if(box.open)show();
   if(!box.parentNode)host.append(box);
  }
@@ -26897,7 +26933,20 @@ function ladder(host,key,position=[]){
  });
  let retryCount=0;
  const clearDraft=bindLadderDraft(field,key,level,item,q);
- offerFresh(host.querySelector('details'),key,level,t);
+ offerFresh(host.querySelector('details'),key,level,t,bookmark?.fresh);
+ if(matches(history.state?.mqFromBook)&&history.length>1){
+  const back=document.createElement('button');
+  back.type='button';back.dataset.bookBack='';
+  back.textContent=t('← Return to notebook','← 返回錯題簿');
+  back.onclick=()=>history.back();
+  host.querySelector('.lscore').after(back);
+  if(onEntry&&!bookmark?.review)focusS1Reload(field);
+ }
+ if(bookmark?.review){
+  const selected=[...host.querySelectorAll('[data-review]')].find(b=>b.dataset.review===bookmark.review);
+  focusS1Reload(selected||host.querySelector('[data-s1-book] summary')||field);
+ }
+ bookmark=null;
  // A saved link may still point at the question just solved. Keep it available for review.
  if(onEntry&&!recovery&&!field.value&&count<5&&(done(level,item)||!position.length)){
   const unfinished=items.filter(i=>score(i)<5);
