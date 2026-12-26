@@ -26320,6 +26320,33 @@ function s1Variant(unit,level,seed){
    [`With ${total} − x pens, 2(${total} − x) + ${price}x = ${cost}. Collect terms to get ${price-2}x = ${cost} − ${2*total}.`,`筆有 ${total} − x 枝，故 2(${total} − x) + ${price}x = ${cost}。合併同類項得 ${price-2}x = ${cost} − ${2*total}。`],
    `x = ${cost-2*total} ÷ ${price-2}`,b);
  }
+ if(['GE','PG','RC'].includes(unit)){
+  const i=seed%120,a=2+i%12,b=2+Math.floor(i/12),n=a+1,k=23+i;
+  const make=(en,zh,h,c,w,d,expr,result)=>({prompt:[en,zh],hint:[h,c],working:[w,d],calculation:expr+' = '+result,answer:String(result)});
+  if(unit==='GE'){
+   const p=a+20,q=b+42;
+   if(level===0)return make(`Two adjacent angles form a straight line. One is ${k}°. Find the other in degrees.`,`兩個鄰角合成平角，其中一角為 ${k}°。求另一角的度數。`,'Think of a half turn.','想想半周角。','Subtract the known angle from 180°.','從 180° 減去已知角。','180 − '+k,180-k);
+   if(level===1)return make(`A triangle has angles ${p}° and ${q}°. Find the third angle in degrees.`,`三角形的兩個內角為 ${p}° 和 ${q}°。求第三個內角的度數。`,'The three angles total 180°.','三個內角的和是 180°。',`The known angles total ${p+q}°.`,`兩個已知角的和是 ${p+q}°。`,'180 − '+(p+q),180-p-q);
+   if(level===2)return make(`An isosceles triangle has vertex angle ${k}°. Find one base angle in degrees.`,`等腰三角形的頂角是 ${k}°。求一個底角的度數。`,'The base angles are equal.','兩個底角相等。','Subtract the vertex angle before halving.','先減去頂角，再除以二。',`(180 − ${k}) ÷ 2`,(180-k)/2);
+   if(level===3)return make(`A triangle has an exterior angle of ${q+60}°. One non-adjacent interior angle is ${p}°. Find the other non-adjacent angle in degrees.`,`三角形的一個外角為 ${q+60}°，其中一個不相鄰的內角為 ${p}°。求另一個不相鄰內角的度數。`,'Which two angles sum to the exterior angle?','哪兩個角的和等於外角？','Subtract the known remote interior angle.','從外角減去已知的不相鄰內角。',q+60+' − '+p,q+60-p);
+   return make(`Angles around a point are ${p}°, ${2*q}° and two equal angles. Find one equal angle in degrees.`,`繞一點的四個角分別為 ${p}°、${2*q}° 和兩個相等的角。求其中一個相等角的度數。`,'A full turn is 360°.','一周是 360°。',`The two equal angles share ${360-p-2*q}°.`,`兩個相等的角共佔 ${360-p-2*q}°。`,(360-p-2*q)+' ÷ 2',(360-p-2*q)/2);
+  }
+  if(unit==='PG'){
+   if(level===0)return make(`A regular polygon has ${n} sides of length ${b} cm each. Find its perimeter in cm.`,`正多邊形有 ${n} 條邊，每邊長 ${b} 厘米。求周界（厘米）。`,'Every side is equal.','每條邊等長。','Multiply side count by length.','邊數乘以邊長。',n+' × '+b,n*b);
+   if(level===1)return make(`A regular polygon has perimeter ${n*b} cm and ${n} sides. Find its side length in cm.`,`正多邊形的周界為 ${n*b} 厘米，共有 ${n} 條邊。求邊長（厘米）。`,'Share the perimeter equally.','把周界平均分。','Divide by the number of sides.','除以邊數。',n*b+' ÷ '+n,b);
+   const u=a+60,v=b+89;
+   if(level===2)return make(`A quadrilateral has angles ${u}°, ${v}° and 90°. Find its fourth angle in degrees.`,`四邊形的三個內角為 ${u}°、${v}° 和 90°。求第四個內角的度數。`,'Split the quadrilateral into two triangles.','把四邊形分成兩個三角形。',`The known angles total ${u+v+90}° out of 360°.`,`內角和為 360°，已知角的和是 ${u+v+90}°。`,'360 − '+(u+v+90),270-u-v);
+   if(level===3)return make(`A convex polygon has ${a+4} sides. Two angles measure ${b+70}° and 110°. Find the sum of all remaining interior angles in degrees.`,`凸多邊形有 ${a+4} 條邊，其中兩個內角為 ${b+70}° 和 110°。求其餘內角的度數總和。`,'Find the full interior angle sum first.','先求全部內角的和。',`There are ${a+2} triangles from one vertex, giving ${(a+2)*180}°.`,`從一個頂點可分成 ${a+2} 個三角形，內角和為 ${(a+2)*180}°。`,(a+2)*180+' − '+(b+70)+' − 110',(a+1)*180-b);
+   const m=a+6;
+   return make(`A convex polygon has ${m} vertices. If ${b} different diagonals have been drawn, how many diagonals remain?`,`凸多邊形有 ${m} 個頂點，已畫出 ${b} 條不同的對角線。還有多少條對角線未畫？`,'Each diagonal connects two non-neighbouring vertices.','對角線連接兩個不相鄰的頂點。',`Each vertex gives ${m-3} diagonals. Divide by two to avoid double counting, then subtract those drawn.`,`每個頂點可連出 ${m-3} 條對角線。除以二避免重複計算，再減去已畫的數目。`,`${m} × ${m-3} ÷ 2 − ${b}`,m*(m-3)/2-b);
+  }
+  const x=a-8,y=b-7,P='('+x+', '+y+')';
+  if(level===0)return make(`What is the x-coordinate of ${P}?`,`求 ${P} 的 x 坐標。`,'Read from left to right.','由左至右讀。','In (x, y), x comes first.','在 (x, y) 中，x 在前。','x',x);
+  if(level===1)return make(`Reflect ${P} in the x-axis. Find the new y-coordinate.`,`把 ${P} 沿 x 軸反射。求新的 y 坐標。`,'The distance from the x-axis stays the same.','與 x 軸的距離不變。','Change the sign of y.','把 y 變為相反數。','−('+y+')',-y);
+  if(level===2)return make(`From ${P}, move ${b} units left. Find the new x-coordinate.`,`從 ${P} 向左移 ${b} 個單位。求新的 x 坐標。`,'Left means decreasing x.','向左移時 x 減小。','Subtract the movement from x.','從 x 減去移動距離。',x+' − '+b,x-b);
+  if(level===3)return make(`Find the horizontal distance between ${P} and (${b}, ${y}).`,`求 ${P} 和 (${b}, ${y}) 之間的水平距離。`,'Compare the x-coordinates.','比較兩個 x 坐標。','Distance is the absolute difference.','距離是差的絕對值。',`|${b} − (${x})|`,Math.abs(b-x));
+  return make(`Reflect ${P} in the y-axis, then move ${b} units right. Find the final x-coordinate.`,`把 ${P} 沿 y 軸反射，再向右移 ${b} 個單位。求最後的 x 坐標。`,'Reflect before translating.','先反射，後平移。',`After reflection x is ${-x}. Moving right adds ${b}.`,`反射後 x 為 ${-x}，再向右移便加 ${b}。`,-x+' + '+b,b-x);
+ }
  if(seed%240<120&&['AP','ME','RP'].includes(unit)){
   const i=seed%120,a=2+i%12,b=2+Math.floor(i/12),x=121+i,y=23+(i*7)%65;
   const make=(en,zh,h,c,w,d,expr,n)=>({prompt:[en,zh],hint:[h,c],working:[w,d],calculation:expr+' = '+n,answer:String(n)});
