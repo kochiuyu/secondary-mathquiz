@@ -26721,10 +26721,12 @@ function offerFresh(fixed,key,level,t){
   show();
  };
 }
+// Preserve the original ten score positions followed by the fifteen extra exercises.
+const s1ScoredSlot=(i,j)=>j<2?2*i+j:10+3*i+j-2;
 function ladder(host,key,position=[]){
  const z=lang==='zh', t=(a,b)=>z?b:a, rows=s1Bank[key], names=z?['入門','基礎','應用','多步解難','挑戰']:['First steps','Core skills','Apply','Multi-step','Challenge'];
  const ids=Object.keys(s1BridgeRows).filter(k=>k.startsWith(key+'-'));
- const slot=(i,j)=>j<2?2*i+j:10+3*i+j-2,items=[0,1,2,3,4],first=i=>items.find(j=>!done(i,j))??0; const state=()=>profile.s1Checks?.[key]||[],done=(i,j)=>state().includes(slot(i,j)),score=i=>items.filter(j=>done(i,j)).length;
+ const slot=s1ScoredSlot,items=[0,1,2,3,4],first=i=>items.find(j=>!done(i,j))??0; const state=()=>profile.s1Checks?.[key]||[],done=(i,j)=>state().includes(slot(i,j)),score=i=>items.filter(j=>done(i,j)).length;
  let level=rows.findIndex((_,i)=>score(i)<5);if(level<0)level=0;
  if(/^[0-4]$/.test(position[0]))level=+position[0];
  let item=/^[0-4]$/.test(position[1])?+position[1]:first(level);
@@ -26743,8 +26745,10 @@ function ladder(host,key,position=[]){
  }
  try{
   const r=JSON.parse(sessionStorage.getItem(recoveryKey));
-  if(r&&r.level===level+1&&r.target===item&&items.includes(r.item)&&rows[r.level]?.[r.item]?.[0]===r.prompt)recovery=r;
-  else if(r)rememberRecovery(null);
+  // Opening a different exercise must not erase an unfinished return path.
+  if(r&&[1,2,3,4].includes(r.level)&&items.includes(r.target)&&items.includes(r.item)&&rows[r.level][r.item][0]===r.prompt){
+   if(r.level===level+1&&r.target===item)recovery=r;
+  }else if(r)rememberRecovery(null);
  }catch{}
 
  function draw(onEntry=false){
@@ -27463,6 +27467,8 @@ const s1CheckMemory=new Map(),s1DiagnosticDrafts=new Map();
 window.addEventListener('storage',e=>{
  if(e.key===null||e.key.startsWith('mq.s1.diagnostic.v1.'))document.getElementById('s1Diagnostic')?.checkSavedRound?.(e.key);
 });
+// Remember only the current learner's short trip to a scored question.
+let s1RevisionOrigin=null;
 function bindS1Diagnostic(){
  const box=root.querySelector('#s1Diagnostic');
  const skills={
@@ -27472,6 +27478,20 @@ function bindS1Diagnostic(){
  };
  const units=Object.keys(skills),name=u=>t(...skills[u]);
  const key='mq.s1.diagnostic.v1.'+JSON.stringify(profile.id);
+ const origin=s1RevisionOrigin;
+ s1RevisionOrigin=null;
+ // The exercise bank and the diagnostic do not always teach a skill at the same level.
+ // Each pair starts at the first of two neighbouring exercises on the same topic.
+ const pairs={GE:[2,0],PC:[1,2],PG:[0,2],ME:[1,2],RC:[2,0]};
+ function practiceLink(u){
+  const [level,first]=pairs[u]||[1,0];
+  const solved=j=>profile.s1Checks?.[u]?.includes?.(s1ScoredSlot(level,j));
+  const item=solved(first)&&!solved(first+1)?first+1:first;
+  const topic=u==='RC'?t('Reflection in a vertical line','沿鉛垂線反射'):u==='PG'?t('Perimeter of a regular hexagon','正六邊形的周界'):name(u);
+  const action=solved(item)?t('Review','重溫'):t('Practise','練習');
+  const label=action+' · '+t('Level '+(level+1),'第 '+(level+1)+' 級')+' · '+topic;
+  return '<a href="#path/S1/'+u+'/5/'+level+'/'+item+'">'+esc(label)+' →</a>';
+ }
  // A failed write leaves an older, readable record. Keep the newer answers in this page.
  const cache=s1CheckMemory.get(key),draftKey=key+'.sampleDraft';
  let base=cache?.base,state=cache?.state,stored=!cache?.dirty,changed=false;
@@ -27562,6 +27582,10 @@ function bindS1Diagnostic(){
  function retryPanel(slot){
   const u=slot.dataset.retrySkill,original=state.latest[u];
   const launch=slot.querySelector('button'),panel=slot.querySelector('div');
+  slot.parentElement.querySelector('a').onclick=e=>{
+   if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   s1RevisionOrigin={key,round:state.round,u,seed:original.seed};
+  };
   const saved=state.retries[u];
   let attempt=valid(saved)&&saved.source===original.seed?saved:null;
   const label=()=>launch.textContent=attempt&&correct(u,attempt)?t('✓ Practised · Try another','✓ 已練習 · 再做一題'):attempt?t('Resume retry','繼續重試'):t('Retry this skill','重試這項技巧');
@@ -27616,15 +27640,25 @@ function bindS1Diagnostic(){
    const score=list.filter((u,j)=>correct(u,state.answers[j])).length;
    const reviewed=units.filter(u=>state.latest[u]),weak=reviewed.filter(u=>!correct(u,state.latest[u]));
    box.innerHTML=note()+'<h2 tabindex="-1">'+t('This round','本回合')+' · '+score+'/5</h2><p>'+t('Units sampled','已抽查單元')+' '+reviewed.length+'/15 · '+t('One answer per skill. This does not award mastery.','每項技巧抽查一題，不計入掌握進度。')+'</p>'+
-    '<h3>'+t('Your revision list','你的溫習清單')+'</h3><p>'+ (weak.length?t('Start with the first skill. Review the method, then practise at level 2. Each new round updates only the five skills it checks.','先重溫首項技巧的解法，再做第 2 級練習。每回合只更新該次抽查的五項技巧。'):t('No missed questions in your latest samples. Try the next set.','最近抽查的題目都答對了。試試下一組。'))+'</p>'+
+    '<h3>'+t('Your revision list','你的溫習清單')+'</h3><p>'+ (weak.length?t('Retry a skill here without changing your score. The level links open related questions that count towards unit progress.','在這裏重試不會影響分數。按級別連結可做相關練習，答對會計入單元進度。'):t('No missed questions in your latest samples. Try the next set.','最近抽查的題目都答對了。試試下一組。'))+'</p>'+
     weak.map((u,j)=>{
      const r=state.latest[u],v=question(u,r);
-     return '<details '+(j?'':'open')+'><summary>'+name(u)+' · '+(r.answer===null?t('Skipped','已略過'):t('Review','重溫'))+'</summary><p>'+esc(t(...v.prompt))+'</p><p>'+t('Your answer','你的答案')+' '+esc(r.answer??'—')+' · '+t('Correct answer','正確答案')+' '+esc(v.answer)+'</p><p>'+esc(t(...v.working))+'</p><p>'+esc(v.calculation)+'</p><div data-retry-skill="'+u+'"><button type="button" class="secondary"></button><div></div></div><p><a href="#path/S1/'+u+'/5/1/0">'+t('Practise','練習')+' · '+name(u)+' →</a></p></details>';
+     return '<details '+(j?'':'open')+'><summary>'+name(u)+' · '+(r.answer===null?t('Skipped','已略過'):t('Review','重溫'))+'</summary><p>'+esc(t(...v.prompt))+'</p><p>'+t('Your answer','你的答案')+' '+esc(r.answer??'—')+' · '+t('Correct answer','正確答案')+' '+esc(v.answer)+'</p><p>'+esc(t(...v.working))+'</p><p>'+esc(v.calculation)+'</p><div data-retry-skill="'+u+'"><button type="button" class="secondary"></button><div></div></div><p>'+practiceLink(u)+'</p></details>';
     }).join('')+'<p><button type="button" class="primary" data-next-set>'+t('Next five questions','下一組五題')+'</button></p>';
    refreshNotice();
    box.querySelectorAll('[data-retry-skill]').forEach(retryPanel);
    box.querySelector('[data-next-set]').onclick=()=>{state.round++;state.answers=[];state.seed=(state.seed+137)%1000000000;save();draw(true)};
-   if(focus)box.querySelector('h2').focus();
+   if(!focus&&origin?.key===key&&origin.round===state.round&&weak.includes(origin.u)&&origin.seed===state.latest[origin.u].seed){
+    const row=box.querySelector('[data-retry-skill="'+origin.u+'"]').parentElement;
+    box.querySelector('details').open=false;
+    row.open=true;
+    const title=row.querySelector('summary');
+    requestAnimationFrame(()=>{
+     if(title.isConnected&&row.open&&[document.body,document.getElementById('main')].includes(document.activeElement)){
+      title.focus({preventScroll:true});title.scrollIntoView({block:'center'});
+     }
+    });
+   }else if(focus)box.querySelector('h2').focus();
    return;
   }
   const u=list[i],v=question(u,state);
@@ -29902,6 +29936,7 @@ function render(){
  backupReview.cancel();
  if(/^#guided\/S1(?:\/|$)/.test(location.hash))history.replaceState(history.state,'',location.hash.replace('#guided/','#path/'));
  const parts=(location.hash.slice(1)||'home').split('/'),page=parts[0];menuOpen=false;
+ if(s1RevisionOrigin&&page!=='s1-check'&&parts.slice(0,4).join('/')!=='path/S1/'+s1RevisionOrigin.u+'/5')s1RevisionOrigin=null;
  if(page==='lesson'||page==='session'||page==='learn'){
   if(page!=='lesson')returnSession=active();
   activityLesson=page==='lesson'?parts[1]:returnSession&&origins().get(returnSession.id);
