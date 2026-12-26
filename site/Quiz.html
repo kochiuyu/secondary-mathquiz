@@ -26347,6 +26347,88 @@ function s1Variant(unit,level,seed){
   if(level===3)return make(`Find the horizontal distance between ${P} and (${b}, ${y}).`,`求 ${P} 和 (${b}, ${y}) 之間的水平距離。`,'Compare the x-coordinates.','比較兩個 x 坐標。','Distance is the absolute difference.','距離是差的絕對值。',`|${b} − (${x})|`,Math.abs(b-x));
   return make(`Reflect ${P} in the y-axis, then move ${b} units right. Find the final x-coordinate.`,`把 ${P} 沿 y 軸反射，再向右移 ${b} 個單位。求最後的 x 坐標。`,'Reflect before translating.','先反射，後平移。',`After reflection x is ${-x}. Moving right adds ${b}.`,`反射後 x 為 ${-x}，再向右移便加 ${b}。`,-x+' + '+b,b-x);
  }
+ if(['OD','PD','CT','IQ'].includes(unit)){
+  const i=seed%120,a=2+i%12,b=2+Math.floor(i/12),n=i+4;
+  const make=(en,zh,h,k,w,v,expr,result)=>({prompt:[en,zh],hint:[h,k],working:[w,v],calculation:expr+' = '+result,answer:String(result)});
+  if(unit==='OD'){
+   if(level===0){
+    const f=2+i%4,data=[n,n+1,n,n+2,n+3,n+4,n+5];
+    for(let j=2;j<f;j++)data[j+1]=n;
+    const s=data.join(', ');
+    return make(`Find the frequency of ${n} in ${s}.`,`求 ${n} 在以下數據中的頻數：${s}。`,
+     'Mark each exact match.','標記每個相同的數值。',
+     'Give a match one point and every other entry zero.','每個相符的數記 1，其餘記 0。',data.map(x=>+(x===n)).join(' + '),f);
+   }
+   if(level===1)return make(`The only three frequencies are ${a}, ${b} and ${a+b}. How many observations are there?`,`三組的頻數分別為 ${a}、${b} 和 ${a+b}。共有多少個觀測值？`,
+    'Each frequency counts a separate group.','各組頻數表示該組的數量。',
+    'Add all the frequencies to find the sample size.','把所有頻數相加，得到樣本大小。',`${a} + ${b} + ${a+b}`,2*(a+b));
+   if(level===2){
+    const u=a+b,s=[a-1,a,a+1,a+2,a+3,u,u+1],inside=s.filter(x=>x>=a&&x<u);
+    return make(`For ${s.join(', ')}, how many entries satisfy ${a} ≤ x < ${u}?`,`在 ${s.join('、')} 中，有多少個數據符合 ${a} ≤ x < ${u}？`,
+     'Include the lower limit and exclude the upper limit.','包括下限，不包括上限。',
+     `Count these entries: ${inside.join(', ')}.`,`符合條件的數據為 ${inside.join('、')}。`,inside.map(()=>1).join(' + '),inside.length);
+   }
+   if(level===3)return make(`Of ${a*20} pupils, 25% walk and ${b} take a bus. The rest cycle. How many cycle?`,`在 ${a*20} 名學生中，25% 步行，${b} 人乘巴士，餘下的騎單車。多少人騎單車？`,
+    'Convert the percentage into a count first.','先把百分數換算成人數。',
+    `A quarter of ${20*a} is ${5*a}. Subtract both groups.`,`${20*a} 的四分之一是 ${5*a}，再扣除兩組人數。`,`${20*a} − ${5*a} − ${b}`,15*a-b);
+   return make(`${a} scores are below 10, ${b} are from 10 to below 20, and the rest are at least 20. At most how many scores are below 15?`,`有 ${a} 個分數低於 10，${b} 個介乎 10（包括）至 20（不包括），其餘至少為 20。最多有多少個分數低於 15？`,
+    'Consider where every score in the middle group could lie.','想想中間組的所有分數可以落在哪個範圍。',
+    'All middle scores could be 10. Include them with the first group.','中間組的分數可以全是 10，故可全部計入，再加上首組。',a+' + '+b,a+b);
+  }
+  if(unit==='PD'){
+   const stem=1+Math.floor(i/10),leaf=i%10;
+   if(level===0)return make(`Stem ${stem}, leaf ${leaf}. The stem gives tens and the leaf gives units. Find the value.`,`莖為 ${stem}，葉為 ${leaf}。莖表示十位及以上，葉表示個位。求數值。`,
+    'Read the leaf as the last digit.','葉是最後一個數字。',
+    'Multiply the stem by ten and add the leaf.','把莖乘以十，再加上葉。',`${stem} × 10 + ${leaf}`,10*stem+leaf);
+   if(level===1)return make(`A rainfall bar rises ${a} divisions from zero. Each division is ${b} mm. Find the rainfall in mm.`,`雨量棒形圖的棒從零起高 ${a} 格，每格代表 ${b} 毫米。雨量是多少毫米？`,
+    'Read the scale before using the height.','先看刻度，再讀高度。',
+    'Multiply the number of divisions by the value per division.','格數乘以每格代表的數值。',a+' × '+b,a*b);
+   if(level===2)return make(`Three equal-width histogram bars have frequencies ${a}, ${50-a-b}, ${b}. What percentage is in the last bar?`,`直方圖三個等闊長方形的頻數為 ${a}、${50-a-b}、${b}。最後一組佔百分之幾？`,
+    'Divide the last frequency by the total.','把最後一組的頻數除以總頻數。',
+    `Total frequency = ${a} + ${50-a-b} + ${b} = 50.`,`總頻數 = ${a} + ${50-a-b} + ${b} = 50。`,b+' ÷ 50 × 100',2*b);
+   if(level===3)return make(`A pie chart sector of ${a*18}° represents how many of ${b*20} pupils?`,`圓形圖中 ${a*18}° 的扇形代表全體 ${b*20} 名學生中的多少人？`,
+    'A whole turn represents all pupils.','整個圓代表全體學生。',
+    'Divide the angle by 360° and multiply by the total.','把圓心角除以 360°，再乘以總人數。',`${a*18} ÷ 360 × ${b*20}`,a*b);
+   return make(`Two bars show ${a+b} and ${a+2*b} on a linear scale. The taller visible bar is twice as high. At what value do both bars start?`,`兩棒在等距刻度上顯示 ${a+b} 和 ${a+2*b}，較高的棒可見高度是較矮的兩倍。兩棒由哪個數值起計？`,
+    'The height difference equals one shorter bar.','高度差等於較矮的棒的高度。',
+    `Shorter visible height in scale units = ${a+2*b} − ${a+b} = ${b}. Subtract this from the smaller reading.`,`較矮的棒代表 ${a+2*b} − ${a+b} = ${b} 個單位，從較小讀數減去此值。`,a+b+' − '+b,a);
+  }
+  if(unit==='CT'){
+   const m=a+b;
+   if(level===0)return make(`Find the mean of ${a}, ${m}, ${a+2*b}.`,`求 ${a}、${m}、${a+2*b} 的平均數。`,
+    'Sum the values and divide by their count.','把總和除以數據個數。',
+    `The sum is ${a} + ${m} + ${a+2*b} = ${3*m}.`,`總和為 ${a} + ${m} + ${a+2*b} = ${3*m}。`,3*m+' ÷ 3',m);
+   if(level===1)return make(`Find the median of ${m+4}, ${a}, ${m+2}, ${m}.`,`求 ${m+4}、${a}、${m+2}、${m} 的中位數。`,
+    'Sort first and average the middle pair.','先排序，再求中間兩數的平均值。',
+    `In order: ${a}, ${m}, ${m+2}, ${m+4}.`,`排序後為 ${a}、${m}、${m+2}、${m+4}。`,`(${m} + ${m+2}) ÷ 2`,m+1);
+   if(level===2)return make(`Add one value to ${a}, ${m}, ${a}, ${m}, ${m+1} to make the smaller tied value the unique mode. What do you add?`,`在 ${a}、${m}、${a}、${m}、${m+1} 中加入一個數，使原本並列眾數中較小的一個成為唯一眾數。應加入哪個數？`,
+    'Find the two values that occur equally often.','找出兩個出現次數相同的數。',
+    `${a} and ${m} each occur twice. Add the smaller one so it occurs three times.`,`${a} 和 ${m} 各出現兩次。加入較小的一個，使它出現三次。`,`min(${a}, ${m})`,a);
+   if(level===3)return make(`${a+1} scores average ${b+10}. Remove a score of ${b+10+a}. Find the new mean.`,`${a+1} 個分數的平均數為 ${b+10}，剔除一個 ${b+10+a} 分的成績後，求新平均數。`,
+    'Update both the total and the count.','總分和個數都要更新。',
+    `Remaining sum = ${a+1} × ${b+10} − ${b+10+a} = ${a*(b+9)}.`,`餘下總分 = ${a+1} × ${b+10} − ${b+10+a} = ${a*(b+9)}。`,a*(b+9)+' ÷ '+a,b+9);
+   return make(`${a} pupils average ${b+50} marks and another ${2*a} average ${b+59}. Find the combined mean.`,`${a} 名學生平均得 ${b+50} 分，另 ${2*a} 名平均得 ${b+59} 分。求全體平均分。`,
+    'Weight each mean by the group size.','按各組人數計算總分。',
+    `Total = ${a} × ${b+50} + ${2*a} × ${b+59} = ${3*a*(b+56)}. Divide by ${3*a} pupils.`,`總分為 ${a} × ${b+50} + ${2*a} × ${b+59} = ${3*a*(b+56)}，再除以總人數 ${3*a}。`,3*a*(b+56)+' ÷ '+3*a,b+56);
+  }
+  const seats='One seat per exposed unit edge. ',zh='每條外露的單位邊放一個座位。';
+  if(level===0)return make(seats+`How many seats for ${n} separate unit square tables?`,zh+`${n} 張分開的單位正方形桌子共有多少個座位？`,
+   'All sides are exposed.','所有邊均外露。','Each square contributes four seats.','每張正方形桌子有四個座位。',n+' × 4',4*n);
+  if(level===1)return make(seats+`Join ${n} unit square tables edge to edge in a straight row. How many seats?`,zh+`把 ${n} 張單位正方形桌子沿邊拼成一直行，共有多少個座位？`,
+   'Count both long sides and both ends.','數出兩條長邊和兩端。',
+   `Each long side seats ${n}. Each end seats one.`,`每條長邊有 ${n} 個座位，兩端各有一個。`,`2 × ${n} + 2`,2*n+2);
+  if(level===2)return make(seats+`A straight row of joined unit square tables seats ${2*n+2}. How many tables?`,zh+`單位正方形桌子沿邊拼成一直行，有 ${2*n+2} 個座位。共有多少張桌子？`,
+   'Remove the two end seats first.','先扣除兩端的座位。',
+   'Split the remaining seats equally between the two long sides.','餘下座位平均分在兩條長邊。',`(${2*n+2} − 2) ÷ 2`,n);
+  if(level===3)return make(seats+`Unit square tables form a solid ${a} by ${b} rectangle. How many seats?`,zh+`單位正方形桌子拼成 ${a} 行 ${b} 列的實心長方形。共有多少個座位？`,
+   'Only the outside perimeter counts.','只計算外圍的周界。',
+   'Count each dimension twice for opposite sides.','對邊等長，長和闊各計兩次。',`2 × (${a} + ${b})`,2*(a+b));
+  let x=Math.floor(Math.sqrt(n));while(n%x)x--;
+  const y=n/x;
+  return make(seats+`Use all ${n} unit square tables in a solid rectangle. What is the minimum number of seats?`,zh+`把全部 ${n} 張單位正方形桌子拼成實心長方形。最少有多少個座位？`,
+   'Find the factor pair closest together.','找出相差最小的一對因數。',
+   `Start at ${Math.floor(Math.sqrt(n))} and count down to the first divisor, ${x}. The closest pair ${x} × ${y} gives the shortest perimeter.`,`從 ${Math.floor(Math.sqrt(n))} 逐一向下找，首個因數是 ${x}。最接近的一對因數 ${x} × ${y} 給出最短周界。`,`2 × (${x} + ${y})`,2*(x+y));
+ }
  if(seed%240<120&&['AP','ME','RP'].includes(unit)){
   const i=seed%120,a=2+i%12,b=2+Math.floor(i/12),x=121+i,y=23+(i*7)%65;
   const make=(en,zh,h,c,w,d,expr,n)=>({prompt:[en,zh],hint:[h,c],working:[w,d],calculation:expr+' = '+n,answer:String(n)});
