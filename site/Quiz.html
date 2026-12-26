@@ -26253,6 +26253,112 @@ function s1EstimateRetry(key,level,item,n,t){
 const s1Decimal=v=>String(v).replace(/^\+/,'').replace(/^(-?)0+(?=\d)/,'$1').replace(/^(-?)\./,(_,sign)=>sign+'0.').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'').replace(/^-0$/,'0');
 function s1Variant(unit,level,seed){
  if(!Number.isSafeInteger(seed)||seed<0||!Number.isInteger(level)||level<0||level>4)throw new RangeError('Invalid practice position');
+ if(seed%240<120&&['AP','ME','RP'].includes(unit)){
+  const i=seed%120,a=2+i%12,b=2+Math.floor(i/12),x=121+i,y=23+(i*7)%65;
+  const make=(en,zh,h,c,w,d,expr,n)=>({prompt:[en,zh],hint:[h,c],working:[w,d],calculation:expr+' = '+n,answer:String(n)});
+  if(unit==='AP'){
+   const r=10*Math.floor((x+5)/10),s=10*Math.floor((y+5)/10),p=x*10+7;
+   if(level===0)return make(`Round ${x} to the nearest ten.`,`把 ${x} 捨入至最接近的十位數。`,'Look at the units digit.','看個位數字。',`The units digit is ${x%10}. Round up from 5 onwards.`,`個位是 ${x%10}，滿五進一。`,'10 × '+r/10,r);
+   if(level===1)return make(`Round ${p} to 2 significant figures.`,`把 ${p} 捨入至兩位有效數字。`,'Keep the first two digits and check the third.','保留首兩位，查看第三位。',`The tens digit is ${x%10}. Round to hundreds.`,`十位是 ${x%10}，捨入至百位。`,'100 × '+r/10,r*10);
+   const h='Round each number separately before calculating.',c='先把每個數分別捨入，再計算。',w=x+' ≈ '+r+', '+y+' ≈ '+s+'. ';
+   if(level===2)return make(`Estimate ${x} + ${y} by rounding both numbers to the nearest ten.`,`把兩數分別四捨五入至十位，估算 ${x} + ${y}。`,h,c,w,w,r+' + '+s,r+s);
+   if(level===3)return make(`Estimate the cost of ${x} tickets at $${y} each. Round both numbers to the nearest ten first.`,`每張票 ${y} 元，買 ${x} 張。先把兩數分別四捨五入至十位，估算總費用。`,h,c,w+'Multiply quantity by price.',w+'數量乘單價。',r+' × '+s,r*s);
+   const diff=Math.abs(x*y-r*s);
+   return make(`Round ${x} and ${y} to the nearest ten to estimate their product. How far is the estimate from the exact product? Give the absolute difference.`,`把 ${x} 和 ${y} 分別四捨五入至十位後估算乘積。求估算值與準確乘積之差的絕對值。`,'Compare the two products, not the individual rounding errors.','比較兩個乘積。',w+`Estimate ${r*s}, exact product ${x*y}.`,w+`估算值為 ${r*s}，準確值為 ${x*y}。`,'|'+r*s+' − '+x*y+'|',diff);
+  }
+  if(unit==='ME'){
+   const m=10*x;
+   if(level===0)return make(`Convert ${x} cm to mm.`,`把 ${x} 厘米換算為毫米。`,'Millimetres are smaller units.','毫米是較小的單位。','Each centimetre contains 10 mm.','每厘米有 10 毫米。',x+' × 10',m);
+   if(level===1)return make(`A length rounds to ${m} mm to the nearest 10 mm. Find its lower bound in mm.`,`長度捨入至最接近的 10 毫米後為 ${m} 毫米。求下限（毫米）。`,'Subtract half the rounding unit.','減去捨入單位的一半。','Half of 10 mm is 5 mm.','10 毫米的一半是 5 毫米。',m+' − 5',m-5);
+   if(level===2)return make(`A mass rounds to ${m} g to the nearest 10 g. Find the upper bound in g.`,`質量捨入至最接近的 10 克後為 ${m} 克。求上限（克）。`,'Add half the rounding unit.','加上捨入單位的一半。','The upper boundary lies 5 g above the reading.','上限比讀數多 5 克。',m+' + 5',m+5);
+   const u=x+0.5,v=y+0.5;
+   const intro=`A rectangle measures ${x} cm by ${y} cm, each rounded to the nearest cm. `,z=`長方形長 ${x} 厘米，闊 ${y} 厘米，均捨入至最接近的厘米。`;
+   const h='Use the upper bound of each length.',c='長和闊都取上限。',w=`Add 0.5 cm to each dimension to get ${u} cm and ${v} cm.`,d=`長和闊各加 0.5 厘米，得 ${u} 厘米及 ${v} 厘米。`;
+   return level===3?make(intro+'Find the upper bound of its perimeter in cm.',z+'求周界的上限（厘米）。',h,c,w,d,`2 × (${u} + ${v})`,2*(u+v)):make(intro+'Find the upper bound of its area in square cm.',z+'求面積的上限（平方厘米）。',h,c,w,d,u+' × '+v,u*v);
+  }
+  if(level===0)return make(`Red to blue beads are in the ratio ${a} : ${b}. There are ${3*a} red beads. How many blue beads?`,`紅珠與藍珠的數量比為 ${a}：${b}。紅珠有 ${3*a} 粒，藍珠有多少粒？`,'Find the value of one part.','先求每份的數量。',`Each part has ${3*a} ÷ ${a} = 3 beads.`,`每份有 ${3*a} ÷ ${a} = 3 粒。`,b+' × 3',3*b);
+  if(level===1)return make(`Share $${(a+b)*7} between A and B in the ratio ${a} : ${b}. How many dollars does A get?`,`甲乙按 ${a}：${b} 分配 ${(a+b)*7} 元。甲得多少元？`,'Divide the total by the total number of parts.','總額除以總份數。',`Each of ${a+b} parts is worth $7.`,`共 ${a+b} 份，每份 7 元。`,a+' × 7',7*a);
+  if(level===2)return make(`A cyclist travels ${a*b} km in ${b} hours. Find the average speed in km/h.`,`單車手在 ${b} 小時內走了 ${a*b} 公里。求平均速率（公里每小時）。`,'Use total distance and total time.','用總路程和總時間。','Divide kilometres by hours.','公里數除以小時數。',a*b+' ÷ '+b,a);
+  if(level===3)return make(`${a} identical pumps fill a tank in ${2*b} minutes. How many minutes would ${2*a} such pumps take at constant rates?`,`${a} 部相同水泵注滿水箱需 ${2*b} 分鐘。若每部流量固定，${2*a} 部需多少分鐘？`,'More pumps need less time.','水泵越多，所需時間越短。',`The work requires ${2*a*b} pump-minutes.`,`水泵數乘所需分鐘數固定為 ${2*a*b}。`,2*a*b+' ÷ '+2*a,b);
+  return make(`On a map with scale 1 : ${a*100000}, a route measures ${b} cm. How many minutes does it take at ${a*5} km/h?`,`地圖比例尺為 1：${a*100000}，圖上路線長 ${b} 厘米。以時速 ${a*5} 公里行走，需多少分鐘？`,'Convert the real distance to km before dividing by speed.','先把實際距離換算成公里，再除以速率。',`Each cm represents ${a} km. The route is ${a*b} km. Convert hours to minutes.`,`每厘米代表 ${a} 公里，全程 ${a*b} 公里。把小時換算成分鐘。`,a*b+' ÷ '+a*5+' × 60',12*b);
+ }
+ if(['AP','ME','RP'].includes(unit)){
+  const i=seed%120,a=2+i%12,b=2+Math.floor(i/12),n=311+i;
+  const make=(en,zh,h,k,w,v,expr,result)=>({prompt:[en,zh],hint:[h,k],working:[w,v],calculation:expr+' = '+result,answer:String(result)});
+  if(unit==='AP'){
+   const nearest=n-n%10+(n%10>=5?10:0),up=n%10>=5;
+   if(level===0)return make(
+    `Round ${n} to the nearest ten.`,`把 ${n} 四捨五入至十位。`,
+    'Check the units digit.','看個位數字。',
+    `The units digit is ${n%10}. ${up?'Round up.':'Keep the tens digit.'}`,`個位是 ${n%10}，${up?'向十位進一。':'十位不變。'}`,
+    up?`${n} + ${10-n%10}`:`${n} − ${n%10}`,nearest);
+   if(level===1)return make(
+    `Round 0.0${n} to two significant figures.`,`把 0.0${n} 四捨五入至兩位有效數字。`,
+    'Start counting at the first non-zero digit.','從第一個非零數字開始數。',
+    `The third significant digit is ${n%10}. ${up?'Round up':'Round down'} to ${(nearest/10000).toFixed(3)}. A trailing zero can show precision.`,`第三個有效數字是 ${n%10}，故約為 ${(nearest/10000).toFixed(3)}。末尾的零可表示精確度。`,
+    `${nearest/10} ÷ 1000`,nearest/10000);
+   const cap=a+20,people=cap*b+a;
+   if(level===2)return make(
+    `Each bus seats ${cap} passengers. What is the minimum number of buses for ${people} passengers?`,`每輛巴士可載 ${cap} 人。接載 ${people} 人最少要多少輛巴士？`,
+    'A partly filled bus still counts as a whole bus.','即使未滿座，也要計一輛。',
+    `${b} full buses seat ${cap*b}. The remaining ${a} people need another bus.`,`${b} 輛滿座可載 ${cap*b} 人，餘下 ${a} 人還需要一輛巴士。`,b+' + 1',b+1);
+   if(level===3)return make(
+    `Sample rows have ${a+6}, ${a+9} and ${a+9} seats. Use their mean to estimate the seats in ${b+20} similar rows.`,`抽查的三排分別有 ${a+6}、${a+9} 和 ${a+9} 個座位。用平均數估計 ${b+20} 排同類座位的總數。`,
+    'Estimate seats per row before multiplying.','先估算每排的座位數，再相乘。',
+    `Mean = (${a+6} + ${a+9} + ${a+9}) ÷ 3 = ${a+8}.`,`平均數 = (${a+6} + ${a+9} + ${a+9}) ÷ 3 = ${a+8}。`,`${a+8} × ${b+20}`,(a+8)*(b+20));
+   const r=a*10;
+   return make(
+    `Each of ${b} whole numbers rounds to ${r} to the nearest ten, with halves rounded up. Find the greatest possible sum.`,`有 ${b} 個整數，各自四捨五入至十位後均為 ${r}。求它們的和的最大可能值。`,
+    'Find the first integer that rounds to the next ten.','找出會進至下一個整十數的最小整數。',
+    `${r+5} rounds to ${r+10}, so each number is at most ${r+4}.`,`${r+5} 會進至 ${r+10}，所以每個數最大是 ${r+4}。`,`${b} × ${r+4}`,b*(r+4));
+  }
+  if(unit==='ME'){
+   if(level===0)return make(
+    `Convert ${n/10} cm to mm.`,`把 ${n/10} 厘米化為毫米。`,
+    'There are more millimetres than centimetres in the same length.','同一長度以毫米表示時，數值較大。',
+    '1 cm = 10 mm.','1 厘米 = 10 毫米。',n/10+' × 10',n);
+   if(level===1)return make(
+    `A length is ${n} cm to the nearest centimetre. Find its lower bound in cm.`,`長度準確至最接近的厘米為 ${n} 厘米。求下限（厘米）。`,
+    'Go halfway towards the previous mark.','向前一個刻度退半格。',
+    'Half a division is 0.5 cm. Subtract it from the reading.','半格是 0.5 厘米，從讀數減去半格。',n+' − 0.5',n-0.5);
+   const steps=[10,16,20,25,32,40,50,64,80,100,125,200][a-2],x=steps*b;
+   if(level===2)return make(
+    `A scale reads ${x} g rounded to the nearest ${b} g. Express the maximum absolute error as a percentage of the reading.`,`磅秤讀數為 ${x} 克，準確至最接近的 ${b} 克。最大絕對誤差佔讀數的百分之幾？`,
+    'Divide half the rounding unit by the reading, then convert to a percentage.','把捨入單位的一半除以讀數，再化為百分數。',
+    `Maximum absolute error = ${b} ÷ 2 = ${b/2} g.`,`最大絕對誤差 = ${b} ÷ 2 = ${b/2} 克。`,`${b/2} ÷ ${x} × 100`,50/steps);
+   const sheets=[5,8,10,16,20,25,32,40,50,80][b-2];
+   if(level===3)return make(
+    `A gapless stack of ${sheets} identical cards is ${a} mm thick to the nearest mm. Find the upper bound for one card in mm.`,`${sheets} 張相同的卡紙緊密疊放，總厚度準確至最接近的毫米為 ${a} 毫米。求每張厚度的上限（毫米）。`,
+    'Apply the rounding allowance to the whole stack once.','只對整疊卡紙的總厚度計算一次捨入誤差。',
+    `The upper bound for the stack is ${a} + 0.5 = ${a+0.5} mm.`,`總厚度上限為 ${a} + 0.5 = ${a+0.5} 毫米。`,`${a+0.5} ÷ ${sheets}`,(a+0.5)/sheets);
+   const length=a+12,hi=(length+.5)*(b+.5),lo=(length-.5)*(b-.5);
+   return make(
+    `A rectangle measures ${length} cm by ${b} cm, each to the nearest cm. Find the difference between the upper and lower bounds of its area in cm².`,`長方形長 ${length} 厘米，闊 ${b} 厘米，均準確至最接近的厘米。求面積上限與下限之差（平方厘米）。`,
+    'Use both upper lengths together, then both lower lengths.','先把長和闊的上限相乘，再把兩者的下限相乘。',
+    `Upper: ${length+.5} × ${b+.5} = ${hi}. Lower: ${length-.5} × ${b-.5} = ${lo}.`,`上限為 ${length+.5} × ${b+.5} = ${hi}，下限為 ${length-.5} × ${b-.5} = ${lo}。`,hi+' − '+lo,hi-lo);
+  }
+  const x=a*b,y=(a+1)*b;
+  if(level===0)return make(
+   `Simplify ${x} : ${y}. Give the first term in lowest terms.`,`把 ${x} : ${y} 化為最簡整數比。求前項。`,
+   'Find the greatest common factor.','先求最大公因數。',
+   `The difference ${b} divides both terms. Divide both by ${b} to get ${a} : ${a+1}.`,`兩項之差 ${b} 可整除兩項。同除以 ${b} 得 ${a} : ${a+1}。`,x+' ÷ '+b,a);
+  if(level===1)return make(
+   `Share $${x+y} in the ratio ${a} : ${a+1}. Find the larger share in dollars.`,`按 ${a} : ${a+1} 分配 ${x+y} 元。較多的一份有多少元？`,
+   'Add the ratio terms to count all parts.','把比的前後項相加求總份數。',
+   `Each part is $${x+y} ÷ ${2*a+1} = $${b}.`,`每份為 ${x+y} ÷ ${2*a+1} = ${b} 元。`,`${b} × ${a+1}`,y);
+  if(level===2)return make(
+   `A cyclist covers ${x} km in ${6*b} minutes. Find the average speed in km/h.`,`單車手在 ${6*b} 分鐘內行駛 ${x} 公里。求平均速率（公里／小時）。`,
+   'Convert minutes to hours first.','先把分鐘化為小時。',
+   `${6*b} min = ${6*b} ÷ 60 = ${b/10} h.`,`${6*b} 分鐘 = ${6*b} ÷ 60 = ${b/10} 小時。`,x+' ÷ '+b/10,a*10);
+  if(level===3)return make(
+   `${a} identical pumps fill a tank in ${y} minutes. How many minutes would ${a+1} pumps need at the same constant rate per pump?`,`${a} 部相同水泵需 ${y} 分鐘注滿水箱。每部水泵流量不變，改用 ${a+1} 部需多少分鐘？`,
+   'The product of pump count and time stays constant.','水泵數量與時間的積不變。',
+   `One pump needs ${a} × ${y} = ${a*y} minutes.`,`一部水泵需 ${a} × ${y} = ${a*y} 分鐘。`,`${a*y} ÷ ${a+1}`,x);
+  return make(
+   `Red and blue beads are in the ratio ${a} : ${a+1}. Adding ${2*b} red beads changes it to ${a+2} : ${a+1}. Find the original total.`,`紅珠與藍珠的數量比為 ${a} : ${a+1}。加入 ${2*b} 粒紅珠後，比變為 ${a+2} : ${a+1}。原來共有多少粒珠？`,
+   'The blue count stays fixed. Compare the red parts.','藍珠數量不變，比較紅珠的份數。',
+   `Two extra parts contain ${2*b} beads, so one part is ${b}. Originally there were ${2*a+1} parts.`,`增加的兩份共有 ${2*b} 粒，每份 ${b} 粒。原來共有 ${2*a+1} 份。`,`${2*a+1} × ${b}`,x+y);
+ }
  if(unit==='BC'||unit==='SN'){
   const a=2+seed%12,b=2+Math.floor(seed/12)%10,c=2+(a+b)%7;
   function question(prompt,hint,working,expression,result){
