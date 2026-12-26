@@ -26352,8 +26352,7 @@ function s1Variant(unit,level,seed){
   const make=(en,zh,h,k,w,v,expr,result)=>({prompt:[en,zh],hint:[h,k],working:[w,v],calculation:expr+' = '+result,answer:String(result)});
   if(unit==='OD'){
    if(level===0){
-    const f=2+i%4,data=[n,n+1,n,n+2,n+3,n+4,n+5];
-    for(let j=2;j<f;j++)data[j+1]=n;
+    const f=1+i%7,data=Array.from({length:9},(_,j)=>(j*5+a)%9<f?n:n+1+j%3);
     const s=data.join(', ');
     return make(`Find the frequency of ${n} in ${s}.`,`求 ${n} 在以下數據中的頻數：${s}。`,
      'Mark each exact match.','標記每個相同的數值。',
@@ -26363,7 +26362,7 @@ function s1Variant(unit,level,seed){
     'Each frequency counts a separate group.','各組頻數表示該組的數量。',
     'Add all the frequencies to find the sample size.','把所有頻數相加，得到樣本大小。',`${a} + ${b} + ${a+b}`,2*(a+b));
    if(level===2){
-    const u=a+b,s=[a-1,a,a+1,a+2,a+3,u,u+1],inside=s.filter(x=>x>=a&&x<u);
+    const u=a+b,s=[a-1,a,a+1,a+2,a+3,a+4,a+5,a+6,a+7,u,u+1],inside=s.filter(x=>x>=a&&x<u);
     return make(`For ${s.join(', ')}, how many entries satisfy ${a} ≤ x < ${u}?`,`在 ${s.join('、')} 中，有多少個數據符合 ${a} ≤ x < ${u}？`,
      'Include the lower limit and exclude the upper limit.','包括下限，不包括上限。',
      `Count these entries: ${inside.join(', ')}.`,`符合條件的數據為 ${inside.join('、')}。`,inside.map(()=>1).join(' + '),inside.length);
@@ -26612,9 +26611,9 @@ function s1Variant(unit,level,seed){
   if(level===3)return make(
    [`A $${price} bicycle is reduced by ${r}%, then by another ${second}%. Find the final price.`,`單車原價 ${price} 元，先減價 ${r}%，再減價 ${second}%。求最後售價。`],
    ['The second discount applies to the reduced price.','第二次減價是按首次減價後的售價計算。'],last,steps,first+' × '+(100-second)+' ÷ 100');
-  const flat=r+second-5*(1+Math.floor(seed/40)%3),other=price*(100-flat)/100;
+  const flat=Math.max(2,r+second-5*(1+Math.floor(seed/40)%3)),other=price*(100-flat)/100;
   return make(
-   [`Both shops list a laptop at $${price}. A takes ${r}% off, then ${second}% off the reduced price. B takes ${flat}% off once. How much do you save by choosing the cheaper offer?`,`兩店的手提電腦標價均為 ${price} 元。甲店先減 ${r}%，再按減價後的售價減 ${second}%。乙店一次減 ${flat}%。選擇較便宜的優惠可節省多少元？`],
+   [`Both shops list a laptop at $${price}. A takes ${r}% off, then ${second}% off the reduced price. B takes ${flat}% off once. What is the absolute difference between the final prices? Enter 0 if they are equal.`,`兩店的手提電腦標價均為 ${price} 元。甲店先減 ${r}%，再按減價後的售價減 ${second}%。乙店一次減 ${flat}%。兩店最後售價相差多少元？若相同，請填 0。`],
    ['Calculate each final price separately. Subtract the smaller from the larger.','分別求出兩店的最後售價，再以大數減小數。'],Math.abs(last-other),
    [steps[0]+` A costs $${first} × ${100-second}% = $${last}. B costs $${price} × ${100-flat}% = $${other}.`,steps[1]+` 甲店售價為 ${first} × ${100-second}% = ${last}（元），乙店為 ${price} × ${100-flat}% = ${other}（元）。`],Math.max(last,other)+' − '+Math.min(last,other));
  }
